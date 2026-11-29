@@ -178,8 +178,8 @@ npm run test:watch  # watch mode
 
 ## Docker
 
-The API and the web app run together from the repo root's `docker-compose.yml` (books `dev`
-and `prod`). The commands are in the root [README](../README.md#run-in-docker). This folder holds
+The API and the web app run together from the repo root's `docker-compose.yml` (profiles `dev`
+and `staging`). The commands are in the root [README](../README.md#run-in-docker). This folder holds
 only the API's `Dockerfile`.
 
 The image is a two-stage build on `node:<version>-slim` (Debian/glibc, so native modules install without compiling):
