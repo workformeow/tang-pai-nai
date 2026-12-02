@@ -125,8 +125,15 @@ empty database), so the test points `DATABASE_URL` at one and imports the app af
 First `sync.e2e.test.ts` (push a book → pull it → delete it → pull the tombstone); `auth` next,
 later.
 
+### Step 17: `auth.e2e.test.ts` and `openE2eApp`
+
+- `auth.e2e.test.ts`: email code → verify → `GET /auth/me` → refresh through the cookie (with
+  the web's `Origin`) → sign out → the old cookie answers 401. The code is read from the console
+  email provider's stdout, so the journey runs the real notifier.
+- The setup both e2e tests share moves to `openE2eApp(name, seed?)` in `src/app.fixture.ts`,
+  beside `app.ts`: `core/` can't import the app, `shared/` can't import `core/`.
+
 ## Follow-ups outside this repo
 
-- **node-express-ts-starter** (owner): fix `data` in `error.schema.yaml` to match
-  `ErrorDebugData`. (`.withCode()`, `NotFoundError('Route')` and skipping `.env` in tests are
-  done there: `11e3030`, `e0a3170`.)
+None left: the starter has `.withCode()`, `NotFoundError('Route')`, no `.env` in tests
+(`11e3030`, `e0a3170`) and an `error.schema.yaml` that matches `ErrorDebugData`.

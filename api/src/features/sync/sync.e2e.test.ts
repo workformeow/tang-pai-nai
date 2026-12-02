@@ -1,11 +1,10 @@
-import { join } from 'node:path'
 import request from 'supertest'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { openE2eApp } from '@/app.fixture'
+import type { E2eApp } from '@/app.fixture'
 import { users } from '@/core/database/schema/auth'
-import { openMigratedDatabase } from '@/core/database/test-database'
 import { accessTokens } from '@/core/security'
 import { HttpStatus } from '@/shared/consts'
-import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import type { AppResponse } from '@/shared/types'
 import type { PullResult } from './sync.entity'
 import type { SyncPushData } from './sync.type'
@@ -18,30 +17,18 @@ const USER_ID = 'e2e-user'
 const DEVICE_ID = '11111111-1111-4111-8111-111111111111'
 const BOOK_ID = '0199a000-0000-7000-8000-0000000000b1'
 
-let dir: string
+let e2e: E2eApp
 let app: Express
-let closeApp: () => void
 
 beforeAll(async () => {
-  dir = makeTempDir('sync-e2e')
-  const seeded = await openMigratedDatabase(dir)
-  await seeded.db
-    .insert(users)
-    .values({ id: USER_ID, email: 'e2e@example.com', displayName: 'E2E' })
-  seeded.client.close()
-
-  // The app opens DATABASE_URL when it's imported: point it at the file, then import afresh.
-  vi.stubEnv('DATABASE_URL', `file:${join(dir, 'test.db')}`)
-  vi.resetModules()
-  app = (await import('@/app')).createApp()
-  const { client } = await import('@/core/database')
-  closeApp = () => client.close()
+  e2e = await openE2eApp('sync-e2e', (db) =>
+    db.insert(users).values({ id: USER_ID, email: 'e2e@example.com', displayName: 'E2E' })
+  )
+  app = e2e.app
 })
 
 afterAll(() => {
-  closeApp()
-  vi.unstubAllEnvs()
-  removeTempDir(dir)
+  e2e.close()
 })
 
 const bearer = async () => `Bearer ${await accessTokens.sign({ sub: USER_ID, sid: 'family-1' })}`

@@ -259,10 +259,10 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
   `@/core/security`, because `authenticate` verifies with that instance.
 - **E2E:** `x.e2e.test.ts` runs one main journey through the real `createApp()`, to catch what
   isolated tests can't (a router not mounted, wiring, middleware order). Happy path only; edge
-  cases belong in controller tests. The real app opens `DATABASE_URL` when it's imported, so the
-  test points it at a migrated file (`openMigratedDatabase`) and imports `@/app` afresh. See
-  `sync.e2e.test.ts`. `app.test.ts` covers app-level wiring only (`/health`, malformed JSON, the
-  JSON 404).
+  cases belong in controller tests. `openE2eApp(name, seed?)` (`@/app.fixture`) gives the real
+  app on a fresh migrated file; call its `close()` in `afterAll`. A code sent by mail is read
+  from the console provider's stdout. See `auth.e2e.test.ts` and `sync.e2e.test.ts`.
+  `app.test.ts` covers app-level wiring only (`/health`, malformed JSON, the JSON 404).
 - No network: `PASSWORD_BREACH_CHECK=off`, a fake `oidc`, a fake Turnstile `verify`, the
   `notifier` fake for codes.
 - Mocks: `vi.fn()` in typed local variables; type `next` as `vi.fn<(err?: unknown) => void>()`.
