@@ -157,7 +157,7 @@ export default defineConfig(
 
   // env.ts loads env and logs before the logger exists
   {
-    files: ['src/core/config/env/env.ts'],
+    files: ['src/core/config/env.ts'],
     rules: { 'no-console': 'off', 'no-process-env': 'off' },
   },
 

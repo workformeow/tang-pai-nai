@@ -2,7 +2,7 @@ import { createClient } from '@libsql/client'
 import { drizzle } from 'drizzle-orm/libsql'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { EnvConfig } from '@/core/config'
+import type { Env } from '@/core/config'
 import * as schema from './schema'
 
 const FILE_PREFIX = 'file:'
@@ -14,7 +14,7 @@ const ensureLocalDirectory = (url: string): void => {
   }
 }
 
-export const createDatabase = ({ DATABASE_URL, DATABASE_AUTH_TOKEN }: EnvConfig) => {
+export const createDatabase = ({ DATABASE_URL, DATABASE_AUTH_TOKEN }: Env) => {
   ensureLocalDirectory(DATABASE_URL)
   const client = createClient({ url: DATABASE_URL, authToken: DATABASE_AUTH_TOKEN })
   const db = drizzle(client, { schema, casing: 'snake_case' })

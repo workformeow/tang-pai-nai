@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { AppEnv } from '@/shared/types'
-import { envSchema } from './env.schema'
+import { envSchema } from './env'
+import { requiredTestEnv } from './env.fixture'
 
-const validEnv = {
-  PORT: '3000',
-  NODE_ENV: AppEnv.DEVELOPMENT,
-  BASE_URL: 'http://localhost:3000',
-  LOG_LEVEL_CONSOLE: 'info',
-  LOG_LEVEL_FILE: 'info',
-  LOG_LEVEL_ERROR_FILE: 'error',
-  SHUTDOWN_TIMEOUT_MS: '10000',
-  JWT_SECRET: 'x'.repeat(32),
-  OTP_PEPPER: 'y'.repeat(32),
-}
+const validEnv = { ...requiredTestEnv, PORT: '3000', SHUTDOWN_TIMEOUT_MS: '10000' }
 
 describe('envSchema', () => {
   it('parses a minimal valid env, coercing PORT to a number', () => {
@@ -131,5 +122,12 @@ describe('envSchema', () => {
 
     expect(empty.success && empty.data.CRON_SECRET).toBeUndefined()
     expect(short.success).toBe(false)
+  })
+
+  it('names every missing required variable', () => {
+    const result = envSchema.safeParse({})
+
+    const fields = result.error?.issues.map((issue) => String(issue.path[0])).sort()
+    expect(fields).toEqual(Object.keys(requiredTestEnv).sort())
   })
 })
