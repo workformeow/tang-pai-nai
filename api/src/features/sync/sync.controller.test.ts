@@ -1,6 +1,6 @@
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { errorHandler } from '@/core/error'
 import { accessTokens } from '@/core/security'
 import { createSyncRegistry } from '@/core/sync'
@@ -8,10 +8,12 @@ import type { SyncValidation } from '@/core/sync'
 import { HttpStatus } from '@/shared/constants'
 import type { AppResponse } from '@/shared/types'
 import { createSyncController } from './sync.controller'
-import { createMemorySyncRepository } from './sync.repository.memory'
+import { createSyncTestDatabase, currencyTable, testTable } from './sync.fixture'
+import { createDrizzleSyncRepository } from './sync.repository.drizzle'
 import { createSyncRouter } from './sync.routes'
 import { createSyncService } from './sync.service'
 import type { PullResult } from './sync.entity'
+import type { SyncTestDatabase } from './sync.fixture'
 import type { SyncCleanupData, SyncPushData } from './sync.type'
 
 // The HTTP side of /sync (validation, auth, envelopes, 410). The rules are in sync.service.test.ts.
@@ -21,36 +23,35 @@ const OP_ID = '0199a000-0000-7000-8000-000000000001'
 
 const CRON_SECRET = 'c'.repeat(32)
 
+let store: SyncTestDatabase
+
+beforeEach(async () => {
+  store = await createSyncTestDatabase('sync-controller', ['alice'])
+})
+
+afterEach(() => {
+  store.close()
+})
+
 const buildApp = (cronSecret?: string) => {
   const registry = createSyncRegistry()
-  const unused = async () => Promise.reject(new Error('unused'))
-  registry.register({
-    table: 'notes',
-    pull: unused,
-    push: {
-      validate: (row): SyncValidation => ({ ok: true, row: row as never }),
-      find: unused,
-      check: unused,
-      write: unused,
-      purge: unused,
-    },
-  })
-  const memory = createMemorySyncRepository({
-    shared: { currencies: [{ id: 'THB', changeSeq: 1, updatedAt: 1 }] },
-  })
-  registry.register({ table: 'currencies', pull: unused })
-  const service = createSyncService({ syncRepo: memory.repo, registry, newId: () => 'h1' })
+  registry.register(
+    testTable('notes', { validate: (row): SyncValidation => ({ ok: true, row: row as never }) })
+  )
+  registry.register(currencyTable)
+  const repo = createDrizzleSyncRepository(store.db, registry)
+  const service = createSyncService({ syncRepo: repo, registry, newId: () => 'h1' })
   const app = express()
   app.use(express.json())
   app.use('/sync', createSyncRouter(createSyncController(service), cronSecret))
   app.use(errorHandler)
-  return { app, memory }
+  return { app, repo }
 }
 
 const bearer = async (userId = 'alice') =>
   `Bearer ${await accessTokens.sign({ sub: userId, sid: 'family-1' })}`
 
-const note = { id: 'n1', title: 'Coffee', createdAt: 1, updatedAt: 1 }
+const note = { id: 'n1', title: 'Coffee', createdAt: 1, updatedAt: 1, deletedAt: null }
 
 describe('GET /sync/pull', () => {
   it('answers the changes, cursor and tables', async () => {
@@ -88,8 +89,8 @@ describe('GET /sync/pull', () => {
   })
 
   it('answers 410 CURSOR_EXPIRED below the purge watermark', async () => {
-    const { app, memory } = buildApp()
-    await memory.repo.raisePurgedSeq(10)
+    const { app, repo } = buildApp()
+    await repo.raisePurgedSeq(10)
     const res = await request(app)
       .get(`/sync/pull?deviceId=${DEVICE}&since=5`)
       .set('Authorization', await bearer())

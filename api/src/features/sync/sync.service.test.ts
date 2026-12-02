@@ -1,20 +1,44 @@
-import { describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { events } from '@/core/database/schema/event'
+import { walletMembers } from '@/core/database/schema/wallet'
 import { createLivePublisher, createMemoryLiveProvider } from '@/core/live'
 import { createSyncRegistry } from '@/core/sync'
-import type { SyncPushHandler, SyncRow, SyncValidation } from '@/core/sync'
+import type { SyncPushHandler, SyncValidation } from '@/core/sync'
 import { SYNC_LIMITS, SyncErrorCode, SyncRejectCode } from './sync.const'
-import { createMemorySyncRepository } from './sync.repository.memory'
+import {
+  createSyncTestDatabase,
+  currencyTable,
+  seedDemoRows,
+  seedSharedWallets,
+  testTable,
+  uniqueTitle,
+} from './sync.fixture'
+import { createDrizzleSyncRepository } from './sync.repository.drizzle'
 import { createSyncService } from './sync.service'
 import type { OpResult, PushOp } from './sync.entity'
-import type { MemorySyncOptions } from './sync.repository.memory'
+import type { SyncTestDatabase } from './sync.fixture'
 
 const NOW = 1_800_000_000_000
 const ALICE = 'user-alice'
 const BOB = 'user-bob'
+const CAROL = 'user-carol'
+const DAVE = 'user-dave'
 const PHONE = '11111111-1111-4111-8111-111111111111'
 const LAPTOP = '22222222-2222-4222-8222-222222222222'
 
-// A pushable table with one feature rule (a title is required) and a pull-only one.
+let store: SyncTestDatabase
+
+beforeEach(async () => {
+  store = await createSyncTestDatabase('sync-service', [ALICE, BOB, CAROL, DAVE])
+})
+
+afterEach(() => {
+  store.close()
+})
+
+// A pushable table with two feature rules (a title is required, and unique per user) and the
+// pull-only currencies.
 const validateNote = (input: unknown): SyncValidation => {
   const row = input as Record<string, unknown>
   if (typeof row.title !== 'string' || row.title === '') {
@@ -32,35 +56,15 @@ const validateNote = (input: unknown): SyncValidation => {
   }
 }
 
-const THB: SyncRow = { id: 'THB', code: 'THB', changeSeq: 1, updatedAt: NOW, isActive: true }
-
-const setup = (
-  options: MemorySyncOptions = {},
-  hooks: Pick<SyncPushHandler, 'keepsStored' | 'sameChange'> = {},
-  live = createMemoryLiveProvider()
-) => {
+const setup = (hooks: Partial<SyncPushHandler> = {}, live = createMemoryLiveProvider()) => {
   let now = NOW
   let ids = 0
   const registry = createSyncRegistry()
-  const noop = async () => Promise.reject(new Error('not used by the memory repository'))
-  registry.register({ table: 'currencies', pull: noop })
-  registry.register({
-    table: 'notes',
-    pull: noop,
-    push: { validate: validateNote, find: noop, check: noop, write: noop, purge: noop, ...hooks },
-  })
-  const memory = createMemorySyncRepository({
-    shared: { currencies: [THB] },
-    checks: {
-      notes: (rows, _userId, row) =>
-        rows.some((other) => other.title === row.title && other.id !== row.id && !other.deletedAt)
-          ? 'Title in use'
-          : null,
-    },
-    ...options,
-  })
+  registry.register(currencyTable)
+  registry.register(testTable('notes', { validate: validateNote, check: uniqueTitle, ...hooks }))
+  const repo = createDrizzleSyncRepository(store.db, registry)
   const service = createSyncService({
-    syncRepo: memory.repo,
+    syncRepo: repo,
     registry,
     clock: () => now,
     newId: () => `history-${++ids}`,
@@ -68,7 +72,7 @@ const setup = (
   })
   return {
     service,
-    memory,
+    repo,
     live,
     tick: (ms: number) => {
       now += ms
@@ -172,13 +176,13 @@ describe('createSyncService › push', () => {
   })
 
   it('rejects a row that breaks a rule about other rows, and stores the rejection', async () => {
-    const { service, memory } = setup()
+    const { service } = setup()
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) }))
     const pushed = op({ row: note('n2', 'Coffee', NOW) })
     const result = await one(service, ALICE, LAPTOP, pushed)
     expect(result).toMatchObject({ status: 'rejected', code: 'CONFLICT', message: 'Title in use' })
-    expect(memory.row('notes', 'n2')).toBeNull()
-    expect(memory.opResult(pushed.opId)).toMatchObject({ status: 'rejected' })
+    expect(await store.row('notes', 'n2')).toBeNull()
+    expect(await store.opResult(pushed.opId)).toMatchObject({ status: 'rejected' })
   })
 
   it('applies one op even when another in the same push is rejected', async () => {
@@ -191,7 +195,7 @@ describe('createSyncService › push', () => {
   })
 
   it('applies an edit based on the current changeSeq without any history', async () => {
-    const { service, memory, tick, now } = setup()
+    const { service, tick, now } = setup()
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) }))
     tick(1000)
     const result = await one(
@@ -201,7 +205,7 @@ describe('createSyncService › push', () => {
       op({ row: note('n1', 'Latte', now()), baseSeq: 2 })
     )
     expect(result).toMatchObject({ status: 'applied', changeSeq: 3, row: { title: 'Latte' } })
-    expect(memory.history()).toEqual([])
+    expect(await store.history()).toEqual([])
   })
 
   describe('conflicts (rule 12)', () => {
@@ -215,7 +219,7 @@ describe('createSyncService › push', () => {
     }
 
     it('overrides a stale edit that is older, and notices the device that lost', async () => {
-      const { service, memory } = await conflict()
+      const { service } = await conflict()
       const result = await one(
         service,
         ALICE,
@@ -228,7 +232,7 @@ describe('createSyncService › push', () => {
         row: { title: 'Latte' },
         notice: { table: 'notes', rowId: 'n1', previous: { title: 'Tea' }, overwrittenBy: ALICE },
       })
-      expect(memory.history()).toMatchObject([{ loserDeviceId: LAPTOP, changeSeq: 3 }])
+      expect(await store.history()).toMatchObject([{ loserDeviceId: LAPTOP, changeSeq: 3 }])
     })
 
     it('lets the server row win a tie', async () => {
@@ -243,7 +247,7 @@ describe('createSyncService › push', () => {
     })
 
     it('applies a stale edit that is later, keeping the applied version for the other devices', async () => {
-      const { service, memory, tick, now } = await conflict()
+      const { service, tick, now } = await conflict()
       tick(1000)
       const result = await one(
         service,
@@ -252,7 +256,7 @@ describe('createSyncService › push', () => {
         op({ row: note('n1', 'Tea', now()), baseSeq: 2 })
       )
       expect(result).toMatchObject({ status: 'applied', changeSeq: 4, row: { title: 'Tea' } })
-      expect(memory.history()).toMatchObject([
+      expect(await store.history()).toMatchObject([
         {
           previous: { title: 'Latte' },
           loserUserId: ALICE,
@@ -270,7 +274,7 @@ describe('createSyncService › push', () => {
     })
 
     it('lets a stale delete win over an edit (delete beats edit)', async () => {
-      const { service, memory } = await conflict()
+      const { service } = await conflict()
       const result = await one(
         service,
         ALICE,
@@ -278,7 +282,7 @@ describe('createSyncService › push', () => {
         op({ op: 'delete', row: { id: 'n1', updatedAt: NOW }, baseSeq: 2 })
       )
       expect(result).toMatchObject({ status: 'applied', changeSeq: 4, row: { deletedAt: NOW } })
-      expect(memory.history()).toMatchObject([{ previous: { title: 'Latte' } }])
+      expect(await store.history()).toMatchObject([{ previous: { title: 'Latte' } }])
     })
 
     it('keeps a deleted row deleted against a stale edit', async () => {
@@ -328,16 +332,13 @@ describe('createSyncService › push hooks (category rule 15)', () => {
   describe('quiet hooks (recurring rule 9)', () => {
     // A row titled "occ…" stands for a recurring occurrence; titles in any case are the same change.
     const quiet = () =>
-      setup(
-        {},
-        {
-          keepsStored: (row) => String(row.title).startsWith('occ'),
-          sameChange: (a, b) => String(a.title).toLowerCase() === String(b.title).toLowerCase(),
-        }
-      )
+      setup({
+        keepsStored: (row) => String(row.title).startsWith('occ'),
+        sameChange: (a, b) => String(a.title).toLowerCase() === String(b.title).toLowerCase(),
+      })
 
     it("keeps the server's row for a second create of an occurrence, with no notice", async () => {
-      const { service, memory, tick, now } = quiet()
+      const { service, tick, now } = quiet()
       await one(service, ALICE, PHONE, op({ row: note('o1', 'occ', NOW) })) // 2
       tick(1000)
       await one(service, ALICE, PHONE, op({ row: note('o1', 'occ edited', now()), baseSeq: 2 })) // 3
@@ -349,26 +350,26 @@ describe('createSyncService › push hooks (category rule 15)', () => {
         changeSeq: 3,
         row: expect.objectContaining({ title: 'occ edited' }) as unknown,
       })
-      expect(memory.history()).toEqual([])
+      expect(await store.history()).toEqual([])
     })
 
     it('keeps a skipped (deleted) occurrence deleted, quietly too', async () => {
-      const { service, memory } = quiet()
+      const { service } = quiet()
       await one(service, ALICE, PHONE, op({ row: note('o1', 'occ', NOW, { deletedAt: NOW }) }))
       const result = await one(service, ALICE, LAPTOP, op({ row: note('o1', 'occ', NOW + 5) }))
       expect(result).toMatchObject({ status: 'overridden', row: { deletedAt: NOW } })
-      expect(memory.history()).toEqual([])
+      expect(await store.history()).toEqual([])
     })
 
     it('treats other rows as before: a stale create still conflicts with a notice', async () => {
-      const { service, memory } = quiet()
+      const { service } = quiet()
       await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW + 5) }))
       await one(service, ALICE, LAPTOP, op({ row: note('n1', 'Tea', NOW) }))
-      expect(memory.history()).toHaveLength(1)
+      expect(await store.history()).toHaveLength(1)
     })
 
     it('writes no notice when the versions are the same change, whichever wins', async () => {
-      const { service, memory, tick, now } = quiet()
+      const { service, tick, now } = quiet()
       await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) })) // 2
       tick(1000)
       // Later: it wins, the loser is the same change.
@@ -388,14 +389,15 @@ describe('createSyncService › push hooks (category rule 15)', () => {
       )
       expect(lost).toMatchObject({ status: 'overridden' })
       expect(lost).not.toHaveProperty('notice')
-      expect(memory.history()).toEqual([])
+      expect(await store.history()).toEqual([])
     })
   })
 
   it('runs resolve before the checks and answers the resolved row', async () => {
     const renamed: Record<string, string> = { Old: 'New', Dup: 'Taken' }
-    const { service, memory } = setup({
-      resolves: { notes: (row) => ({ ...row, title: renamed[String(row.title)] ?? row.title }) },
+    const { service } = setup({
+      resolve: async (_executor, _userId, row) =>
+        Promise.resolve({ ...row, title: renamed[String(row.title)] ?? row.title }),
     })
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Taken', NOW) }))
     // The resolved title clashes with n1, so the check refuses it.
@@ -403,18 +405,15 @@ describe('createSyncService › push hooks (category rule 15)', () => {
     expect(clash).toMatchObject({ status: 'rejected', message: 'Title in use' })
     const moved = await one(service, ALICE, PHONE, op({ row: note('n3', 'Old', NOW) }))
     expect(moved).toMatchObject({ status: 'applied', row: { title: 'New' } })
-    expect(memory.row('notes', 'n3')?.row).toMatchObject({ title: 'New' })
+    expect((await store.row('notes', 'n3'))?.row).toMatchObject({ title: 'New' })
   })
 
   it('runs followUp after an upsert and a delete, with seqs after the row', async () => {
     const calls: { id: string; deletedAt: unknown; first: number; changeSeq: number }[] = []
     const { service } = setup({
-      followUps: {
-        notes: {
-          seqs: () => 3,
-          run: (row, first) =>
-            calls.push({ id: row.id, deletedAt: row.deletedAt, first, changeSeq: row.changeSeq }),
-        },
+      followUp: async (_executor, _userId, row, takeSeqs) => {
+        const first = await takeSeqs(3)
+        calls.push({ id: row.id, deletedAt: row.deletedAt, first, changeSeq: row.changeSeq })
       },
     })
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) }))
@@ -431,7 +430,10 @@ describe('createSyncService › push hooks (category rule 15)', () => {
   it('runs no followUp for a rejected op', async () => {
     let calls = 0
     const { service } = setup({
-      followUps: { notes: { seqs: () => 1, run: () => (calls += 1) } },
+      followUp: async () => {
+        calls += 1
+        return Promise.resolve()
+      },
     })
     await one(service, ALICE, PHONE, op({ row: note('n1', '', NOW) }))
     expect(calls).toBe(0)
@@ -496,29 +498,26 @@ describe('createSyncService › pull', () => {
 
 describe('createSyncService › cleanup', () => {
   it('purges old tombstones, op records and conflict history, and raises the watermark', async () => {
-    const { service, memory, tick, now } = setup()
+    const { service, repo, tick, now } = setup()
     await one(service, ALICE, PHONE, op({ row: note('old', 'Old', NOW, { deletedAt: NOW }) }))
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) }))
     await one(service, ALICE, PHONE, op({ row: note('n1', 'Latte', NOW + 5000), baseSeq: 3 }))
     // A stale, older edit from the laptop loses: one history entry from before the retention.
     await one(service, ALICE, LAPTOP, op({ row: note('n1', 'Tea', NOW + 1000), baseSeq: 3 }))
-    expect(memory.history()).toHaveLength(1)
+    expect(await store.history()).toHaveLength(1)
     tick(SYNC_LIMITS.RETENTION_MS + 1)
     await one(service, ALICE, PHONE, op({ row: note('new', 'New', now(), { deletedAt: now() }) }))
     const removed = await service.cleanup()
     expect(removed).toEqual({ tombstones: 1, ops: 4, history: 1 })
-    expect(memory.history()).toEqual([])
-    expect(memory.row('notes', 'old')).toBeNull()
-    expect(memory.row('notes', 'new')).not.toBeNull()
-    expect(await memory.repo.purgedSeq()).toBe(2)
+    expect(await store.history()).toEqual([])
+    expect(await store.row('notes', 'old')).toBeNull()
+    expect(await store.row('notes', 'new')).not.toBeNull()
+    expect(await repo.purgedSeq()).toBe(2)
   })
 })
 
-// Docs/features/sharing.md rules 11–14: a table whose rows live in a wallet, which Alice owns and
-// shares with Bob (editor) and Carol (viewer); Dave's wallet is Dave's.
-const CAROL = 'user-carol'
-const DAVE = 'user-dave'
-
+// Docs/features/sharing.md rules 11–14: a table whose rows live in a wallet. Alice owns `home`
+// (shared with Bob as editor and Carol as viewer) and `cash` (hers alone); `daves` is Dave's.
 const validateEntry = (input: unknown): SyncValidation => {
   const row = input as Record<string, unknown>
   return {
@@ -539,25 +538,14 @@ const validateEntry = (input: unknown): SyncValidation => {
 const seq = (result: OpResult): number | null =>
   result.status === 'rejected' ? null : result.changeSeq
 
-const setupShared = (live = createMemoryLiveProvider()) => {
+const setupShared = async (live = createMemoryLiveProvider()) => {
+  await seedSharedWallets(store.db, { owner: ALICE, editor: BOB, viewer: CAROL, other: DAVE })
   let now = NOW
   let ids = 0
-  const roles = new Map<string, 'editor' | 'viewer'>([
-    [BOB, 'editor'],
-    [CAROL, 'viewer'],
-  ])
-  const owners: Record<string, string> = { home: ALICE, cash: ALICE, daves: DAVE }
   const registry = createSyncRegistry()
-  const noop = async () => Promise.reject(new Error('not used by the memory repository'))
-  registry.register({
-    table: 'entries',
-    pull: noop,
-    push: {
+  registry.register(
+    testTable('entries', {
       validate: validateEntry,
-      find: noop,
-      check: noop,
-      write: noop,
-      purge: noop,
       shared: {
         walletOf: (row) => (typeof row.walletId === 'string' ? row.walletId : null),
         forEditor: (row, stored, editorId) => ({
@@ -567,24 +555,10 @@ const setupShared = (live = createMemoryLiveProvider()) => {
         }),
         forOwner: (row, stored) => ({ ...row, addedBy: stored?.addedBy ?? null }),
       },
-    },
-  })
-  const memory = createMemorySyncRepository({
-    walletAccess: (userId, walletId) => {
-      const ownerId = new Map(Object.entries(owners)).get(walletId)
-      if (!ownerId) {
-        return null
-      }
-      if (ownerId === userId) {
-        return { ownerId, role: 'owner' }
-      }
-      return { ownerId, role: walletId === 'daves' ? null : (roles.get(userId) ?? null) }
-    },
-    // `home` is shared on Alice's book `pa`; `cash` is hers alone.
-    sharedBookOf: (walletId) => (walletId === 'home' ? 'pa' : null),
-  })
+    })
+  )
   const service = createSyncService({
-    syncRepo: memory.repo,
+    syncRepo: createDrizzleSyncRepository(store.db, registry),
     registry,
     clock: () => now,
     newId: () => `history-${++ids}`,
@@ -602,11 +576,13 @@ const setupShared = (live = createMemoryLiveProvider()) => {
   })
   return {
     service,
-    memory,
     live,
     push,
     entry,
-    roles,
+    /** Bob is no longer a member of `home`. */
+    removeBob: async () => {
+      await store.db.delete(walletMembers).where(eq(walletMembers.userId, BOB))
+    },
     tick: (ms: number) => {
       now += ms
     },
@@ -615,17 +591,17 @@ const setupShared = (live = createMemoryLiveProvider()) => {
 
 describe('createSyncService › push to a shared wallet (sharing rules 11–14)', () => {
   it("stores an editor's add as the owner's row, with addedBy and updatedBy = the editor", async () => {
-    const { push, entry, memory } = setupShared()
+    const { push, entry } = await setupShared()
     const result = await push(BOB, { row: entry('e1', 'Rice', { link: 'x', addedBy: ALICE }) })
     expect(result).toMatchObject({
       status: 'applied',
       row: { id: 'e1', title: 'Rice', link: null, addedBy: BOB, updatedBy: BOB },
     })
-    expect(memory.row('entries', 'e1')?.ownerId).toBe(ALICE)
+    expect((await store.row('entries', 'e1'))?.ownerId).toBe(ALICE)
   })
 
   it("lets an editor change and delete the owner's row with the current baseSeq", async () => {
-    const { push, entry, memory, tick } = setupShared()
+    const { push, entry, tick } = await setupShared()
     const added = await push(ALICE, { row: entry('e1', 'Rice', { link: 'trip' }) })
     tick(1_000)
     const edited = await push(BOB, {
@@ -642,12 +618,13 @@ describe('createSyncService › push to a shared wallet (sharing rules 11–14)'
       baseSeq: seq(edited),
     })
     expect(removed).toMatchObject({ status: 'applied', row: { updatedBy: BOB } })
-    expect(memory.row('entries', 'e1')?.row.deletedAt).not.toBeNull()
-    expect(memory.row('entries', 'e1')?.ownerId).toBe(ALICE)
+    const stored = await store.row('entries', 'e1')
+    expect(stored?.row.deletedAt).not.toBeNull()
+    expect(stored?.ownerId).toBe(ALICE)
   })
 
   it('refuses an editor write with an older baseSeq as STALE, showing the current row', async () => {
-    const { push, entry } = setupShared()
+    const { push, entry } = await setupShared()
     const added = await push(ALICE, { row: entry('e1', 'Rice') })
     const changed = await push(ALICE, { row: entry('e1', 'Rice!'), baseSeq: seq(added) })
     const stale = await push(BOB, { row: entry('e1', 'Mine'), baseSeq: seq(added) })
@@ -665,7 +642,7 @@ describe('createSyncService › push to a shared wallet (sharing rules 11–14)'
   })
 
   it('refuses a viewer, a removed member and a move out of the shared wallets as NOT_SHARED', async () => {
-    const { push, entry, roles } = setupShared()
+    const { push, entry, removeBob } = await setupShared()
     expect(await push(CAROL, { row: entry('e1', 'Rice') })).toMatchObject({
       status: 'rejected',
       code: 'NOT_SHARED',
@@ -675,7 +652,7 @@ describe('createSyncService › push to a shared wallet (sharing rules 11–14)'
     expect(
       await push(BOB, { row: entry('e2', 'Tea', { walletId: 'daves' }), baseSeq: seq(added) })
     ).toMatchObject({ status: 'rejected', code: 'NOT_SHARED', row: null })
-    roles.delete(BOB)
+    await removeBob()
     expect(await push(BOB, { row: entry('e2', 'Mine'), baseSeq: seq(added) })).toMatchObject({
       status: 'rejected',
       code: 'NOT_SHARED',
@@ -685,7 +662,7 @@ describe('createSyncService › push to a shared wallet (sharing rules 11–14)'
   })
 
   it("lets the owner win over an editor's later edit, even a delete, with no notice", async () => {
-    const { push, entry, memory, tick } = setupShared()
+    const { push, entry, tick } = await setupShared()
     const added = await push(ALICE, { row: entry('e1', 'Rice') })
     tick(1_000)
     const byBob = await push(BOB, { row: entry('e1', 'Bob'), baseSeq: seq(added) })
@@ -704,11 +681,11 @@ describe('createSyncService › push to a shared wallet (sharing rules 11–14)'
     const back = await push(ALICE, { row: entry('e1', 'Back'), baseSeq: seq(byAlice) })
     expect(back).toMatchObject({ status: 'applied', row: { title: 'Back', deletedAt: null } })
     expect(byBob.status).toBe('applied')
-    expect(memory.history()).toEqual([])
+    expect(await store.history()).toEqual([])
   })
 
   it('keeps addedBy when the owner writes the row afterwards', async () => {
-    const { push, entry } = setupShared()
+    const { push, entry } = await setupShared()
     const added = await push(BOB, { row: entry('e1', 'Rice') })
     const edited = await push(ALICE, {
       row: entry('e1', 'Rice', { addedBy: null }),
@@ -761,13 +738,13 @@ describe('createSyncService › live pokes (live-sync rules 4, 6–7)', () => {
   it("still answers the push when the poke can't be sent", async () => {
     const live = createMemoryLiveProvider()
     live.publish = async () => Promise.reject(new Error('down'))
-    const { service } = setup({}, {}, live)
+    const { service } = setup({}, live)
     const [result] = await service.push(ALICE, PHONE, [op({ row: note('n1', 'Coffee', NOW) })])
     expect(result.status).toBe('applied')
   })
 
   it("pokes the owner and the shared book for an editor's write", async () => {
-    const { push, entry, live } = setupShared()
+    const { push, entry, live } = await setupShared()
     const added = await push(BOB, { row: entry('e1', 'Rice') })
     expect(live.published).toEqual([
       { channel: `user:${ALICE}`, poke: { seq: seq(added), deviceId: LAPTOP } },
@@ -776,7 +753,7 @@ describe('createSyncService › live pokes (live-sync rules 4, 6–7)', () => {
   })
 
   it('pokes the shared book a row moves out of, and not for an unshared wallet', async () => {
-    const { push, entry, live } = setupShared()
+    const { push, entry, live } = await setupShared()
     const added = await push(ALICE, { row: entry('e1', 'Rice', { walletId: 'cash' }) })
     expect(live.published.map((m) => m.channel)).toEqual([`user:${ALICE}`])
     live.published.length = 0
@@ -789,58 +766,50 @@ describe('createSyncService › live pokes (live-sync rules 4, 6–7)', () => {
 })
 
 describe('createSyncService › a demo’s cap (demo rule 11)', () => {
-  const fill = async (service: ReturnType<typeof setup>['service'], userId: string) =>
-    service.push(
-      userId,
-      PHONE,
-      Array.from({ length: SYNC_LIMITS.DEMO_ROWS }, (_, i) =>
-        op({ row: note(`${userId}-${i}`, `${userId} ${i}`, NOW) })
-      )
-    )
+  it('refuses a new row past the cap with DEMO_LIMIT, counting the rows a push creates', async () => {
+    await seedDemoRows(store.db, ALICE, SYNC_LIMITS.DEMO_ROWS - 1)
+    const { service } = setup()
 
-  it('refuses a new row past 2,000 live rows with DEMO_LIMIT, and applies nothing', async () => {
-    const { service, memory } = setup({ demoUsers: [ALICE] })
-    const filled = await fill(service, ALICE)
+    const results = await service.push(ALICE, PHONE, [
+      op({ row: note('last', 'Last', NOW) }),
+      op({ row: note('extra', 'Extra', NOW) }),
+    ])
 
-    const over = await one(service, ALICE, PHONE, op({ row: note('extra', 'Extra', NOW) }))
-
-    expect(filled.every((result) => result.status === 'applied')).toBe(true)
-    expect(over).toMatchObject({ status: 'rejected', code: SyncRejectCode.DEMO_LIMIT })
-    expect(memory.row('notes', 'extra')).toBeNull()
+    expect(results.map((result) => result.status)).toEqual(['applied', 'rejected'])
+    expect(results[1]).toMatchObject({ code: SyncRejectCode.DEMO_LIMIT })
+    expect(await store.row('notes', 'extra')).toBeNull()
   })
 
-  it('still lets a full demo edit and delete its rows, which frees a place', async () => {
-    const { service } = setup({ demoUsers: [ALICE] })
-    const filled = await fill(service, ALICE)
-    const firstId = `${ALICE}-0`
-    const seq = filled[0].status === 'applied' ? filled[0].changeSeq : 0
+  it('still lets a full demo edit and delete its rows, and a freed place takes a new one', async () => {
+    const { service } = setup()
+    const created = await one(service, ALICE, PHONE, op({ row: note('n1', 'Coffee', NOW) }))
+    await seedDemoRows(store.db, ALICE, SYNC_LIMITS.DEMO_ROWS)
 
     const edited = await one(
       service,
       ALICE,
       PHONE,
-      op({ baseSeq: seq, row: note(firstId, 'Edited', NOW, { updatedAt: NOW + 1 }) })
+      op({ baseSeq: seq(created), row: note('n1', 'Edited', NOW, { updatedAt: NOW + 1 }) })
     )
     const removed = await one(
       service,
       ALICE,
       PHONE,
-      op({
-        op: 'delete',
-        baseSeq: edited.status === 'applied' ? edited.changeSeq : 0,
-        row: { id: firstId, updatedAt: NOW + 2 },
-      })
+      op({ op: 'delete', baseSeq: seq(edited), row: { id: 'n1', updatedAt: NOW + 2 } })
     )
-    const added = await one(service, ALICE, PHONE, op({ row: note('extra', 'Extra', NOW) }))
+    const refused = await one(service, ALICE, PHONE, op({ row: note('n2', 'Tea', NOW) }))
+    await store.db.delete(events).where(eq(events.id, `event-${ALICE}-0`))
+    const added = await one(service, ALICE, PHONE, op({ row: note('n3', 'Tea', NOW) }))
 
     expect(edited.status).toBe('applied')
     expect(removed.status).toBe('applied')
+    expect(refused).toMatchObject({ code: SyncRejectCode.DEMO_LIMIT })
     expect(added.status).toBe('applied')
   })
 
   it('caps no one else', async () => {
-    const { service } = setup({ demoUsers: [ALICE] })
-    await fill(service, BOB)
+    await seedDemoRows(store.db, ALICE, SYNC_LIMITS.DEMO_ROWS)
+    const { service } = setup()
 
     const result = await one(service, BOB, PHONE, op({ row: note('extra', 'Extra', NOW) }))
 
