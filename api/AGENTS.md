@@ -566,7 +566,7 @@ REAUTH_REQUIRED`. Revoking sessions needs an active session but no recent auth (
   | `OTP_PEPPER`                                | HMAC key for codes, ≥ 32 chars                                 | — (required)                     |
   | `SIGNUP_ENABLED`                            | `false` closes sign-up; existing users still sign in           | `true`                           |
   | `TEST_VERSION`                              | `true`: "test version" on sign-in (privacy rule 2), staging    | `false`                          |
-  | `DEMO_ENABLED`                              | `true`: ทดลองใช้ Demo (demo rule 1), staging and production    | `false`                          |
+  | `DEMO_ENABLED`                              | `true`: ทดลองใช้ Demo (demo rule 1), staging and production     | `false`                          |
   | `EMAIL_DAILY_LIMIT`                         | global cap on sign-in emails per day                           | `100`                            |
   | `SMS_DAILY_LIMIT`                           | global cap on SMS (phone codes) per day                        | `100`                            |
   | `PASSWORD_BREACH_CHECK`                     | `hibp` checks new passwords against HIBP, `off` skips it       | `hibp`                           |
