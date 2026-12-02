@@ -36,14 +36,10 @@ export const createSharingController = (sharingService: SharingService) => {
       status: HttpStatus,
       work: (req: Request<P, unknown, B, Q>, userId: string) => Promise<unknown>
     ): Handler<P, B, Q> =>
-    async (req, res, next) => {
-      try {
-        const data = await work(req, userOf(req as Request<unknown, unknown, unknown, unknown>))
-        const response = createResponse(message, data ?? undefined)
-        res.status(status).json(response)
-      } catch (error) {
-        next(error)
-      }
+    async (req, res) => {
+      const data = await work(req, userOf(req as Request<unknown, unknown, unknown, unknown>))
+      const response = createResponse(message, data ?? undefined)
+      res.status(status).json(response)
     }
 
   const ofBook = handle<BookParams>(

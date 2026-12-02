@@ -211,8 +211,11 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
   feature's `x.const.ts` and its spec.
 - **`wrapUnexpected`** around every external call (DB, SDK, HTTP client): it turns anything that
   isn't an `AppError` into a generic 500, so driver text never reaches the client.
-- Controllers `try { … } catch (error) { next(error) }`; `errorHandler` (last in `app.ts`) logs
-  and formats every error.
+- **Just throw.** Express 5 forwards sync throws and rejected promises to `errorHandler` (last
+  in `app.ts`), which logs and formats every error, so controllers have no `try/catch` or
+  `next(error)`. Use `try/catch` only to _do_ something with an error (clear a cookie, redirect)
+  and then rethrow or answer. A gate in front of a handler throws to refuse and calls `next()` to
+  let the request through.
 - **Validation:** routes run `validate(xSchema.action)` first; it replaces `params` / `query` /
   `body` with parsed values or answers `422`. Controllers type `req` with the schema's inferred
   types.

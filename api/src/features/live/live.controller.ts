@@ -3,7 +3,7 @@ import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import { LIVE_MESSAGE, LIVE_STREAM } from './live.const'
 import type { LiveService } from './live.service'
-import type { NextFunction, Request, Response } from 'express'
+import type { Request, Response } from 'express'
 
 const userIdOf = (req: Request): string => {
   if (!req.auth) {
@@ -20,28 +20,18 @@ export const createLiveController = (
   }
 ) => {
   /** `POST /live/token` (rule 8). */
-  const token = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const data = await liveService.token(userIdOf(req))
-      res.status(HttpStatus.OK).json(createResponse(LIVE_MESSAGE.TOKEN, data))
-    } catch (error) {
-      next(error)
-    }
+  const token = async (req: Request, res: Response): Promise<void> => {
+    const data = await liveService.token(userIdOf(req))
+    res.status(HttpStatus.OK).json(createResponse(LIVE_MESSAGE.TOKEN, data))
   }
 
   /** `GET /live/events` (rule 9): server-sent `poke` events while the request stays open. */
-  const events = (req: Request, res: Response, next: NextFunction): void => {
-    let stop: () => void
-    try {
-      stop = liveService.listen(userIdOf(req), (message) => {
-        res.write(
-          `event: poke\ndata: ${JSON.stringify({ channel: message.channel, ...message.poke })}\n\n`
-        )
-      })
-    } catch (error) {
-      next(error)
-      return
-    }
+  const events = (req: Request, res: Response): void => {
+    const stop = liveService.listen(userIdOf(req), (message) => {
+      res.write(
+        `event: poke\ndata: ${JSON.stringify({ channel: message.channel, ...message.poke })}\n\n`
+      )
+    })
     res.status(HttpStatus.OK)
     res.set({
       'Content-Type': 'text/event-stream',
