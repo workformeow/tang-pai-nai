@@ -133,6 +133,38 @@ later.
 - The setup both e2e tests share moves to `openE2eApp(name, seed?)` in `src/app.fixture.ts`,
   beside `app.ts`: `core/` can't import the app, `shared/` can't import `core/`.
 
+## Round 3 (third comparison, after the starter's `c459b58`)
+
+Agreed with the owner on 2026-12-02.
+
+### Step 18: OpenAPI 3.1 has no `nullable`
+
+`error.schema.yaml` as in the starter: `required: [message, timestamp]`, no `nullable`. The one
+other `nullable` (`auth-providers-response.schema.yaml`) becomes `type: [string, 'null']`.
+
+### Step 19: `logger.ts` named and laid out as in the starter
+
+`prodFormat`, `createFileTransport`, `consoleTransport` / `fileTransports`; the Vercel comments
+stay. Behavior unchanged.
+
+### Step 20: `ValidatedShape` stays private
+
+Nothing imports it, as in the starter.
+
+### Step 21: `scripts` in the starter's order
+
+The starter's scripts first, in its order; this project's (`db:*`, cleanups, `dev:oidc`) after.
+
+### Step 22: `docs/updating-dependencies.md`
+
+The starter's `UPDATING-DEPENDENCIES.md`, for two apps: `cd api` / `cd web`, each app's checks.
+
+### `if` braces (owner, 2026-12-02)
+
+Readability first. Existing braces stay (lint allows them, no sweep). Where a one-line
+`if (x) return y` is clearly shorter or easier to read, write it that way, in the files a change
+touches anyway.
+
 ## Follow-ups outside this repo
 
 None left: the starter has `.withCode()`, `NotFoundError('Route')`, no `.env` in tests

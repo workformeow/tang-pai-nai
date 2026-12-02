@@ -1,4 +1,5 @@
 type: object
+required: [message, timestamp]
 properties:
   message:
     type: string
@@ -22,7 +23,6 @@ properties:
   data:
     type: object
     description: Additional error details (only included in development mode)
-    nullable: true
     properties:
       name:
         type: string
@@ -31,7 +31,6 @@ properties:
       metadata:
         type: object
         description: Extra structured context attached by the code that raised the error
-        nullable: true
         additionalProperties: true
         example:
           bookId: 3f1c2a9e-8b4d-4c7a-9e21-5d6f7a8b9c0d

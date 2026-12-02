@@ -12,12 +12,9 @@ const isJsonBodyError = (error: Error): boolean =>
 
 /** Anything that isn't an `AppError` is a 500 with a generic message: its own never leaves. */
 const toAppError = (error: Error): AppError => {
-  if (error instanceof AppError) {
-    return error
-  }
-  if (isJsonBodyError(error)) {
-    return new AppError(ERRORS.INVALID_JSON_BODY, HttpStatus.BAD_REQUEST)
-  }
+  if (error instanceof AppError) return error
+  if (isJsonBodyError(error)) return new AppError(ERRORS.INVALID_JSON_BODY, HttpStatus.BAD_REQUEST)
+
   return new AppError(ERRORS.INTERNAL_SERVER_ERROR, HttpStatus.INTERNAL_SERVER_ERROR)
 }
 

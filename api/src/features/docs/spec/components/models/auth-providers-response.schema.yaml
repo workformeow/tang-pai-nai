@@ -23,8 +23,7 @@ properties:
           Whether phone sign-in and adding a number are on (`SMS_PROVIDER` isn't `disabled`)
         example: true
       botCheckSiteKey:
-        type: string
-        nullable: true
+        type: [string, 'null']
         description: The Turnstile site key the web renders its widget with; `null` while it's off
         example: null
       testVersion:

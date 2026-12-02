@@ -6,15 +6,11 @@ import type { ZodType } from 'zod'
 const SOURCES = ['params', 'query', 'body'] as const
 type RequestSource = (typeof SOURCES)[number] // 'params' | 'query' | 'body'
 /** A route's schemas, one optional Zod schema per request segment. */
-export type ValidatedShape = Partial<Record<RequestSource, ZodType>>
+type ValidatedShape = Partial<Record<RequestSource, ZodType>>
 
 const readSource = (req: Request, source: RequestSource): unknown => {
-  if (source === 'params') {
-    return req.params
-  }
-  if (source === 'query') {
-    return req.query
-  }
+  if (source === 'params') return req.params
+  if (source === 'query') return req.query
   return req.body
 }
 
@@ -47,9 +43,7 @@ export const validateRequest =
   (req: Request, _res: Response, next: NextFunction) => {
     for (const source of SOURCES) {
       const segmentSchema = schema[source]
-      if (!segmentSchema) {
-        continue
-      }
+      if (!segmentSchema) continue
 
       const result = segmentSchema.safeParse(readSource(req, source))
       if (!result.success) {
