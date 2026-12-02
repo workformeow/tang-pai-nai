@@ -18,8 +18,7 @@ export const authenticate = async (
   const claims = token ? await accessTokens.verify(token) : null
 
   if (!claims) {
-    next(new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED))
-    return
+    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
   }
 
   req.auth = { userId: claims.sub, sessionFamilyId: claims.sid }

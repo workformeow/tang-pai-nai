@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
+import { refuseDemo } from '@/core/http'
 import { logger } from '@/core/logger'
-import { refuseDemo } from '@/core/middleware'
 import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import {

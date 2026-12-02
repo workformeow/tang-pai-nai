@@ -20,7 +20,7 @@ const userIdOf = <P, B, Q>(req: Request<P, unknown, B, Q>): string => {
 export const createSyncController = (syncService: SyncService) => {
   const pull = async (req: Request, res: Response): Promise<void> => {
     const userId = userIdOf(req)
-    // Already parsed (coerced, defaults filled) by validate(); Express types it as ParsedQs.
+    // Already parsed (coerced, defaults filled) by validateRequest(); Express types it as ParsedQs.
     const query = req.query as unknown as SyncPullQuery
     const data: PullResult = await syncService.pull(userId, query)
     const response = createResponse(SYNC_MESSAGE.PULLED, data)

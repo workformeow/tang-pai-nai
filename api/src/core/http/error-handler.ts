@@ -1,9 +1,9 @@
 import { env } from '@/core/config'
+import { AppError, TooManyRequestsError } from '@/core/error'
 import { logger } from '@/core/logger'
 import { ERRORS, HttpStatus } from '@/shared/constants'
 import { AppEnv } from '@/shared/types'
 import { createResponse } from '@/shared/utils'
-import { AppError, TooManyRequestsError } from './app-error'
 import type { NextFunction, Request, Response } from 'express'
 
 const isJsonBodyError = (error: Error): boolean =>

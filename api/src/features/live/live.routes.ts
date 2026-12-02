@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { authenticate } from '@/core/middleware'
+import { authenticate } from '@/core/http'
 import type { LiveController } from './live.controller'
 
 // docs/features/live-sync.md → Endpoints.

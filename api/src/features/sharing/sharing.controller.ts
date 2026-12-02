@@ -102,7 +102,7 @@ export const createSharingController = (sharingService: SharingService) => {
     SUCCESS.list('rows'),
     HttpStatus.OK,
     async (req, userId): Promise<SharedBookRows> => {
-      // Already parsed (coerced, defaults filled) by validate(); Express types it as ParsedQs.
+      // Already parsed (coerced, defaults filled) by validateRequest(); Express types it as ParsedQs.
       const query = req.query as RowsQuery
       return sharingService.rows(userId, req.params.bookId, query.since, query.limit)
     }

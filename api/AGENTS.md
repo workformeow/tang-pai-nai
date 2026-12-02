@@ -27,10 +27,11 @@ src/
     config/       #   env (Zod) + options.ts (cors/helmet/rate-limit)
     database/     #   Drizzle client, columns, schema/ (one file per feature), migrate, seed,
                   #   queries several features share (wallet-access, category-merge, …)
-    error/        #   AppError, domain errors, errorHandler
+    error/        #   AppError and the domain errors
+    http/         #   Express layer: validateRequest, authenticate, requireOrigin, refuseDemo,
+                  #   requireCronSecret, requestLogger, errorHandler
     live/         #   live-sync providers (poke other devices)
     logger/       #   Winston
-    middleware/   #   validate, authenticate, requireOrigin, refuseDemo, requireCronSecret, requestLogger
     notification/ #   notifier: email + SMS providers
     security/     #   tokens, hashing, passwords, OIDC client, sealed box, Turnstile
     server/       #   startServer + graceful shutdown (onShutdown)
@@ -49,15 +50,15 @@ features share goes to `core/` (needs the DB) or `shared/` (pure).
 
 References: `currency` (REST + sync), `event` (sync only), `health` (controller only).
 
-| File                             | Role                                                         | Must NOT import                              |
-| -------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| `x.entity.ts`                    | domain types                                                 | Express, DB, `core/middleware`, `HttpStatus` |
-| `x.service.ts`                   | business rules, throws domain errors                         | same                                         |
-| `x.repository.ts`                | all SQL of the feature + its sync handler; rows → entities   | Express, `core/middleware`, `HttpStatus`     |
-| `x.schema.ts`                    | Zod schemas (request input, synced rows)                     | DB                                           |
-| `x.controller.ts`, `x.routes.ts` | Express handlers / router                                    | DB                                           |
-| `x.const.ts`                     | `X_MESSAGE`, error codes, limits                             | —                                            |
-| `index.ts`                       | composition root: wires repo → service → controller → router | —                                            |
+| File                             | Role                                                         | Must NOT import                        |
+| -------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| `x.entity.ts`                    | domain types                                                 | Express, DB, `core/http`, `HttpStatus` |
+| `x.service.ts`                   | business rules, throws domain errors                         | same                                   |
+| `x.repository.ts`                | all SQL of the feature + its sync handler; rows → entities   | Express, `core/http`, `HttpStatus`     |
+| `x.schema.ts`                    | Zod schemas (request input, synced rows)                     | DB                                     |
+| `x.controller.ts`, `x.routes.ts` | Express handlers / router                                    | DB                                     |
+| `x.const.ts`                     | `X_MESSAGE`, error codes, limits                             | —                                      |
+| `index.ts`                       | composition root: wires repo → service → controller → router | —                                      |
 
 The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line per layer in
 `eslint.config.mjs`. Don't `eslint-disable` it; move the code. "DB" means the client and
@@ -185,7 +186,7 @@ exists). Write log text inline at the call; `meta` is a flat object, no secrets.
 Never inline in responses.
 
 **File names** — kebab-case + role suffix (§2). `x.type.ts` holds shapes that aren't entities
-(response `data` shapes). Middleware in `core/middleware/` has no `.middleware` suffix.
+(response `data` shapes). Files in `core/http/` have no `.middleware` suffix.
 
 ## 7. Errors and responses
 
@@ -222,7 +223,7 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
   `next(error)`. Use `try/catch` only to _do_ something with an error (clear a cookie, redirect)
   and then rethrow or answer. A gate in front of a handler throws to refuse and calls `next()` to
   let the request through.
-- **Validation:** routes run `validate(xSchema.action)` first; it replaces `params` / `query` /
+- **Validation:** routes run `validateRequest(xSchema.action)` first; it replaces `params` / `query` /
   `body` with parsed values or answers `422`. Controllers type `req` with the schema's inferred
   types.
 

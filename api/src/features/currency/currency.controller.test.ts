@@ -1,7 +1,7 @@
 import express from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import { errorHandler } from '@/core/error'
+import { errorHandler } from '@/core/http'
 import { accessTokens } from '@/core/security'
 import { HttpStatus } from '@/shared/constants'
 import type { AppResponse } from '@/shared/types'

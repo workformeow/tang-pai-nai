@@ -2,7 +2,7 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { errorHandler } from '@/core/error'
+import { errorHandler } from '@/core/http'
 import type { Notification } from '@/core/notification'
 import {
   accessTokens,

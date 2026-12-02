@@ -14,13 +14,11 @@ export const requireCronSecret =
   (secret: string | undefined): RequestHandler =>
   (req: Request, _res: Response, next: NextFunction): void => {
     if (!secret) {
-      next(new NotFoundError('Route'))
-      return
+      throw new NotFoundError('Route')
     }
     const sent = /^Bearer (.+)$/.exec(req.get('authorization') ?? '')?.[1] ?? ''
-    if (timingSafeEqual(digest(sent), digest(secret))) {
-      next()
-      return
+    if (!timingSafeEqual(digest(sent), digest(secret))) {
+      throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
     }
-    next(new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED))
+    next()
   }

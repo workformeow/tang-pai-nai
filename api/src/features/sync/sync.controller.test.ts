@@ -1,7 +1,7 @@
 import express from 'express'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { errorHandler } from '@/core/error'
+import { errorHandler } from '@/core/http'
 import { accessTokens } from '@/core/security'
 import { createSyncRegistry } from '@/core/sync'
 import type { SyncValidation } from '@/core/sync'

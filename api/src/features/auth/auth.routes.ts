@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { authenticate, requireCronSecret, requireOrigin, validate } from '@/core/middleware'
+import { authenticate, requireCronSecret, requireOrigin, validateRequest } from '@/core/http'
 import { authSchema } from './auth.schema'
 import type { AuthController } from './auth.controller'
 
@@ -17,78 +17,88 @@ export const createAuthRouter = (
   // Demo rule 9: credentials, mail and SMS are off for a demo (after `authenticate`).
   const noDemo = authController.demoGate
 
-  router.post('/email/start', botGate, validate(authSchema.emailStart), authController.emailStart)
-  router.post('/email/verify', validate(authSchema.emailVerify), authController.emailVerify)
+  router.post(
+    '/email/start',
+    botGate,
+    validateRequest(authSchema.emailStart),
+    authController.emailStart
+  )
+  router.post('/email/verify', validateRequest(authSchema.emailVerify), authController.emailVerify)
   router.post(
     '/password/sign-in',
     botGate,
-    validate(authSchema.passwordSignIn),
+    validateRequest(authSchema.passwordSignIn),
     authController.passwordSignIn
   )
   router.put(
     '/password',
     authenticate,
     noDemo,
-    validate(authSchema.passwordSet),
+    validateRequest(authSchema.passwordSet),
     authController.passwordSet
   )
   router.delete(
     '/password',
     authenticate,
     noDemo,
-    validate(authSchema.passwordRemove),
+    validateRequest(authSchema.passwordRemove),
     authController.passwordRemove
   )
   router.post(
     '/reauth/start',
     authenticate,
     noDemo,
-    validate(authSchema.reauthStart),
+    validateRequest(authSchema.reauthStart),
     authController.reauthStart
   )
   router.post(
     '/reauth/verify',
     authenticate,
     noDemo,
-    validate(authSchema.reauthVerify),
+    validateRequest(authSchema.reauthVerify),
     authController.reauthVerify
   )
   // Rules 21–25 (4.4b): `503` before anything else while SMS is off.
   router.use('/phone', authController.phoneGate)
-  router.post('/phone/start', botGate, validate(authSchema.phoneStart), authController.phoneStart)
-  router.post('/phone/verify', validate(authSchema.phoneVerify), authController.phoneVerify)
+  router.post(
+    '/phone/start',
+    botGate,
+    validateRequest(authSchema.phoneStart),
+    authController.phoneStart
+  )
+  router.post('/phone/verify', validateRequest(authSchema.phoneVerify), authController.phoneVerify)
   router.post(
     '/phone/confirm',
     authenticate,
     noDemo,
-    validate(authSchema.phoneConfirm),
+    validateRequest(authSchema.phoneConfirm),
     authController.phoneConfirm
   )
   router.post(
     '/phone',
     authenticate,
     noDemo,
-    validate(authSchema.phoneChange),
+    validateRequest(authSchema.phoneChange),
     authController.phoneChange
   )
   router.delete(
     '/phone',
     authenticate,
     noDemo,
-    validate(authSchema.phoneRemove),
+    validateRequest(authSchema.phoneRemove),
     authController.phoneRemove
   )
   router.post('/refresh', sameOrigin, authController.refresh)
   router.post('/sign-out', sameOrigin, authController.signOut)
   router.get('/me', authenticate, authController.me)
-  router.patch('/me', authenticate, validate(authSchema.updateMe), authController.updateMe)
+  router.patch('/me', authenticate, validateRequest(authSchema.updateMe), authController.updateMe)
   // Privacy rules 5–10: what deleting takes with it, and deleting (recent auth + typed email).
   router.get('/account/deletion', authenticate, noDemo, authController.accountDeletion)
   router.delete(
     '/account',
     authenticate,
     noDemo,
-    validate(authSchema.accountDelete),
+    validateRequest(authSchema.accountDelete),
     authController.accountDelete
   )
   router.get('/providers', authController.providers)
@@ -97,26 +107,30 @@ export const createAuthRouter = (
     '/demo',
     authController.demoOn,
     botGate,
-    validate(authSchema.demoStart),
+    validateRequest(authSchema.demoStart),
     authController.demoStart
   )
   router.delete('/demo', authenticate, authController.demoEnd)
   // Top-level navigations (no Origin check): the browser comes and goes through Google (rule 14).
-  router.get('/google/start', validate(authSchema.googleStart), authController.googleStart)
-  router.get('/google/callback', validate(authSchema.googleCallback), authController.googleCallback)
+  router.get('/google/start', validateRequest(authSchema.googleStart), authController.googleStart)
+  router.get(
+    '/google/callback',
+    validateRequest(authSchema.googleCallback),
+    authController.googleCallback
+  )
   // Rules 29–30: linking is an API call that hands back Google's URL, not a navigation.
   router.post(
     '/google/link',
     authenticate,
     noDemo,
-    validate(authSchema.googleLink),
+    validateRequest(authSchema.googleLink),
     authController.googleLink
   )
   router.delete(
     '/google/link',
     authenticate,
     noDemo,
-    validate(authSchema.googleUnlink),
+    validateRequest(authSchema.googleUnlink),
     authController.googleUnlink
   )
   router.get('/sessions', authenticate, authController.sessions)
@@ -124,7 +138,7 @@ export const createAuthRouter = (
   router.delete(
     '/sessions/:id',
     authenticate,
-    validate(authSchema.sessionRevoke),
+    validateRequest(authSchema.sessionRevoke),
     authController.sessionRevoke
   )
 

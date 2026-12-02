@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/core/config'
+import { AppError, BadRequestError, TooManyRequestsError } from '@/core/error'
 import { logger } from '@/core/logger'
 import { ERRORS, HttpStatus } from '@/shared/constants'
 import { AppEnv } from '@/shared/types'
 import type { AppResponse } from '@/shared/types'
-import { AppError, BadRequestError, TooManyRequestsError } from './app-error'
-import { errorHandler } from './error.middleware'
+import { errorHandler } from './error-handler'
 import type { Request, Response } from 'express'
 
 const originalNodeEnv = env.NODE_ENV

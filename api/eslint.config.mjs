@@ -21,7 +21,7 @@ const NO_HTTP_STATUS = {
   message: 'Business logic must not pick HTTP status codes. Throw a domain error instead.',
 }
 const NO_HTTP = {
-  group: ['@/core/middleware', '@/core/middleware/*', '@/shared/constants/http-status*'],
+  group: ['@/core/http', '@/core/http/*', '@/shared/constants/http-status*'],
   message: 'HTTP plumbing belongs in *.routes.ts / *.controller.ts.',
 }
 const NO_DB = {
