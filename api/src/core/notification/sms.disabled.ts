@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/consts'
 import { NOTIFICATION_MESSAGE } from './notification.const'
 import type { SmsProvider } from './notification.type'
 

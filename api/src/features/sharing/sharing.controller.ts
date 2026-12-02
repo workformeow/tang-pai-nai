@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/consts'
 import { createResponse } from '@/shared/utils'
 import type {
   InviteBody,

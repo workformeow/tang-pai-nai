@@ -16,12 +16,12 @@ const NO_EXPRESS = {
   message: 'Keep Express in *.controller.ts / *.routes.ts.',
 }
 const NO_HTTP_STATUS = {
-  name: '@/shared/constants',
+  name: '@/shared/consts',
   importNames: ['HttpStatus'],
   message: 'Business logic must not pick HTTP status codes. Throw a domain error instead.',
 }
 const NO_HTTP = {
-  group: ['@/core/http', '@/core/http/*', '@/shared/constants/http-status*'],
+  group: ['@/core/http', '@/core/http/*', '@/shared/consts/http-status*'],
   message: 'HTTP plumbing belongs in *.routes.ts / *.controller.ts.',
 }
 const NO_DB = {
@@ -115,7 +115,7 @@ export default defineConfig(
     rules: {
       // Correctness
       eqeqeq: 'error',
-      curly: ['error', 'all'],
+      curly: ['error', 'multi-line'],
       'no-eval': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',

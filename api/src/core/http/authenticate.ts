@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
 import { accessTokens } from '@/core/security'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import type { NextFunction, Request, Response } from 'express'
 
 const BEARER = /^Bearer (\S+)$/

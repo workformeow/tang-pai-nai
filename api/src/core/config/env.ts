@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { z } from 'zod'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import {
   AppEnv,
   EmailProviderName,

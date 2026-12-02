@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { AppError, NotFoundError } from '@/core/error'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest()

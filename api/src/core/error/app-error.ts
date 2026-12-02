@@ -1,4 +1,4 @@
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 
 type Metadata = Record<string, unknown>
 

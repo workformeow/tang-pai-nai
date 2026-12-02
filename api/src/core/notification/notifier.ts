@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
 import { logger } from '@/core/logger'
-import { HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/consts'
 import { NotificationChannel } from '@/shared/types'
 import { NOTIFICATION_MESSAGE } from './notification.const'
 import type { EmailProvider, Notification, SmsProvider } from './notification.type'

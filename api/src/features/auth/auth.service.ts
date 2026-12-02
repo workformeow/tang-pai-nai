@@ -31,7 +31,7 @@ import type {
   OidcIdentity,
   SealedBox,
 } from '@/core/security'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { NotificationChannel } from '@/shared/types'
 import { maskPhone, phoneLastDigits } from '@/shared/utils'
 import { AUTH_LIMITS, AUTH_MESSAGE, AuthErrorCode, PASSWORD_POLICY } from './auth.const'

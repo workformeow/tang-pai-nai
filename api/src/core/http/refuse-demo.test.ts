@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/consts'
 import { DEMO_NOT_ALLOWED, refuseDemo } from './refuse-demo'
 import type { Request, Response } from 'express'
 

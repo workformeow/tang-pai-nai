@@ -1,6 +1,6 @@
 import type { Env } from '@/core/config'
 import { AppError } from '@/core/error'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import { LiveProviderName } from '@/shared/types'
 import { createAblyLiveProvider } from './live.ably'
 import { createDisabledLiveProvider } from './live.disabled'

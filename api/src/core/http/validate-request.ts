@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/consts'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 import type { ZodType } from 'zod'
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { normalizeThaiMobile } from '@/shared/utils'
 import { AUTH_MESSAGE } from './auth.const'
 

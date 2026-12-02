@@ -1,6 +1,6 @@
 import type { Env } from '@/core/config'
 import { AppError } from '@/core/error'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import { EmailProviderName, SmsProviderName } from '@/shared/types'
 import { createConsoleEmailProvider } from './email.console'
 import { createSmtpEmailProvider } from './email.smtp'

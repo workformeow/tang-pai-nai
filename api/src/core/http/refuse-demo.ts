@@ -1,5 +1,5 @@
 import { ForbiddenError } from '@/core/error'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 /** `code` of the refusal: the web shows "ใช้ไม่ได้ในโหมด Demo". */

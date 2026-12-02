@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { SyncValidation } from '@/core/sync'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { isEntryDay } from '@/shared/utils'
 import { TRANSACTION_LIMITS } from './transaction.const'
 

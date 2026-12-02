@@ -13,7 +13,7 @@ import {
   skipBreachCheck,
 } from '@/core/security'
 import type { AuthorizationRequest, OidcIdentity } from '@/core/security'
-import { HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/consts'
 import { NotificationChannel } from '@/shared/types'
 import type { AppResponse } from '@/shared/types'
 import { GOOGLE_FLOW_COOKIE, REFRESH_COOKIE } from './auth.const'

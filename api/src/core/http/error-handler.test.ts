@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/core/config'
 import { AppError, BadRequestError, TooManyRequestsError } from '@/core/error'
 import { logger } from '@/core/logger'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import { AppEnv } from '@/shared/types'
-import type { AppResponse } from '@/shared/types'
+import type { AppResponse, ErrorDebugData } from '@/shared/types'
 import { errorHandler } from './error-handler'
 import type { Request, Response } from 'express'
 
@@ -20,7 +20,7 @@ const makeRes = () => {
 }
 const next = vi.fn<(err?: unknown) => void>()
 
-type ErrorBody = AppResponse<unknown> & { code?: string }
+type ErrorBody = AppResponse<ErrorDebugData> & { code?: string }
 const bodyOf = (json: ReturnType<typeof makeRes>['json']) => (json.mock.calls[0] as [ErrorBody])[0]
 
 afterEach(() => {

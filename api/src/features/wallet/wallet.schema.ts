@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { SyncValidation } from '@/core/sync'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { WALLET_LIMITS, WALLET_MESSAGE, WALLET_PATTERN } from './wallet.const'
 
 const epochMs = z.number().int().nonnegative()

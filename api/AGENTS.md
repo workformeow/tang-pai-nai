@@ -181,7 +181,7 @@ New var → the schema in `core/config/env.ts` (the `Env` type follows), `.env.e
 exists). Write log text inline at the call; `meta` is a flat object, no secrets. `LOG_LEVEL`
 (default `info`) and `LOG_FILE` (default off; never on Vercel); `NODE_ENV=test` is silent.
 
-**Messages** — client-facing text comes from `SUCCESS` / `ERRORS` (`@/shared/constants`, flat:
+**Messages** — client-facing text comes from `SUCCESS` / `ERRORS` (`@/shared/consts`, flat:
 `UPPER_CASE` fixed text, `camelCase` builders) or the feature's `X_MESSAGE` in `x.const.ts`.
 Never inline in responses.
 

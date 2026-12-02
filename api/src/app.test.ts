@@ -1,6 +1,6 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/consts'
 import type { AppResponse } from '@/shared/types'
 import { createApp } from './app'
 

@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
 import { logger } from '@/core/logger'
-import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/consts'
 import { createResponse } from '@/shared/utils'
 import { SYNC_MESSAGE } from './sync.const'
 import type { PullResult } from './sync.entity'

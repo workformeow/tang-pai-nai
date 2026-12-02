@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ERRORS, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import { createResponse } from '@/shared/utils'
 import { LIVE_MESSAGE, LIVE_STREAM } from './live.const'
 import type { LiveService } from './live.service'
