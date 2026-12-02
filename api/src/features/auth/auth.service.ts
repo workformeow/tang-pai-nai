@@ -8,7 +8,6 @@ import {
   NotFoundError,
   TooManyRequestsError,
   UnauthorizedError,
-  wrapUnexpected,
 } from '@/core/error'
 import { logger } from '@/core/logger'
 import type { Notifier } from '@/core/notification'
@@ -856,8 +855,7 @@ export const createAuthService = ({
   /** Seals a new round trip and builds Google's URL for it (rules 14 and 29). */
   const beginGoogleFlow = async (
     { oidc, flowBox }: GoogleSignIn,
-    extra: Pick<GoogleFlow, 'returnUrl' | 'lang' | 'link'>,
-    operation: string
+    extra: Pick<GoogleFlow, 'returnUrl' | 'lang' | 'link'>
   ): Promise<{ authorizationUrl: string; flowToken: string }> => {
     const flow: GoogleFlow = {
       state: randomToken(),
@@ -867,15 +865,11 @@ export const createAuthService = ({
     }
     const flowToken = await flowBox.seal({ ...flow }, L.GOOGLE_FLOW_TTL_MS / 1000)
     // Reads Google's discovery document the first time.
-    const authorizationUrl = await wrapUnexpected(
-      async () =>
-        oidc.authorizationUrl({
-          state: flow.state,
-          nonce: flow.nonce,
-          codeChallenge: pkceChallenge(flow.verifier),
-        }),
-      { operation }
-    )
+    const authorizationUrl = await oidc.authorizationUrl({
+      state: flow.state,
+      nonce: flow.nonce,
+      codeChallenge: pkceChallenge(flow.verifier),
+    })
     return { authorizationUrl, flowToken }
   }
 
@@ -884,11 +878,7 @@ export const createAuthService = ({
     returnUrl: string,
     lang: MailLanguage = 'th'
   ): Promise<{ authorizationUrl: string; flowToken: string }> =>
-    beginGoogleFlow(
-      requireGoogle(),
-      { returnUrl: safeReturnUrl(returnUrl), lang },
-      'startGoogleSignIn'
-    )
+    beginGoogleFlow(requireGoogle(), { returnUrl: safeReturnUrl(returnUrl), lang })
 
   /** Opens the round-trip cookie; `null` when it's missing, expired or tampered with. */
   const openGoogleFlow = async (
@@ -1066,15 +1056,11 @@ export const createAuthService = ({
       throw identityAlreadyLinked()
     }
     await requireRecentAuth(access, currentPassword, client, at)
-    return beginGoogleFlow(
-      googleSignIn,
-      {
-        returnUrl: L.GOOGLE_LINK_RETURN_PATH,
-        lang,
-        link: { userId: access.user.id, sessionFamilyId: access.session.familyId },
-      },
-      'startGoogleLink'
-    )
+    return beginGoogleFlow(googleSignIn, {
+      returnUrl: L.GOOGLE_LINK_RETURN_PATH,
+      lang,
+      link: { userId: access.user.id, sessionFamilyId: access.session.familyId },
+    })
   }
 
   /**

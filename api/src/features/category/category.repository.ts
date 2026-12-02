@@ -6,7 +6,6 @@ import { categories } from '@/core/database/schema/category'
 import { debts } from '@/core/database/schema/debt'
 import { recurringRules } from '@/core/database/schema/recurring'
 import { transactions } from '@/core/database/schema/transaction'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncRow, SyncRowInput, SyncTableHandler } from '@/core/sync'
 import { CATEGORY_LIMITS, CATEGORY_MESSAGE } from './category.const'
 import { validateCategory } from './category.schema'
@@ -16,9 +15,6 @@ import type { SQL } from 'drizzle-orm'
 type CategoryRow = typeof categories.$inferSelect
 
 const toCategory = ({ userId: _userId, ...row }: CategoryRow): Category => row
-
-const run = async <T>(operation: string, work: () => Promise<T>, metadata?: object) =>
-  wrapUnexpected(work, { operation: `categorySync.${operation}`, metadata: { ...metadata } })
 
 const findRow = async (executor: Executor, id: string) =>
   (await executor.select().from(categories).where(eq(categories.id, id))).at(0)
@@ -303,79 +299,60 @@ const followMergedParent = async (
 /** The categories table's sync handler (docs/features/category.md rule 1). */
 export const categorySyncHandler: SyncTableHandler = {
   table: 'categories',
-  pull: async (executor, userId, since, limit) =>
-    run('pull', async () => {
-      const rows = await executor
-        .select()
-        .from(categories)
-        .where(and(eq(categories.userId, userId), gt(categories.changeSeq, since)))
-        .orderBy(asc(categories.changeSeq))
-        .limit(limit)
-      return rows.map(toCategory)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(categories)
+      .where(and(eq(categories.userId, userId), gt(categories.changeSeq, since)))
+      .orderBy(asc(categories.changeSeq))
+      .limit(limit)
+    return rows.map(toCategory)
+  },
   push: {
     validate: validateCategory,
-    find: async (executor, id) =>
-      run(
-        'find',
-        async () => {
-          const row = await findRow(executor, id)
-          return row ? { ownerId: row.userId, row: toCategory(row) } : null
-        },
-        { id }
-      ),
-    resolve: async (executor, userId, row) =>
-      run('resolve', async () => followMergedParent(executor, userId, row), { id: row.id }),
-    check: async (executor, userId, row) =>
-      run('check', async () => checkCategory(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'write',
-        async () => {
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            type: String(row.type) as Category['type'],
-            parentId: typeof row.parentId === 'string' ? row.parentId : null,
-            name: String(row.name),
-            icon: String(row.icon),
-            color: String(row.color),
-            isArchived: row.isArchived === true,
-            sortOrder: Number(row.sortOrder),
-            mergedIntoId:
-              row.deletedAt !== null && typeof row.mergedIntoId === 'string'
-                ? row.mergedIntoId
-                : null,
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(categories)
-            .values(values)
-            .onConflictDoUpdate({ target: categories.id, set: values })
-            .returning()
-          return toCategory(written)
-        },
-        { id: row.id }
-      ),
+    find: async (executor, id) => {
+      const row = await findRow(executor, id)
+      return row ? { ownerId: row.userId, row: toCategory(row) } : null
+    },
+    resolve: async (executor, userId, row) => followMergedParent(executor, userId, row),
+    check: async (executor, userId, row) => checkCategory(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        type: String(row.type) as Category['type'],
+        parentId: typeof row.parentId === 'string' ? row.parentId : null,
+        name: String(row.name),
+        icon: String(row.icon),
+        color: String(row.color),
+        isArchived: row.isArchived === true,
+        sortOrder: Number(row.sortOrder),
+        mergedIntoId:
+          row.deletedAt !== null && typeof row.mergedIntoId === 'string' ? row.mergedIntoId : null,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(categories)
+        .values(values)
+        .onConflictDoUpdate({ target: categories.id, set: values })
+        .returning()
+      return toCategory(written)
+    },
     followUp: async (executor, userId, row, takeSeqs) =>
-      run('followUp', async () => followMerge(executor, userId, row, takeSeqs), { id: row.id }),
-    purge: async (executor, before) =>
-      run('purge', async () => {
-        const old = lt(categories.deletedAt, before)
-        const [{ maxSeq }] = await executor
-          .select({ maxSeq: max(categories.changeSeq) })
-          .from(categories)
-          .where(old)
-        const removed = await executor
-          .delete(categories)
-          .where(old)
-          .returning({ id: categories.id })
-        return { removed: removed.length, maxSeq: maxSeq ?? 0 }
-      }),
+      followMerge(executor, userId, row, takeSeqs),
+    purge: async (executor, before) => {
+      const old = lt(categories.deletedAt, before)
+      const [{ maxSeq }] = await executor
+        .select({ maxSeq: max(categories.changeSeq) })
+        .from(categories)
+        .where(old)
+      const removed = await executor.delete(categories).where(old).returning({ id: categories.id })
+      return { removed: removed.length, maxSeq: maxSeq ?? 0 }
+    },
   },
 }

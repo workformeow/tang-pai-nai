@@ -1,5 +1,6 @@
-import { wrapUnexpected } from '@/core/error'
+import { AppError } from '@/core/error'
 import { logger } from '@/core/logger'
+import { HttpStatus } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { NOTIFICATION_MESSAGE } from './notification.const'
 import type { EmailProvider, Notification, SmsProvider } from './notification.type'
@@ -22,17 +23,22 @@ export const createNotifier = ({ email, sms }: NotifierDeps) => {
     const provider = providerFor(channel).name
 
     // Never log `to` content beyond the channel/provider, nor the message body: it may hold codes.
-    await wrapUnexpected(
-      async () =>
-        notification.channel === NotificationChannel.EMAIL
-          ? email.send(notification)
-          : sms.send(notification),
-      {
-        operation: 'notifier.send',
-        message: NOTIFICATION_MESSAGE.SEND_FAILED,
-        metadata: { channel, provider },
+    try {
+      await (notification.channel === NotificationChannel.EMAIL
+        ? email.send(notification)
+        : sms.send(notification))
+    } catch (error) {
+      // A provider's own refusal (SMS off: 503) stands; anything else says the send failed.
+      if (error instanceof AppError) {
+        throw error
       }
-    )
+      throw new AppError(
+        NOTIFICATION_MESSAGE.SEND_FAILED,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        { channel, provider },
+        { cause: error }
+      )
+    }
     logger.info(`[Notification] Sent ${channel} via ${provider}`)
   }
 

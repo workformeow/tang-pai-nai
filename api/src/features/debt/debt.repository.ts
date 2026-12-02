@@ -7,7 +7,6 @@ import { categories } from '@/core/database/schema/category'
 import { currencies } from '@/core/database/schema/currency'
 import { debtEntries, debts } from '@/core/database/schema/debt'
 import { wallets } from '@/core/database/schema/wallet'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncRowInput, SyncTableHandler } from '@/core/sync'
 import { DEBT_ENTRY_MESSAGE, DEBT_LIMITS, DEBT_MESSAGE, DebtCountAs } from './debt.const'
 import { validateDebt, validateDebtEntry } from './debt.schema'
@@ -18,9 +17,6 @@ type EntryRow = typeof debtEntries.$inferSelect
 
 const toDebt = ({ userId: _userId, ...row }: DebtRow): Debt => row
 const toEntry = ({ userId: _userId, ...row }: EntryRow): DebtEntry => row
-
-const run = async <T>(operation: string, work: () => Promise<T>, metadata?: object) =>
-  wrapUnexpected(work, { operation: `debtSync.${operation}`, metadata: { ...metadata } })
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null)
 
@@ -248,127 +244,100 @@ const purgeOld = async (
 /** The debts table's sync handler (docs/features/debt.md rule 1). */
 export const debtSyncHandler: SyncTableHandler = {
   table: 'debts',
-  pull: async (executor, userId, since, limit) =>
-    run('pull', async () => {
-      const rows = await executor
-        .select()
-        .from(debts)
-        .where(and(eq(debts.userId, userId), gt(debts.changeSeq, since)))
-        .orderBy(asc(debts.changeSeq))
-        .limit(limit)
-      return rows.map(toDebt)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(debts)
+      .where(and(eq(debts.userId, userId), gt(debts.changeSeq, since)))
+      .orderBy(asc(debts.changeSeq))
+      .limit(limit)
+    return rows.map(toDebt)
+  },
   push: {
     validate: validateDebt,
-    find: async (executor, id) =>
-      run(
-        'find',
-        async () => {
-          const row = await findDebtRow(executor, id)
-          return row ? { ownerId: row.userId, row: toDebt(row) } : null
-        },
-        { id }
-      ),
-    resolve: async (executor, userId, row) =>
-      run('resolve', async () => resolveDebt(executor, userId, row), { id: row.id }),
-    check: async (executor, userId, row) =>
-      run('check', async () => checkDebt(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'write',
-        async () => {
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            direction: String(row.direction),
-            person: String(row.person),
-            note: typeof row.note === 'string' ? row.note : '',
-            currencyCode: String(row.currencyCode),
-            countAs: String(row.countAs),
-            categoryId: text(row.categoryId),
-            dueOn: text(row.dueOn),
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(debts)
-            .values(values)
-            .onConflictDoUpdate({ target: debts.id, set: values })
-            .returning()
-          return toDebt(written)
-        },
-        { id: row.id }
-      ),
-    purge: async (executor, before) => run('purge', async () => purgeOld(executor, debts, before)),
+    find: async (executor, id) => {
+      const row = await findDebtRow(executor, id)
+      return row ? { ownerId: row.userId, row: toDebt(row) } : null
+    },
+    resolve: async (executor, userId, row) => resolveDebt(executor, userId, row),
+    check: async (executor, userId, row) => checkDebt(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        direction: String(row.direction),
+        person: String(row.person),
+        note: typeof row.note === 'string' ? row.note : '',
+        currencyCode: String(row.currencyCode),
+        countAs: String(row.countAs),
+        categoryId: text(row.categoryId),
+        dueOn: text(row.dueOn),
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(debts)
+        .values(values)
+        .onConflictDoUpdate({ target: debts.id, set: values })
+        .returning()
+      return toDebt(written)
+    },
+    purge: async (executor, before) => purgeOld(executor, debts, before),
   },
 }
 
 /** The debt_entries table's sync handler (debt rule 6). */
 export const debtEntrySyncHandler: SyncTableHandler = {
   table: 'debt_entries',
-  pull: async (executor, userId, since, limit) =>
-    run('pullEntries', async () => {
-      const rows = await executor
-        .select()
-        .from(debtEntries)
-        .where(and(eq(debtEntries.userId, userId), gt(debtEntries.changeSeq, since)))
-        .orderBy(asc(debtEntries.changeSeq))
-        .limit(limit)
-      return rows.map(toEntry)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(debtEntries)
+      .where(and(eq(debtEntries.userId, userId), gt(debtEntries.changeSeq, since)))
+      .orderBy(asc(debtEntries.changeSeq))
+      .limit(limit)
+    return rows.map(toEntry)
+  },
   push: {
     // Debt rule 13 (recurring rule 9): two devices record one repayment of a rule under the
     // same id; the second create keeps the server's row.
     keepsStored: (row) => typeof row.recurringId === 'string',
     validate: validateDebtEntry,
-    find: async (executor, id) =>
-      run(
-        'findEntry',
-        async () => {
-          const row = await findEntryRow(executor, id)
-          return row ? { ownerId: row.userId, row: toEntry(row) } : null
-        },
-        { id }
-      ),
-    resolve: async (executor, userId, row) =>
-      run('resolveEntry', async () => resolveEntry(executor, userId, row), { id: row.id }),
-    check: async (executor, userId, row) =>
-      run('checkEntry', async () => checkEntry(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'writeEntry',
-        async () => {
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            debtId: String(row.debtId),
-            kind: String(row.kind),
-            walletId: text(row.walletId),
-            amount: Number(row.amount),
-            occurredOn: String(row.occurredOn),
-            note: typeof row.note === 'string' ? row.note : '',
-            recurringId: text(row.recurringId),
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(debtEntries)
-            .values(values)
-            .onConflictDoUpdate({ target: debtEntries.id, set: values })
-            .returning()
-          return toEntry(written)
-        },
-        { id: row.id }
-      ),
-    purge: async (executor, before) =>
-      run('purgeEntries', async () => purgeOld(executor, debtEntries, before)),
+    find: async (executor, id) => {
+      const row = await findEntryRow(executor, id)
+      return row ? { ownerId: row.userId, row: toEntry(row) } : null
+    },
+    resolve: async (executor, userId, row) => resolveEntry(executor, userId, row),
+    check: async (executor, userId, row) => checkEntry(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        debtId: String(row.debtId),
+        kind: String(row.kind),
+        walletId: text(row.walletId),
+        amount: Number(row.amount),
+        occurredOn: String(row.occurredOn),
+        note: typeof row.note === 'string' ? row.note : '',
+        recurringId: text(row.recurringId),
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(debtEntries)
+        .values(values)
+        .onConflictDoUpdate({ target: debtEntries.id, set: values })
+        .returning()
+      return toEntry(written)
+    },
+    purge: async (executor, before) => purgeOld(executor, debtEntries, before),
   },
 }

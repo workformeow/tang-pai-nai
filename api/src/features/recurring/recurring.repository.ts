@@ -6,7 +6,6 @@ import { books } from '@/core/database/schema/book'
 import { categories } from '@/core/database/schema/category'
 import { recurringRules } from '@/core/database/schema/recurring'
 import { wallets } from '@/core/database/schema/wallet'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncRowInput, SyncTableHandler } from '@/core/sync'
 import { RECURRING_LIMITS, RECURRING_MESSAGE, RecurringKind } from './recurring.const'
 import { validateRecurringRule } from './recurring.schema'
@@ -15,9 +14,6 @@ import type { RecurringRule } from './recurring.entity'
 type RuleRow = typeof recurringRules.$inferSelect
 
 const toRule = ({ userId: _userId, ...row }: RuleRow): RecurringRule => row
-
-const run = async <T>(operation: string, work: () => Promise<T>, metadata?: object) =>
-  wrapUnexpected(work, { operation: `recurringSync.${operation}`, metadata: { ...metadata } })
 
 const findRow = async (executor: Executor, id: string) =>
   (await executor.select().from(recurringRules).where(eq(recurringRules.id, id))).at(0)
@@ -217,84 +213,70 @@ const sameChange = (a: Record<string, unknown>, b: Record<string, unknown>) => a
 /** The recurring_rules table's sync handler (docs/features/recurring.md rule 1). */
 export const recurringSyncHandler: SyncTableHandler = {
   table: 'recurring_rules',
-  pull: async (executor, userId, since, limit) =>
-    run('pull', async () => {
-      const rows = await executor
-        .select()
-        .from(recurringRules)
-        .where(and(eq(recurringRules.userId, userId), gt(recurringRules.changeSeq, since)))
-        .orderBy(asc(recurringRules.changeSeq))
-        .limit(limit)
-      return rows.map(toRule)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(recurringRules)
+      .where(and(eq(recurringRules.userId, userId), gt(recurringRules.changeSeq, since)))
+      .orderBy(asc(recurringRules.changeSeq))
+      .limit(limit)
+    return rows.map(toRule)
+  },
   push: {
     validate: validateRecurringRule,
     sameChange,
-    find: async (executor, id) =>
-      run(
-        'find',
-        async () => {
-          const row = await findRow(executor, id)
-          return row ? { ownerId: row.userId, row: toRule(row) } : null
-        },
-        { id }
-      ),
-    resolve: async (executor, userId, row) =>
-      run('resolve', async () => resolveRule(executor, userId, row), { id: row.id }),
-    check: async (executor, userId, row) =>
-      run('check', async () => checkRule(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'write',
-        async () => {
-          const text = (value: unknown) => (typeof value === 'string' ? value : null)
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            kind: String(row.kind),
-            walletId: String(row.walletId),
-            categoryId: text(row.categoryId),
-            toWalletId: text(row.toWalletId),
-            debtId: text(row.debtId),
-            amount: Number(row.amount),
-            note: typeof row.note === 'string' ? row.note : '',
-            excludeFromReport: row.excludeFromReport === true,
-            startOn: String(row.startOn),
-            frequency: String(row.frequency),
-            interval: Number(row.interval),
-            endOn: text(row.endOn),
-            endCount: typeof row.endCount === 'number' ? row.endCount : null,
-            confirm: row.confirm === true,
-            nextOn: text(row.nextOn),
-            isPaused: row.isPaused === true,
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(recurringRules)
-            .values(values)
-            .onConflictDoUpdate({ target: recurringRules.id, set: values })
-            .returning()
-          return toRule(written)
-        },
-        { id: row.id }
-      ),
-    purge: async (executor, before) =>
-      run('purge', async () => {
-        const old = lt(recurringRules.deletedAt, before)
-        const [{ maxSeq }] = await executor
-          .select({ maxSeq: max(recurringRules.changeSeq) })
-          .from(recurringRules)
-          .where(old)
-        const removed = await executor
-          .delete(recurringRules)
-          .where(old)
-          .returning({ id: recurringRules.id })
-        return { removed: removed.length, maxSeq: maxSeq ?? 0 }
-      }),
+    find: async (executor, id) => {
+      const row = await findRow(executor, id)
+      return row ? { ownerId: row.userId, row: toRule(row) } : null
+    },
+    resolve: async (executor, userId, row) => resolveRule(executor, userId, row),
+    check: async (executor, userId, row) => checkRule(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const text = (value: unknown) => (typeof value === 'string' ? value : null)
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        kind: String(row.kind),
+        walletId: String(row.walletId),
+        categoryId: text(row.categoryId),
+        toWalletId: text(row.toWalletId),
+        debtId: text(row.debtId),
+        amount: Number(row.amount),
+        note: typeof row.note === 'string' ? row.note : '',
+        excludeFromReport: row.excludeFromReport === true,
+        startOn: String(row.startOn),
+        frequency: String(row.frequency),
+        interval: Number(row.interval),
+        endOn: text(row.endOn),
+        endCount: typeof row.endCount === 'number' ? row.endCount : null,
+        confirm: row.confirm === true,
+        nextOn: text(row.nextOn),
+        isPaused: row.isPaused === true,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(recurringRules)
+        .values(values)
+        .onConflictDoUpdate({ target: recurringRules.id, set: values })
+        .returning()
+      return toRule(written)
+    },
+    purge: async (executor, before) => {
+      const old = lt(recurringRules.deletedAt, before)
+      const [{ maxSeq }] = await executor
+        .select({ maxSeq: max(recurringRules.changeSeq) })
+        .from(recurringRules)
+        .where(old)
+      const removed = await executor
+        .delete(recurringRules)
+        .where(old)
+        .returning({ id: recurringRules.id })
+      return { removed: removed.length, maxSeq: maxSeq ?? 0 }
+    },
   },
 }

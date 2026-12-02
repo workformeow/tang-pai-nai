@@ -1,7 +1,6 @@
 import { asc, eq, gt } from 'drizzle-orm'
 import type { Executor } from '@/core/database'
 import { currencies } from '@/core/database/schema/currency'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncTableHandler } from '@/core/sync'
 import type { Currency } from './currency.entity'
 
@@ -9,18 +8,14 @@ const toCurrency = (row: typeof currencies.$inferSelect): Currency => ({ ...row 
 
 export const createCurrencyRepository = (db: Executor) => ({
   /** Active currencies by `sortOrder`, then `code` (rule 5). */
-  listActive: async (): Promise<Currency[]> =>
-    wrapUnexpected(
-      async () => {
-        const rows = await db
-          .select()
-          .from(currencies)
-          .where(eq(currencies.isActive, true))
-          .orderBy(asc(currencies.sortOrder), asc(currencies.code))
-        return rows.map(toCurrency)
-      },
-      { operation: 'currencyRepository.listActive' }
-    ),
+  listActive: async (): Promise<Currency[]> => {
+    const rows = await db
+      .select()
+      .from(currencies)
+      .where(eq(currencies.isActive, true))
+      .orderBy(asc(currencies.sortOrder), asc(currencies.code))
+    return rows.map(toCurrency)
+  },
 })
 
 export type CurrencyRepository = ReturnType<typeof createCurrencyRepository>
@@ -31,17 +26,13 @@ export type CurrencyRepository = ReturnType<typeof createCurrencyRepository>
  */
 export const currencySyncHandler: SyncTableHandler = {
   table: 'currencies',
-  pull: async (executor, _userId, since, limit) =>
-    wrapUnexpected(
-      async () => {
-        const rows = await executor
-          .select()
-          .from(currencies)
-          .where(gt(currencies.changeSeq, since))
-          .orderBy(asc(currencies.changeSeq))
-          .limit(limit)
-        return rows.map((row) => ({ id: row.code, ...toCurrency(row) }))
-      },
-      { operation: 'currencySync.pull', metadata: { since } }
-    ),
+  pull: async (executor, _userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(currencies)
+      .where(gt(currencies.changeSeq, since))
+      .orderBy(asc(currencies.changeSeq))
+      .limit(limit)
+    return rows.map((row) => ({ id: row.code, ...toCurrency(row) }))
+  },
 }

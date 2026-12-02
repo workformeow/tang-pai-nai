@@ -7,7 +7,6 @@ import { recurringRules } from '@/core/database/schema/recurring'
 import { transactions } from '@/core/database/schema/transaction'
 import { transfers } from '@/core/database/schema/transfer'
 import { wallets } from '@/core/database/schema/wallet'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncRowInput, SyncTableHandler } from '@/core/sync'
 import { WALLET_LIMITS, WALLET_MESSAGE } from './wallet.const'
 import { validateWallet } from './wallet.schema'
@@ -16,9 +15,6 @@ import type { Wallet } from './wallet.entity'
 type WalletRow = typeof wallets.$inferSelect
 
 const toWallet = ({ userId: _userId, ...row }: WalletRow): Wallet => row
-
-const run = async <T>(operation: string, work: () => Promise<T>, metadata?: object) =>
-  wrapUnexpected(work, { operation: `walletSync.${operation}`, metadata: { ...metadata } })
 
 /** The book's other live, non-archived wallets matching `extra`. */
 const countOpenOthers = async (
@@ -145,75 +141,62 @@ const checkWallet = async (
 /** The wallets table's sync handler (docs/features/wallet.md rule 1). */
 export const walletSyncHandler: SyncTableHandler = {
   table: 'wallets',
-  pull: async (executor, userId, since, limit) =>
-    run('pull', async () => {
-      const rows = await executor
-        .select()
-        .from(wallets)
-        .where(and(eq(wallets.userId, userId), gt(wallets.changeSeq, since)))
-        .orderBy(asc(wallets.changeSeq))
-        .limit(limit)
-      return rows.map(toWallet)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(wallets)
+      .where(and(eq(wallets.userId, userId), gt(wallets.changeSeq, since)))
+      .orderBy(asc(wallets.changeSeq))
+      .limit(limit)
+    return rows.map(toWallet)
+  },
   push: {
     validate: validateWallet,
-    find: async (executor, id) =>
-      run(
-        'find',
-        async () => {
-          const rows = await executor.select().from(wallets).where(eq(wallets.id, id))
-          const row = rows.at(0)
-          return row ? { ownerId: row.userId, row: toWallet(row) } : null
-        },
-        { id }
-      ),
-    check: async (executor, userId, row) =>
-      run('check', async () => checkWallet(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'write',
-        async () => {
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            name: String(row.name),
-            currencyCode: String(row.currencyCode),
-            initialBalance: Number(row.initialBalance),
-            icon: String(row.icon),
-            color: String(row.color),
-            excludeFromTotal: row.excludeFromTotal === true,
-            isCreditCard: row.isCreditCard === true,
-            isArchived: row.isArchived === true,
-            sortOrder: Number(row.sortOrder),
-            // `validate` made it an array of UUIDs.
-            hiddenCategoryIds: Array.isArray(row.hiddenCategoryIds)
-              ? row.hiddenCategoryIds.map(String)
-              : [],
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(wallets)
-            .values(values)
-            .onConflictDoUpdate({ target: wallets.id, set: values })
-            .returning()
-          return toWallet(written)
-        },
-        { id: row.id }
-      ),
-    purge: async (executor, before) =>
-      run('purge', async () => {
-        const old = lt(wallets.deletedAt, before)
-        const [{ maxSeq }] = await executor
-          .select({ maxSeq: max(wallets.changeSeq) })
-          .from(wallets)
-          .where(old)
-        const removed = await executor.delete(wallets).where(old).returning({ id: wallets.id })
-        return { removed: removed.length, maxSeq: maxSeq ?? 0 }
-      }),
+    find: async (executor, id) => {
+      const rows = await executor.select().from(wallets).where(eq(wallets.id, id))
+      const row = rows.at(0)
+      return row ? { ownerId: row.userId, row: toWallet(row) } : null
+    },
+    check: async (executor, userId, row) => checkWallet(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        name: String(row.name),
+        currencyCode: String(row.currencyCode),
+        initialBalance: Number(row.initialBalance),
+        icon: String(row.icon),
+        color: String(row.color),
+        excludeFromTotal: row.excludeFromTotal === true,
+        isCreditCard: row.isCreditCard === true,
+        isArchived: row.isArchived === true,
+        sortOrder: Number(row.sortOrder),
+        // `validate` made it an array of UUIDs.
+        hiddenCategoryIds: Array.isArray(row.hiddenCategoryIds)
+          ? row.hiddenCategoryIds.map(String)
+          : [],
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(wallets)
+        .values(values)
+        .onConflictDoUpdate({ target: wallets.id, set: values })
+        .returning()
+      return toWallet(written)
+    },
+    purge: async (executor, before) => {
+      const old = lt(wallets.deletedAt, before)
+      const [{ maxSeq }] = await executor
+        .select({ maxSeq: max(wallets.changeSeq) })
+        .from(wallets)
+        .where(old)
+      const removed = await executor.delete(wallets).where(old).returning({ id: wallets.id })
+      return { removed: removed.length, maxSeq: maxSeq ?? 0 }
+    },
   },
 }

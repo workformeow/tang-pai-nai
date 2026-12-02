@@ -27,7 +27,7 @@ src/
     config/       #   env (Zod) + options.ts (cors/helmet/rate-limit)
     database/     #   Drizzle client, columns, schema/ (one file per feature), migrate, seed,
                   #   queries several features share (wallet-access, category-merge, …)
-    error/        #   AppError, domain errors, errorHandler, wrapUnexpected
+    error/        #   AppError, domain errors, errorHandler
     live/         #   live-sync providers (poke other devices)
     logger/       #   Winston
     middleware/   #   validate, authenticate, requireOrigin, refuseDemo, requireCronSecret, requestLogger
@@ -65,7 +65,8 @@ The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line
 
 - **Repository is one file**, no port/adapter split (we don't swap databases).
   `createXRepository(db)` returns its queries; its type is
-  `ReturnType<typeof createXRepository>`. Wrap every call in `wrapUnexpected` (§7).
+  `ReturnType<typeof createXRepository>`. Queries run as is: `errorHandler` turns a driver's
+  error into a generic 500 (§7).
 - **A repository with `transaction()`** builds its queries in a private
   `createXQueries(executor)` and adds `transaction(work)`, which hands `work` the queries bound
   to the transaction (`XQueries`): a `ReturnType` can't name itself. See `sync.repository.ts`.
@@ -213,8 +214,9 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
   `OTP_INVALID` are both 400). Codes live in the feature's `x.const.ts` and its spec.
 - `errorHandler` logs one line per error: `warn` under 500, `error` from 500, with the original
   message, `metadata`, `code`, method, URL and stack.
-- **`wrapUnexpected`** around every external call (DB, SDK, HTTP client): it turns anything that
-  isn't an `AppError` into a generic 500, so driver text never reaches the client.
+- Anything thrown that isn't an `AppError` (a driver, an SDK, a bug) answers a generic 500, so
+  its text never reaches the client: no wrapper needed around external calls. Catch one only to
+  answer differently, and keep it as `{ cause }` (see `core/notification/notifier.ts`).
 - **Just throw.** Express 5 forwards sync throws and rejected promises to `errorHandler` (last
   in `app.ts`), which logs and formats every error, so controllers have no `try/catch` or
   `next(error)`. Use `try/catch` only to _do_ something with an error (clear a cookie, redirect)

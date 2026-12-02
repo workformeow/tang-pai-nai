@@ -325,9 +325,7 @@ describe('identities', () => {
     }
     await repo.createIdentity({ ...link, userId: one.id })
 
-    await expect(repo.createIdentity({ ...link, userId: two.id })).rejects.toMatchObject({
-      status: 500,
-    })
+    await expect(repo.createIdentity({ ...link, userId: two.id })).rejects.toThrow()
   })
 
   it('goes away with its user', async () => {
@@ -456,9 +454,7 @@ describe('phone (4.4b)', () => {
     const b = await repo.createUser({ email: 'b@example.com', displayName: 'b' })
     await repo.setUserPhone(a.id, '+66812345678', AT)
 
-    await expect(repo.setUserPhone(b.id, '+66812345678', AT)).rejects.toMatchObject({
-      status: 500,
-    })
+    await expect(repo.setUserPhone(b.id, '+66812345678', AT)).rejects.toThrow()
   })
 
   it('keeps sms and email challenges apart and finds a user’s verify_phone code', async () => {

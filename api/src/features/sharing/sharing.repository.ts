@@ -10,7 +10,6 @@ import {
   walletMembers,
   wallets,
 } from '@/core/database/schema'
-import { wrapUnexpected } from '@/core/error'
 import type {
   BookRef,
   Invite,
@@ -99,76 +98,64 @@ const withoutOwner = ({ userId: _userId, ...row }: { userId: string } & RowData)
 
 /** Every query, on the database or inside a transaction. Missing rows answer `null` / `[]`. */
 const createSharingQueries = (db: Executor) => {
-  const run = async <T>(operation: string, work: () => Promise<T>) =>
-    wrapUnexpected(work, { operation: `sharingRepository.${operation}` })
-
   const all = async (query: ReturnType<typeof sql>): Promise<Record<string, unknown>[]> =>
     db.all<Record<string, unknown>>(query)
 
   return {
-    findUser: async (id: string): Promise<UserRef | null> =>
-      run('findUser', async () => {
-        const row = await db.query.users.findFirst({ where: eq(users.id, id) })
-        return row ? toUser(row) : null
-      }),
+    findUser: async (id: string): Promise<UserRef | null> => {
+      const row = await db.query.users.findFirst({ where: eq(users.id, id) })
+      return row ? toUser(row) : null
+    },
 
-    findUserByEmail: async (email: string): Promise<UserRef | null> =>
-      run('findUserByEmail', async () => {
-        const row = await db.query.users.findFirst({ where: eq(users.email, email) })
-        return row ? toUser(row) : null
-      }),
+    findUserByEmail: async (email: string): Promise<UserRef | null> => {
+      const row = await db.query.users.findFirst({ where: eq(users.email, email) })
+      return row ? toUser(row) : null
+    },
 
     /** The live book `bookId` when `userId` owns it. */
-    ownsBook: async (userId: string, bookId: string): Promise<boolean> =>
-      run('ownsBook', async () => {
-        const rows = await all(sql`SELECT 1 FROM books
-          WHERE id = ${bookId} AND user_id = ${userId} AND deleted_at IS NULL`)
-        return rows.length > 0
-      }),
+    ownsBook: async (userId: string, bookId: string): Promise<boolean> => {
+      const rows = await all(sql`SELECT 1 FROM books
+        WHERE id = ${bookId} AND user_id = ${userId} AND deleted_at IS NULL`)
+      return rows.length > 0
+    },
 
     /** Live wallets of a book (archived too), in the owner's order. */
     bookWallets: async (bookId: string): Promise<WalletRef[]> =>
-      run('bookWallets', async () =>
-        (
-          await all(sql`SELECT ${WALLET_COLUMNS} FROM wallets w
-            WHERE w.book_id = ${bookId} AND w.deleted_at IS NULL
-            ORDER BY w.sort_order, w.created_at`)
-        ).map(toWallet)
-      ),
+      (
+        await all(sql`SELECT ${WALLET_COLUMNS} FROM wallets w
+          WHERE w.book_id = ${bookId} AND w.deleted_at IS NULL
+          ORDER BY w.sort_order, w.created_at`)
+      ).map(toWallet),
 
     /** Live, open wallets among `ids` (on live books). */
     openWallets: async (ids: string[]): Promise<WalletRef[]> =>
-      run('openWallets', async () =>
-        ids.length === 0
-          ? []
-          : (
-              await all(sql`SELECT ${WALLET_COLUMNS} FROM wallets w
-                JOIN books p ON p.id = w.book_id
-                WHERE w.id IN (${idList(ids)}) AND ${VISIBLE}
-                ORDER BY w.sort_order, w.created_at`)
-            ).map(toWallet)
-      ),
+      ids.length === 0
+        ? []
+        : (
+            await all(sql`SELECT ${WALLET_COLUMNS} FROM wallets w
+              JOIN books p ON p.id = w.book_id
+              WHERE w.id IN (${idList(ids)}) AND ${VISIBLE}
+              ORDER BY w.sort_order, w.created_at`)
+          ).map(toWallet),
 
     /** `wallet_members` rows on the live wallets of a book. */
     membersOf: async (bookId: string): Promise<MemberRow[]> =>
-      run('membersOf', async () =>
-        (
-          await all(sql`SELECT m.user_id AS userId, u.display_name AS displayName,
-              u.email AS email, m.role AS role, m.wallet_id AS walletId, m.added_at AS addedAt
-            FROM wallet_members m
-            JOIN wallets w ON w.id = m.wallet_id
-            JOIN users u ON u.id = m.user_id
-            WHERE w.book_id = ${bookId} AND w.deleted_at IS NULL
-            ORDER BY m.added_at, u.display_name`)
-        ).map((row): MemberRow => ({
-          userId: String(row['userId']),
-          displayName: String(row['displayName']),
-          email: String(row['email']),
-          role: row['role'] as ShareRole,
-          walletId: String(row['walletId']),
-          addedAt: Number(row['addedAt']),
-        }))
-      ),
+      (
+        await all(sql`SELECT m.user_id AS userId, u.display_name AS displayName,
+            u.email AS email, m.role AS role, m.wallet_id AS walletId, m.added_at AS addedAt
+          FROM wallet_members m
+          JOIN wallets w ON w.id = m.wallet_id
+          JOIN users u ON u.id = m.user_id
+          WHERE w.book_id = ${bookId} AND w.deleted_at IS NULL
+          ORDER BY m.added_at, u.display_name`)
+      ).map((row): MemberRow => ({
+        userId: String(row['userId']),
+        displayName: String(row['displayName']),
+        email: String(row['email']),
+        role: row['role'] as ShareRole,
+        walletId: String(row['walletId']),
+        addedAt: Number(row['addedAt']),
+      })),
 
     /** Replaces `userId`'s rows on the book's wallets with `walletIds` (none = removed). */
     setMembership: async (
@@ -177,180 +164,159 @@ const createSharingQueries = (db: Executor) => {
       role: ShareRole,
       walletIds: string[],
       at: number
-    ): Promise<void> =>
-      run('setMembership', async () => {
-        const inBook = sql`${walletMembers.walletId} IN (SELECT id FROM wallets WHERE book_id = ${bookId})`
-        const kept = await db
-          .select({ walletId: walletMembers.walletId, addedAt: walletMembers.addedAt })
-          .from(walletMembers)
-          .where(and(eq(walletMembers.userId, userId), inBook))
-        const since = new Map(kept.map((row) => [row.walletId, row.addedAt]))
-        await db.delete(walletMembers).where(and(eq(walletMembers.userId, userId), inBook))
-        if (walletIds.length > 0) {
-          await db.insert(walletMembers).values(
-            walletIds.map((walletId) => ({
-              walletId,
-              userId,
-              role,
-              addedAt: since.get(walletId) ?? at,
-            }))
-          )
-        }
-      }),
+    ): Promise<void> => {
+      const inBook = sql`${walletMembers.walletId} IN (SELECT id FROM wallets WHERE book_id = ${bookId})`
+      const kept = await db
+        .select({ walletId: walletMembers.walletId, addedAt: walletMembers.addedAt })
+        .from(walletMembers)
+        .where(and(eq(walletMembers.userId, userId), inBook))
+      const since = new Map(kept.map((row) => [row.walletId, row.addedAt]))
+      await db.delete(walletMembers).where(and(eq(walletMembers.userId, userId), inBook))
+      if (walletIds.length > 0) {
+        await db.insert(walletMembers).values(
+          walletIds.map((walletId) => ({
+            walletId,
+            userId,
+            role,
+            addedAt: since.get(walletId) ?? at,
+          }))
+        )
+      }
+    },
 
     /** Wallets shared with `userId` that are live, open and on a live book. */
     sharesOf: async (userId: string): Promise<ShareRow[]> =>
-      run('sharesOf', async () =>
-        (
-          await all(sql`SELECT m.role AS role, ${WALLET_COLUMNS}
-            FROM wallet_members m
-            JOIN wallets w ON w.id = m.wallet_id
-            JOIN books p ON p.id = w.book_id
-            WHERE m.user_id = ${userId} AND ${VISIBLE}
-            ORDER BY m.added_at, w.sort_order`)
-        ).map((row): ShareRow => ({ role: row['role'] as ShareRole, wallet: toWallet(row) }))
-      ),
-
-    /** `userId`'s role on a wallet visible to them (rule 8), with the wallet. */
-    shareOf: async (userId: string, walletId: string): Promise<ShareRow | null> =>
-      run('shareOf', async () => {
-        const rows = await all(sql`SELECT m.role AS role, ${WALLET_COLUMNS}
+      (
+        await all(sql`SELECT m.role AS role, ${WALLET_COLUMNS}
           FROM wallet_members m
           JOIN wallets w ON w.id = m.wallet_id
           JOIN books p ON p.id = w.book_id
-          WHERE m.user_id = ${userId} AND m.wallet_id = ${walletId} AND ${VISIBLE}`)
-        const row = rows.at(0)
-        return row ? { role: row['role'] as ShareRole, wallet: toWallet(row) } : null
-      }),
+          WHERE m.user_id = ${userId} AND ${VISIBLE}
+          ORDER BY m.added_at, w.sort_order`)
+      ).map((row): ShareRow => ({ role: row['role'] as ShareRole, wallet: toWallet(row) })),
+
+    /** `userId`'s role on a wallet visible to them (rule 8), with the wallet. */
+    shareOf: async (userId: string, walletId: string): Promise<ShareRow | null> => {
+      const rows = await all(sql`SELECT m.role AS role, ${WALLET_COLUMNS}
+        FROM wallet_members m
+        JOIN wallets w ON w.id = m.wallet_id
+        JOIN books p ON p.id = w.book_id
+        WHERE m.user_id = ${userId} AND m.wallet_id = ${walletId} AND ${VISIBLE}`)
+      const row = rows.at(0)
+      return row ? { role: row['role'] as ShareRole, wallet: toWallet(row) } : null
+    },
 
     invitesOf: async (bookId: string, now: number): Promise<Invite[]> =>
-      run('invitesOf', async () =>
-        (
-          await db
-            .select()
-            .from(walletInvites)
-            .where(and(eq(walletInvites.bookId, bookId), sql`${walletInvites.expiresAt} > ${now}`))
-            .orderBy(walletInvites.createdAt)
-        ).map(toInvite)
-      ),
+      (
+        await db
+          .select()
+          .from(walletInvites)
+          .where(and(eq(walletInvites.bookId, bookId), sql`${walletInvites.expiresAt} > ${now}`))
+          .orderBy(walletInvites.createdAt)
+      ).map(toInvite),
 
     invitesTo: async (email: string, now: number): Promise<Invite[]> =>
-      run('invitesTo', async () =>
-        (
-          await db
-            .select()
-            .from(walletInvites)
-            .where(and(eq(walletInvites.email, email), sql`${walletInvites.expiresAt} > ${now}`))
-            .orderBy(walletInvites.createdAt)
-        ).map(toInvite)
-      ),
+      (
+        await db
+          .select()
+          .from(walletInvites)
+          .where(and(eq(walletInvites.email, email), sql`${walletInvites.expiresAt} > ${now}`))
+          .orderBy(walletInvites.createdAt)
+      ).map(toInvite),
 
-    findInvite: async (id: string, now: number): Promise<Invite | null> =>
-      run('findInvite', async () => {
-        const row = await db.query.walletInvites.findFirst({ where: eq(walletInvites.id, id) })
-        return row && row.expiresAt > now ? toInvite(row) : null
-      }),
+    findInvite: async (id: string, now: number): Promise<Invite | null> => {
+      const row = await db.query.walletInvites.findFirst({ where: eq(walletInvites.id, id) })
+      return row && row.expiresAt > now ? toInvite(row) : null
+    },
 
-    findInviteTo: async (bookId: string, email: string, now: number): Promise<Invite | null> =>
-      run('findInviteTo', async () => {
-        const row = await db.query.walletInvites.findFirst({
-          where: and(eq(walletInvites.bookId, bookId), eq(walletInvites.email, email)),
-        })
-        return row && row.expiresAt > now ? toInvite(row) : null
-      }),
+    findInviteTo: async (bookId: string, email: string, now: number): Promise<Invite | null> => {
+      const row = await db.query.walletInvites.findFirst({
+        where: and(eq(walletInvites.bookId, bookId), eq(walletInvites.email, email)),
+      })
+      return row && row.expiresAt > now ? toInvite(row) : null
+    },
 
-    createInvite: async (invite: NewInvite): Promise<Invite> =>
-      run('createInvite', async () => {
-        const [row] = await db.insert(walletInvites).values(invite).returning()
-        return toInvite(row)
-      }),
+    createInvite: async (invite: NewInvite): Promise<Invite> => {
+      const [row] = await db.insert(walletInvites).values(invite).returning()
+      return toInvite(row)
+    },
 
-    markSent: async (id: string, at: number): Promise<void> =>
-      run('markSent', async () => {
-        await db.update(walletInvites).set({ lastSentAt: at }).where(eq(walletInvites.id, id))
-      }),
+    markSent: async (id: string, at: number): Promise<void> => {
+      await db.update(walletInvites).set({ lastSentAt: at }).where(eq(walletInvites.id, id))
+    },
 
-    deleteInvite: async (id: string): Promise<void> =>
-      run('deleteInvite', async () => {
-        await db.delete(walletInvites).where(eq(walletInvites.id, id))
-      }),
+    deleteInvite: async (id: string): Promise<void> => {
+      await db.delete(walletInvites).where(eq(walletInvites.id, id))
+    },
 
-    deleteExpiredInvites: async (now: number): Promise<void> =>
-      run('deleteExpiredInvites', async () => {
-        await db.delete(walletInvites).where(lte(walletInvites.expiresAt, now))
-      }),
+    deleteExpiredInvites: async (now: number): Promise<void> => {
+      await db.delete(walletInvites).where(lte(walletInvites.expiresAt, now))
+    },
 
     /** Balances of live wallets: initial + transactions ± transfers ± debt entries. */
-    balances: async (walletIds: string[]): Promise<Map<string, number>> =>
-      run('balances', async () => {
-        const result = new Map<string, number>()
-        if (walletIds.length === 0) {
-          return result
-        }
-        const rows = await all(sql`SELECT w.id AS id,
-            w.initial_balance + coalesce((SELECT sum(x.amount) FROM (${MOVEMENTS(walletIds)}) x
-              WHERE x.wallet = w.id), 0) AS balance
-          FROM wallets w WHERE w.id IN (${idList(walletIds)})`)
-        for (const row of rows) {
-          result.set(String(row['id']), Number(row['balance']))
-        }
+    balances: async (walletIds: string[]): Promise<Map<string, number>> => {
+      const result = new Map<string, number>()
+      if (walletIds.length === 0) {
         return result
-      }),
+      }
+      const rows = await all(sql`SELECT w.id AS id,
+          w.initial_balance + coalesce((SELECT sum(x.amount) FROM (${MOVEMENTS(walletIds)}) x
+            WHERE x.wallet = w.id), 0) AS balance
+        FROM wallets w WHERE w.id IN (${idList(walletIds)})`)
+      for (const row of rows) {
+        result.set(String(row['id']), Number(row['balance']))
+      }
+      return result
+    },
 
     /** Per wallet, the signed sum of its live transfer sides and debt entries (rule 9). */
-    otherMoney: async (walletIds: string[]): Promise<Map<string, number>> =>
-      run('otherMoney', async () => {
-        const result = new Map<string, number>()
-        if (walletIds.length > 0) {
-          for (const row of await all(OTHER_MONEY(walletIds))) {
-            result.set(String(row['id']), Number(row['amount']))
-          }
+    otherMoney: async (walletIds: string[]): Promise<Map<string, number>> => {
+      const result = new Map<string, number>()
+      if (walletIds.length > 0) {
+        for (const row of await all(OTHER_MONEY(walletIds))) {
+          result.set(String(row['id']), Number(row['amount']))
         }
-        return result
-      }),
+      }
+      return result
+    },
 
     /** A live book's name, icon and colour. */
-    findBook: async (bookId: string): Promise<BookRef | null> =>
-      run('findBook', async () => {
-        const row = (
-          await db
-            .select({
-              id: books.id,
-              name: books.name,
-              icon: books.icon,
-              color: books.color,
-            })
-            .from(books)
-            .where(and(eq(books.id, bookId), isNull(books.deletedAt)))
-        ).at(0)
-        return row ?? null
-      }),
+    findBook: async (bookId: string): Promise<BookRef | null> => {
+      const row = (
+        await db
+          .select({
+            id: books.id,
+            name: books.name,
+            icon: books.icon,
+            color: books.color,
+          })
+          .from(books)
+          .where(and(eq(books.id, bookId), isNull(books.deletedAt)))
+      ).at(0)
+      return row ?? null
+    },
 
     /** The wallets as pull answers them, in the owner's order. */
     walletRows: async (walletIds: string[]): Promise<RowData[]> =>
-      run('walletRows', async () =>
-        walletIds.length === 0
-          ? []
-          : (
-              await db
-                .select()
-                .from(wallets)
-                .where(inArray(wallets.id, walletIds))
-                .orderBy(asc(wallets.sortOrder), asc(wallets.createdAt))
-            ).map(withoutOwner)
-      ),
+      walletIds.length === 0
+        ? []
+        : (
+            await db
+              .select()
+              .from(wallets)
+              .where(inArray(wallets.id, walletIds))
+              .orderBy(asc(wallets.sortOrder), asc(wallets.createdAt))
+          ).map(withoutOwner),
 
     /** The book's live categories as pull answers them (archived too). */
     categoryRows: async (bookId: string): Promise<RowData[]> =>
-      run('categoryRows', async () =>
-        (
-          await db
-            .select()
-            .from(categories)
-            .where(and(eq(categories.bookId, bookId), isNull(categories.deletedAt)))
-            .orderBy(asc(categories.sortOrder), asc(categories.createdAt))
-        ).map(withoutOwner)
-      ),
+      (
+        await db
+          .select()
+          .from(categories)
+          .where(and(eq(categories.bookId, bookId), isNull(categories.deletedAt)))
+          .orderBy(asc(categories.sortOrder), asc(categories.createdAt))
+      ).map(withoutOwner),
 
     /** The wallets' transactions with `changeSeq > since`, tombstones included, by `changeSeq`. */
     transactionRows: async (
@@ -358,42 +324,39 @@ const createSharingQueries = (db: Executor) => {
       since: number,
       limit: number
     ): Promise<RowData[]> =>
-      run('transactionRows', async () =>
-        walletIds.length === 0
-          ? []
-          : (
-              await db
-                .select()
-                .from(transactions)
-                .where(
-                  and(inArray(transactions.walletId, walletIds), gt(transactions.changeSeq, since))
-                )
-                .orderBy(asc(transactions.changeSeq))
-                .limit(limit)
-            ).map(withoutOwner)
-      ),
+      walletIds.length === 0
+        ? []
+        : (
+            await db
+              .select()
+              .from(transactions)
+              .where(
+                and(inArray(transactions.walletId, walletIds), gt(transactions.changeSeq, since))
+              )
+              .orderBy(asc(transactions.changeSeq))
+              .limit(limit)
+          ).map(withoutOwner),
 
     /** Counts one hit in a fixed window (`rate_limit_buckets`). */
     hitRateLimit: async (
       key: string,
       windowMs: number,
       at: number
-    ): Promise<{ count: number; windowStart: number }> =>
-      run('hitRateLimit', async () => {
-        const windowEnded = sql`${rateLimitBuckets.windowStart} <= ${at - windowMs}`
-        const [row] = await db
-          .insert(rateLimitBuckets)
-          .values({ key, count: 1, windowStart: new Date(at) })
-          .onConflictDoUpdate({
-            target: rateLimitBuckets.key,
-            set: {
-              count: sql`CASE WHEN ${windowEnded} THEN 1 ELSE ${rateLimitBuckets.count} + 1 END`,
-              windowStart: sql`CASE WHEN ${windowEnded} THEN ${at} ELSE ${rateLimitBuckets.windowStart} END`,
-            },
-          })
-          .returning()
-        return { count: row.count, windowStart: row.windowStart.getTime() }
-      }),
+    ): Promise<{ count: number; windowStart: number }> => {
+      const windowEnded = sql`${rateLimitBuckets.windowStart} <= ${at - windowMs}`
+      const [row] = await db
+        .insert(rateLimitBuckets)
+        .values({ key, count: 1, windowStart: new Date(at) })
+        .onConflictDoUpdate({
+          target: rateLimitBuckets.key,
+          set: {
+            count: sql`CASE WHEN ${windowEnded} THEN 1 ELSE ${rateLimitBuckets.count} + 1 END`,
+            windowStart: sql`CASE WHEN ${windowEnded} THEN ${at} ELSE ${rateLimitBuckets.windowStart} END`,
+          },
+        })
+        .returning()
+      return { count: row.count, windowStart: row.windowStart.getTime() }
+    },
   }
 }
 
@@ -408,9 +371,7 @@ export const createSharingRepository = (db: Database) => ({
 
   /** Runs `work` in one transaction, on queries bound to it. */
   transaction: async <T>(work: (repo: SharingQueries) => Promise<T>): Promise<T> =>
-    wrapUnexpected(async () => db.transaction(async (tx) => work(createSharingQueries(tx))), {
-      operation: 'sharingRepository.transaction',
-    }),
+    db.transaction(async (tx) => work(createSharingQueries(tx))),
 })
 
 export type SharingRepository = ReturnType<typeof createSharingRepository>
