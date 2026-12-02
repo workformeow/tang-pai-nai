@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "@ably/pubsub-server": "^3.3.0",
-    "@apidevtools/swagger-parser": "^13.1.0",
+    "@apidevtools/swagger-parser": "^12.1.0",
     "@libsql/client": "^0.18.0",
     "@node-rs/argon2": "^2.2.2",
     "@scalar/express-api-reference": "^0.10.45",
