@@ -26,7 +26,8 @@ const NO_HTTP = {
 }
 const NO_DB = {
   group: ['@/core/database', '@/core/database/*', 'drizzle-orm', 'drizzle-orm/*', '@libsql/*'],
-  message: 'Only *.repository.drizzle.ts talks to the DB.',
+  allowTypeImports: true, // table and row types are shared by every layer
+  message: 'Only *.repository.ts talks to the DB. Use `import type` for its types.',
 }
 const NO_FEATURE_INTERNALS = {
   group: ['@/features/*/*'],
@@ -145,13 +146,19 @@ export default defineConfig(
 
   // Feature layers (AGENTS.md §2)
   restrictImports(
-    ['src/features/**/*.{service,entity,repository}.ts'],
+    ['src/features/**/*.{service,entity,type}.ts'],
     NO_EXPRESS,
     NO_HTTP_STATUS,
     NO_HTTP,
     NO_DB
   ),
-  restrictImports(['src/features/**/*.repository.*.ts'], NO_EXPRESS),
+  // *.repository.*.ts: the drizzle/memory files still being merged into *.repository.ts
+  restrictImports(
+    ['src/features/**/*.repository.ts', 'src/features/**/*.repository.*.ts'],
+    NO_EXPRESS,
+    NO_HTTP_STATUS,
+    NO_HTTP
+  ),
   restrictImports(['src/features/**/*.{controller,routes,schema}.ts'], NO_DB),
 
   // env.ts loads env and logs before the logger exists
