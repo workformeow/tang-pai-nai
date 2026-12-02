@@ -74,11 +74,11 @@ import { Slide } from '@/shared/components/slide'
   templateUrl: './transactions-header.html',
 })
 export class TransactionsHeader {
-  protected bookService = inject(BookService)
-  protected transactionService = inject(TransactionService)
-  protected activityService = inject(ActivityService)
+  bookService = inject(BookService)
+  transactionService = inject(TransactionService)
+  activityService = inject(ActivityService)
   private transferService = inject(TransferService)
-  protected reportService = inject(ReportService)
+  reportService = inject(ReportService)
   private periodService = inject(PeriodService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
@@ -89,9 +89,9 @@ export class TransactionsHeader {
   /** Which tab it heads: the Transactions tab's menu, or the Reports tab's (report.md Q2). */
   view = input<'transactions' | 'reports'>('transactions')
   /** "ดูตาม": the one period both tabs share (`PeriodService`). */
-  protected readonly units = PERIOD_UNITS
-  protected currentUnit = this.periodService.unit
-  protected walletName = computed(() => {
+  units = PERIOD_UNITS
+  currentUnit = this.periodService.unit
+  walletName = computed(() => {
     this.languageService.language()
     return (
       this.transactionService.viewWallet()?.name ??
@@ -99,14 +99,14 @@ export class TransactionsHeader {
     )
   })
 
-  protected menuOpen = signal(false)
+  menuOpen = signal(false)
   /** The menu's level: its items, or the units of "ดูตาม". */
-  protected level = signal<'main' | 'units'>('main')
+  level = signal<'main' | 'units'>('main')
   private menuButton = viewChild.required<ElementRef<HTMLElement>>('menuButton')
   private menu = viewChild<ElementRef<HTMLElement>>('menu')
   private host = inject<ElementRef<HTMLElement>>(ElementRef)
 
-  protected toggleMenu(): void {
+  toggleMenu(): void {
     if (this.menuOpen()) {
       this.closeMenu(false)
       return
@@ -116,56 +116,56 @@ export class TransactionsHeader {
     this.focusIn('[role="menuitem"]')
   }
 
-  protected showUnits(): void {
+  showUnits(): void {
     this.level.set('units')
     // Focus the chosen unit, like a native menu.
     this.focusIn('[aria-checked="true"]')
   }
 
-  protected showMain(): void {
+  showMain(): void {
     this.level.set('main')
     this.focusIn('[aria-haspopup="menu"]')
   }
 
-  protected transfer(): void {
+  transfer(): void {
     this.closeMenu(false)
     this.transferService.open({ mode: 'create' })
   }
 
-  protected debts(): void {
+  debts(): void {
     this.closeMenu(false)
     void this.router.navigateByUrl('/wallets/debts')
   }
 
-  protected events(): void {
+  events(): void {
     this.closeMenu(false)
     void this.router.navigateByUrl('/transactions/events')
   }
 
-  protected recurring(): void {
+  recurring(): void {
     this.closeMenu(false)
     void this.router.navigateByUrl('/account/recurring')
   }
 
-  protected currencies(): void {
+  currencies(): void {
     this.closeMenu(false)
     void this.router.navigateByUrl('/reports/currencies')
   }
 
-  protected activity(): void {
+  activity(): void {
     this.closeMenu(false)
     void this.router.navigateByUrl('/transactions/activity')
   }
 
   /** "เหลือ n วัน" on the menu item in the last week of an ended share (shared-activity rule 7). */
-  protected activityLeft = computed(() => {
+  activityLeft = computed(() => {
     this.languageService.language()
     const scope = this.activityService.scope()
     const days = scope?.ended ? activityDaysLeft(scope.expiresAt) : null
     return days === null || days > 7 ? null : activityLeftText(days, this.t)
   })
 
-  protected closeMenu(refocus: boolean): void {
+  closeMenu(refocus: boolean): void {
     if (!this.menuOpen()) {
       return
     }
@@ -175,7 +175,7 @@ export class TransactionsHeader {
     }
   }
 
-  protected onDocumentClick(event: MouseEvent): void {
+  onDocumentClick(event: MouseEvent): void {
     // The path, not `contains`: a level switch has already removed the item that was tapped.
     if (this.menuOpen() && !event.composedPath().includes(this.host.nativeElement)) {
       this.closeMenu(false)
@@ -186,7 +186,7 @@ export class TransactionsHeader {
    * ↑ / ↓ move between the items, Home / End to the ends, → opens "ดูตาม", ← goes back, Tab
    * leaves (menu pattern).
    */
-  protected onMenuKey(event: KeyboardEvent): void {
+  onMenuKey(event: KeyboardEvent): void {
     if (event.key === 'ArrowRight' && this.level() === 'main') {
       event.preventDefault()
       this.showUnits()
@@ -215,7 +215,7 @@ export class TransactionsHeader {
     }
   }
 
-  protected choose(unit: PeriodUnit): void {
+  choose(unit: PeriodUnit): void {
     this.closeMenu(true)
     if (unit === 'custom') {
       this.periodService.customSheet.set(true)

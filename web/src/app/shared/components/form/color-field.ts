@@ -24,20 +24,20 @@ export class ColorField {
   label = input.required<string>()
   colors = input.required<readonly string[]>()
 
-  protected group = `color-field-${nextId++}`
-  protected glyph = glyphColor
+  group = `color-field-${nextId++}`
+  glyph = glyphColor
 
   /** The listed tone that holds `value`, or null (a colour outside the palette). */
-  protected toneOf(value: string): string | null {
+  toneOf(value: string): string | null {
     const tone = colorTone(value)
     return tone !== null && this.colors().includes(tone) ? tone : null
   }
 
-  protected shadesOf(tone: string): readonly string[] | undefined {
+  shadesOf(tone: string): readonly string[] | undefined {
     return COLOR_SHADES[tone]
   }
 
-  protected pickTone(color: string): void {
+  pickTone(color: string): void {
     this.control().setValue(color)
     this.control().markAsDirty()
   }

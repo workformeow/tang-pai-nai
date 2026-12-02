@@ -29,7 +29,7 @@ interface Step {
   templateUrl: './demo-loader.html',
 })
 export class DemoLoader {
-  protected syncService = inject(SyncService)
+  syncService = inject(SyncService)
   private offlineService = inject(OfflineService)
   private bookService = inject(BookService)
   private walletService = inject(WalletService)
@@ -38,7 +38,7 @@ export class DemoLoader {
   /** The round ended without the demo's data (offline, the server down or an error). */
   failed = input(false)
 
-  protected steps = computed<Step[]>(() => {
+  steps = computed<Step[]>(() => {
     const failed = this.failed()
     const deviceReady = this.offlineService.isOpen()
     const masterIn = this.bookService.current() !== null && this.walletService.hasWallet()
@@ -69,7 +69,7 @@ export class DemoLoader {
     ]
   })
 
-  protected retry(): void {
+  retry(): void {
     void this.syncService.sync()
   }
 }

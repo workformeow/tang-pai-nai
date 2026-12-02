@@ -46,13 +46,13 @@ export class ReportDayList {
   /** The wallet's badge on each row, while "ทุกกระเป๋า" shows several wallets. */
   showWallet = input(false)
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
   private more = viewChild<ElementRef<HTMLElement>>('more')
   private limit = linkedSignal({ source: this.items, computation: () => PAGE })
-  protected hasMore = computed(() => this.items().length > this.limit())
+  hasMore = computed(() => this.items().length > this.limit())
 
-  protected days = computed(() => {
+  days = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const all = this.items()
@@ -140,7 +140,7 @@ export class ReportDayList {
     })
   }
 
-  protected open(item: TransactionItem): void {
+  open(item: TransactionItem): void {
     this.transactionService.open({ mode: 'edit', id: item.id })
   }
 }

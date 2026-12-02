@@ -228,6 +228,21 @@ export default defineConfig(
       '@typescript-eslint/require-await': 'off',
       complexity: ['warn', { max: 15 }],
 
+      // Members: private, or no modifier; readonly only on a CONST_CASE constant (AGENTS.md §3)
+      '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'no-public' }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ':matches(PropertyDefinition, MethodDefinition, AccessorProperty, TSParameterProperty)[accessibility="protected"]',
+          message: 'No `protected`: use `private`, or no modifier when the template uses it.',
+        },
+        {
+          selector: 'PropertyDefinition[readonly=true][key.name!=/^[A-Z][A-Z0-9_]*$/]',
+          message: '`readonly` only on a CONST_CASE constant (`private readonly MAX_NAME = 50`).',
+        },
+      ],
+
       // Logging: console.warn / console.error only
       'no-console': ['error', { allow: ['warn', 'error'] }],
 

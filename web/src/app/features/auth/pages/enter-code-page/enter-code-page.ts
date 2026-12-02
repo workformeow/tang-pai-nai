@@ -32,19 +32,19 @@ export class EnterCodePage {
   private languageService = inject(LanguageService)
   private botCheck = viewChild.required(BotCheck)
 
-  protected email = computed(() => this.authFlowStore.pending().email)
+  email = computed(() => this.authFlowStore.pending().email)
   /** Set when the code went by SMS (4.4b) instead of email. */
-  protected phone = computed(() => this.authFlowStore.pending().phone)
-  protected formattedPhone = computed(() => formatThaiMobile(this.phone()))
+  phone = computed(() => this.authFlowStore.pending().phone)
+  formattedPhone = computed(() => formatThaiMobile(this.phone()))
   private now = signal(Date.now())
-  protected secondsLeft = computed(() =>
+  secondsLeft = computed(() =>
     Math.max(0, Math.ceil((this.authFlowStore.pending().resendAt - this.now()) / 1000))
   )
 
   isProcessing = signal(false)
-  protected isResending = signal(false)
-  protected resent = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  isResending = signal(false)
+  resent = signal(false)
+  error = signal<UiMessage | null>(null)
 
   // One message for an empty and an unfinished code alike.
   form: CodeFormGroup = this.nnfb.group({
@@ -71,7 +71,7 @@ export class EnterCodePage {
     })
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isProcessing()) {
       return
     }
@@ -96,7 +96,7 @@ export class EnterCodePage {
     }
   }
 
-  protected async resend(): Promise<void> {
+  async resend(): Promise<void> {
     this.isResending.set(true)
     this.error.set(null)
     this.resent.set(false)
@@ -127,14 +127,14 @@ export class EnterCodePage {
   }
 
   /** The sign-in page's email tab, keeping where the user was headed. */
-  protected async useEmail(): Promise<void> {
+  async useEmail(): Promise<void> {
     const { returnUrl } = this.authFlowStore.pending()
     await this.router.navigate(['/auth/sign-in'], {
       queryParams: { returnUrl: returnUrl === '/' ? null : returnUrl },
     })
   }
 
-  protected async back(): Promise<void> {
+  async back(): Promise<void> {
     const { returnUrl } = this.authFlowStore.pending()
     await this.router.navigate(['/auth/sign-in'], {
       queryParams: {

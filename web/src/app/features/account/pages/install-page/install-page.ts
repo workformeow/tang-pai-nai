@@ -63,16 +63,16 @@ export class InstallPage {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected deviceStorageService = inject(DeviceStorageService)
+  deviceStorageService = inject(DeviceStorageService)
 
   // Starts on this phone's own steps (install.md rule 3).
-  protected platformControl = this.nnfb.control<string>(this.deviceStorageService.platform)
-  protected platform = toSignal(this.platformControl.valueChanges, {
+  platformControl = this.nnfb.control<string>(this.deviceStorageService.platform)
+  platform = toSignal(this.platformControl.valueChanges, {
     initialValue: this.platformControl.value,
   })
-  protected steps = computed(() => STEPS[this.platform() === 'ios' ? 'ios' : 'android'])
+  steps = computed(() => STEPS[this.platform() === 'ios' ? 'ios' : 'android'])
   // Platform names are names: the same in both languages.
-  protected platformOptions = computed<readonly SelectOption<InstallPlatform>[]>(() => {
+  platformOptions = computed<readonly SelectOption<InstallPlatform>[]>(() => {
     this.languageService.language()
     return [
       { value: 'ios', label: this.transloco.translate('install.ios') },
@@ -80,9 +80,9 @@ export class InstallPage {
     ]
   })
   /** The browser's dialog was closed without installing: the steps still work. */
-  protected dismissed = signal(false)
+  dismissed = signal(false)
 
-  protected async install(): Promise<void> {
+  async install(): Promise<void> {
     const installed = await this.deviceStorageService.promptInstall()
     this.dismissed.set(!installed)
   }

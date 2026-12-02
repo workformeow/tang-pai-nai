@@ -19,8 +19,8 @@ export class OtpField {
   /** Keeps the label for screen readers only, where the heading already says what to type. */
   hideLabel = input(false)
 
-  protected slots = computed(() => Array.from({ length: this.length() }))
+  slots = computed(() => Array.from({ length: this.length() }))
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

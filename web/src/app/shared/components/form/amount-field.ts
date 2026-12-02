@@ -31,11 +31,11 @@ export class AmountField {
   label = input.required<string>()
   placeholder = input('0')
 
-  protected inputId = `amount-field-${nextId++}`
+  inputId = `amount-field-${nextId++}`
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 
-  protected flip(): void {
+  flip(): void {
     const negative = this.negative()
     negative.setValue(!negative.value)
     negative.markAsDirty()

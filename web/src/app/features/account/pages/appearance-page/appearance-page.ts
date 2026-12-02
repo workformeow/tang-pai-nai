@@ -27,12 +27,13 @@ export class AppearancePage {
   private languageService = inject(LanguageService)
   private quickAmountsService = inject(QuickAmountsService)
 
-  protected readonly palettes = PALETTES
+  palettes = PALETTES
   // TH / EN read the same in either language, so they never need translating.
-  protected readonly languageOptions: readonly SelectOption<Language>[] = LANGUAGES.map(
-    (language) => ({ value: language.id, label: language.label })
-  )
-  protected themeOptions = computed<readonly SelectOption<ThemePreference>[]>(() => {
+  languageOptions: readonly SelectOption<Language>[] = LANGUAGES.map((language) => ({
+    value: language.id,
+    label: language.label,
+  }))
+  themeOptions = computed<readonly SelectOption<ThemePreference>[]>(() => {
     this.languageService.language() // re-translate on a language switch
     return [
       { value: 'system', label: this.transloco.translate('account.modeSystem') },
@@ -42,10 +43,10 @@ export class AppearancePage {
   })
 
   // Plain strings, as the segmented field takes; values only ever come from the options.
-  protected languageControl = this.nnfb.control<string>(this.languageService.language().id)
-  protected themeControl = this.nnfb.control<string>(this.themeService.preference())
-  protected paletteControl = this.nnfb.control<PaletteId>(this.themeService.palette().id)
-  protected quickAmountsControl = this.nnfb.control(this.quickAmountsService.enabled())
+  languageControl = this.nnfb.control<string>(this.languageService.language().id)
+  themeControl = this.nnfb.control<string>(this.themeService.preference())
+  paletteControl = this.nnfb.control<PaletteId>(this.themeService.palette().id)
+  quickAmountsControl = this.nnfb.control(this.quickAmountsService.enabled())
 
   constructor() {
     this.languageControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((language) => {

@@ -44,14 +44,12 @@ export class BottomTabBar {
   private router = inject(Router)
   private window = inject(DOCUMENT).defaultView
   /** The lit tab: a page opened from another tab keeps that one lit (NavHistory). */
-  protected navHistory = inject(NavHistory)
+  navHistory = inject(NavHistory)
 
   /** A shared book I can't write now: a viewer, offline, still loading (sharing rule 10). */
-  protected sharedReadOnly = computed(
-    () => this.bookService.isShared() && !this.bookService.canWrite()
-  )
+  sharedReadOnly = computed(() => this.bookService.isShared() && !this.bookService.canWrite())
 
-  protected add(): void {
+  add(): void {
     if (this.bookService.current() && this.walletService.hasWallet()) {
       this.transactionService.open({ mode: 'create' })
       return
@@ -64,7 +62,7 @@ export class BottomTabBar {
    * router ignores a link to the same URL). Any other tab is a new page, which starts at the
    * top by itself (`withInMemoryScrolling` in app.config).
    */
-  protected toTop(path: string): void {
+  toTop(path: string): void {
     if (this.router.url.split(/[?#]/)[0] !== path) {
       return
     }
@@ -77,7 +75,7 @@ export class BottomTabBar {
   }
 
   /** The ➕ sits between the 2nd and 3rd tab. */
-  protected readonly tabs: readonly Tab[] = [
+  tabs: readonly Tab[] = [
     { path: '/transactions', label: 'nav.transactions', icon: 'lucideReceiptText' },
     { path: '/wallets', label: 'nav.wallets', icon: 'lucideWallet' },
     { path: '/reports', label: 'nav.reports', icon: 'lucideChartPie' },

@@ -853,12 +853,19 @@ How a refactor is done: one component or service at a time. First a proposal (wh
 now, what changes, the files it leaves), then the owner's OK, then the change: behavior unchanged,
 existing tests still pass, one commit each.
 
-### Members & naming (same as kixly-deck-admin)
+### Members & naming
 
-- Don't write `public`, because it's the default. Use `private` for internals and `protected` for
-  members only the template reads.
-- **No `readonly` on `inject()` results or on `signal()` / `computed()` / `input()` fields.**
-  `readonly` is only for const-like values: `private readonly STORAGE_KEY = 'tpn-theme'`.
+Owner's rule (2026-12), enforced by lint:
+
+- A member is `private` (only the class uses it) or has **no modifier** (the template, a parent or
+  a spec uses it). **No `protected`**: nothing we write is reassigned from outside, so it guards
+  nothing and only adds a third choice. No `public` either (the default).
+- **`readonly` only on a `CONST_CASE` constant**: `private readonly STORAGE_KEY = 'tpn-theme'`.
+  Not on `inject()` results, signals, `computed()`, inputs or lowercase fields
+  (`palettes = PALETTES`). `readonly` in a type (`readonly Tab[]`, `as const`) is the value's type
+  and stays.
+- Angular's style guide suggests `protected` for template-only members and `readonly` on inputs,
+  signals and queries; we leave both out on purpose.
 - Injected project services are named `<name>Service` (`authService`, `walletService`). Angular APIs
   have no suffix (`router`, `http`, `document`, `destroyRef`). `NonNullableFormBuilder` is `nnfb`.
 
@@ -974,7 +981,7 @@ initialValue })`.
       excludeFromTotal: [false],
     })
 
-    protected onSubmit(): void {
+    onSubmit(): void {
       if (this.form.invalid) {
         return // FORM_IMPORTS already marked every field touched, so errors are showing
       }

@@ -31,7 +31,7 @@ export class MagicLinkPage {
   private authService = inject(AuthService)
   private authFlowStore = inject(AuthFlowStore)
 
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   constructor() {
     // Each new fragment is a new link, even when the page is already open.

@@ -53,8 +53,8 @@ interface RuleRow {
   templateUrl: './recurring-page.html',
 })
 export class RecurringPage {
-  protected recurringService = inject(RecurringService)
-  protected walletService = inject(WalletService)
+  recurringService = inject(RecurringService)
+  walletService = inject(WalletService)
   private transactionService = inject(TransactionService)
   private transferService = inject(TransferService)
   private syncService = inject(SyncService)
@@ -63,11 +63,11 @@ export class RecurringPage {
   private route = inject(ActivatedRoute)
   private router = inject(Router)
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected showEnded = signal(false)
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
+  showEnded = signal(false)
 
-  protected rows = computed<RuleRow[]>(() => {
+  rows = computed<RuleRow[]>(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const t = (key: string, params?: Record<string, unknown>) =>
@@ -118,7 +118,7 @@ export class RecurringPage {
       }
     })
   })
-  protected groups = computed(() => {
+  groups = computed(() => {
     const rows = this.rows()
     return [
       {
@@ -156,11 +156,11 @@ export class RecurringPage {
     })
   }
 
-  protected add(): void {
+  add(): void {
     this.transactionService.open({ mode: 'create', repeat: true })
   }
 
-  protected addTransfer(): void {
+  addTransfer(): void {
     this.transferService.open({ mode: 'create', repeat: true })
   }
 }

@@ -24,21 +24,21 @@ export class LockPage {
   private router = inject(Router)
   private transloco = inject(TranslocoService)
   private authService = inject(AuthService)
-  protected offlineService = inject(OfflineService)
+  offlineService = inject(OfflineService)
   private returnUrl = safeReturnUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'))
 
   private pad = viewChild.required(PinPad)
-  protected name = computed(() => this.offlineService.meta()?.displayName ?? null)
-  protected isProcessing = signal(false)
-  protected wrong = signal(false)
-  protected confirmingSignOut = signal(false)
-  protected isSigningOut = signal(false)
+  name = computed(() => this.offlineService.meta()?.displayName ?? null)
+  isProcessing = signal(false)
+  wrong = signal(false)
+  confirmingSignOut = signal(false)
+  isSigningOut = signal(false)
   /** Rule 3: from the 3rd wrong PIN in a row, also after a reload. */
-  protected showWarning = computed(
+  showWarning = computed(
     () => (this.offlineService.meta()?.failedAttempts ?? 0) >= WARN_FROM_ATTEMPT
   )
 
-  protected async unlock(pin: string): Promise<void> {
+  async unlock(pin: string): Promise<void> {
     this.isProcessing.set(true)
     this.wrong.set(false)
     try {
@@ -63,7 +63,7 @@ export class LockPage {
   }
 
   /** A forgotten PIN: this device forgets everything and signs out (rules 3 and 7). */
-  protected async signOut(): Promise<void> {
+  async signOut(): Promise<void> {
     this.isSigningOut.set(true)
     try {
       await this.offlineService.wipe()

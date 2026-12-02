@@ -40,11 +40,11 @@ export class SyncStatus {
   private syncService = inject(SyncService)
   private bookService = inject(BookService)
 
-  protected sheetOpen = signal(false)
+  sheetOpen = signal(false)
   private isAlert = computed(() =>
     ['errors', 'offline', 'unreachable', 'failed'].includes(this.status())
   )
-  protected icon = computed(() => {
+  icon = computed(() => {
     switch (this.status()) {
       case 'syncing':
         return 'lucideRefreshCw'
@@ -59,25 +59,25 @@ export class SyncStatus {
         return 'lucideCloudOff'
     }
   })
-  protected iconClass = computed(() => {
+  iconClass = computed(() => {
     if (this.isAlert()) {
       return 'text-destructive'
     }
     return this.status() === 'synced' ? 'text-income' : 'text-muted-foreground'
   })
   /** Ops waiting, or refused items while there are errors. */
-  protected count = computed(() =>
+  count = computed(() =>
     this.status() === 'errors'
       ? this.bookService.rejectedItems().length
       : this.status() === 'synced'
         ? 0
         : this.syncService.pendingCount()
   )
-  protected countClass = computed(() =>
+  countClass = computed(() =>
     this.isAlert() ? 'bg-destructive text-background' : 'bg-muted-foreground text-background'
   )
-  protected status = this.syncService.status
-  protected label = computed(() => {
+  status = this.syncService.status
+  label = computed(() => {
     this.languageService.language() // re-translate on a language switch
     const pending = this.syncService.pendingCount()
     const keys: Record<Status, [string, object]> = {

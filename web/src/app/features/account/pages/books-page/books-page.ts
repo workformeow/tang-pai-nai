@@ -35,9 +35,9 @@ import { IconBadge } from '@/shared/components/icon-badge'
 export class BooksPage {
   private route = inject(ActivatedRoute)
   private router = inject(Router)
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 
-  protected ordering = signal(false)
+  ordering = signal(false)
 
   constructor() {
     // "Fix" in the sync sheet opens this page with the rejected op's id.
@@ -51,9 +51,9 @@ export class BooksPage {
   }
 
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
-  protected dragDelay = { touch: 300, mouse: 0 }
+  dragDelay = { touch: 300, mouse: 0 }
 
-  protected drop(event: CdkDragDrop<unknown>): void {
+  drop(event: CdkDragDrop<unknown>): void {
     const book = this.bookService.books().at(event.previousIndex)
     if (book) {
       this.bookService.moveTo(book.id, event.currentIndex)
@@ -61,7 +61,7 @@ export class BooksPage {
   }
 
   /** The handle's keyboard way (DESIGN.md §8: a drag is never the only way). */
-  protected moveBy(event: Event, id: string, step: -1 | 1): void {
+  moveBy(event: Event, id: string, step: -1 | 1): void {
     event.preventDefault()
     // The row's place now, not the rendered one: a second press may come before the re-render.
     const index = this.bookService.books().findIndex((item) => item.id === id)
@@ -71,7 +71,7 @@ export class BooksPage {
     queueMicrotask(() => target instanceof HTMLElement && target.focus())
   }
 
-  protected edit(book: Book): void {
+  edit(book: Book): void {
     this.bookService.open({ mode: 'edit', id: book.id })
   }
 }

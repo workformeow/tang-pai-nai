@@ -11,5 +11,5 @@ import { DebtEntrySheet } from './entry-sheet'
   templateUrl: './debt-sheets.html',
 })
 export class DebtSheets {
-  protected debtService = inject(DebtService)
+  debtService = inject(DebtService)
 }

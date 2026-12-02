@@ -78,7 +78,7 @@ interface AccountItem {
  * page (my data, account and security, settings), and sign-out.
  */
 export class AccountPage {
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
   private transloco = inject(TranslocoService)
   private themeService = inject(ThemeService)
   private languageService = inject(LanguageService)
@@ -86,22 +86,22 @@ export class AccountPage {
   private router = inject(Router)
   private authService = inject(AuthService)
   private offlineService = inject(OfflineService)
-  protected syncService = inject(SyncService)
-  protected authStore = inject(AuthStore)
+  syncService = inject(SyncService)
+  authStore = inject(AuthStore)
   private sharingService = inject(SharingService)
 
   /** Sign-out asks first: it ends the session and wipes this device's copy of the data. */
-  protected confirming = signal(false)
+  confirming = signal(false)
   /** The "แก้ไขโปรไฟล์" sheet (design A). */
-  protected editingProfile = signal(false)
-  protected isSigningOut = signal(false)
-  protected signOutFailed = signal(false)
+  editingProfile = signal(false)
+  isSigningOut = signal(false)
+  signOutFailed = signal(false)
   /** Ops that would be lost by signing out now (still pending or rejected after a push). */
-  protected unsynced = signal(0)
+  unsynced = signal(0)
   /** Demo rules 9 and 12: sharing is off, and ออกจากระบบ becomes จบ Demo. */
-  protected isDemo = computed(() => this.authStore.user()?.isDemo === true)
+  isDemo = computed(() => this.authStore.user()?.isDemo === true)
 
-  protected groups = computed<{ key: string; items: AccountItem[] }[]>(() => {
+  groups = computed<{ key: string; items: AccountItem[] }[]>(() => {
     this.languageService.language() // re-translate on a language switch
     const t = (key: string, params?: Record<string, unknown>) =>
       this.transloco.translate(key, params)
@@ -252,18 +252,18 @@ export class AccountPage {
   }
 
   /** The avatar's letter: the name's first character (Thai or Latin). */
-  protected initial(name: string): string {
+  initial(name: string): string {
     return [...name.trim()].at(0)?.toUpperCase() ?? ''
   }
 
-  protected cancelSignOut(): void {
+  cancelSignOut(): void {
     this.confirming.set(false)
     this.unsynced.set(0)
     this.signOutFailed.set(false)
   }
 
   /** Demo rule 12: the account is deleted at once (no push first: it all goes), then the device. */
-  protected async endDemo(): Promise<void> {
+  async endDemo(): Promise<void> {
     this.isSigningOut.set(true)
     this.signOutFailed.set(false)
     try {
@@ -278,7 +278,7 @@ export class AccountPage {
   }
 
   /** `confirmed`: the user already agreed to lose the ops that couldn't be pushed. */
-  protected async signOut(confirmed: boolean): Promise<void> {
+  async signOut(confirmed: boolean): Promise<void> {
     this.isSigningOut.set(true)
     this.signOutFailed.set(false)
     try {

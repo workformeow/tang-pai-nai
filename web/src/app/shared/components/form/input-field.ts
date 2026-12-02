@@ -24,5 +24,5 @@ export class InputField {
   inputmode = input<InputMode | null>(null)
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

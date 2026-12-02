@@ -21,5 +21,5 @@ export class CurrencyFlag {
   code = input.required<string>()
   shape = input<'round' | 'rect'>('rect')
 
-  protected url = computed(() => currencyFlagUrl(this.code(), this.shape()))
+  url = computed(() => currencyFlagUrl(this.code(), this.shape()))
 }

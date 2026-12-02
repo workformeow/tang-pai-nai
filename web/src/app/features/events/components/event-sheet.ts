@@ -76,19 +76,19 @@ export class EventSheet {
   private transloco = inject(TranslocoService)
   private router = inject(Router)
   private navHistory = inject(NavHistory)
-  protected eventService = inject(EventService)
-  protected languageService = inject(LanguageService)
-  protected transactionService = inject(TransactionService)
+  eventService = inject(EventService)
+  languageService = inject(LanguageService)
+  transactionService = inject(TransactionService)
 
-  protected defaultIcon = EVENT_DEFAULT_ICON
-  protected icons = EVENT_ICONS
-  protected colors = USER_COLORS
-  protected firstDay = EVENT_LIMITS.FIRST_DAY
-  protected state = keepWhileClosing(this.eventService.sheet)
-  protected view = signal<View>('form')
+  defaultIcon = EVENT_DEFAULT_ICON
+  icons = EVENT_ICONS
+  colors = USER_COLORS
+  firstDay = EVENT_LIMITS.FIRST_DAY
+  state = keepWhileClosing(this.eventService.sheet)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
-  protected open = signal(false)
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  open = signal(false)
 
   form = this.nnfb.group({
     name: [
@@ -103,14 +103,14 @@ export class EventSheet {
     startOn: [this.transactionService.today()],
     endOn: ['', [endAfterStart]],
   })
-  protected values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
 
-  protected editing = computed(() => {
+  editing = computed(() => {
     const state = this.state()
     return state?.mode === 'edit' ? state.id : null
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     switch (this.state()?.mode) {
       case 'edit':
         return 'events.editHeading'
@@ -121,8 +121,8 @@ export class EventSheet {
     }
   })
   /** Event rule 1: a new open event over the limit (an edit already counts). */
-  protected atLimit = computed(() => this.state()?.mode === 'create' && this.eventService.atLimit())
-  protected rowCount = computed(() => {
+  atLimit = computed(() => this.state()?.mode === 'create' && this.eventService.atLimit())
+  rowCount = computed(() => {
     const id = this.editing()
     return id ? this.eventService.rowCount(id) : 0
   })
@@ -142,12 +142,12 @@ export class EventSheet {
     })
   }
 
-  protected setEnd(day: string): void {
+  setEnd(day: string): void {
     this.form.controls.endOn.setValue(day)
     this.form.controls.endOn.markAsDirty()
   }
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.eventService.canWrite() || this.atLimit()) {
       return
@@ -172,7 +172,7 @@ export class EventSheet {
   }
 
   /** Event rule 7: the event goes, its rows stay untagged. */
-  protected remove(): void {
+  remove(): void {
     const id = this.editing()
     if (!id) {
       return
@@ -187,7 +187,7 @@ export class EventSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.eventService.sheet.set(null)
   }

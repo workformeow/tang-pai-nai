@@ -20,8 +20,8 @@ export class IconBadge {
   /** Drawn for an icon name this build doesn't know. */
   fallback = input<UserIcon>(FALLBACK_ICON)
 
-  protected name = computed(() => knownIcon(this.icon(), this.fallback()))
-  protected fill = computed(() => userColor(this.color()))
-  protected glyph = computed(() => glyphColor(this.fill()))
-  protected iconSize = computed(() => `${Math.round(this.size() / 2)}`)
+  name = computed(() => knownIcon(this.icon(), this.fallback()))
+  fill = computed(() => userColor(this.color()))
+  glyph = computed(() => glyphColor(this.fill()))
+  iconSize = computed(() => `${Math.round(this.size() / 2)}`)
 }

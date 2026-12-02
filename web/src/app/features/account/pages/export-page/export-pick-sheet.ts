@@ -49,9 +49,9 @@ export class ExportPickSheet {
   fallback = input.required<UserIcon>()
   picked = output<string[]>()
 
-  protected draft = signal(new Set<string>())
-  protected tabKey = signal('')
-  protected rows = computed(
+  draft = signal(new Set<string>())
+  tabKey = signal('')
+  rows = computed(
     () => (this.tabs().find((tab) => tab.key === this.tabKey()) ?? this.tabs().at(0))?.rows ?? []
   )
 
@@ -68,23 +68,23 @@ export class ExportPickSheet {
   }
 
   private numberFormat = computed(() => new Intl.NumberFormat(this.languageService.locale()))
-  protected number(value: number): string {
+  number(value: number): string {
     return this.numberFormat().format(value)
   }
 
-  protected state(row: PickRow): 'on' | 'part' | 'off' {
+  state(row: PickRow): 'on' | 'part' | 'off' {
     const draft = this.draft()
     const ids = idsOf(row)
     const ticked = ids.filter((id) => draft.has(id)).length
     return ticked === ids.length ? 'on' : ticked > 0 ? 'part' : 'off'
   }
 
-  protected tabCount(tab: PickTab): number {
+  tabCount(tab: PickTab): number {
     const draft = this.draft()
     return tab.rows.flatMap(idsOf).filter((id) => draft.has(id)).length
   }
 
-  protected toggle(row: PickRow): void {
+  toggle(row: PickRow): void {
     const next = new Set(this.draft())
     const on = this.state(row) !== 'on'
     for (const id of idsOf(row)) {
@@ -97,7 +97,7 @@ export class ExportPickSheet {
     this.draft.set(next)
   }
 
-  protected toggleOne(id: string): void {
+  toggleOne(id: string): void {
     const next = new Set(this.draft())
     if (!next.delete(id)) {
       next.add(id)
@@ -105,12 +105,12 @@ export class ExportPickSheet {
     this.draft.set(next)
   }
 
-  protected finish(): void {
+  finish(): void {
     this.picked.emit([...this.draft()])
     this.open.set(false)
   }
 
-  protected clear(): void {
+  clear(): void {
     this.draft.set(new Set())
   }
 }

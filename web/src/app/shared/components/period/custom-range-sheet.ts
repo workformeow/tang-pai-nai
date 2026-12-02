@@ -31,7 +31,7 @@ export class CustomRangeSheet {
   range = input<DaySpan>({ from: null, to: null })
   applied = output<DaySpan>()
 
-  protected form = this.nnfb.group(
+  form = this.nnfb.group(
     {
       from: ['', Validators.required],
       to: ['', Validators.required],
@@ -59,7 +59,7 @@ export class CustomRangeSheet {
     })
   }
 
-  protected apply(): void {
+  apply(): void {
     if (this.form.invalid) {
       return
     }

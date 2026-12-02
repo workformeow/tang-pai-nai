@@ -29,29 +29,29 @@ import { SheetFrame } from '@/shared/components/sheet'
   templateUrl: './book-switch-sheet.html',
 })
 export class BookSwitchSheet {
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 
   open = model(false)
   /** Loaded by the shell after its first render (null until then). */
   sharing = input<SharingService | null>(null)
 
-  protected groups = computed(() => this.sharing()?.withMe()?.shares ?? [])
-  protected canCall = computed(() => this.sharing()?.canCall() ?? false)
+  groups = computed(() => this.sharing()?.withMe()?.shares ?? [])
+  canCall = computed(() => this.sharing()?.canCall() ?? false)
 
-  protected pickShared(group: ShareGroup): void {
+  pickShared(group: ShareGroup): void {
     this.open.set(false)
     void this.sharing()?.openShared(group)
   }
 
-  protected pick(id: string): void {
+  pick(id: string): void {
     this.bookService.select(id)
     this.open.set(false)
   }
 
   /** "เพิ่มสมุด" adds an own book: what an own one could write. */
-  protected ownCanWrite = computed(() => this.bookService.isShared() || this.bookService.canWrite())
+  ownCanWrite = computed(() => this.bookService.isShared() || this.bookService.canWrite())
 
-  protected add(): void {
+  add(): void {
     this.bookService.leaveShared()
     this.open.set(false)
     this.bookService.open({ mode: 'create' })

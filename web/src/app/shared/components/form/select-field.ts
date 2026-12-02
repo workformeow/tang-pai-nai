@@ -24,5 +24,5 @@ export class SelectField<T extends string = string> {
   hint = input('')
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

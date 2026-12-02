@@ -5,7 +5,7 @@ Branch `refactor/web-md`, from `develop` at `59db7f9` (after the API refactor,
 follow, so `web/` follows what the API settled on: short `AGENTS.md`, the same ESLint baseline,
 current dependencies. Agreed with the owner on 2026-12-02.
 
-Status: step 1 done (`88bd637` by the owner, `59cba2e` the follow-up fixes), step 2 done. Steps 3 and 4 added
+Status: step 1 done (`88bd637` by the owner, `59cba2e` the follow-up fixes), steps 2 and 3 done. Steps 3 and 4 added
 by the owner on 2026-12-02.
 
 ## Kept different on purpose
@@ -79,7 +79,7 @@ the template reads, `readonly` only on const-like values. New rule:
   type (`readonly Tab[]`, `as const`) stays: that is the value's type, not a member modifier.
 - **No `public`** (already the case: 0 uses).
 
-Scope: 962 `protected` in 106 files, 20 lowercase `readonly` fields; `shared/ui` (generated) is
+Scope: 964 `protected` in 108 files, 25 lowercase `readonly` fields; `shared/ui` (generated) is
 left alone. Mechanical: drop the word, then fix, typecheck, test, build.
 
 Lint, so it stays that way (`eslint.config.mjs`; `shared/ui` is already ignored):

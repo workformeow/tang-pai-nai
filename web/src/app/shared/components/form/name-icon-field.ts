@@ -34,7 +34,7 @@ export class NameIconField {
   iconLabel = input.required<string>()
   iconClick = output()
 
-  protected inputId = `name-icon-field-${nextId++}`
+  inputId = `name-icon-field-${nextId++}`
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

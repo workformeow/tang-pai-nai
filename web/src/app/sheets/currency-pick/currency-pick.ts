@@ -29,7 +29,7 @@ export class CurrencyPick {
   bookId = input<string | null>(null)
   chosen = output<string>()
 
-  protected idPrefix = `currency-pick-${nextId++}`
+  idPrefix = `currency-pick-${nextId++}`
 
   /** Currency rule 3: active ones, plus the wallet's own. */
   private pickable = computed(() => {
@@ -40,7 +40,7 @@ export class CurrencyPick {
       .map((currency) => currency.code)
   })
 
-  protected groups = computed<CurrencyGroup[]>(() => {
+  groups = computed<CurrencyGroup[]>(() => {
     const pickable = new Set(this.pickable())
     const bookId = this.bookId()
     const inBook = bookId
@@ -60,7 +60,7 @@ export class CurrencyPick {
   })
 
   /** Full names for the labels (`Intl.DisplayNames`), in the UI language. */
-  protected names = computed<Record<string, string | undefined>>(() => {
+  names = computed<Record<string, string | undefined>>(() => {
     const names = new Intl.DisplayNames(this.languageService.locale(), { type: 'currency' })
     return Object.fromEntries(this.pickable().map((code) => [code, names.of(code)]))
   })

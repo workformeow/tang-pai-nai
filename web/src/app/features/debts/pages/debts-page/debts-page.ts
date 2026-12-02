@@ -27,18 +27,18 @@ import { formatMoney } from '@/shared/utils'
   templateUrl: './debts-page.html',
 })
 export class DebtsPage {
-  protected debtService = inject(DebtService)
+  debtService = inject(DebtService)
   private categoryService = inject(CategoryService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
   private activatedRoute = inject(ActivatedRoute)
   private router = inject(Router)
 
-  protected readonly directions: readonly DebtDirection[] = ['borrowed', 'lent']
-  protected readonly route = DEBTS_ROUTE
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected tab = signal<DebtDirection>('borrowed')
-  protected showClosed = signal(false)
+  directions: readonly DebtDirection[] = ['borrowed', 'lent']
+  route = DEBTS_ROUTE
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  tab = signal<DebtDirection>('borrowed')
+  showClosed = signal(false)
 
   private rows = computed(() => {
     this.languageService.language()
@@ -50,14 +50,14 @@ export class DebtsPage {
       .filter((item) => item.debt.direction === this.tab())
       .map((item) => debtRow(item, t, locale))
   })
-  protected open = computed(() => this.rows().filter((row) => !row.item.closed))
-  protected closed = computed(() =>
+  open = computed(() => this.rows().filter((row) => !row.item.closed))
+  closed = computed(() =>
     this.rows()
       .filter((row) => row.item.closed)
       .sort((a, b) => (b.item.lastOn ?? '').localeCompare(a.item.lastOn ?? ''))
   )
   /** What is left of the open debts, one line per currency. */
-  protected totals = computed(() => {
+  totals = computed(() => {
     const locale = this.languageService.locale()
     const sums = new Map<string, { amount: number; minorUnit: number }>()
     for (const row of this.open()) {
@@ -89,15 +89,15 @@ export class DebtsPage {
     })
   }
 
-  protected countOf(direction: DebtDirection): number {
+  countOf(direction: DebtDirection): number {
     return this.debtService.openItems().filter((item) => item.debt.direction === direction).length
   }
 
-  protected categoryOf(id: string | null) {
+  categoryOf(id: string | null) {
     return id ? this.categoryService.byId(id) : null
   }
 
-  protected choose(direction: DebtDirection): void {
+  choose(direction: DebtDirection): void {
     this.tab.set(direction)
     void this.router.navigate([], {
       queryParams: { tab: direction === 'lent' ? 'lent' : null },

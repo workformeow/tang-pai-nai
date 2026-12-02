@@ -44,16 +44,16 @@ export class PasswordPage {
   private authService = inject(AuthService)
   private authStore = inject(AuthStore)
   private languageService = inject(LanguageService)
-  protected networkStatusService = inject(NetworkStatusService)
-  protected reauth = inject(ReauthFlow<PendingAction>)
+  networkStatusService = inject(NetworkStatusService)
+  reauth = inject(ReauthFlow<PendingAction>)
 
-  protected email = computed(() => this.authStore.user()?.email ?? '')
-  protected hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
+  email = computed(() => this.authStore.user()?.email ?? '')
+  hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
-  protected done = signal<string | null>(null)
-  protected confirmingRemove = signal(false)
+  error = signal<UiMessage | null>(null)
+  done = signal<string | null>(null)
+  confirmingRemove = signal(false)
 
   form: NewPasswordFormGroup = this.nnfb.group({
     newPassword: [
@@ -77,29 +77,29 @@ export class PasswordPage {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.error.set(null))
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isProcessing()) {
       return
     }
     await this.run({ kind: 'set', newPassword: this.form.getRawValue().newPassword })
   }
 
-  protected async remove(): Promise<void> {
+  async remove(): Promise<void> {
     await this.run({ kind: 'remove' })
   }
 
-  protected async confirmWithPassword(action: PendingAction, currentPassword: string) {
+  async confirmWithPassword(action: PendingAction, currentPassword: string) {
     await this.run(action, currentPassword)
   }
 
-  protected async confirmWithCode(action: PendingAction, code: string): Promise<void> {
+  async confirmWithCode(action: PendingAction, code: string): Promise<void> {
     if (await this.reauth.verifyCode(code)) {
       await this.run(action)
     }
   }
 
   /** Back where it was opened from, else up (NavHistory). */
-  protected back(): void {
+  back(): void {
     this.navHistory.back()
   }
 

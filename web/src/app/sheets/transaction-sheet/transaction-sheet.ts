@@ -134,30 +134,30 @@ export class TransactionSheet {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private router = inject(Router)
-  protected languageService = inject(LanguageService)
-  protected transactionService = inject(TransactionService)
-  protected bookService = inject(BookService)
+  languageService = inject(LanguageService)
+  transactionService = inject(TransactionService)
+  bookService = inject(BookService)
   private walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
   private recurringService = inject(RecurringService)
   private quickAmountsService = inject(QuickAmountsService)
   private syncService = inject(SyncService)
 
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected noteMax = TRANSACTION_LIMITS.NOTE_MAX
-  protected firstDay = TRANSACTION_LIMITS.FIRST_DAY
+  walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  noteMax = TRANSACTION_LIMITS.NOTE_MAX
+  firstDay = TRANSACTION_LIMITS.FIRST_DAY
 
   // ── The sheet ─────────────────────────────────────────────────────────────
 
   /** What the sheet is open for; null = closed. Set by `TransactionService.open()`. */
-  protected state = keepWhileClosing(this.transactionService.sheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.transactionService.sheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
   /** The folded "เพิ่มเติม" options. */
-  protected more = signal(false)
+  more = signal(false)
 
   // ── The form ──────────────────────────────────────────────────────────────
 
@@ -175,13 +175,13 @@ export class TransactionSheet {
   })
 
   /** The amount row's keypad: opens by itself when adding (owner's choice in #8). */
-  protected keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
+  keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
 
   private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
-  protected note = computed(() => (this.values().note ?? '').trim())
-  protected day = computed(() => this.values().occurredOn ?? toDay())
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
-  protected category = computed<Category | null>(() => {
+  note = computed(() => (this.values().note ?? '').trim())
+  day = computed(() => this.values().occurredOn ?? toDay())
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  category = computed<Category | null>(() => {
     const id = this.values().categoryId ?? ''
     return id ? this.categoryService.byId(id) : null
   })
@@ -189,12 +189,12 @@ export class TransactionSheet {
   // ── Mode: what is being created or edited ─────────────────────────────────
 
   /** The transaction being edited (edit and fix), null when creating. */
-  protected editingId = computed(() => {
+  editingId = computed(() => {
     const state = this.state()
     return state && state.mode !== 'create' ? state.id : null
   })
   /** The recurring rule being edited (rule mode), if any. */
-  protected rule = computed(() => {
+  rule = computed(() => {
     const state = this.state()
     return state?.mode === 'rule' || state?.mode === 'fixRule'
       ? this.recurringService.byId(state.id)
@@ -205,7 +205,7 @@ export class TransactionSheet {
     return mode === 'rule' || mode === 'fixRule'
   })
   /** The book the row belongs to (rule 1: it never moves). */
-  protected bookId = computed(() => {
+  bookId = computed(() => {
     const state = this.state()
     const rule = this.rule()
     if (rule) {
@@ -218,7 +218,7 @@ export class TransactionSheet {
     }
     return state?.mode === 'fix' ? state.bookId : (this.bookService.current()?.id ?? '')
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     switch (this.state()?.mode) {
       case 'edit':
         return 'transactions.editHeading'
@@ -233,7 +233,7 @@ export class TransactionSheet {
     }
   })
   /** Why nothing can be saved: a viewer of a shared book, else no network / server. */
-  protected readOnlyKey = computed(() => {
+  readOnlyKey = computed(() => {
     const shared = this.bookService.shared()
     if (shared?.role === 'viewer') {
       return 'sharing.viewerReadOnly'
@@ -247,27 +247,25 @@ export class TransactionSheet {
 
   /** The wallet the row had when the sheet opened (rule 5 keeps its currency). */
   private startWalletId = signal<string | null>(null)
-  protected wallet = computed<Wallet | null>(() => {
+  wallet = computed<Wallet | null>(() => {
     const id = this.values().walletId ?? ''
     return id ? this.walletService.byId(id) : null
   })
-  protected minorUnit = computed(() =>
-    this.walletService.minorUnit(this.wallet()?.currencyCode ?? '')
-  )
+  minorUnit = computed(() => this.walletService.minorUnit(this.wallet()?.currencyCode ?? ''))
   /**
    * The keypad's quick amounts (8.2): Thai banknotes, so THB wallets only (currency.md → Web
    * screens), none when turned off in Account › การแสดงผล.
    */
-  protected quickAmounts = computed(() =>
+  quickAmounts = computed(() =>
     this.quickAmountsService.forCurrency(this.wallet()?.currencyCode ?? '')
   )
   /** Rule 5: when editing, only wallets in the row's currency. */
-  protected sameCurrencyOnly = computed(() => {
+  sameCurrencyOnly = computed(() => {
     const start = this.startWalletId()
     return start ? (this.walletService.byId(start)?.currencyCode ?? null) : null
   })
   /** Rule 2: the book's open wallets (and the one the row already has). */
-  protected walletChoices = computed<Wallet[]>(() => {
+  walletChoices = computed<Wallet[]>(() => {
     const currency = this.editingId() ? this.sameCurrencyOnly() : null
     const open = this.walletService
       .openOf(this.bookId())
@@ -275,26 +273,24 @@ export class TransactionSheet {
     const current = this.wallet()
     return current && !open.some((item) => item.id === current.id) ? [current, ...open] : open
   })
-  protected walletItems = computed(() =>
-    this.walletChoices().map((wallet) => walletPickItem(wallet))
-  )
+  walletItems = computed(() => this.walletChoices().map((wallet) => walletPickItem(wallet)))
 
   // ── Event / trip (event.md) ───────────────────────────────────────────────
 
   /** The event / trip it is tagged to (event rule 3); an edit keeps it. */
-  protected eventId = signal<string | null>(null)
+  eventId = signal<string | null>(null)
   /** Chosen by hand (or kept from the row): the date no longer picks it (event rule 5). */
   private eventChosen = signal(false)
   /** The open events the picker offers, and the row's own (closed) one. */
-  protected eventChoices = computed<EventOption[]>(() =>
+  eventChoices = computed<EventOption[]>(() =>
     this.transactionService.eventOptions(this.bookId(), this.eventId())
   )
-  protected event = computed(() => {
+  event = computed(() => {
     const id = this.eventId()
     return id ? (this.eventChoices().find((item) => item.id === id) ?? null) : null
   })
   /** Rules carry no event (event rule 9), nor does "ทำซ้ำ". */
-  protected showEvent = computed(
+  showEvent = computed(
     () =>
       !this.ruleMode() &&
       this.repeat() === null &&
@@ -304,8 +300,8 @@ export class TransactionSheet {
   // ── Debt (debt.md) ────────────────────────────────────────────────────────
 
   /** The debt this row belongs to (debt rule 3: an instalment, interest), kept by an edit. */
-  protected debtId = signal<string | null>(null)
-  protected debtLink = computed(() => {
+  debtId = signal<string | null>(null)
+  debtLink = computed(() => {
     const id = this.debtId()
     const person = this.transactionService.debtPerson(id)
     return id && person !== null ? { id, person } : null
@@ -314,9 +310,9 @@ export class TransactionSheet {
   // ── "ทำซ้ำ" (recurring.md) ─────────────────────────────────────────────────
 
   /** The schedule; null = don't repeat. */
-  protected repeat = signal<RepeatValues | null>(null)
+  repeat = signal<RepeatValues | null>(null)
   /** "ทำซ้ำ" shows when adding (not a due occurrence) and on a rule. */
-  protected repeatable = computed(() => {
+  repeatable = computed(() => {
     const state = this.state()
     // A shared book has no recurring rules (sharing rule 11).
     if (this.bookService.isShared()) {
@@ -325,27 +321,27 @@ export class TransactionSheet {
     return (state?.mode === 'create' && !state.occurrence) || this.ruleMode()
   })
   /** The date row starts the rule ("เริ่ม"). */
-  protected startsRule = computed(() => this.repeatable() && this.repeat() !== null)
+  startsRule = computed(() => this.repeatable() && this.repeat() !== null)
   /** A recorded occurrence: the rule it came from, while it's live. */
-  protected fromRule = computed(() => {
+  fromRule = computed(() => {
     this.languageService.language()
     const state = this.state()
     const row = state?.mode === 'edit' ? this.transactionService.byId(state.id) : null
     const rule = row?.recurringId ? this.recurringService.byId(row.recurringId) : null
     return rule ? { id: rule.id, text: this.describe(rule, rule.startOn) } : null
   })
-  protected repeatTitle = computed(() => {
+  repeatTitle = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     return repeat ? this.describe(repeat, this.day()) : this.t('recurring.none')
   })
-  protected repeatSub = computed(() => {
+  repeatSub = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     return repeat ? describeRest(repeat, this.t, this.languageService.locale()) : ''
   })
   /** The line under the card: the next date, and on a rule what is recorded already. */
-  protected repeatHint = computed(() => {
+  repeatHint = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     if (!repeat || !this.repeatable()) {
@@ -399,23 +395,23 @@ export class TransactionSheet {
    * The note row. The view renders at once, inside the tap, so its text field takes the focus
    * in the same tap: iOS Safari brings the keyboard up only for a focus made there.
    */
-  protected openNote(): void {
+  openNote(): void {
     this.pick('note')
     this.appRef.tick()
   }
 
-  protected pick(view: Exclude<View, 'form'>): void {
+  pick(view: Exclude<View, 'form'>): void {
     this.keypad.close()
     this.view.set(view)
   }
 
-  protected chooseWallet(id: string): void {
+  chooseWallet(id: string): void {
     this.form.controls.walletId.setValue(id)
     this.form.controls.walletId.markAsDirty()
     this.view.set('form')
   }
 
-  protected chooseCategory(id: string): void {
+  chooseCategory(id: string): void {
     const type = this.categoryService.byId(id)?.type
     if (type && type !== this.form.controls.type.value) {
       // Before the category, so the type's change doesn't drop it (`dropUnfit`).
@@ -428,7 +424,7 @@ export class TransactionSheet {
   }
 
   /** The event picker's choice (or ×): kept from now on, whatever the date (event rule 5). */
-  protected chooseEvent(id: string | null): void {
+  chooseEvent(id: string | null): void {
     this.eventId.set(id)
     this.eventChosen.set(true)
     this.form.markAsDirty()
@@ -436,13 +432,13 @@ export class TransactionSheet {
   }
 
   /** "ทำซ้ำ" changed in its view: the form now holds unsaved input. */
-  protected setRepeat(value: RepeatValues | null): void {
+  setRepeat(value: RepeatValues | null): void {
     this.repeat.set(value)
     this.form.markAsDirty()
   }
 
   /** "จากรายการซ้ำ": the rule in this sheet. */
-  protected openRule(id: string): void {
+  openRule(id: string): void {
     if (this.form.dirty) {
       return
     }
@@ -450,7 +446,7 @@ export class TransactionSheet {
   }
 
   /** The "หนี้" row: the debt's page, once nothing here is left unsaved. */
-  protected openDebt(id: string): void {
+  openDebt(id: string): void {
     if (this.form.dirty) {
       return
     }
@@ -461,7 +457,7 @@ export class TransactionSheet {
   // ── Template actions: header and footer ───────────────────────────────────
 
   /** Recurring rule 5: pause or resume, at once. */
-  protected togglePause(): void {
+  togglePause(): void {
     const rule = this.rule()
     if (!rule) {
       return
@@ -474,7 +470,7 @@ export class TransactionSheet {
    * "Copy" (8.2): "เพิ่มธุรกรรม" with the form's values and today's date; the row being edited
    * stays as it was saved.
    */
-  protected copy(): void {
+  copy(): void {
     const value = this.form.getRawValue()
     const amount = parseMajor(value.amount, this.minorUnit())
     this.transactionService.open({
@@ -494,7 +490,7 @@ export class TransactionSheet {
   }
 
   /** `addAnother` (8.2, adding only): the sheet stays with an empty amount and note. */
-  protected save(addAnother = false): void {
+  save(addAnother = false): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.transactionService.canWrite()) {
       return
@@ -552,7 +548,7 @@ export class TransactionSheet {
   }
 
   /** Rule 7: a tombstone at once, "เลิกทำ" in the toast. */
-  protected remove(): void {
+  remove(): void {
     const id = this.editingId()
     if (!id) {
       return
@@ -579,7 +575,7 @@ export class TransactionSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.transactionService.sheet.set(null)
   }

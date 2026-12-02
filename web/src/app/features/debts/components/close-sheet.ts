@@ -49,45 +49,45 @@ type View = 'form' | 'wallet' | 'category'
 export class DebtCloseSheet {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
-  protected languageService = inject(LanguageService)
-  protected debtService = inject(DebtService)
+  languageService = inject(LanguageService)
+  debtService = inject(DebtService)
   private walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
-  protected transactionService = inject(TransactionService)
+  transactionService = inject(TransactionService)
 
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected readonly options = ['rest', 'forgive'] as const
-  protected view = signal<View>('form')
+  walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  options = ['rest', 'forgive'] as const
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
-  protected how = signal<'rest' | 'forgive'>('rest')
-  protected walletId = signal<string | null>(null)
-  protected categoryId = signal<string | null>(null)
-  protected missing = signal(false)
-  protected day = this.nnfb.control('')
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  how = signal<'rest' | 'forgive'>('rest')
+  walletId = signal<string | null>(null)
+  categoryId = signal<string | null>(null)
+  missing = signal(false)
+  day = this.nnfb.control('')
   private dayValues = toSignal(this.day.valueChanges, { initialValue: '' })
-  protected dayValue = computed(() => this.dayValues() || this.transactionService.today())
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  dayValue = computed(() => this.dayValues() || this.transactionService.today())
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
 
-  protected open = computed(() => this.debtService.closeSheet() !== null)
+  open = computed(() => this.debtService.closeSheet() !== null)
   /** The debt being closed, kept while the drawer animates closed. */
   private debtId = keepWhileClosing(this.debtService.closeSheet)
-  protected item = computed(() => {
+  item = computed(() => {
     const id = this.debtId()
     return id ? this.debtService.item(id) : null
   })
   /** A forgiven rest counts once now, except a `repaid` debt's (never counted, debt rule 4). */
-  protected counts = computed(() => this.item()?.debt.countAs === 'spent')
-  protected wallet = computed(() => {
+  counts = computed(() => this.item()?.debt.countAs === 'spent')
+  wallet = computed(() => {
     const id = this.walletId()
     return id ? this.walletService.byId(id) : null
   })
-  protected category = computed(() => {
+  category = computed(() => {
     const id = this.categoryId()
     return id ? this.categoryService.byId(id) : null
   })
-  protected walletChoices = computed(() => {
+  walletChoices = computed(() => {
     const debt = this.item()?.debt
     return debt
       ? this.walletService
@@ -95,7 +95,7 @@ export class DebtCloseSheet {
           .filter((wallet) => wallet.currencyCode === debt.currencyCode)
       : []
   })
-  protected walletItems = computed(() =>
+  walletItems = computed(() =>
     walletPickItems(
       this.walletChoices(),
       this.walletService,
@@ -103,7 +103,7 @@ export class DebtCloseSheet {
       (key) => this.transloco.translate(key)
     )
   )
-  protected leftText = computed(() => {
+  leftText = computed(() => {
     const item = this.item()
     return item
       ? formatMoney(
@@ -140,7 +140,7 @@ export class DebtCloseSheet {
     })
   }
 
-  protected hintOf(option: 'rest' | 'forgive'): string {
+  hintOf(option: 'rest' | 'forgive'): string {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -158,7 +158,7 @@ export class DebtCloseSheet {
     )
   }
 
-  protected confirm(): void {
+  confirm(): void {
     const item = this.item()
     if (!item || !this.debtService.canWrite()) {
       return

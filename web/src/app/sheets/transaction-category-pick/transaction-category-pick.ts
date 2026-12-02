@@ -38,7 +38,7 @@ export class TransactionCategoryPick implements OnInit {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
   private categoryService = inject(CategoryService)
   private transactionService = inject(TransactionService)
   private walletService = inject(WalletService)
@@ -52,15 +52,15 @@ export class TransactionCategoryPick implements OnInit {
   picked = output<string>()
   back = output()
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected treeColor = userColor
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  treeColor = userColor
   /** The tab: the form's type when the view opens, then the user's. */
-  protected pickType = this.nnfb.control<string>('expense')
-  protected pickTypeValue = toSignal(this.pickType.valueChanges, {
+  pickType = this.nnfb.control<string>('expense')
+  pickTypeValue = toSignal(this.pickType.valueChanges, {
     initialValue: this.pickType.value,
   })
 
-  protected typeOptions = computed<SelectOption[]>(() => {
+  typeOptions = computed<SelectOption[]>(() => {
     this.languageService.language()
     return TYPES.map((type) => ({
       value: type,
@@ -68,7 +68,7 @@ export class TransactionCategoryPick implements OnInit {
     }))
   })
   /** Category rule 13: the tab's open categories the wallet doesn't hide. */
-  protected tree = computed<CategoryNode[]>(() => {
+  tree = computed<CategoryNode[]>(() => {
     const type = this.pickTypeValue() as CategoryType
     const hidden = this.wallet()?.hiddenCategoryIds ?? []
     return this.categoryService
@@ -80,7 +80,7 @@ export class TransactionCategoryPick implements OnInit {
       }))
   })
   /** "ใช้บ่อย" (8.2): up to 4 of the most used categories the tree offers. */
-  protected frequent = computed<Category[]>(() => {
+  frequent = computed<Category[]>(() => {
     const offered = new Map<string, Category>()
     for (const node of this.tree()) {
       offered.set(node.category.id, node.category)
@@ -100,7 +100,7 @@ export class TransactionCategoryPick implements OnInit {
   }
 
   /** Category rule 13: the wallet's "หมวดหมู่ที่ใช้", over the transaction sheet. */
-  protected openWalletCategories(): void {
+  openWalletCategories(): void {
     const wallet = this.wallet()
     if (wallet) {
       this.walletService.open({ mode: 'edit', id: wallet.id, view: 'categories' })

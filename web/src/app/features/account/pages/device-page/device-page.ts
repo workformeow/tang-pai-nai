@@ -9,5 +9,5 @@ import { DeviceStorageService } from '@/core/pwa'
   templateUrl: './device-page.html',
 })
 export class DevicePage {
-  protected deviceStorageService = inject(DeviceStorageService)
+  deviceStorageService = inject(DeviceStorageService)
 }

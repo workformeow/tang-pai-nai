@@ -28,7 +28,7 @@ export class IconField {
   /** The colour the picked icon shows on (`#rrggbb`). */
   color = input('#475569')
 
-  protected radioName = `icon-field-${nextId++}`
-  protected glyph = glyphColor
-  protected userColor = userColor
+  radioName = `icon-field-${nextId++}`
+  glyph = glyphColor
+  userColor = userColor
 }

@@ -14,5 +14,5 @@ import { EmptyState } from '@/shared/components/empty-state'
   templateUrl: './book-create-step.html',
 })
 export class BookCreateStep {
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 }

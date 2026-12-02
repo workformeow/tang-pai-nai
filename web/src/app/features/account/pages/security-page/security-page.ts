@@ -101,49 +101,47 @@ export class SecurityPage {
   private transloco = inject(TranslocoService)
   private authService = inject(AuthService)
   private languageService = inject(LanguageService)
-  protected authStore = inject(AuthStore)
-  protected networkStatusService = inject(NetworkStatusService)
-  protected offlineService = inject(OfflineService)
-  protected reauth = inject(ReauthFlow<GoogleAction>)
+  authStore = inject(AuthStore)
+  networkStatusService = inject(NetworkStatusService)
+  offlineService = inject(OfflineService)
+  reauth = inject(ReauthFlow<GoogleAction>)
 
   /** Demo rule 9: the credential rows show, turned off, with "ใช้ไม่ได้ในโหมด Demo". */
-  protected isDemo = computed(() => this.authStore.user()?.isDemo === true)
+  isDemo = computed(() => this.authStore.user()?.isDemo === true)
 
   // ── Ways to sign in: password, phone, Google (rules 29–30) ─────────────────
 
   /** Off until the phone feature is finished (`PHONE_FEATURE`): no phone row at all. */
-  protected phoneFeature = inject(PHONE_FEATURE)
-  protected phoneEnabled = signal(false)
-  protected phone = computed(() => {
+  phoneFeature = inject(PHONE_FEATURE)
+  phoneEnabled = signal(false)
+  phone = computed(() => {
     const phone = this.authStore.user()?.phone
     return phone ? formatThaiMobile(phone) : null
   })
-  protected googleEnabled = signal(false)
+  googleEnabled = signal(false)
   // Google is the only provider, linked at most once per user (rule 29).
-  protected google = computed(() => this.authStore.user()?.identities.at(0) ?? null)
-  protected googleError = signal<UiMessage | null>(null)
+  google = computed(() => this.authStore.user()?.identities.at(0) ?? null)
+  googleError = signal<UiMessage | null>(null)
 
   // ── Signed-in devices (rule 28) ────────────────────────────────────────────
 
   private sessions = signal<AuthDeviceSession[] | null>(null)
-  protected devicesError = signal<UiMessage | null>(null)
+  devicesError = signal<UiMessage | null>(null)
   /** The rows; null while they load. */
-  protected devices = computed(() => {
+  devices = computed(() => {
     const sessions = this.sessions()
     const locale = this.languageService.locale()
     const now = Date.now()
     return sessions ? sessions.map((session) => deviceRow(session, locale, now)) : null
   })
-  protected otherCount = computed(
-    () => this.sessions()?.filter((session) => !session.current).length ?? 0
-  )
+  otherCount = computed(() => this.sessions()?.filter((session) => !session.current).length ?? 0)
 
   // ── One question and one action at a time, across the page ─────────────────
 
-  protected confirming = signal<Confirming | null>(null)
+  confirming = signal<Confirming | null>(null)
   /** The action in flight, for its spinner; every button waits while one runs. */
-  protected busyWith = signal<GoogleAction | 'revoke' | 'revokeOthers' | null>(null)
-  protected isBusy = computed(() => this.busyWith() !== null || this.reauth.isBusy())
+  busyWith = signal<GoogleAction | 'revoke' | 'revokeOthers' | null>(null)
+  isBusy = computed(() => this.busyWith() !== null || this.reauth.isBusy())
 
   constructor() {
     const params = inject(ActivatedRoute).snapshot.queryParamMap
@@ -173,7 +171,7 @@ export class SecurityPage {
 
   // ── Template actions: asking first ─────────────────────────────────────────
 
-  protected ask(confirming: Confirming): void {
+  ask(confirming: Confirming): void {
     this.googleError.set(null)
     this.devicesError.set(null)
     this.confirming.set(confirming)
@@ -189,7 +187,7 @@ export class SecurityPage {
     )
   }
 
-  protected isConfirmingRevoke(id: string): boolean {
+  isConfirmingRevoke(id: string): boolean {
     const confirming = this.confirming()
     return confirming?.kind === 'revoke' && confirming.id === id
   }
@@ -197,7 +195,7 @@ export class SecurityPage {
   // ── Template actions: Google ───────────────────────────────────────────────
 
   /** Link or unlink; on `REAUTH_REQUIRED` the confirm step shows and sends it again (rule 13). */
-  protected async runGoogle(action: GoogleAction, currentPassword?: string): Promise<void> {
+  async runGoogle(action: GoogleAction, currentPassword?: string): Promise<void> {
     this.busyWith.set(action)
     this.googleError.set(null)
     this.reauth.clearError()
@@ -223,20 +221,20 @@ export class SecurityPage {
     this.busyWith.set(null)
   }
 
-  protected async confirmWithCode(action: GoogleAction, code: string): Promise<void> {
+  async confirmWithCode(action: GoogleAction, code: string): Promise<void> {
     if (await this.reauth.verifyCode(code)) {
       await this.runGoogle(action)
     }
   }
 
-  protected cancelGoogle(): void {
+  cancelGoogle(): void {
     this.reauth.close()
     this.confirming.set(null)
   }
 
   // ── Template actions: devices ──────────────────────────────────────────────
 
-  protected async loadDevices(): Promise<void> {
+  async loadDevices(): Promise<void> {
     this.devicesError.set(null)
     try {
       this.sessions.set(await this.authService.sessions())
@@ -245,7 +243,7 @@ export class SecurityPage {
     }
   }
 
-  protected async revoke(id: string): Promise<void> {
+  async revoke(id: string): Promise<void> {
     this.busyWith.set('revoke')
     this.devicesError.set(null)
     try {
@@ -264,7 +262,7 @@ export class SecurityPage {
     this.busyWith.set(null)
   }
 
-  protected async revokeOthers(): Promise<void> {
+  async revokeOthers(): Promise<void> {
     this.busyWith.set('revokeOthers')
     this.devicesError.set(null)
     try {
@@ -280,7 +278,7 @@ export class SecurityPage {
   }
 
   /** Back where it was opened from, else up (NavHistory). */
-  protected back(): void {
+  back(): void {
     this.navHistory.back()
   }
 }

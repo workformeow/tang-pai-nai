@@ -58,24 +58,24 @@ import { formatMoney } from '@/shared/utils'
 })
 export class WalletsPage {
   private languageService = inject(LanguageService)
-  protected walletService = inject(WalletService)
-  protected transferService = inject(TransferService)
+  walletService = inject(WalletService)
+  transferService = inject(TransferService)
   private debtService = inject(DebtService)
   private bookService = inject(BookService)
   private transactionService = inject(TransactionService)
   private router = inject(Router)
 
   /** A book shared with me is in use (sharing rule 10). */
-  protected shared = this.bookService.isShared
-  protected defaultIcon = WALLET_DEFAULT_ICON
+  shared = this.bookService.isShared
+  defaultIcon = WALLET_DEFAULT_ICON
   /** A wallet in another currency shows its flag and code under the name (currency.md). */
-  protected defaultCurrency = DEFAULT_CURRENCY
-  protected debtsRoute = DEBTS_ROUTE
+  defaultCurrency = DEFAULT_CURRENCY
+  debtsRoute = DEBTS_ROUTE
 
   // ── The total (rule 7; credit-card rule 6) ─────────────────────────────────
 
   /** Rule 7: one line per currency; ฿0.00 while nothing counts. */
-  protected totals = computed(() => {
+  totals = computed(() => {
     const locale = this.languageService.locale()
     const totals = this.walletService.totals()
     const lines =
@@ -95,7 +95,7 @@ export class WalletsPage {
   })
 
   /** Credit-card rule 6 (Q1): the total less what the cards owe, while they owe something. */
-  protected afterCards = computed(() => {
+  afterCards = computed(() => {
     const locale = this.languageService.locale()
     const totals = this.walletService.totals()
     return this.walletService.owedTotals().map((owed) => {
@@ -110,7 +110,7 @@ export class WalletsPage {
   // ── Debts (debt.md Q8–Q9) ──────────────────────────────────────────────────
 
   /** Open debts per direction: how many, overdue, what is left (one currency per line). */
-  protected debtLines = computed(() => {
+  debtLines = computed(() => {
     const locale = this.languageService.locale()
     const open = this.debtService.openItems()
     return (['borrowed', 'lent'] as const).map((direction) => {
@@ -138,31 +138,31 @@ export class WalletsPage {
   })
 
   /** Any open debt either way; without one the card is a single row to the debts page. */
-  protected hasDebts = computed(() => this.debtLines().some((line) => line.count > 0))
+  hasDebts = computed(() => this.debtLines().some((line) => line.count > 0))
 
   // ── The wallet list and its order mode ─────────────────────────────────────
 
   /** Order mode: every open wallet, cards too, with a drag handle. */
-  protected ordering = signal(false)
+  ordering = signal(false)
   /** The archived wallets, folded away until opened. */
-  protected showArchived = signal(false)
+  showArchived = signal(false)
 
   /**
    * The wallet list: open wallets without the cards, which have their own section
    * (credit-card rule 6); all of them in order mode, which keeps one order.
    */
-  protected listedWallets = computed(() => {
+  listedWallets = computed(() => {
     const open = this.walletService.openWallets()
     return this.ordering() ? open : open.filter((wallet) => !wallet.isCreditCard)
   })
 
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
-  protected dragDelay = { touch: 300, mouse: 0 }
+  dragDelay = { touch: 300, mouse: 0 }
 
   // ── Credit cards (credit-card rule 6) ──────────────────────────────────────
 
   /** What the cards owe per currency, joined; null while they owe nothing. */
-  protected owedText = computed(() => {
+  owedText = computed(() => {
     const locale = this.languageService.locale()
     const lines = this.walletService.owedTotals()
     return lines.length > 0
@@ -175,7 +175,7 @@ export class WalletsPage {
   // ── Template actions ───────────────────────────────────────────────────────
 
   /** A wallet's balance in its currency. */
-  protected balanceText(wallet: Wallet): string {
+  balanceText(wallet: Wallet): string {
     return formatMoney(
       this.walletService.balance(wallet),
       wallet.currencyCode,
@@ -185,7 +185,7 @@ export class WalletsPage {
   }
 
   /** What a card owes, in its currency. */
-  protected owedOf(wallet: Wallet): string {
+  owedOf(wallet: Wallet): string {
     return formatMoney(
       this.walletService.owed(wallet),
       wallet.currencyCode,
@@ -195,7 +195,7 @@ export class WalletsPage {
   }
 
   /** Own: the wallet's sheet; shared: its transactions (no wallet changes, sharing rule 10). */
-  protected openWallet(wallet: Wallet): void {
+  openWallet(wallet: Wallet): void {
     if (this.shared()) {
       this.transactionService.selectWallet(wallet.id)
       void this.router.navigateByUrl('/transactions')
@@ -205,7 +205,7 @@ export class WalletsPage {
   }
 
   /** A drag ended: the wallet moves to where it was dropped. */
-  protected drop(event: CdkDragDrop<unknown>): void {
+  drop(event: CdkDragDrop<unknown>): void {
     const wallet = this.walletService.openWallets().at(event.previousIndex)
     if (wallet) {
       this.walletService.moveTo(wallet.id, event.currentIndex)
@@ -213,7 +213,7 @@ export class WalletsPage {
   }
 
   /** The handle's keyboard way (DESIGN.md §8: a drag is never the only way). */
-  protected moveBy(event: Event, id: string, step: -1 | 1): void {
+  moveBy(event: Event, id: string, step: -1 | 1): void {
     event.preventDefault()
     // The row's place now, not the rendered one: a second press may come before the re-render.
     const index = this.walletService.openWallets().findIndex((item) => item.id === id)

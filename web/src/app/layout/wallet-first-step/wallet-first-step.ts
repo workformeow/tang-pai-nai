@@ -14,5 +14,5 @@ import { EmptyState } from '@/shared/components/empty-state'
   templateUrl: './wallet-first-step.html',
 })
 export class WalletFirstStep {
-  protected walletService = inject(WalletService)
+  walletService = inject(WalletService)
 }

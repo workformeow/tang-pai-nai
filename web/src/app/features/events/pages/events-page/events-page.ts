@@ -23,15 +23,15 @@ import { IconBadge } from '@/shared/components/icon-badge'
   templateUrl: './events-page.html',
 })
 export class EventsPage {
-  protected eventService = inject(EventService)
+  eventService = inject(EventService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
   private activatedRoute = inject(ActivatedRoute)
   private router = inject(Router)
 
-  protected readonly route = EVENTS_ROUTE
-  protected eventIcon = EVENT_DEFAULT_ICON
-  protected showClosed = signal(false)
+  route = EVENTS_ROUTE
+  eventIcon = EVENT_DEFAULT_ICON
+  showClosed = signal(false)
 
   private rows = computed(() => {
     this.languageService.language()
@@ -40,8 +40,8 @@ export class EventsPage {
       this.transloco.translate(key, params)
     return this.eventService.items().map((item) => eventRow(item, t, locale))
   })
-  protected open = computed(() => this.rows().filter((row) => !row.item.event.isClosed))
-  protected closed = computed(() => this.rows().filter((row) => row.item.event.isClosed))
+  open = computed(() => this.rows().filter((row) => !row.item.event.isClosed))
+  closed = computed(() => this.rows().filter((row) => row.item.event.isClosed))
 
   constructor() {
     this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {

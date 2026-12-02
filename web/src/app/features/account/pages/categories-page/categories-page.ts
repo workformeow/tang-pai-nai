@@ -55,24 +55,24 @@ import type { UserIcon } from '@/shared/components/icon-badge'
 export class CategoriesPage {
   private route = inject(ActivatedRoute)
   private router = inject(Router)
-  protected bookService = inject(BookService)
-  protected categoryService = inject(CategoryService)
+  bookService = inject(BookService)
+  categoryService = inject(CategoryService)
   private walletService = inject(WalletService)
 
-  protected tabs: readonly CategoryType[] = ['expense', 'income']
-  protected defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  tabs: readonly CategoryType[] = ['expense', 'income']
+  defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
   /** The parent's colour as drawn, for its children's panel. */
-  protected treeColor = userColor
-  protected type = signal<CategoryType>('expense')
-  protected ordering = signal(false)
-  protected showArchived = signal(false)
+  treeColor = userColor
+  type = signal<CategoryType>('expense')
+  ordering = signal(false)
+  showArchived = signal(false)
 
-  protected tree = computed(() => this.categoryService.tree(this.type()))
+  tree = computed(() => this.categoryService.tree(this.type()))
   /**
    * The tab's open categories no open wallet uses (category rule 13): `own` when hidden in every
    * wallet, `parent` for a child of such a parent. Empty while the book has no open wallet.
    */
-  protected disabled = computed(() => {
+  disabled = computed(() => {
     const wallets = this.walletService.openWallets()
     const disabled = new Map<string, 'own' | 'parent'>()
     if (wallets.length === 0) {
@@ -99,7 +99,7 @@ export class CategoriesPage {
    * Archived parents, each followed by its archived children (indented), then archived children
    * of open parents (with "under <parent>").
    */
-  protected archived = computed(() => {
+  archived = computed(() => {
     const type = this.type()
     return [
       ...this.categoryService
@@ -115,7 +115,7 @@ export class CategoriesPage {
   })
 
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
-  protected dragDelay = { touch: 300, mouse: 0 }
+  dragDelay = { touch: 300, mouse: 0 }
 
   constructor() {
     // "Fix" in the sync sheet opens this page with the rejected op's id.
@@ -128,22 +128,22 @@ export class CategoriesPage {
     })
   }
 
-  protected selectType(type: CategoryType): void {
+  selectType(type: CategoryType): void {
     this.type.set(type)
   }
 
-  protected parentName(category: Category): string | null {
+  parentName(category: Category): string | null {
     return category.parentId ? (this.categoryService.byId(category.parentId)?.name ?? null) : null
   }
 
-  protected dropParent(event: CdkDragDrop<unknown>): void {
+  dropParent(event: CdkDragDrop<unknown>): void {
     const parent = this.tree().at(event.previousIndex)?.category
     if (parent) {
       this.categoryService.moveTo(parent.id, event.currentIndex)
     }
   }
 
-  protected dropChild(parentId: string, event: CdkDragDrop<unknown>): void {
+  dropChild(parentId: string, event: CdkDragDrop<unknown>): void {
     const node = this.tree().find((item) => item.category.id === parentId)
     const child = node?.children.at(event.previousIndex)
     if (child) {
@@ -152,7 +152,7 @@ export class CategoriesPage {
   }
 
   /** The handle's keyboard way (DESIGN.md §8: a drag is never the only way). */
-  protected moveBy(event: Event, category: Category, step: -1 | 1): void {
+  moveBy(event: Event, category: Category, step: -1 | 1): void {
     event.preventDefault()
     // The row's place now among its siblings, not the rendered one.
     const siblings =

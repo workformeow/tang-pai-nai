@@ -67,7 +67,7 @@ type ShareFormGroup = FormGroup<{
   templateUrl: './share-sheet.html',
 })
 export class ShareSheet {
-  protected sharingService = inject(SharingService)
+  sharingService = inject(SharingService)
   private walletService = inject(WalletService)
   private bookService = inject(BookService)
   private languageService = inject(LanguageService)
@@ -77,11 +77,11 @@ export class ShareSheet {
   state = input<ShareSheetState | null>(null)
   closed = output()
 
-  protected busy = signal(false)
-  protected error = signal<string | null>(null)
-  protected confirming = signal(false)
+  busy = signal(false)
+  error = signal<string | null>(null)
+  confirming = signal(false)
 
-  protected form: ShareFormGroup = this.nnfb.group({
+  form: ShareFormGroup = this.nnfb.group({
     email: [
       '',
       [
@@ -94,11 +94,11 @@ export class ShareSheet {
   })
   private formValue = signal(this.form.getRawValue())
   private emailValid = signal(false)
-  protected role = computed(() => this.formValue().role)
+  role = computed(() => this.formValue().role)
 
   /** Rule 2: the book's open wallets (archived ones aren't offered). */
   private openWallets = computed(() => this.walletService.wallets().filter((w) => !w.isArchived))
-  protected walletItems = computed<ToggleListItem[]>(() =>
+  walletItems = computed<ToggleListItem[]>(() =>
     this.openWallets().map((wallet) => ({
       id: wallet.id,
       label: wallet.name,
@@ -107,21 +107,19 @@ export class ShareSheet {
       fallback: WALLET_DEFAULT_ICON,
     }))
   )
-  protected pickedCount = computed(
-    () => this.walletItems().length - this.formValue().offWalletIds.length
-  )
-  protected canSubmit = computed(() => {
+  pickedCount = computed(() => this.walletItems().length - this.formValue().offWalletIds.length)
+  canSubmit = computed(() => {
     const view = this.state()?.view
     return view === 'member' || (this.pickedCount() > 0 && this.emailValid())
   })
-  protected roleOptions = computed(() => {
+  roleOptions = computed(() => {
     this.languageService.language()
     return (['editor', 'viewer'] as const).map((value) => ({
       value,
       label: this.transloco.translate(`sharing.${value}`),
     }))
   })
-  protected title = computed(() => {
+  title = computed(() => {
     this.languageService.language()
     const state = this.state()
     switch (state?.view) {
@@ -149,26 +147,26 @@ export class ShareSheet {
     })
   }
 
-  protected date(at: number): string {
+  date(at: number): string {
     return new Intl.DateTimeFormat(this.languageService.locale(), { dateStyle: 'medium' }).format(
       at
     )
   }
 
-  protected walletNames(ids: string[]): string {
+  walletNames(ids: string[]): string {
     return ids
       .map((id) => this.walletService.byId(id)?.name)
       .filter((name) => name)
       .join(', ')
   }
 
-  protected toggleAll(): void {
+  toggleAll(): void {
     const all = this.walletItems().map((item) => item.id)
     const off = this.pickedCount() === all.length ? all : []
     this.form.controls.offWalletIds.setValue(off)
   }
 
-  protected async submit(): Promise<void> {
+  async submit(): Promise<void> {
     const state = this.state()
     const bookId = this.bookService.current()?.id
     this.form.markAllAsTouched()
@@ -195,7 +193,7 @@ export class ShareSheet {
     })
   }
 
-  protected async run(action: 'resend' | 'cancel' | 'leave' | 'remove'): Promise<void> {
+  async run(action: 'resend' | 'cancel' | 'leave' | 'remove'): Promise<void> {
     const state = this.state()
     const bookId = this.bookService.current()?.id ?? ''
     if (!state || this.busy()) {

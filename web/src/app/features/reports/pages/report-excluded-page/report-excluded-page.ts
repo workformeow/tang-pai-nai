@@ -18,16 +18,16 @@ import { PeriodStrip, Swipe } from '@/shared/components/period'
   templateUrl: './report-excluded-page.html',
 })
 export class ReportExcludedPage {
-  protected reportService = inject(ReportService)
-  protected periodService = inject(PeriodService)
+  reportService = inject(ReportService)
+  periodService = inject(PeriodService)
   private transactionService = inject(TransactionService)
-  protected view = reportView()
+  view = reportView()
 
-  protected items = computed(() =>
+  items = computed(() =>
     this.transactionService.list(this.reportService.range(), this.reportService.walletIds(), {
       report: 'excluded',
       currencyCode: this.reportService.currencyCode() ?? undefined,
     })
   )
-  protected showWallet = computed(() => this.transactionService.viewWallet() === null)
+  showWallet = computed(() => this.transactionService.viewWallet() === null)
 }

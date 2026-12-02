@@ -47,7 +47,7 @@ export class ReauthStep {
    * The last server answer, until the user edits the field: from then on only the field's own
    * message (if any) shows, never both at once.
    */
-  protected shownError = linkedSignal(() => this.error())
+  shownError = linkedSignal(() => this.error())
 
   passwordSubmitted = output<string>()
   codeSubmitted = output<string>()
@@ -76,14 +76,14 @@ export class ReauthStep {
     })
   }
 
-  protected submitPassword(): void {
+  submitPassword(): void {
     if (this.passwordForm.invalid || this.isProcessing()) {
       return
     }
     this.passwordSubmitted.emit(this.passwordForm.getRawValue().currentPassword)
   }
 
-  protected submitCode(): void {
+  submitCode(): void {
     if (this.codeForm.invalid || this.isProcessing()) {
       return
     }

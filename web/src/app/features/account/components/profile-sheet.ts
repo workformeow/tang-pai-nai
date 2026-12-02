@@ -42,13 +42,13 @@ export class ProfileSheet {
   private networkStatusService = inject(NetworkStatusService)
   private languageService = inject(LanguageService)
 
-  protected isSaving = signal(false)
-  protected failed = signal(false)
-  protected canSave = computed(
+  isSaving = signal(false)
+  failed = signal(false)
+  canSave = computed(
     () => this.networkStatusService.isOnline() && this.networkStatusService.serverReachable()
   )
 
-  protected form = this.nnfb.group({
+  form = this.nnfb.group({
     displayName: [
       '',
       [
@@ -60,7 +60,7 @@ export class ProfileSheet {
   })
 
   private name = toSignal(this.form.controls.displayName.valueChanges, { initialValue: '' })
-  protected hint = computed(() => {
+  hint = computed(() => {
     this.languageService.language() // re-translate on a language switch
     return `${this.transloco.translate('profile.hint')} · ${this.name().trim().length}/${NAME_MAX}`
   })
@@ -77,7 +77,7 @@ export class ProfileSheet {
     })
   }
 
-  protected async save(): Promise<void> {
+  async save(): Promise<void> {
     this.form.markAllAsTouched()
     if (this.form.invalid || !this.canSave() || this.isSaving()) {
       return

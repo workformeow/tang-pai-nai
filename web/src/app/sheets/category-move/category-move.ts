@@ -32,36 +32,36 @@ export class CategoryMove {
   private transloco = inject(TranslocoService)
   private offlineService = inject(OfflineService)
   private languageService = inject(LanguageService)
-  protected categoryService = inject(CategoryService)
+  categoryService = inject(CategoryService)
 
   category = input.required<Category>()
   back = output()
   moved = output()
 
-  protected defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected treeColor = userColor
-  protected step = signal<Step>('choose')
-  protected walletId = signal<string | null>(null)
-  protected targetId = signal<string | null>(null)
-  protected hide = signal(false)
+  defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  treeColor = userColor
+  step = signal<Step>('choose')
+  walletId = signal<string | null>(null)
+  targetId = signal<string | null>(null)
+  hide = signal(false)
 
-  protected sources = computed(() => {
+  sources = computed(() => {
     this.offlineService.changes()
     const id = this.category().id
     return this.offlineService.isOpen() ? moveSources(this.offlineService.db(), id) : []
   })
-  protected total = computed(() => this.sources().reduce((sum, source) => sum + source.count, 0))
-  protected count = computed(() => {
+  total = computed(() => this.sources().reduce((sum, source) => sum + source.count, 0))
+  count = computed(() => {
     const walletId = this.walletId()
     return walletId === null
       ? this.total()
       : (this.sources().find((source) => source.walletId === walletId)?.count ?? 0)
   })
-  protected walletName = computed(
+  walletName = computed(
     () => this.sources().find((source) => source.walletId === this.walletId())?.walletName ?? ''
   )
   /** Rule 8: open categories of the same type and book, itself left out (its row is shown). */
-  protected targets = computed<CategoryNode[]>(() => {
+  targets = computed<CategoryNode[]>(() => {
     const category = this.category()
     return this.categoryService
       .treeOf(category.bookId, category.type)
@@ -71,12 +71,12 @@ export class CategoryMove {
         children: node.children.filter((child) => child.id !== category.id),
       }))
   })
-  protected target = computed<Category | null>(() => {
+  target = computed<Category | null>(() => {
     const id = this.targetId()
     return id ? this.categoryService.byId(id) : null
   })
   /** "อาหาร › เครื่องดื่ม" for a child, as the pickers show it. */
-  protected targetName = computed(() => {
+  targetName = computed(() => {
     const target = this.target()
     if (!target) {
       return ''
@@ -86,21 +86,21 @@ export class CategoryMove {
   })
 
   private numberFormat = computed(() => new Intl.NumberFormat(this.languageService.locale()))
-  protected number(value: number): string {
+  number(value: number): string {
     return this.numberFormat().format(value)
   }
 
   /** The `One` key when a single row moves (English counts, web/AGENTS.md → UI text). */
-  protected one(key: string): string {
+  one(key: string): string {
     return this.count() === 1 ? `${key}One` : key
   }
 
-  protected pick(id: string): void {
+  pick(id: string): void {
     this.targetId.set(id)
     this.step.set('choose')
   }
 
-  protected move(): void {
+  move(): void {
     const targetId = this.targetId()
     if (!targetId || !this.categoryService.canWrite()) {
       return

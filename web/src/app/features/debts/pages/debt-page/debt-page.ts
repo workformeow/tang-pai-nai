@@ -30,8 +30,8 @@ import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
   templateUrl: './debt-page.html',
 })
 export class DebtPage {
-  protected debtService = inject(DebtService)
-  protected recurringService = inject(RecurringService)
+  debtService = inject(DebtService)
+  recurringService = inject(RecurringService)
   private transactionService = inject(TransactionService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
@@ -39,13 +39,13 @@ export class DebtPage {
   private activatedRoute = inject(ActivatedRoute)
   private router = inject(Router)
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
   private params = toSignal(this.activatedRoute.paramMap, {
     initialValue: this.activatedRoute.snapshot.paramMap,
   })
   private id = computed(() => this.params().get('id') ?? '')
-  protected item = computed(() => this.debtService.item(this.id()))
+  item = computed(() => this.debtService.item(this.id()))
 
   private money = (minor: number) => {
     const item = this.item()
@@ -56,7 +56,7 @@ export class DebtPage {
   private t = (key: string, params?: Record<string, unknown>) =>
     this.transloco.translate(key, params)
 
-  protected heroLabel = computed(() => {
+  heroLabel = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -72,15 +72,15 @@ export class DebtPage {
       item.debt.countAs === 'repaid' ? 'debts.leftRepaid' : `debts.leftOf.${item.debt.direction}`
     )
   })
-  protected leftText = computed(() => {
+  leftText = computed(() => {
     const item = this.item()
     return item ? this.money(item.closed ? item.total : Math.abs(item.left)) : ''
   })
-  protected share = computed(() => {
+  share = computed(() => {
     const item = this.item()
     return item && item.total > 0 ? Math.min(100, Math.round((100 * item.paid) / item.total)) : 0
   })
-  protected facts = computed(() => {
+  facts = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -138,7 +138,7 @@ export class DebtPage {
     return lines
   })
   /** The debt's instalments to come (debt rule 13). */
-  protected rules = computed(() => {
+  rules = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -180,7 +180,7 @@ export class DebtPage {
         }
       })
   })
-  protected history = computed(() => {
+  history = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -244,7 +244,7 @@ export class DebtPage {
       }
     })
   })
-  protected repayLabel = computed(() => {
+  repayLabel = computed(() => {
     const debt = this.item()?.debt
     return debt?.countAs === 'repaid' ? 'debts.payInstalment' : `debts.repay.${debt?.direction}`
   })
@@ -270,7 +270,7 @@ export class DebtPage {
     })
   }
 
-  protected repay(): void {
+  repay(): void {
     const item = this.item()
     if (!item) {
       return
@@ -299,14 +299,14 @@ export class DebtPage {
     })
   }
 
-  protected more(): void {
+  more(): void {
     const item = this.item()
     if (item) {
       this.debtService.openEntry({ mode: 'create', debtId: item.debt.id, kind: 'principal' })
     }
   }
 
-  protected openRow(row: DebtHistoryItem): void {
+  openRow(row: DebtHistoryItem): void {
     if (row.kind === 'entry') {
       this.debtService.openEntry({ mode: 'edit', id: row.id })
     } else {

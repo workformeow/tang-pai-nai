@@ -44,8 +44,8 @@ export class CalcAmountField {
   )
   private value = computed(() => this.state().value)
   /** The amount grouped in thousands (`8,500`); the control keeps `8500`. */
-  protected shown = computed(() => groupDigits(this.value(), this.locale()) || '0')
-  protected error = computed(() =>
+  shown = computed(() => groupDigits(this.value(), this.locale()) || '0')
+  error = computed(() =>
     this.state().touched
       ? firstErrorMessage(this.control().errors, (key, params) =>
           this.transloco.translate(key, params)

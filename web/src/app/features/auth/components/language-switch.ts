@@ -13,10 +13,10 @@ import type { Language } from '@/core/i18n'
   templateUrl: './language-switch.html',
 })
 export class LanguageSwitch {
-  protected languageService = inject(LanguageService)
-  protected readonly languages = LANGUAGES
+  languageService = inject(LanguageService)
+  languages = LANGUAGES
 
-  protected select(id: Language): void {
+  select(id: Language): void {
     this.languageService.setLanguage(id).catch((error: unknown) => {
       console.error('Language switch failed', error)
     })

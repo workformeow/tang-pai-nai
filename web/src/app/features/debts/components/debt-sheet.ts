@@ -115,33 +115,33 @@ export class DebtSheet {
   private transloco = inject(TranslocoService)
   private router = inject(Router)
   private navHistory = inject(NavHistory)
-  protected languageService = inject(LanguageService)
-  protected debtService = inject(DebtService)
+  languageService = inject(LanguageService)
+  debtService = inject(DebtService)
   private walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
   private bookService = inject(BookService)
-  protected transactionService = inject(TransactionService)
+  transactionService = inject(TransactionService)
   private quickAmountsService = inject(QuickAmountsService)
 
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected noteMax = DEBT_LIMITS.NOTE_MAX
-  protected personMax = DEBT_LIMITS.PERSON_MAX
-  protected readonly countOptions: readonly DebtCountAs[] = ['spent', 'repaid']
+  walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  noteMax = DEBT_LIMITS.NOTE_MAX
+  personMax = DEBT_LIMITS.PERSON_MAX
+  countOptions: readonly DebtCountAs[] = ['spent', 'repaid']
 
   // ── The sheet ──────────────────────────────────────────────────────────────
 
   /** What the sheet is open for; null = closed. Set by `DebtService.open()`. */
-  protected state = keepWhileClosing(this.debtService.sheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.debtService.sheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => {
+  depth = computed(() => {
     const view = this.view()
     return view === 'form' ? 0 : view === 'planWallet' ? 2 : 1
   })
   /** The folded "เพิ่มเติม" options (the due date). */
-  protected more = signal(false)
+  more = signal(false)
 
   // ── The form ───────────────────────────────────────────────────────────────
 
@@ -188,21 +188,21 @@ export class DebtSheet {
   })
 
   /** The amount row's keypad (8.2). */
-  protected keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
+  keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
 
-  protected values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
-  protected direction = computed(() => this.values().direction ?? 'borrowed')
+  values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
+  direction = computed(() => this.values().direction ?? 'borrowed')
   /** Borrowed and counted as "ชำระคืน": no wallet, the instalments' category instead. */
-  protected repaid = computed(() => {
+  repaid = computed(() => {
     const state = this.state()
     if (state?.mode === 'edit') {
       return this.debtService.byId(state.id)?.countAs === 'repaid'
     }
     return this.direction() === 'borrowed' && this.values().countAs === 'repaid'
   })
-  protected note = computed(() => (this.values().note ?? '').trim())
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
-  protected directionOptions = computed(() => {
+  note = computed(() => (this.values().note ?? '').trim())
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  directionOptions = computed(() => {
     this.languageService.language()
     return (['borrowed', 'lent'] as const).map((value) => ({
       value,
@@ -212,8 +212,8 @@ export class DebtSheet {
 
   // ── Mode: what is being created or edited ──────────────────────────────────
 
-  protected editing = computed(() => this.state()?.mode === 'edit')
-  protected heading = computed(() => {
+  editing = computed(() => this.state()?.mode === 'edit')
+  heading = computed(() => {
     const state = this.state()
     return state?.mode === 'edit'
       ? 'debts.editHeading'
@@ -222,7 +222,7 @@ export class DebtSheet {
         : `debts.createHeading.${this.direction()}`
   })
   /** Delete's confirm line: how many entries go with the debt (debt rule 5). */
-  protected deleteText = computed(() => {
+  deleteText = computed(() => {
     this.languageService.language()
     const state = this.state()
     const id = state?.mode === 'edit' ? state.id : null
@@ -233,9 +233,9 @@ export class DebtSheet {
 
   // ── Wallet, category and currency ──────────────────────────────────────────
 
-  protected bookId = computed(() => this.bookService.current()?.id ?? '')
-  protected walletChoices = computed(() => this.walletService.openOf(this.bookId()))
-  protected walletItems = computed(() =>
+  bookId = computed(() => this.bookService.current()?.id ?? '')
+  walletChoices = computed(() => this.walletService.openOf(this.bookId()))
+  walletItems = computed(() =>
     walletPickItems(
       this.walletChoices(),
       this.walletService,
@@ -243,40 +243,36 @@ export class DebtSheet {
       (key) => this.t(key)
     )
   )
-  protected wallet = computed<Wallet | null>(() => {
+  wallet = computed<Wallet | null>(() => {
     const id = this.values().walletId ?? ''
     return id ? this.walletService.byId(id) : null
   })
-  protected category = computed(() => {
+  category = computed(() => {
     const id = this.values().categoryId ?? ''
     return id ? this.categoryService.byId(id) : null
   })
   /** The debt's currency: its wallet's, or the default before one is picked (a `repaid` debt). */
-  protected currencyCode = computed(
-    () => this.wallet()?.currencyCode ?? this.walletService.defaultCurrency()
-  )
-  protected minorUnit = computed(() => this.walletService.minorUnit(this.currencyCode()))
+  currencyCode = computed(() => this.wallet()?.currencyCode ?? this.walletService.defaultCurrency())
+  minorUnit = computed(() => this.walletService.minorUnit(this.currencyCode()))
   /** Quick amounts are Thai banknotes: THB wallets only (currency.md → Web screens). */
-  protected quickAmounts = computed(() => this.quickAmountsService.forCurrency(this.currencyCode()))
+  quickAmounts = computed(() => this.quickAmountsService.forCurrency(this.currencyCode()))
 
   // ── "ผ่อนเป็นงวด" (debt rule 13): monthly from the first one, n of them ─────
 
-  protected planCount = signal(0)
-  protected planAmount = this.nnfb.control('')
-  protected planStart = this.nnfb.control('')
+  planCount = signal(0)
+  planAmount = this.nnfb.control('')
+  planStart = this.nnfb.control('')
   /** Ask before recording each instalment, or record by itself. */
-  protected planConfirm = signal(false)
-  protected planWalletId = signal<string | null>(null)
+  planConfirm = signal(false)
+  planWalletId = signal<string | null>(null)
   private planStartValues = toSignal(this.planStart.valueChanges, { initialValue: '' })
-  protected planStartValue = computed(
-    () => this.planStartValues() || this.transactionService.today()
-  )
-  protected planWallet = computed<Wallet | null>(() => {
+  planStartValue = computed(() => this.planStartValues() || this.transactionService.today())
+  planWallet = computed<Wallet | null>(() => {
     const id = this.planWalletId()
     return id ? this.walletService.byId(id) : null
   })
   /** The plan row: "ผ่อน 10 งวด งวดละ ฿1,000.00" and "ทุกเดือน วันที่ 25 · กระเป๋า · ถาม". */
-  protected planText = computed(() => {
+  planText = computed(() => {
     this.languageService.language()
     const count = this.planCount()
     if (count <= 0) {
@@ -302,7 +298,7 @@ export class DebtSheet {
     }
   })
   /** The line under the plan row: the first and the last instalment's dates. */
-  protected planHint = computed(() => {
+  planHint = computed(() => {
     this.languageService.language()
     const count = this.planCount()
     if (count <= 0) {
@@ -345,12 +341,12 @@ export class DebtSheet {
    * The note row. The view renders at once, inside the tap, so its text field takes the focus
    * in the same tap: iOS Safari brings the keyboard up only for a focus made there.
    */
-  protected openNote(): void {
+  openNote(): void {
     this.pick('note')
     this.appRef.tick()
   }
 
-  protected pick(view: 'wallet' | 'category' | 'note' | 'plan'): void {
+  pick(view: 'wallet' | 'category' | 'note' | 'plan'): void {
     this.keypad.close()
     if (view === 'plan' && !this.planWalletId()) {
       this.planWalletId.set(
@@ -360,19 +356,19 @@ export class DebtSheet {
     this.view.set(view)
   }
 
-  protected chooseWallet(id: string): void {
+  chooseWallet(id: string): void {
     this.form.controls.walletId.setValue(id)
     this.form.controls.walletId.markAsDirty()
     this.view.set('form')
   }
 
-  protected chooseCategory(id: string): void {
+  chooseCategory(id: string): void {
     this.form.controls.categoryId.setValue(id)
     this.form.controls.categoryId.markAsDirty()
     this.view.set('form')
   }
 
-  protected balanceText(wallet: Wallet): string {
+  balanceText(wallet: Wallet): string {
     return formatMoney(
       this.walletService.balance(wallet),
       wallet.currencyCode,
@@ -382,24 +378,24 @@ export class DebtSheet {
   }
 
   /** "นับเป็นรายจ่าย" or "ชำระคืน" (borrowed only). */
-  protected setCountAs(value: DebtCountAs): void {
+  setCountAs(value: DebtCountAs): void {
     this.form.controls.countAs.setValue(value)
     this.form.markAsDirty()
   }
 
   /** The due date a new one starts on: a month from today. */
-  protected defaultDue(): string {
+  defaultDue(): string {
     return addMonths(this.transactionService.today(), 1)
   }
 
   /** The due date, or null to clear it. */
-  protected setDue(day: string | null): void {
+  setDue(day: string | null): void {
     this.form.controls.dueOn.setValue(day ?? '')
     this.form.markAsDirty()
   }
 
   /** The plan view's − / +: the instalment starts as the total split evenly, until one is typed. */
-  protected stepCount(step: number): void {
+  stepCount(step: number): void {
     const count = Math.min(999, Math.max(0, this.planCount() + step))
     this.planCount.set(count)
     const total = parseMajor(this.form.controls.amount.value, this.minorUnit())
@@ -416,7 +412,7 @@ export class DebtSheet {
 
   // ── Template actions: save and delete ──────────────────────────────────────
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     this.revalidate()
     if (!state || this.form.invalid || !this.debtService.canWrite()) {
@@ -472,7 +468,7 @@ export class DebtSheet {
   }
 
   /** Debt rule 5: after the confirm view; off its page if the sheet was opened there. */
-  protected remove(): void {
+  remove(): void {
     const state = this.state()
     if (state?.mode !== 'edit') {
       return
@@ -487,7 +483,7 @@ export class DebtSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.debtService.sheet.set(null)
   }
