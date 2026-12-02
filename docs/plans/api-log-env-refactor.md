@@ -1,59 +1,117 @@
-# API: log and env refactor (plan)
+# API: env, log, http and error refactor (plan)
 
-Next refactor after the `api-improve-code` PR, modelled on `node-express-ts-starter`
-(`src/core/config/env.ts`, `src/core/logger/logger.ts`). Start it on a new branch from `develop`
-once that PR is merged.
+Branch `refactor/api-log-env`, after the `api-improve-code` PR (#74). Modelled on
+`node-express-ts-starter` and `learn-full-stack-nextjs/server` (`src/core/config/env.ts`,
+`src/core/logger/logger.ts`, `src/core/http/`, `src/core/error/app-error.ts`). Agreed with the
+owner on 2026-12-02; code only follows this file.
 
-## Where we are vs the starter
+## Done
 
-|              | Tang Pai Nai now                                                                                         | Starter                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| env          | 3 files (hand-written `EnvConfig` + schema + loader), ~250 lines, `chalk`                                | one `env.ts`, ~45 lines, `type Env = z.infer` |
-| logger       | 4 files, ~350 lines: own ANSI colours, `dayjs`, call-site capture, `persist` / `source` / `getLogWriter` | one `logger.ts`, ~60 lines, winston built-ins |
-| log messages | `LOG.*` constants, used in 15 files                                                                      | written inline at the call                    |
-| log env vars | `LOG_LEVEL_CONSOLE`, `LOG_LEVEL_FILE`, `LOG_LEVEL_ERROR_FILE`, `LOG_FILE_ENABLED`, `LOG_SILENT`          | `LOG_LEVEL`, `LOG_FILE`                       |
+| Commit    | What                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| `de7cc6b` | env in one `core/config/env.ts`, `Env` inferred from the schema, `env.fixture.ts`                           |
+| `ca99422` | sealed-box tamper test no longer fails at random (pre-existing)                                             |
+| `421f6a2` | one Winston `logger.ts`; `LOG_LEVEL` + `LOG_FILE`; `NODE_ENV=test` is silent                                |
+| `f7c3f18` | log text written at the call, `LOG` constant gone                                                           |
+| `7a1ab60` | docs for `LOG_LEVEL` / `LOG_FILE`                                                                           |
+| (owner)   | `dayjs` and `chalk` uninstalled (`chalk` is still imported by `scripts/setup-env.ts`, which step 1 deletes) |
 
-## Steps (one commit each)
+Decisions already taken: logs silenced by `NODE_ENV=test`; log files `logs/YYYY-MM-DD.log`
+(14 days) and `.error.log` (30 days), flat in `logs/`.
 
-1. **env:** one `src/core/config/env.ts`. The Zod schema is the source of the type; errors print
-   with `z.prettifyError` and exit 1. Node keeps loading `.env.dev` / `.env.staging` through
-   `--env-file-if-exists` in the npm scripts.
-2. **Test env:** move the required test values from `vitest.config.ts` into
-   `env.fixture.ts` (`requiredTestEnv`), as the starter does.
-3. **logger:** one `src/core/logger/logger.ts` on winston's `colorize` / `printf` / `json` /
-   `errors`. Delete `format.ts`, `stack.ts`, `transport.ts`, the ANSI colour constants,
-   `persist`, `source` and `getLogWriter` (callers use `logger.log(level, …)`).
-4. **Messages:** write log text inline and delete `LOG` / `logger.const.ts`.
-5. **Dependencies:** remove `dayjs` (only the deleted `format.ts` used it); move `chalk` to
-   `devDependencies` (only `scripts/setup-env.ts` uses it now).
-6. **Docs and config:** `docs/env.md`, `docs/deploy.md`, `.env.example`,
-   `web/tests/support/start-api.ts` (e2e), `AGENTS.md` §6.
+## Step 1: one `.env`, copied from `.env.example`
 
-Status (branch `refactor/api-log-env`): steps 1–4 and 6 done; step 5 waits for the owner to run
-the npm commands.
+Goal: `cp .env.example .env` and `npm run dev` works at once. To try staging's real keys
+locally, paste staging's values into `.env`; to go back, copy `.env.example` again. No
+`.env.dev` / `.env.staging`, no setup script.
 
-## Next on this branch
+- `env.ts` loads `.env` itself with `process.loadEnvFile('.env')`, as both repos do: a missing
+  file only logs (Vercel and Docker inject the variables), and it never overrides a variable
+  that is already set.
+- **Tests never load `.env`** (skip it when `NODE_ENV=test`). Both example repos load it in
+  tests too; here a local `.env` holding Google, Turnstile or SMTP settings (e.g. staging's,
+  pasted in) would change what the auth tests do, or send real mail, and differ from CI. See
+  "Follow-ups" for the starter.
+- `.env.example` holds working local values, including dev-only `JWT_SECRET` / `OTP_PEPPER`
+  (as learn-full-stack-nextjs does). The schema **refuses those example secrets when
+  `NODE_ENV=production`**, so a deploy can't run on secrets that sit in git.
+- Delete `scripts/setup-env.ts`, `npm run setup-env`, `db:migrate:staging` and
+  `cleanup:staging`; every script drops `--env-file-if-exists` (`dev`, `start`, `db:*`,
+  `auth:cleanup`, `sync:cleanup`). Against staging: put staging's values in `.env`, then run
+  the same script.
+- `drizzle.config.ts` (drizzle-kit runs outside the app) loads `.env` the same way.
+- Docker: one service reading `api/.env` (no `dev` / `staging` profiles), following the two
+  repos; trying staging in Docker = staging's values in `api/.env`.
+- CI: `api.yml` and `e2e.yml` run `cp .env.example .env` instead of `npm run setup-env`. The e2e
+  API start (`web/tests/support/start-api.ts`) sets its own variables; check that nothing it
+  leaves unset is taken from a local `.env` in a way that matters.
+- Docs: `docs/env.md` (Environments), `docs/deploy.md`, root and `api/` README, `AGENTS.md`,
+  `.gitignore`.
+- Owner, outside the code: keep staging's values in the password manager (they were in
+  `.env.staging`); delete the old `.env.dev` / `.env.staging` once `.env` works.
 
-7. **`core/middleware` → `core/http`**, as in the starter and learn-full-stack-nextjs: the
-   Express layer (`validateRequest`, `authenticate`, `requireOrigin`, `refuseDemo`,
-   `requireCronSecret`, `requestLogger`) plus `errorHandler` (out of `core/error`), so
-   `core/error` keeps only the errors. `validate` → `validateRequest`. Middleware throws instead
-   of `next(error)`, with their tests rewritten to match.
-8. **Errors:** drop `ErrorSeverity` (21 files) and derive the log level from the status
-   (< 500 warn, ≥ 500 error), as the starter's `errorHandler` does; log the stack as text instead
-   of parsed frames (one 401 now prints dozens of lines). Possibly a JSON 404 for unknown routes
-   (`notFoundHandler`, a behavior change: owner to decide).
+## Step 2: `AppError` as in the starter
+
+```ts
+new AppError(message, status = 500, metadata?, { cause }?)
+new NotFoundError('Wallet', { id })
+new BadRequestError(AUTH_MESSAGE.CODE_EXPIRED).withCode(AuthErrorCode.OTP_EXPIRED)
+```
+
+- Domain errors (`NotFoundError`, `ConflictError`, `UnauthorizedError`, `BusinessRuleError`,
+  `BadRequestError`, `ForbiddenError`, `GoneError`, `TooManyRequestsError`) live in
+  `app-error.ts` with the `(message, metadata?)` signature.
+- **Keep `.withCode(code)`** (owner, 2026-12-02), the one thing the starter has no need for:
+  `code` is the machine-readable reason sent to the client in every environment
+  (`{ message, code, timestamp }`), which the web switches on (`authErrorMessage`). Errors with
+  the same status need it to tell apart (`OTP_EXPIRED`, `OTP_LOCKED`, `OTP_INVALID` are all
+  400). `status` is the HTTP class; `metadata` is for logs only (sent to the client in
+  development only), so neither can carry it. Errors without a code stay as short as the
+  starter's.
+- Delete: `ErrorSeverity` (31 uses; the log level comes from the status: < 500 warn, ≥ 500
+  error), `ErrorLogger`, `error.type.ts`, `stack-trace.ts`, `withOperation` (75 uses; the stack
+  shows where), `withEndpoint` (8; `errorHandler` logs method and URL and never the body, so
+  nothing needs redacting), `withMetadata` (7; becomes the `metadata` argument).
+
+## Step 3: delete `wrapUnexpected`
+
+27 uses in 16 files. It existed so a driver's message (SQL, hostnames) never reached a client.
+The new `errorHandler` turns anything that isn't an `AppError` into a 500 with a generic
+message, so that can't happen anyway; the stack in the log still says where it failed. (Not
+`validateRequest`: that one only handles request input.)
+
+## Step 4: `core/middleware` → `core/http`
+
+| Now                                                                | Moves to                                                                                                  |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `core/middleware/validate.ts`                                      | `core/http/validate-request.ts` (`validateRequest`)                                                       |
+| `core/error/error.middleware.ts`                                   | `core/http/error-handler.ts` (the starter's: normalise, log one line with the stack, dev-only debug data) |
+| `core/middleware/request-logger.ts`                                | `core/http/request-logger.ts`                                                                             |
+| `authenticate`, `requireOrigin`, `requireCronSecret`, `refuseDemo` | `core/http/` (Express middleware several features use; JWT stays in `core/security`)                      |
+
+- Every middleware throws instead of calling `next(error)`; their tests are rewritten to match.
+- `core/error` keeps only the errors. ESLint's `NO_HTTP` points at `@/core/http`.
+
+## Step 5: JSON 404 for unknown routes
+
+`core/http/not-found-handler.ts`, mounted just before `errorHandler`: an unknown path or method
+answers the usual JSON envelope instead of Express's HTML page. A behavior change (owner OK,
+2026-12-02), so its own commit.
+
+## Order
+
+One commit per step (step 2 may take two or three), each passing `npm run check`; docs
+(`AGENTS.md`, README, `docs/*`) in the step that changes them.
+
+## Follow-ups outside this repo
+
+- **node-express-ts-starter** (owner): skip loading `.env` when `NODE_ENV=test` (a test should
+  never depend on a local `.env`), and add `.withCode()` to `AppError` for client-facing reason
+  codes. The same skip applies to learn-full-stack-nextjs.
 
 ## Deploy impact
 
-The new defaults are safe on Vercel (`LOG_FILE=false`, `LOG_LEVEL=info`). Old `LOG_*` variables
-left in Vercel are ignored, not fatal; remove them from Preview and Production afterwards, and
-from the local `.env.dev` / `.env.staging`.
-
-## Decisions (owner)
-
-- [x] Order: merge the `api-improve-code` PR first, then do this on a new branch.
-- [x] Silence logs in tests: `NODE_ENV=test` (taken as recommended; `LOG_SILENT` is gone).
-- [x] Log files: as the starter, a separate `.error.log`, flat in `logs/`
-      (`logs/YYYY-MM-DD.log`, kept 14 days; `.error.log` 30 days).
-- [x] `core/middleware` → `core/http` (owner, 2026-12-02).
+- Vercel: unchanged (it injects every variable; no file). Old `LOG_*` variables there are
+  ignored; remove them from Preview and Production.
+- Docker: one service on `api/.env`.
+- Local: `.env` replaces `.env.dev` and `.env.staging`.
