@@ -1,6 +1,8 @@
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createTestDatabase } from '@/core/database/test-database'
+import type { TestDatabase } from '@/core/database/test-database'
 import { errorHandler } from '@/core/error'
 import { createLocalLiveProvider, createMemoryLiveProvider } from '@/core/live'
 import type { LiveProvider } from '@/core/live'
@@ -8,15 +10,26 @@ import { accessTokens } from '@/core/security'
 import { HttpStatus } from '@/shared/constants'
 import { LiveProviderName } from '@/shared/types'
 import { createLiveController } from './live.controller'
-import { createMemoryLiveRepository } from './live.repository.memory'
+import { createLiveRepository } from './live.repository'
 import { createLiveRouter } from './live.routes'
 import { createLiveService } from './live.service'
 import type { AddressInfo } from 'node:net'
 
-// The HTTP side of /live (docs/features/live-sync.md → Endpoints).
+// The HTTP side of /live (docs/features/live-sync.md → Endpoints). Who hears which book is
+// covered in live.service.test.ts, so the database here stays empty.
+
+let test: TestDatabase
+
+beforeEach(async () => {
+  test = await createTestDatabase('live-controller')
+})
+
+afterEach(() => {
+  test.close()
+})
 
 const buildApp = (provider: LiveProvider, stream = { heartbeatMs: 10_000, maxAgeMs: 10_000 }) => {
-  const service = createLiveService({ liveRepo: createMemoryLiveRepository(), provider })
+  const service = createLiveService({ liveRepo: createLiveRepository(test.db), provider })
   const app = express()
   app.use('/live', createLiveRouter(createLiveController(service, stream)))
   app.use(errorHandler)

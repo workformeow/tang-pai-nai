@@ -1,12 +1,12 @@
 import { db } from '@/core/database'
 import { liveProvider } from '@/core/live'
 import { createLiveController } from './live.controller'
-import { createDrizzleLiveRepository } from './live.repository.drizzle'
+import { createLiveRepository } from './live.repository'
 import { createLiveRouter } from './live.routes'
 import { createLiveService } from './live.service'
 
 const liveService = createLiveService({
-  liveRepo: createDrizzleLiveRepository(db),
+  liveRepo: createLiveRepository(db),
   provider: liveProvider,
 })
 
