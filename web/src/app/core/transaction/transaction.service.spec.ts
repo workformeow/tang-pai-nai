@@ -399,6 +399,8 @@ describe('TransactionService', () => {
 
     it('moves to the next or previous period and stops at the ends', () => {
       service.today.set('2026-11-02')
+      // The service opened on the real date's month; the new day moves it to November.
+      TestBed.tick()
       period().move(1)
       expect(period().tab()).toBe('future')
       period().move(1)
