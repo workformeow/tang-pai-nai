@@ -5,7 +5,8 @@ Branch `refactor/web-md`, from `develop` at `59db7f9` (after the API refactor,
 follow, so `web/` follows what the API settled on: short `AGENTS.md`, the same ESLint baseline,
 current dependencies. Agreed with the owner on 2026-12-02.
 
-Status: plan agreed; step 1 is done by the owner.
+Status: step 1 done (`88bd637` by the owner, `59cba2e` the follow-up fixes). Steps 3 and 4 added
+by the owner on 2026-12-02.
 
 ## Kept different on purpose
 
@@ -55,7 +56,69 @@ In `web/eslint.config.mjs`:
 - Short comments in the API's style; ignore `playwright-report/`, `test-results/`.
 - Fix the one existing warning (`no-unnecessary-condition`).
 
-## Step 3: rewrite `web/AGENTS.md` (~1200 → ~300 lines)
+## Step 1 follow-up (done, `59cba2e`)
+
+- spartan 1.11: `migrate-cn` (helm uses `cn`; `clsx` and `tailwind-merge` gone), helm
+  `input-otp` regenerated, `otp-field` on `<hlm-input-otp>` (brain's `brn-input-otp` no longer
+  renders the input: the email code could not be typed).
+- jsdom 31 keeps 6 digits in a style: `nav-progress.spec` holds at `<= 0.9`.
+- e2e `signIn()` waits for the signed-in app (WebKit `edit-profile` lost its session now and then).
+- Prettier 3.10 reformatted Thai tables and strings.
+
+## Step 3: member modifiers (owner's rule, 2026-12)
+
+The rule today (`AGENTS.md` §3 Members): `private` for internals, `protected` for members only
+the template reads, `readonly` only on const-like values. New rule:
+
+- **No `protected`.** A member is `private` (only the class uses it) or has no modifier (the
+  template, a parent or a spec uses it). Nothing we write is meant to be reassigned from outside,
+  so `protected` guards against nothing here and only adds a third choice to make.
+- **`readonly` only on a `CONST_CASE` constant** (`private readonly STORAGE_KEY = 'tpn-theme'`).
+  Lowercase fields lose it: `protected readonly palettes = PALETTES` → `palettes = PALETTES`,
+  `readonly pending = signal(...)` (`reauth-flow.ts`) → `pending = signal(...)`. `readonly` in a
+  type (`readonly Tab[]`, `as const`) stays: that is the value's type, not a member modifier.
+- **No `public`** (already the case: 0 uses).
+
+Scope: 962 `protected` in 106 files, 20 lowercase `readonly` fields; `shared/ui` (generated) is
+left alone. Mechanical: drop the word, then fix, typecheck, test, build.
+
+Lint, so it stays that way (`eslint.config.mjs`; `shared/ui` is already ignored):
+
+- `@typescript-eslint/explicit-member-accessibility`: `{ accessibility: 'no-public' }`.
+- `no-restricted-syntax`: `protected` on a property, method or accessor; `readonly` on a property
+  whose name isn't `CONST_CASE`.
+
+Note: Angular's own style guide suggests `protected` for template-only members and `readonly` on
+inputs, signals and queries; we leave both on purpose, as we already did for `readonly`.
+
+## Step 4: `shared/components/form`, one folder per component
+
+Today 15 components (40 files) sit flat in `form/`. Same shape as `layout/` and `sheets/`:
+
+```
+shared/components/form/
+  index.ts                     # the one barrel (+ FORM_IMPORTS): import from @/shared/components/form
+  field-error.ts               # helpers several fields use stay at the root
+  mark-touched-on-submit.ts
+  amount-keypad.ts (+ spec)    # used with calc-amount-field + calc-keypad by the sheets
+  amount-field/  calc-amount-field/  calc-keypad/ (+ .css)  color-field/  icon-field/
+  input-field/  name-icon-field/  otp-field/  password-field/  segmented-field/
+  select-field/  switch-field/  textarea-field/  toggle-list-field/
+    <name>.ts  <name>.html  <name>.spec.ts
+```
+
+- `git mv`, so history follows the files. The barrel re-exports `./<name>/<name>` (as
+  `layout/index.ts` does); callers keep `@/shared/components/form` (no deep import today).
+- Inside `form/`, a field imports a root helper by `@/shared/components/form/field-error`
+  (`../` is banned), as `layout/` files import each other.
+- Lint: `local/component-folder` with `root: 'form'` on `src/app/shared/components/form/**`.
+- Other `shared/components/<group>/` folders stay flat: each holds one to three components of one
+  job, which still read well together.
+
+## Step 5: rewrite `web/AGENTS.md` (~1200 → ~300 lines)
+
+Written after steps 2–4, so it states the new rules (members, form folders, `cn`,
+`<hlm-input-otp>`).
 
 Same shape as `api/AGENTS.md`: rules and the _why_ the code can't show, pointing at real files.
 Lists of a service's methods go (the code has them); gotchas stay.
@@ -76,7 +139,7 @@ Lists of a service's methods go (the code has them); gotchas stay.
 Then fix the section references in `CLAUDE.md`, `ROADMAP.md`, `web/DESIGN.md` and the ESLint
 messages.
 
-## Step 4: small files
+## Step 6: small files
 
 - `web/.dockerignore` grouped with comments like `api/.dockerignore` (+ `coverage`,
   `test-results`, `playwright-report`).
@@ -85,5 +148,6 @@ messages.
 
 ## Order
 
-One commit per step, after `npm run fix`, `typecheck`, `test` and `build` pass; step 1 also runs
-`e2e` and a check in the app. Docs go in the same commit as the change they describe.
+2 (ESLint) → 3 (members) → 4 (form folders) → 5 (AGENTS.md) → 6 (small files). One commit per
+step, after `npm run fix`, `typecheck`, `test` and `build` pass; steps 3 and 4 also run `e2e` and
+a check in the app. Docs go in the same commit as the change they describe.
