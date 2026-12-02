@@ -4,7 +4,7 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
 import { corsOptions, env, helmetOptions, rateLimitOptions } from '@/core/config'
-import { errorHandler, requestLogger } from '@/core/http'
+import { errorHandler, notFoundHandler, requestLogger } from '@/core/http'
 import { mainRoutes } from '@/routes'
 import type { Express } from 'express'
 
@@ -21,6 +21,7 @@ export const createApp = (): Express => {
   app.use(cookieParser())
 
   app.use(mainRoutes)
+  app.use(notFoundHandler)
   app.use(errorHandler)
 
   return app

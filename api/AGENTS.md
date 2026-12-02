@@ -29,7 +29,7 @@ src/
                   #   queries several features share (wallet-access, category-merge, …)
     error/        #   AppError and the domain errors
     http/         #   Express layer: validateRequest, authenticate, requireOrigin, refuseDemo,
-                  #   requireCronSecret, requestLogger, errorHandler
+                  #   requireCronSecret, requestLogger, notFoundHandler (JSON 404), errorHandler
     live/         #   live-sync providers (poke other devices)
     logger/       #   Winston
     notification/ #   notifier: email + SMS providers

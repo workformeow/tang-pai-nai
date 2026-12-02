@@ -1,6 +1,7 @@
 export * from './authenticate'
 export type * from './authenticate.type'
 export * from './error-handler'
+export * from './not-found-handler'
 export * from './refuse-demo'
 export * from './request-logger'
 export * from './require-cron-secret'

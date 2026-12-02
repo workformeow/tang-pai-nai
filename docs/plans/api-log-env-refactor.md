@@ -19,6 +19,9 @@ owner on 2026-12-02; code only follows this file.
 Decisions already taken: logs silenced by `NODE_ENV=test`; log files `logs/YYYY-MM-DD.log`
 (14 days) and `.error.log` (30 days), flat in `logs/`.
 
+Status: steps 1–5 done (`7ddf814`, `503a09f`, `f5ae45e`, `a34c078` and the JSON 404 commit).
+Next: Docker test by the owner, then the starter follow-ups below.
+
 ## Step 1: one `.env`, copied from `.env.example`
 
 Goal: `cp .env.example .env` and `npm run dev` works at once. To try staging's real keys
