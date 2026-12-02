@@ -51,12 +51,12 @@ export class SyncSheet {
   private walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
   private languageService = inject(LanguageService)
-  protected syncService = inject(SyncService)
-  protected liveService = inject(LiveService)
+  syncService = inject(SyncService)
+  liveService = inject(LiveService)
   private bookService = inject(BookService)
   private transloco = inject(TranslocoService)
-  protected networkStatusService = inject(NetworkStatusService)
-  protected authStore = inject(AuthStore)
+  networkStatusService = inject(NetworkStatusService)
+  authStore = inject(AuthStore)
 
   open = model(false)
 
@@ -68,7 +68,7 @@ export class SyncSheet {
    * Rejected ops to show: a refused book create carries its refused child rows (category rule
    * 12), which are listed under it rather than one by one.
    */
-  protected shown = computed<{ op: OutboxOp; withText: string | null }[]>(() => {
+  shown = computed<{ op: OutboxOp; withText: string | null }[]>(() => {
     this.languageService.language()
     return this.bookService.rejectedItems().map(({ op, children }) => {
       if (children.length === 0) {
@@ -100,7 +100,7 @@ export class SyncSheet {
     })
   })
 
-  protected discard(opId: string, table: string): void {
+  discard(opId: string, table: string): void {
     if (table === BOOK_TABLE) {
       this.bookService.discardRefused(opId)
       return
@@ -108,14 +108,14 @@ export class SyncSheet {
     this.syncService.discard(opId)
   }
 
-  protected time(at: number): string {
+  time(at: number): string {
     return new Intl.DateTimeFormat(this.languageService.locale(), {
       dateStyle: 'short',
       timeStyle: 'short',
     }).format(at)
   }
 
-  protected summary(row: SyncRow): string {
+  summary(row: SyncRow): string {
     const title = row['title'] ?? row['name'] ?? row['person']
     if (typeof title === 'string') {
       return title
@@ -170,11 +170,11 @@ export class SyncSheet {
     return String(row['id'])
   }
 
-  protected fixRoute(table: string): string | undefined {
+  fixRoute(table: string): string | undefined {
     return FIX_ROUTES[table]
   }
 
-  protected fix(table: string, opId: string): void {
+  fix(table: string, opId: string): void {
     if (table === WALLET_TABLE) {
       void this.router.navigate([FIX_ROUTES[table]]).then(() => this.walletService.openFix(opId))
       return
@@ -186,7 +186,7 @@ export class SyncSheet {
    * "Sync now": a round that leaves nothing to look at (no failure, nothing waiting, rejected or
    * noticed) closes the sheet; the list and the pill already show the result, so no toast.
    */
-  protected syncNow(): void {
+  syncNow(): void {
     void this.syncService.sync().then(() => this.closeIfDone())
   }
 

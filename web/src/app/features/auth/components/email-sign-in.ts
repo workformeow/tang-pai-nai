@@ -28,7 +28,7 @@ export class EmailSignIn implements OnInit {
   private authService = inject(AuthService)
   private authFlowStore = inject(AuthFlowStore)
   private languageService = inject(LanguageService)
-  protected networkStatusService = inject(NetworkStatusService)
+  networkStatusService = inject(NetworkStatusService)
   private botCheck = viewChild.required(BotCheck)
 
   returnUrl = input.required<string>()
@@ -36,7 +36,7 @@ export class EmailSignIn implements OnInit {
   email = model.required<string>()
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   form: EmailFormGroup = this.nnfb.group({
     email: ['', [withMessage(Validators.required, 'auth.emailRequired'), Validators.email]],
@@ -52,7 +52,7 @@ export class EmailSignIn implements OnInit {
     this.form.controls.email.setValue(this.email(), { emitEvent: false })
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isProcessing()) {
       return
     }

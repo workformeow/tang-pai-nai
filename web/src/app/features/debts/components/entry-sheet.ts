@@ -97,41 +97,39 @@ export class DebtEntrySheet {
   private appRef = inject(ApplicationRef)
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
-  protected languageService = inject(LanguageService)
-  protected debtService = inject(DebtService)
+  languageService = inject(LanguageService)
+  debtService = inject(DebtService)
   private walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
-  protected transactionService = inject(TransactionService)
+  transactionService = inject(TransactionService)
   private recurringService = inject(RecurringService)
   private quickAmountsService = inject(QuickAmountsService)
 
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected noteMax = DEBT_LIMITS.NOTE_MAX
+  walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  noteMax = DEBT_LIMITS.NOTE_MAX
 
   // ── The sheet ──────────────────────────────────────────────────────────────
 
   /** What the sheet is open for, kept while it closes. Set by `DebtService.entrySheet`. */
-  protected state = keepWhileClosing(this.debtService.entrySheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.debtService.entrySheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
 
   // ── The debt ───────────────────────────────────────────────────────────────
 
   /** The debt the sheet's row belongs to (also a rule's or a refused entry's). */
   private debtId = signal<string | null>(null)
-  protected debt = computed<Debt | null>(() => {
+  debt = computed<Debt | null>(() => {
     const id = this.debtId()
     return id ? this.debtService.byId(id) : null
   })
   /** The amount is in the debt's currency. */
-  protected minorUnit = computed(() =>
-    this.walletService.minorUnit(this.debt()?.currencyCode ?? '')
-  )
+  minorUnit = computed(() => this.walletService.minorUnit(this.debt()?.currencyCode ?? ''))
   /** The repayment rule being edited (debt rule 13), if any. */
-  protected rule = computed(() => {
+  rule = computed(() => {
     const state = this.state()
     return state?.mode === 'rule' ? this.recurringService.byId(state.id) : null
   })
@@ -170,30 +168,28 @@ export class DebtEntrySheet {
   })
 
   /** The amount row's keypad: opens by itself when adding. */
-  protected keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
+  keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
 
-  protected values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
+  values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
   /** "principal" (borrow / lend more) or "repayment" (pay / get back). */
   private kind = computed(() => this.values().kind ?? 'repayment')
-  protected note = computed(() => (this.values().note ?? '').trim())
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  note = computed(() => (this.values().note ?? '').trim())
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
   /** Quick amounts are Thai banknotes: THB wallets only (currency.md → Web screens). */
-  protected quickAmounts = computed(() =>
+  quickAmounts = computed(() =>
     this.quickAmountsService.forCurrency(this.debt()?.currencyCode ?? '')
   )
 
   // ── Wallet ─────────────────────────────────────────────────────────────────
 
   /** A `repaid` debt borrows more without a wallet (nothing comes in, debt rule 3). */
-  protected needsWallet = computed(
-    () => !(this.debt()?.countAs === 'repaid' && this.kind() === 'principal')
-  )
-  protected wallet = computed<Wallet | null>(() => {
+  needsWallet = computed(() => !(this.debt()?.countAs === 'repaid' && this.kind() === 'principal'))
+  wallet = computed<Wallet | null>(() => {
     const id = this.values().walletId ?? ''
     return id ? this.walletService.byId(id) : null
   })
   /** The book's open wallets in the debt's currency. */
-  protected walletChoices = computed(() => {
+  walletChoices = computed(() => {
     const debt = this.debt()
     return debt
       ? this.walletService
@@ -201,7 +197,7 @@ export class DebtEntrySheet {
           .filter((wallet) => wallet.currencyCode === debt.currencyCode)
       : []
   })
-  protected walletItems = computed(() =>
+  walletItems = computed(() =>
     walletPickItems(
       this.walletChoices(),
       this.walletService,
@@ -209,28 +205,28 @@ export class DebtEntrySheet {
       (key) => this.t(key)
     )
   )
-  protected walletLabel = computed(() => {
+  walletLabel = computed(() => {
     this.languageService.language()
     return this.t(`debts.walletOf.${this.debt()?.direction ?? 'borrowed'}.${this.kind()}`)
   })
 
   // ── Interest (Q5): a counted transaction beside a repayment ────────────────
 
-  protected interestAmount = this.nnfb.control('')
+  interestAmount = this.nnfb.control('')
   private interestValues = toSignal(this.interestAmount.valueChanges, { initialValue: '' })
-  protected interestValue = computed(() => {
+  interestValue = computed(() => {
     const parsed = parseMajor(this.interestValues() || '0', this.minorUnit())
     return parsed.ok ? parsed.minor : 0
   })
-  protected interestCategoryId = signal<string | null>(null)
-  protected interestCategory = computed(() => {
+  interestCategoryId = signal<string | null>(null)
+  interestCategory = computed(() => {
     const id = this.interestCategoryId()
     return id ? this.categoryService.byId(id) : null
   })
   /** Interest typed but no category for it: the row shows its error. */
-  protected interestMissing = signal(false)
+  interestMissing = signal(false)
   /** Only a new repayment of a debt counted when spent carries interest. */
-  protected interestAllowed = computed(() => {
+  interestAllowed = computed(() => {
     const state = this.state()
     return (
       state?.mode === 'create' && this.kind() === 'repayment' && this.debt()?.countAs === 'spent'
@@ -239,7 +235,7 @@ export class DebtEntrySheet {
 
   // ── Lines: the title, what is left, the hint ───────────────────────────────
 
-  protected heading = computed(() => {
+  heading = computed(() => {
     this.languageService.language()
     const state = this.state()
     const debt = this.debt()
@@ -255,7 +251,7 @@ export class DebtEntrySheet {
     const debt = this.debt()
     return debt ? (this.debtService.item(debt.id)?.left ?? 0) : 0
   })
-  protected leftText = computed(() => {
+  leftText = computed(() => {
     const debt = this.debt()
     const left = this.left()
     return debt && left > 0
@@ -263,11 +259,11 @@ export class DebtEntrySheet {
       : null
   })
   /** "ทั้งหมด x": pay (or get) back what is left (mock-up frame 6). */
-  protected allText = computed(() =>
+  allText = computed(() =>
     this.state()?.mode === 'create' && this.kind() === 'repayment' ? this.leftText() : null
   )
   /** A rule's schedule and next date, or "not counted" for a new entry. */
-  protected hint = computed(() => {
+  hint = computed(() => {
     this.languageService.language()
     const rule = this.rule()
     const locale = this.languageService.locale()
@@ -302,23 +298,23 @@ export class DebtEntrySheet {
    * The note row. The view renders at once, inside the tap, so its text field takes the focus
    * in the same tap: iOS Safari brings the keyboard up only for a focus made there.
    */
-  protected openNote(): void {
+  openNote(): void {
     this.pick('note')
     this.appRef.tick()
   }
 
-  protected pick(view: 'wallet' | 'category' | 'note'): void {
+  pick(view: 'wallet' | 'category' | 'note'): void {
     this.keypad.close()
     this.view.set(view)
   }
 
-  protected chooseWallet(id: string): void {
+  chooseWallet(id: string): void {
     this.form.controls.walletId.setValue(id)
     this.form.controls.walletId.markAsDirty()
     this.view.set('form')
   }
 
-  protected balanceText(wallet: Wallet): string {
+  balanceText(wallet: Wallet): string {
     return formatMoney(
       this.walletService.balance(wallet),
       wallet.currencyCode,
@@ -328,7 +324,7 @@ export class DebtEntrySheet {
   }
 
   /** "ทั้งหมด": the amount becomes what is left. */
-  protected setAll(): void {
+  setAll(): void {
     const left = this.left()
     if (left > 0) {
       this.form.controls.amount.setValue(amountText(left, this.minorUnit()))
@@ -338,7 +334,7 @@ export class DebtEntrySheet {
   }
 
   /** Recurring rule 5: pause or resume the repayment rule, at once. */
-  protected togglePause(): void {
+  togglePause(): void {
     const rule = this.rule()
     if (!rule) {
       return
@@ -347,7 +343,7 @@ export class DebtEntrySheet {
     toast.success(this.t(rule.isPaused ? 'recurring.resumed' : 'recurring.paused2'))
   }
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     const debt = this.debt()
     this.form.controls.walletId.updateValueAndValidity({ emitEvent: false })
@@ -399,7 +395,7 @@ export class DebtEntrySheet {
   }
 
   /** An entry (or the repayment rule) goes at once, "เลิกทำ" in the toast. */
-  protected remove(): void {
+  remove(): void {
     const state = this.state()
     if (state?.mode === 'rule') {
       this.recurringService.remove(state.id)
@@ -426,7 +422,7 @@ export class DebtEntrySheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.debtService.entrySheet.set(null)
   }

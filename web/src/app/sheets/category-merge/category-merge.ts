@@ -34,7 +34,7 @@ export class CategoryMerge {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected categoryService = inject(CategoryService)
+  categoryService = inject(CategoryService)
 
   /** The category that merges away. */
   category = input.required<Category>()
@@ -44,23 +44,23 @@ export class CategoryMerge {
   back = output()
   merged = output()
 
-  protected defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected treeColor = userColor
-  protected step = signal<Step>('pick')
+  defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  treeColor = userColor
+  step = signal<Step>('pick')
 
   /** Rule 15: any category of the book it can merge into. */
-  protected targets = computed(() => this.categoryService.mergeTargets(this.category().id))
-  protected targetId = signal<string | null>(null)
-  protected target = computed<Category | null>(() => {
+  targets = computed(() => this.categoryService.mergeTargets(this.category().id))
+  targetId = signal<string | null>(null)
+  target = computed<Category | null>(() => {
     const id = this.targetId()
     return id ? this.categoryService.byId(id) : null
   })
-  protected childCount = computed(() => this.categoryService.childrenOf(this.category().id).length)
+  childCount = computed(() => this.categoryService.childrenOf(this.category().id).length)
 
   /** What a parent's children do: move under the target, or merge in with it. */
-  protected mode = this.nnfb.control<string>('move')
+  mode = this.nnfb.control<string>('move')
   private modeValue = toSignal(this.mode.valueChanges, { initialValue: 'move' })
-  protected modeOptions = computed<SelectOption[]>(() => {
+  modeOptions = computed<SelectOption[]>(() => {
     this.languageService.language()
     return [
       { value: 'move', label: this.transloco.translate('categories.mergeModeMove') },
@@ -68,7 +68,7 @@ export class CategoryMerge {
     ]
   })
   /** What the merge will do, for the confirm view's lines. */
-  protected plan = computed(() => {
+  plan = computed(() => {
     const target = this.targetId()
     return target
       ? this.categoryService.mergePlan(
@@ -78,18 +78,18 @@ export class CategoryMerge {
         )
       : null
   })
-  protected planParentName = computed(() => {
+  planParentName = computed(() => {
     const id = this.plan()?.parentId
     return id ? (this.categoryService.byId(id)?.name ?? '') : ''
   })
 
-  protected pick(id: string): void {
+  pick(id: string): void {
     this.targetId.set(id)
     this.mode.setValue('move')
     this.step.set('confirm')
   }
 
-  protected merge(): void {
+  merge(): void {
     const source = this.category()
     const target = this.target()
     if (!target) {

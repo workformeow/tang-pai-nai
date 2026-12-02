@@ -28,7 +28,7 @@ import { formatAmount, fromDay } from '@/shared/utils'
   templateUrl: './due-sheet.html',
 })
 export class DueSheet {
-  protected recurringService = inject(RecurringService)
+  recurringService = inject(RecurringService)
   private transactionService = inject(TransactionService)
   private transferService = inject(TransferService)
   private walletService = inject(WalletService)
@@ -36,10 +36,10 @@ export class DueSheet {
   private transloco = inject(TranslocoService)
 
   open = model(false)
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
 
-  protected rows = computed(() => {
+  rows = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const day = new Intl.DateTimeFormat(locale, { weekday: 'short' })
@@ -61,26 +61,26 @@ export class DueSheet {
     })
   })
 
-  protected confirm(occurrence: Occurrence): void {
+  confirm(occurrence: Occurrence): void {
     this.recurringService.confirm(occurrence.item.rule.id, occurrence.on)
     toast.success(this.transloco.translate('recurring.confirmed'))
     this.closeWhenDone()
   }
 
-  protected skip(occurrence: Occurrence): void {
+  skip(occurrence: Occurrence): void {
     this.recurringService.skip(occurrence.item.rule.id, occurrence.on)
     toast(this.transloco.translate('recurring.skipped'))
     this.closeWhenDone()
   }
 
-  protected confirmAll(): void {
+  confirmAll(): void {
     const count = this.recurringService.confirmAll()
     toast.success(this.transloco.translate('recurring.allConfirmed', { count }))
     this.open.set(false)
   }
 
   /** The form, filled from the rule; saving it records this occurrence (rule 10). */
-  protected edit(occurrence: Occurrence): void {
+  edit(occurrence: Occurrence): void {
     const { rule } = occurrence.item
     const target = { ruleId: rule.id, on: occurrence.on }
     this.open.set(false)

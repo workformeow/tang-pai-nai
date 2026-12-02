@@ -47,11 +47,11 @@ export class EntryRow {
   /** Tapped: the page opens its form (or its debt's page). */
   opened = output()
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
 
   /** A credit card's mark before the amount, in the card's own colour; null for other wallets. */
-  protected card = computed(() => {
+  card = computed(() => {
     const wallet = this.row().wallet
     if (!wallet?.isCreditCard) {
       return null

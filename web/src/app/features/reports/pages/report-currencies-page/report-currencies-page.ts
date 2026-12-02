@@ -25,13 +25,13 @@ import { formatAmount, formatMoney } from '@/shared/utils'
   templateUrl: './report-currencies-page.html',
 })
 export class ReportCurrenciesPage {
-  protected reportService = inject(ReportService)
-  protected periodService = inject(PeriodService)
+  reportService = inject(ReportService)
+  periodService = inject(PeriodService)
   private languageService = inject(LanguageService)
-  protected view = reportView()
+  view = reportView()
 
   /** One row per currency in currency order (rule 6), each in its own digits. */
-  protected rows = computed(() => {
+  rows = computed(() => {
     const locale = this.languageService.locale()
     const counts = this.reportService.walletCounts()
     return this.reportService.overview().map((line) => ({

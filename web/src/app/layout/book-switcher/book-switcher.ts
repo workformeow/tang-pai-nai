@@ -19,5 +19,5 @@ import { IconBadge } from '@/shared/components/icon-badge'
   templateUrl: './book-switcher.html',
 })
 export class BookSwitcher {
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 }

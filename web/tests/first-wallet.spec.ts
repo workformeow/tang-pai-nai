@@ -13,9 +13,7 @@ test('creates the first wallet in the book', async ({ page, withBook }) => {
   await expect(page.getByText('เพิ่มกระเป๋าเงินแล้ว')).toBeVisible()
   // The Transactions tab opens in place of the first-wallet step, its total = the start balance.
   await expect(page.getByText('ยอดรวม ฿1,500.00')).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: `สมุด ${withBook.name} เปลี่ยนสมุด` })
-  ).toBeVisible()
+  await expect(page.getByRole('button', { name: `สมุด ${withBook.name} เปลี่ยนสมุด` })).toBeVisible()
   await expect(page.getByRole('button', { name: /^สถานะ sync: sync แล้ว/ })).toBeVisible()
 
   // The Wallets tab lists it.

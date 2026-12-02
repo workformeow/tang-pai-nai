@@ -75,10 +75,10 @@ export class CalcKeypad {
    * calculator (owner, 2026-12), so a tap shows on a phone too. Pointer events, not `:active`,
    * which iOS Safari skips on quick taps.
    */
-  protected held = signal<string | null>(null)
+  held = signal<string | null>(null)
 
   /** The fitted height, or null for the natural one. */
-  protected height = signal<number | null>(null)
+  height = signal<number | null>(null)
 
   constructor() {
     const destroyRef = inject(DestroyRef)
@@ -129,12 +129,12 @@ export class CalcKeypad {
     this.height.set(Math.min(room, this.MAX_HEIGHT))
   }
 
-  protected quick = computed(() => {
+  quick = computed(() => {
     const format = new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 })
     return this.quickAmounts().map((value) => ({ value, text: format.format(value) }))
   })
 
-  protected readonly keys: readonly Key[] = [
+  keys: readonly Key[] = [
     { key: '7', kind: 'digit' },
     { key: '8', kind: 'digit' },
     { key: '9', kind: 'digit' },
@@ -152,7 +152,7 @@ export class CalcKeypad {
     { key: '.', label: 'keypad.point', kind: 'digit' },
   ]
 
-  protected classOf(item: Key): string {
+  classOf(item: Key): string {
     switch (item.kind) {
       case 'done':
         return 'row-span-2 bg-primary text-primary-foreground data-pressed:bg-primary/60'

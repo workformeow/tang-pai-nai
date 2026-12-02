@@ -2,8 +2,7 @@
   <label hlmFieldLabel class="justify-center" [class.sr-only]="hideLabel()">{{ label() }}</label>
   <!-- Centred, with 48px slots and large digits: easier to read and tap than the defaults.
        The hidden input underneath is 16px, or iOS Safari zooms in when it gets focus. -->
-  <brn-input-otp
-    hlmInputOtp
+  <hlm-input-otp
     class="justify-center"
     inputMode="numeric"
     inputAutocomplete="one-time-code"
@@ -16,6 +15,6 @@
         <hlm-input-otp-slot class="size-12 text-xl font-medium tabular-nums" [index]="$index" />
       }
     </div>
-  </brn-input-otp>
+  </hlm-input-otp>
   <hlm-field-error class="-mt-2 text-center">{{ error() }}</hlm-field-error>
 </div>

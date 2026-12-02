@@ -6,9 +6,9 @@ import { lucidePencil } from '@ng-icons/lucide'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmInput } from '@spartan-ng/helm/input'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 import { FALLBACK_ICON, IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { fieldErrorMessage } from './field-error'
 
 let nextId = 0
 
@@ -34,7 +34,7 @@ export class NameIconField {
   iconLabel = input.required<string>()
   iconClick = output()
 
-  protected inputId = `name-icon-field-${nextId++}`
+  inputId = `name-icon-field-${nextId++}`
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

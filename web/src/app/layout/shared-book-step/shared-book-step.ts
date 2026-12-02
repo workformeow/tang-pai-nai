@@ -18,7 +18,7 @@ import { EmptyState } from '@/shared/components/empty-state'
   templateUrl: './shared-book-step.html',
 })
 export class SharedBookStep {
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 
   reason = input.required<'offline' | 'reports' | 'mine'>()
 }

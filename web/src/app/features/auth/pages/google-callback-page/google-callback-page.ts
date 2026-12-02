@@ -39,7 +39,7 @@ export class GoogleCallbackPage {
   private transloco = inject(TranslocoService)
   private authService = inject(AuthService)
 
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   constructor() {
     const params = inject(ActivatedRoute).snapshot.queryParamMap

@@ -35,13 +35,13 @@ export class PhoneSignIn {
   private router = inject(Router)
   private authService = inject(AuthService)
   private authFlowStore = inject(AuthFlowStore)
-  protected networkStatusService = inject(NetworkStatusService)
+  networkStatusService = inject(NetworkStatusService)
   private botCheck = viewChild.required(BotCheck)
 
   returnUrl = input.required<string>()
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   form: PhoneFormGroup = this.nnfb.group({
     phone: [
@@ -57,7 +57,7 @@ export class PhoneSignIn {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.error.set(null))
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     const phone = normalizeThaiMobile(this.form.getRawValue().phone)
     if (this.form.invalid || !phone || this.isProcessing()) {
       return

@@ -21,15 +21,15 @@ import type { PeriodUnit } from '@/core/transaction'
   templateUrl: './report-unit-menu.html',
 })
 export class ReportUnitMenu {
-  protected periodService = inject(PeriodService)
+  periodService = inject(PeriodService)
   private host = inject<ElementRef<HTMLElement>>(ElementRef)
   private button = viewChild.required<ElementRef<HTMLElement>>('button')
   private menu = viewChild<ElementRef<HTMLElement>>('menu')
 
-  protected readonly units = PERIOD_UNITS
-  protected open = signal(false)
+  units = PERIOD_UNITS
+  open = signal(false)
 
-  protected toggle(): void {
+  toggle(): void {
     if (this.open()) {
       this.close(false)
       return
@@ -41,7 +41,7 @@ export class ReportUnitMenu {
     )
   }
 
-  protected close(refocus: boolean): void {
+  close(refocus: boolean): void {
     if (!this.open()) {
       return
     }
@@ -51,7 +51,7 @@ export class ReportUnitMenu {
     }
   }
 
-  protected choose(unit: PeriodUnit): void {
+  choose(unit: PeriodUnit): void {
     this.close(true)
     if (unit === 'custom') {
       this.periodService.customSheet.set(true)
@@ -60,14 +60,14 @@ export class ReportUnitMenu {
     }
   }
 
-  protected onDocumentClick(event: MouseEvent): void {
+  onDocumentClick(event: MouseEvent): void {
     if (this.open() && !event.composedPath().includes(this.host.nativeElement)) {
       this.close(false)
     }
   }
 
   /** ↑ / ↓ move between the units, Home / End to the ends (menu pattern). */
-  protected onKey(event: KeyboardEvent): void {
+  onKey(event: KeyboardEvent): void {
     const items = [
       ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
     ]

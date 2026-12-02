@@ -272,9 +272,7 @@ describe('BookSheet', () => {
     })
     changes.update((n) => n + 1)
     await settle()
-    expect(body().textContent).toContain(
-      'กระเป๋าเงิน 1 ใบและหมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย'
-    )
+    expect(body().textContent).toContain('กระเป๋าเงิน 1 ใบและหมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย')
   })
 
   it('opens a fix with the refused values and their error showing', async () => {

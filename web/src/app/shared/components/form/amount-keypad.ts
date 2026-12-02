@@ -9,7 +9,7 @@ import type { CalcKey } from '@/shared/utils'
  * renders `app-calc-amount-field` and `app-calc-keypad` and wires them here:
  *
  * ```ts
- * protected keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
+ * keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
  * ```
  */
 export class AmountKeypad {

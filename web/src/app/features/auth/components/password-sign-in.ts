@@ -34,7 +34,7 @@ export class PasswordSignIn implements OnInit {
   private router = inject(Router)
   private authService = inject(AuthService)
   private authFlowStore = inject(AuthFlowStore)
-  protected networkStatusService = inject(NetworkStatusService)
+  networkStatusService = inject(NetworkStatusService)
   private botCheck = viewChild.required(BotCheck)
 
   returnUrl = input.required<string>()
@@ -42,7 +42,7 @@ export class PasswordSignIn implements OnInit {
   email = model.required<string>()
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   form: PasswordSignInFormGroup = this.nnfb.group({
     email: ['', [withMessage(Validators.required, 'auth.emailRequired'), Validators.email]],
@@ -62,7 +62,7 @@ export class PasswordSignIn implements OnInit {
     this.form.controls.email.setValue(this.email(), { emitEvent: false })
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isProcessing()) {
       return
     }

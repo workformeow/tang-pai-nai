@@ -8,7 +8,7 @@ import { BrnField } from '@spartan-ng/brain/field'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmInput } from '@spartan-ng/helm/input'
-import { fieldErrorMessage } from './field-error'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 
 let nextId = 0
 
@@ -31,11 +31,11 @@ export class AmountField {
   label = input.required<string>()
   placeholder = input('0')
 
-  protected inputId = `amount-field-${nextId++}`
+  inputId = `amount-field-${nextId++}`
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 
-  protected flip(): void {
+  flip(): void {
     const negative = this.negative()
     negative.setValue(!negative.value)
     negative.markAsDirty()

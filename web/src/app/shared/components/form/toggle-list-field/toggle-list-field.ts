@@ -54,13 +54,13 @@ export class ToggleListField {
     toObservable(this.control).pipe(switchMap((control) => control.valueChanges)),
     { initialValue: null, equal: () => false }
   )
-  protected off = computed(() => {
+  off = computed(() => {
     this.changed()
     return this.control().value
   })
 
   /** Each top-level row with the child rows that follow it. */
-  protected groups = computed(() => {
+  groups = computed(() => {
     const groups: { item: ToggleListItem; children: ToggleListItem[] }[] = []
     for (const item of this.items()) {
       const last = groups.at(-1)
@@ -75,14 +75,14 @@ export class ToggleListField {
 
   /** The rows the master switch can change. */
   private free = computed(() => this.items().filter((item) => !item.lockedNote))
-  protected allOn = computed(() => {
+  allOn = computed(() => {
     const off = this.off()
     const free = this.free()
     return free.length > 0 && free.every((item) => !off.includes(item.id))
   })
-  protected canSetAll = computed(() => this.free().length > 0)
+  canSetAll = computed(() => this.free().length > 0)
 
-  protected setAll(on: boolean): void {
+  setAll(on: boolean): void {
     const control = this.control()
     const off = control.value
     if (on) {
@@ -110,7 +110,7 @@ export class ToggleListField {
     control.markAsDirty()
   }
 
-  protected toggle(id: string): void {
+  toggle(id: string): void {
     const control = this.control()
     const off = control.value
     control.setValue(off.includes(id) ? off.filter((other) => other !== id) : [...off, id])

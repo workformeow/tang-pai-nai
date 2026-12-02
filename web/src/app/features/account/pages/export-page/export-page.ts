@@ -12,6 +12,7 @@ import { LanguageService } from '@/core/i18n'
 import { OfflineService } from '@/core/offline'
 import { WalletService } from '@/core/wallet'
 import { WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import type { UserIcon } from '@/shared/components/icon-badge'
 import { CustomRangeSheet } from '@/shared/components/period'
 import type { DaySpan } from '@/shared/components/period'
 import { fromDay, toDay } from '@/shared/utils'
@@ -48,21 +49,21 @@ export class ExportPage {
   private bookService = inject(BookService)
   private walletService = inject(WalletService)
 
-  protected readonly walletIcon = WALLET_DEFAULT_ICON
-  protected readonly categoryIcon = CATEGORY_DEFAULT_ICON
+  walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon: UserIcon = CATEGORY_DEFAULT_ICON
 
-  protected dateMode = signal<Mode>('all')
-  protected custom = signal<DaySpan | null>(null)
-  protected walletMode = signal<Mode>('all')
-  protected walletIds = signal<string[]>([])
-  protected categoryMode = signal<Mode>('all')
-  protected categoryIds = signal<string[]>([])
-  protected others = signal(true)
-  protected rangeOpen = signal(false)
-  protected pickerKey = signal<'wallets' | 'categories' | null>(null)
-  protected isProcessing = signal(false)
+  dateMode = signal<Mode>('all')
+  custom = signal<DaySpan | null>(null)
+  walletMode = signal<Mode>('all')
+  walletIds = signal<string[]>([])
+  categoryMode = signal<Mode>('all')
+  categoryIds = signal<string[]>([])
+  others = signal(true)
+  rangeOpen = signal(false)
+  pickerKey = signal<'wallets' | 'categories' | null>(null)
+  isProcessing = signal(false)
 
-  protected bookName = computed(() => this.bookService.current()?.name ?? '')
+  bookName = computed(() => this.bookService.current()?.name ?? '')
 
   /** Reads re-run on every local write or pull (`changes()`), as other screens do. */
   private read<T>(work: (db: ReturnType<OfflineService['db']>) => T, fallback: T): T {
@@ -95,7 +96,7 @@ export class ExportPage {
     }
   })
 
-  protected count = computed(() => {
+  count = computed(() => {
     const query = this.query()
     return this.read((db) => exportCount(db, query), 0)
   })
@@ -114,21 +115,21 @@ export class ExportPage {
     return `${format.format(fromDay(from))} – ${format.format(fromDay(to))}`
   }
 
-  protected spanText = computed(() => {
+  spanText = computed(() => {
     const span = this.span()
     return span ? this.formatSpan(span.from, span.to) : ''
   })
 
-  protected customText = computed(() => {
+  customText = computed(() => {
     const custom = this.custom()
     return custom?.from && custom.to ? this.formatSpan(custom.from, custom.to) : ''
   })
 
-  protected countText = computed(() =>
+  countText = computed(() =>
     new Intl.NumberFormat(this.languageService.locale()).format(this.count())
   )
 
-  protected groups = computed(() => {
+  groups = computed(() => {
     this.languageService.language()
     const t = (key: string, params?: Record<string, unknown>) =>
       this.transloco.translate(key, params)
@@ -189,7 +190,7 @@ export class ExportPage {
     ]
   })
 
-  protected pickerTabs = computed<PickTab[]>(() => {
+  pickerTabs = computed<PickTab[]>(() => {
     this.languageService.language()
     if (this.pickerKey() === 'wallets') {
       return [{ key: 'wallets', label: '', rows: this.wallets() }]
@@ -201,7 +202,7 @@ export class ExportPage {
     ]
   })
 
-  protected chooseCustom(): void {
+  chooseCustom(): void {
     this.dateMode.set('some')
     if (!this.custom()) {
       const span = this.span()
@@ -209,7 +210,7 @@ export class ExportPage {
     }
   }
 
-  protected setMode(key: 'wallets' | 'categories', mode: Mode): void {
+  setMode(key: 'wallets' | 'categories', mode: Mode): void {
     const ids = key === 'wallets' ? this.walletIds : this.categoryIds
     ;(key === 'wallets' ? this.walletMode : this.categoryMode).set(mode)
     if (mode === 'some' && ids().length === 0) {
@@ -217,11 +218,11 @@ export class ExportPage {
     }
   }
 
-  protected openPicker(key: 'wallets' | 'categories'): void {
+  openPicker(key: 'wallets' | 'categories'): void {
     this.pickerKey.set(key)
   }
 
-  protected pickerClosed(open: boolean): void {
+  pickerClosed(open: boolean): void {
     if (open) {
       return
     }
@@ -236,7 +237,7 @@ export class ExportPage {
     this.pickerKey.set(null)
   }
 
-  protected picked(ids: string[]): void {
+  picked(ids: string[]): void {
     if (this.pickerKey() === 'wallets') {
       this.walletIds.set(ids)
     } else {
@@ -244,7 +245,7 @@ export class ExportPage {
     }
   }
 
-  protected async export(): Promise<void> {
+  async export(): Promise<void> {
     if (this.isProcessing()) {
       return
     }

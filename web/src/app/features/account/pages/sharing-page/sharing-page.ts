@@ -30,31 +30,31 @@ import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
   templateUrl: './sharing-page.html',
 })
 export class SharingPage {
-  protected sharingService = inject(SharingService)
+  sharingService = inject(SharingService)
   private bookService = inject(BookService)
   private walletService = inject(WalletService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
 
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected sheet = signal<ShareSheetState | null>(null)
-  protected busy = signal(false)
-  protected loadError = signal<string | null>(null)
+  walletIcon = WALLET_DEFAULT_ICON
+  sheet = signal<ShareSheetState | null>(null)
+  busy = signal(false)
+  loadError = signal<string | null>(null)
 
-  protected book = this.bookService.current
+  book = this.bookService.current
   private owner = computed(() => {
     const id = this.book()?.id
     return id ? this.sharingService.owner(id) : null
   })
-  protected members = computed(() => this.owner()?.members ?? [])
-  protected pending = computed(() => this.owner()?.invites ?? [])
-  protected unshared = computed(() =>
+  members = computed(() => this.owner()?.members ?? [])
+  pending = computed(() => this.owner()?.invites ?? [])
+  unshared = computed(() =>
     (this.owner()?.unsharedWalletIds ?? [])
       .map((id) => this.walletService.byId(id))
       .filter((wallet) => wallet !== null)
   )
-  protected invites = computed(() => this.sharingService.withMe()?.invites ?? [])
-  protected groups = computed(() => this.sharingService.withMe()?.shares ?? [])
+  invites = computed(() => this.sharingService.withMe()?.invites ?? [])
+  groups = computed(() => this.sharingService.withMe()?.shares ?? [])
 
   constructor() {
     // Read again whenever the book changes or the network comes back.
@@ -67,29 +67,29 @@ export class SharingPage {
     })
   }
 
-  protected initial(name: string): string {
+  initial(name: string): string {
     return [...name.trim()].at(0)?.toUpperCase() ?? '?'
   }
 
-  protected date(at: number): string {
+  date(at: number): string {
     return new Intl.DateTimeFormat(this.languageService.locale(), { dateStyle: 'medium' }).format(
       at
     )
   }
 
-  protected walletCount(count: number): string {
+  walletCount(count: number): string {
     return this.transloco.translate(`sharing.walletCount${count === 1 ? 'One' : ''}`, { count })
   }
 
-  protected names(invite: InviteToMe): string {
+  names(invite: InviteToMe): string {
     return invite.wallets.map((wallet) => wallet.name).join(', ')
   }
 
-  protected walletList(group: ShareGroup): string {
+  walletList(group: ShareGroup): string {
     return group.wallets.map((wallet) => wallet.name).join(', ')
   }
 
-  protected async answer(invite: InviteToMe, accept: boolean): Promise<void> {
+  async answer(invite: InviteToMe, accept: boolean): Promise<void> {
     this.busy.set(true)
     try {
       if (accept) {

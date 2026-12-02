@@ -57,53 +57,53 @@ export class SignInPage {
   private authStore = inject(AuthStore)
   private authFlowStore = inject(AuthFlowStore)
   private languageService = inject(LanguageService)
-  protected networkStatusService = inject(NetworkStatusService)
+  networkStatusService = inject(NetworkStatusService)
   private offlineService = inject(OfflineService)
-  protected deviceStorageService = inject(DeviceStorageService)
+  deviceStorageService = inject(DeviceStorageService)
 
-  protected returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))
+  returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))
 
   /** Hidden until the API says Google sign-in is on (it's off without its env, rule 14). */
   /**
    * Whose data this device holds while nobody is signed in (an expired session): signing in as
    * them keeps it, another account wipes it (offline-sync rule 7).
    */
-  protected localOwner = computed(() => this.offlineService.meta()?.displayName ?? null)
-  protected googleEnabled = signal(false)
+  localOwner = computed(() => this.offlineService.meta()?.displayName ?? null)
+  googleEnabled = signal(false)
   /** Privacy rule 2: the API is a test copy (staging). */
-  protected testVersion = signal(false)
+  testVersion = signal(false)
   /** Demo rule 2: the ทดลองใช้ Demo button, while the API has the demo on. */
-  protected demoEnabled = signal(false)
+  demoEnabled = signal(false)
   /** Demo rule 14: the demo this device held ran out (said once). */
-  protected demoExpired = this.authService.takeDemoExpired()
+  demoExpired = this.authService.takeDemoExpired()
   /** Back from deleting the account (privacy rule 11). */
-  protected deleted = this.route.snapshot.queryParamMap.get('deleted') === '1'
+  deleted = this.route.snapshot.queryParamMap.get('deleted') === '1'
   /** Off until phone sign-in is finished (`PHONE_FEATURE`). */
   private phoneFeature = inject(PHONE_FEATURE)
   /** The phone tab shows once the API says it can send SMS (4.4b, rule 21). */
-  protected phoneEnabled = signal(false)
+  phoneEnabled = signal(false)
   private providersKnown = signal(false)
   /** The browser is on its way to Google. */
-  protected isLeaving = signal(false)
+  isLeaving = signal(false)
 
   /** Typed on the email or password tab, kept when switching between them. */
-  protected email = signal(
+  email = signal(
     // An invitation mail links here with `?email=` (sharing.md rule 4): only a prefill.
     this.authFlowStore.pending().email || (this.route.snapshot.queryParamMap.get('email') ?? '')
   )
 
-  protected methodControl = this.nnfb.control<string>(
+  methodControl = this.nnfb.control<string>(
     this.toMethod(this.route.snapshot.queryParamMap.get('with'))
   )
   private method = toSignal(this.methodControl.valueChanges, {
     initialValue: this.methodControl.value,
   })
   /** `?with=phone` while SMS turns out to be off falls back to the email tab. */
-  protected shownMethod = computed(() => {
+  shownMethod = computed(() => {
     const method = this.toMethod(this.method())
     return method === 'phone' && this.providersKnown() && !this.phoneEnabled() ? 'email' : method
   })
-  protected methodOptions = computed(() => {
+  methodOptions = computed(() => {
     this.languageService.language()
     const shown = this.shownMethod()
     return METHODS.filter(
@@ -150,7 +150,7 @@ export class SignInPage {
     })
   }
 
-  protected continueWithGoogle(): void {
+  continueWithGoogle(): void {
     this.isLeaving.set(true)
     this.authService.startGoogle(this.returnUrl, this.languageService.language().id)
   }

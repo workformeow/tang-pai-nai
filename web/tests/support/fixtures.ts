@@ -49,6 +49,12 @@ export const test = base.extend<E2eFixtures>({
     use(async () => {
       const token = await signUp(page.request, email)
       await page.goto('/')
+      // Wait for the start's refresh to land: a test that navigates away while it runs can
+      // leave the browser with the rotated-out cookie, and the API signs that session out.
+      await expect(
+        page.getByText('สร้างสมุดแรก'),
+        'fixture signIn: the app never opened signed in'
+      ).toBeVisible()
       return token
     }),
   withBook: async ({ page, email }, use) => {

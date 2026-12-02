@@ -46,8 +46,8 @@ type Scope = 'whole' | 'direct' | 'child'
   templateUrl: './report-category-page.html',
 })
 export class ReportCategoryPage {
-  protected reportService = inject(ReportService)
-  protected periodService = inject(PeriodService)
+  reportService = inject(ReportService)
+  periodService = inject(PeriodService)
   private categoryService = inject(CategoryService)
   private transactionService = inject(TransactionService)
   private languageService = inject(LanguageService)
@@ -55,10 +55,10 @@ export class ReportCategoryPage {
   private pageTitleStrategy = inject(PageTitleStrategy)
   private params = toSignal(inject(ActivatedRoute).paramMap)
 
-  protected view = reportView()
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  view = reportView()
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
 
-  protected id = computed(() => this.params()?.get('id') ?? '')
+  id = computed(() => this.params()?.get('id') ?? '')
   private sub = computed(() => this.params()?.get('sub') ?? null)
   /** The category of the URL's first id (top-level from the breakdown). */
   private category = computed(() => this.categoryService.byId(this.id()))
@@ -67,7 +67,7 @@ export class ReportCategoryPage {
     return sub === null ? 'whole' : sub === 'direct' ? 'direct' : 'child'
   })
   /** The category the page is about (a sub-category must be the first id's child). */
-  protected target = computed(() => {
+  target = computed(() => {
     const category = this.category()
     const sub = this.sub()
     if (!category || sub === null || sub === 'direct') {
@@ -93,7 +93,7 @@ export class ReportCategoryPage {
     }
   })
 
-  protected total = computed(() => this.totalOf(this.reportService.range()))
+  total = computed(() => this.totalOf(this.reportService.range()))
   private previous = computed(() => {
     const range = this.reportService.previousRange()
     return range ? this.totalOf(range) : 0
@@ -117,7 +117,7 @@ export class ReportCategoryPage {
     )
   })
 
-  protected children = computed(() => {
+  children = computed(() => {
     const category = this.category()
     const code = this.reportService.currencyCode()
     if (!category || !code || this.scope() !== 'whole') {
@@ -132,9 +132,9 @@ export class ReportCategoryPage {
     )
   })
   /** Only when it splits into sub-categories (money only on the parent isn't a breakdown). */
-  protected showChildren = computed(() => this.children().some((share) => !share.direct))
+  showChildren = computed(() => this.children().some((share) => !share.direct))
 
-  protected items = computed(() => {
+  items = computed(() => {
     const code = this.reportService.currencyCode()
     const ids = this.categoryIds()
     if (!code || ids.length === 0) {
@@ -150,14 +150,14 @@ export class ReportCategoryPage {
       }
     )
   })
-  protected showWallet = computed(() => this.transactionService.viewWallet() === null)
+  showWallet = computed(() => this.transactionService.viewWallet() === null)
 
   /**
    * The line under the icon: the category's name on a top-level page (owner, 2026-11-17: the
    * same line as a sub-category's), `อาหาร › กาแฟ` for a sub-category, `อาหาร › ไม่ระบุหมวดย่อย`
    * for the parent's own money.
    */
-  protected path = computed(() => {
+  path = computed(() => {
     this.languageService.language()
     const category = this.category()
     const target = this.target()
@@ -172,7 +172,7 @@ export class ReportCategoryPage {
     return `${category.name} › ${leaf}`
   })
 
-  protected shareLine = computed(() => {
+  shareLine = computed(() => {
     this.languageService.language()
     const category = this.category()
     if (!category) {
@@ -189,7 +189,7 @@ export class ReportCategoryPage {
   })
 
   /** E4: the same category in the period before; none for "ทั้งหมด" or a period to come. */
-  protected previousLine = computed(() => {
+  previousLine = computed(() => {
     this.languageService.language()
     const range = this.reportService.previousRange()
     if (!range) {

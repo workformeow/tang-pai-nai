@@ -33,7 +33,7 @@ export class ReportSummaryCard {
   type = input.required<CategoryType>()
   typeChosen = output<CategoryType>()
 
-  protected money = computed(() => {
+  money = computed(() => {
     const line = this.line()
     const locale = this.languageService.locale()
     const format = (minor: number, signed = false) =>

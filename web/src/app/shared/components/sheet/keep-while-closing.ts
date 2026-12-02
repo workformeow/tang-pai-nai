@@ -7,7 +7,7 @@ import type { Signal, WritableSignal } from '@angular/core'
  * out. A sheet opens and closes on `source` itself; this follows it.
  *
  * ```ts
- * protected state = keepWhileClosing(this.walletService.sheet)
+ * state = keepWhileClosing(this.walletService.sheet)
  * ```
  */
 export const keepWhileClosing = <T>(source: Signal<T | null>): WritableSignal<T | null> =>

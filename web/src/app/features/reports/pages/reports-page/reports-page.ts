@@ -40,20 +40,20 @@ import { PeriodStrip, Swipe } from '@/shared/components/period'
   templateUrl: './reports-page.html',
 })
 export class ReportsPage {
-  protected reportService = inject(ReportService)
-  protected periodService = inject(PeriodService)
-  protected transactionService = inject(TransactionService)
-  protected view = reportView()
+  reportService = inject(ReportService)
+  periodService = inject(PeriodService)
+  transactionService = inject(TransactionService)
+  view = reportView()
 
   /** The chosen currency's summary: the one card the page shows (B in #23). */
-  protected summary = computed(() =>
+  summary = computed(() =>
     this.reportService
       .summaries()
       .find((item) => item.currencyCode === this.reportService.currencyCode())
   )
 
   /** The chosen type's total in the chosen currency: the base of every share. */
-  protected typeTotal = computed(() => {
+  typeTotal = computed(() => {
     const line = this.summary()
     if (!line) {
       return 0

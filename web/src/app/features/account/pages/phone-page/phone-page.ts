@@ -57,32 +57,30 @@ export class PhonePage {
   private authService = inject(AuthService)
   private authStore = inject(AuthStore)
   private languageService = inject(LanguageService)
-  protected networkStatusService = inject(NetworkStatusService)
-  protected reauth = inject(ReauthFlow<PendingAction>)
+  networkStatusService = inject(NetworkStatusService)
+  reauth = inject(ReauthFlow<PendingAction>)
 
-  protected email = computed(() => this.authStore.user()?.email ?? '')
-  protected hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
+  email = computed(() => this.authStore.user()?.email ?? '')
+  hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
   private phone = computed(() => this.authStore.user()?.phone ?? null)
-  protected savedPhone = computed(() => {
+  savedPhone = computed(() => {
     const phone = this.phone()
     return phone ? formatThaiMobile(phone) : null
   })
   /** `null` until the API has answered; adding a number needs SMS (rule 21). */
-  protected phoneEnabled = signal<boolean | null>(null)
+  phoneEnabled = signal<boolean | null>(null)
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
-  protected removeError = signal<UiMessage | null>(null)
-  protected done = signal<string | null>(null)
-  protected confirmingRemove = signal(false)
+  error = signal<UiMessage | null>(null)
+  removeError = signal<UiMessage | null>(null)
+  done = signal<string | null>(null)
+  confirmingRemove = signal(false)
   /** The number (E.164) the last code went to; the code step shows while it's set. */
-  protected codeSentTo = signal<string | null>(null)
+  codeSentTo = signal<string | null>(null)
 
   private resendAt = signal(0)
   private now = signal(Date.now())
-  protected secondsLeft = computed(() =>
-    Math.max(0, Math.ceil((this.resendAt() - this.now()) / 1000))
-  )
+  secondsLeft = computed(() => Math.max(0, Math.ceil((this.resendAt() - this.now()) / 1000)))
 
   /** Typing the saved number again would only cost an SMS (rule 25). */
   private notSavedNumber: ValidatorFn = (control) => {
@@ -127,11 +125,11 @@ export class PhonePage {
     })
   }
 
-  protected format(phone: string): string {
+  format(phone: string): string {
     return formatThaiMobile(phone)
   }
 
-  protected async sendCode(): Promise<void> {
+  async sendCode(): Promise<void> {
     const phone = normalizeThaiMobile(this.numberForm.getRawValue().phone)
     if (this.numberForm.invalid || !phone || this.isProcessing()) {
       return
@@ -141,26 +139,26 @@ export class PhonePage {
     await this.run({ kind: 'send', phone })
   }
 
-  protected askRemove(): void {
+  askRemove(): void {
     this.done.set(null)
     this.removeError.set(null)
     this.confirmingRemove.set(true)
   }
 
-  protected async confirmWithCode(action: PendingAction, code: string): Promise<void> {
+  async confirmWithCode(action: PendingAction, code: string): Promise<void> {
     if (await this.reauth.verifyCode(code)) {
       await this.run(action)
     }
   }
 
-  protected useOtherNumber(): void {
+  useOtherNumber(): void {
     this.codeSentTo.set(null)
     this.error.set(null)
     this.codeForm.reset({ code: '' }, { emitEvent: false })
   }
 
   /** The SMS code saves the number (no recent auth: the code was sent only after it). */
-  protected async confirm(): Promise<void> {
+  async confirm(): Promise<void> {
     if (this.codeForm.invalid || this.isProcessing()) {
       return
     }
@@ -189,7 +187,7 @@ export class PhonePage {
   }
 
   /** Sends the action; on `REAUTH_REQUIRED` keeps it pending until the user confirms. */
-  protected async run(action: PendingAction, currentPassword?: string): Promise<void> {
+  async run(action: PendingAction, currentPassword?: string): Promise<void> {
     this.isProcessing.set(true)
     this.error.set(null)
     this.removeError.set(null)
@@ -231,7 +229,7 @@ export class PhonePage {
   }
 
   /** Back where it was opened from, else up (NavHistory). */
-  protected back(): void {
+  back(): void {
     this.navHistory.back()
   }
 }

@@ -17,11 +17,11 @@ export class Swipe {
 
   private from: { x: number; y: number } | null = null
 
-  protected start(event: PointerEvent): void {
+  start(event: PointerEvent): void {
     this.from = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY }
   }
 
-  protected end(event: PointerEvent): void {
+  end(event: PointerEvent): void {
     const from = this.from
     this.from = null
     if (!from) {

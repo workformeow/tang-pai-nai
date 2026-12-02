@@ -29,9 +29,9 @@ const HOLD = 0.9
   templateUrl: './nav-progress.html',
 })
 export class NavProgress {
-  protected visible = signal(false)
-  protected progress = signal(0)
-  protected fading = signal(false)
+  visible = signal(false)
+  progress = signal(0)
+  fading = signal(false)
 
   private showTimer: ReturnType<typeof setTimeout> | null = null
   private hideTimer: ReturnType<typeof setTimeout> | null = null

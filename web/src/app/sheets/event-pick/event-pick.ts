@@ -29,10 +29,10 @@ export class EventPick {
   picked = output<string | null>()
   back = output()
 
-  protected icon = 'lucidePlane' as UserIcon
+  icon = 'lucidePlane' as UserIcon
 
   /** "1 – 5 ม.ค. 2026", or "ตั้งแต่ …" for an event with no end. */
-  protected dates(item: EventOption): string {
+  dates(item: EventOption): string {
     const locale = this.languageService.locale()
     return item.endOn
       ? new Intl.DateTimeFormat(locale, {

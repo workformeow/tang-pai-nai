@@ -27,9 +27,9 @@ const SECTIONS: readonly NoticeSection[] = [
 export class PrivacyPage {
   private authService = inject(AuthService)
 
-  protected sections = SECTIONS
+  sections = SECTIONS
   /** Privacy rule 2: said only while the API is a test copy. */
-  protected testVersion = signal(false)
+  testVersion = signal(false)
 
   constructor() {
     void this.authService.providers().then((providers) => {

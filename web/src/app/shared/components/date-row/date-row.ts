@@ -35,8 +35,8 @@ export class DateRow {
   min = input('2000-01-01')
   max = input('2099-12-31')
 
-  protected day = computed(() => this.value() || this.today())
-  protected text = computed(() => {
+  day = computed(() => this.value() || this.today())
+  text = computed(() => {
     const day = this.day()
     const today = this.today()
     const locale = this.locale()
@@ -59,7 +59,7 @@ export class DateRow {
     return `${lead} · ${date}`
   })
 
-  protected move(days: number): void {
+  move(days: number): void {
     const next = addDays(this.day(), days)
     if (next >= this.min() && next <= this.max()) {
       this.control().setValue(next)

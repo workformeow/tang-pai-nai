@@ -23,5 +23,5 @@ export class SegmentedField {
   options = input.required<readonly SelectOption[]>()
   showLabel = input(false, { transform: booleanAttribute })
 
-  protected group = `segmented-field-${nextId++}`
+  group = `segmented-field-${nextId++}`
 }

@@ -65,7 +65,7 @@ export const walletPickItem = (
   templateUrl: './wallet-pick.html',
 })
 export class WalletPick {
-  protected walletIcon = WALLET_DEFAULT_ICON
+  walletIcon = WALLET_DEFAULT_ICON
 
   wallets = input.required<readonly WalletPickItem[]>()
   chosen = input<string | null>(null)

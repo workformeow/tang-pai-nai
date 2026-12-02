@@ -4,8 +4,8 @@ import type { FormControl } from '@angular/forms'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 import type { SelectOption } from '@/shared/types'
-import { fieldErrorMessage } from './field-error'
 
 /**
  * Native `<select>`: on phones it opens the OS picker, which beats any custom dropdown for a
@@ -24,5 +24,5 @@ export class SelectField<T extends string = string> {
   hint = input('')
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

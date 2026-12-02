@@ -117,9 +117,7 @@ describe('ReportsPage', () => {
     await settle()
     const bars = () => [...element().querySelectorAll<HTMLButtonElement>('app-report-trend button')]
     expect(bars()).toHaveLength(12)
-    expect(bars()[9].getAttribute('aria-label')).toBe(
-      'ต.ค. 2026: รายรับ 50,000.00 รายจ่าย 1,450.00'
-    )
+    expect(bars()[9].getAttribute('aria-label')).toBe('ต.ค. 2026: รายรับ 50,000.00 รายจ่าย 1,450.00')
     expect(text()).toContain(th.reports.trendHint.month)
     bars()[9].click()
     await settle()

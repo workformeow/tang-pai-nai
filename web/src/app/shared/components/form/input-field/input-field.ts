@@ -4,7 +4,7 @@ import type { FormControl } from '@angular/forms'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmInput } from '@spartan-ng/helm/input'
-import { fieldErrorMessage } from './field-error'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 
 type InputType = 'text' | 'email' | 'tel' | 'url' | 'search' | 'date'
 type InputMode = 'text' | 'email' | 'tel' | 'url' | 'search' | 'numeric' | 'decimal'
@@ -24,5 +24,5 @@ export class InputField {
   inputmode = input<InputMode | null>(null)
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 }

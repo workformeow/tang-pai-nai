@@ -35,18 +35,18 @@ import { formatMoney } from '@/shared/utils'
   templateUrl: './view-wallet-sheet.html',
 })
 export class ViewWalletSheet {
-  protected walletService = inject(WalletService)
+  walletService = inject(WalletService)
   private transactionService = inject(TransactionService)
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
   private languageService = inject(LanguageService)
 
   open = model(false)
 
-  protected defaultIcon = WALLET_DEFAULT_ICON
-  protected showArchived = signal(false)
-  protected current = computed(() => this.transactionService.viewWallet()?.id ?? null)
+  defaultIcon = WALLET_DEFAULT_ICON
+  showArchived = signal(false)
+  current = computed(() => this.transactionService.viewWallet()?.id ?? null)
   /** Wallet rule 7: the total per currency, joined on one line. */
-  protected totalText = computed(() => {
+  totalText = computed(() => {
     const locale = this.languageService.locale()
     const totals = this.walletService.totals()
     const code = this.walletService.defaultCurrency()
@@ -59,7 +59,7 @@ export class ViewWalletSheet {
       .join(' · ')
   })
 
-  protected balanceText(wallet: Wallet): string {
+  balanceText(wallet: Wallet): string {
     return formatMoney(
       this.walletService.balance(wallet),
       wallet.currencyCode,
@@ -68,12 +68,12 @@ export class ViewWalletSheet {
     )
   }
 
-  protected add(): void {
+  add(): void {
     this.open.set(false)
     this.walletService.open({ mode: 'create' })
   }
 
-  protected pick(id: string | null): void {
+  pick(id: string | null): void {
     this.transactionService.selectWallet(id)
     this.open.set(false)
   }

@@ -20,9 +20,9 @@ export class OtherTabPage {
   private offlineService = inject(OfflineService)
   private returnUrl = safeReturnUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'))
 
-  protected isTakingOver = signal(false)
+  isTakingOver = signal(false)
 
-  protected async useHere(): Promise<void> {
+  async useHere(): Promise<void> {
     this.isTakingOver.set(true)
     await this.offlineService.takeOver()
     await this.router.navigateByUrl(this.returnUrl, { replaceUrl: true })

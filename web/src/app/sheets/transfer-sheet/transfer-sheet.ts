@@ -120,30 +120,30 @@ export class TransferSheet {
   private appRef = inject(ApplicationRef)
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
-  protected languageService = inject(LanguageService)
-  protected transferService = inject(TransferService)
-  protected transactionService = inject(TransactionService)
-  protected walletService = inject(WalletService)
+  languageService = inject(LanguageService)
+  transferService = inject(TransferService)
+  transactionService = inject(TransactionService)
+  walletService = inject(WalletService)
   private bookService = inject(BookService)
   private recurringService = inject(RecurringService)
   private quickAmountsService = inject(QuickAmountsService)
   private syncService = inject(SyncService)
 
-  protected readonly sides: readonly Side[] = ['from', 'to']
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected noteMax = TRANSACTION_LIMITS.NOTE_MAX
-  protected firstDay = TRANSACTION_LIMITS.FIRST_DAY
+  sides: readonly Side[] = ['from', 'to']
+  walletIcon = WALLET_DEFAULT_ICON
+  noteMax = TRANSACTION_LIMITS.NOTE_MAX
+  firstDay = TRANSACTION_LIMITS.FIRST_DAY
 
   // ── The sheet ─────────────────────────────────────────────────────────────
 
   /** What the sheet is open for; null = closed. Set by `TransferService.open()`. */
-  protected state = keepWhileClosing(this.transferService.sheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.transferService.sheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
   /** Which wallet the picker view chooses. */
-  protected pickSide = signal<Side>('from')
+  pickSide = signal<Side>('from')
 
   // ── The form ──────────────────────────────────────────────────────────────
 
@@ -165,22 +165,22 @@ export class TransferSheet {
   })
 
   /** The amount row's keypad: opens by itself when adding. */
-  protected keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
+  keypad = new AmountKeypad(this.form.controls.amount, () => this.minorUnit())
 
   private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
-  protected note = computed(() => (this.values().note ?? '').trim())
-  protected day = computed(() => this.values().occurredOn ?? toDay())
-  protected lastDay = computed(() => addDays(this.transactionService.today(), 365))
+  note = computed(() => (this.values().note ?? '').trim())
+  day = computed(() => this.values().occurredOn ?? toDay())
+  lastDay = computed(() => addDays(this.transactionService.today(), 365))
 
   // ── Mode: what is being created or edited ─────────────────────────────────
 
   /** The transfer being edited (edit and fix), or the rule (rule mode); null when creating. */
-  protected editingId = computed(() => {
+  editingId = computed(() => {
     const state = this.state()
     return state && state.mode !== 'create' ? state.id : null
   })
   /** The recurring rule being edited (rule mode), if any. */
-  protected rule = computed(() => {
+  rule = computed(() => {
     const state = this.state()
     return state?.mode === 'rule' || state?.mode === 'fixRule'
       ? this.recurringService.byId(state.id)
@@ -191,7 +191,7 @@ export class TransferSheet {
     return mode === 'rule' || mode === 'fixRule'
   })
   /** The credit card being paid (credit-card rule 4): the to wallet is fixed. */
-  protected paying = computed(() => {
+  paying = computed(() => {
     const state = this.state()
     return state?.mode === 'create' && state.pay ? state.pay : null
   })
@@ -209,7 +209,7 @@ export class TransferSheet {
     }
     return state?.mode === 'fix' ? state.bookId : (this.bookService.current()?.id ?? '')
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     if (this.paying()) {
       return 'transfers.payHeading'
     }
@@ -231,24 +231,22 @@ export class TransferSheet {
 
   /** The currency the transfer had when the sheet opened (an edit keeps it, rule 1). */
   private startCurrency = signal<string | null>(null)
-  protected fromWallet = computed<Wallet | null>(() => {
+  fromWallet = computed<Wallet | null>(() => {
     const id = this.values().fromWalletId ?? ''
     return id ? this.walletService.byId(id) : null
   })
-  protected toWallet = computed<Wallet | null>(() => {
+  toWallet = computed<Wallet | null>(() => {
     const id = this.values().toWalletId ?? ''
     return id ? this.walletService.byId(id) : null
   })
   /** The amount is in the from wallet's currency. */
-  protected minorUnit = computed(() =>
-    this.walletService.minorUnit(this.fromWallet()?.currencyCode ?? '')
-  )
+  minorUnit = computed(() => this.walletService.minorUnit(this.fromWallet()?.currencyCode ?? ''))
   /** Quick amounts are Thai banknotes: THB wallets only (currency.md → Web screens). */
-  protected quickAmounts = computed(() =>
+  quickAmounts = computed(() =>
     this.quickAmountsService.forCurrency(this.fromWallet()?.currencyCode ?? '')
   )
   /** Rule 2: open wallets (and the one the row already has); an edit keeps its currency. */
-  protected fromChoices = computed<Wallet[]>(() => {
+  fromChoices = computed<Wallet[]>(() => {
     const card = this.paying() ? this.walletService.byId(this.paying() ?? '') : null
     // Paying a card: wallets of its currency, never the card itself.
     return card
@@ -256,17 +254,17 @@ export class TransferSheet {
       : this.choices(this.fromWallet(), this.startCurrency(), null)
   })
   /** Rule 1: open wallets of the from wallet's currency, never the from wallet itself. */
-  protected toChoices = computed<Wallet[]>(() => {
+  toChoices = computed<Wallet[]>(() => {
     const from = this.fromWallet()
     return this.choices(this.toWallet(), from?.currencyCode ?? null, from?.id ?? null)
   })
-  protected fromItems = computed(() => this.pickItems(this.fromChoices()))
-  protected toItems = computed(() => this.pickItems(this.toChoices()))
+  fromItems = computed(() => this.pickItems(this.fromChoices()))
+  toItems = computed(() => this.pickItems(this.toChoices()))
   /**
    * Credit-card rule 5: a new transfer to a card that owes money offers the amount owed, while
    * the amount typed differs from it.
    */
-  protected owedChip = computed(() => {
+  owedChip = computed(() => {
     const to = this.toWallet()
     if (this.state()?.mode !== 'create' || !to?.isCreditCard) {
       return null
@@ -286,34 +284,34 @@ export class TransferSheet {
   // ── "ทำซ้ำ" (recurring.md Q4: a transfer repeats like a transaction) ─────────
 
   /** The schedule; null = don't repeat. */
-  protected repeat = signal<RepeatValues | null>(null)
-  protected repeatable = computed(() => {
+  repeat = signal<RepeatValues | null>(null)
+  repeatable = computed(() => {
     const state = this.state()
     // A card's bill changes every month, so the pay sheet doesn't repeat.
     return (state?.mode === 'create' && !state.occurrence && !state.pay) || this.ruleMode()
   })
   /** The date row starts the rule ("เริ่ม"). */
-  protected startsRule = computed(() => this.repeatable() && this.repeat() !== null)
+  startsRule = computed(() => this.repeatable() && this.repeat() !== null)
   /** A recorded occurrence: the rule it came from, while it's live. */
-  protected fromRule = computed(() => {
+  fromRule = computed(() => {
     this.languageService.language()
     const state = this.state()
     const row = state?.mode === 'edit' ? this.transferService.byId(state.id) : null
     const rule = row?.recurringId ? this.recurringService.byId(row.recurringId) : null
     return rule ? { id: rule.id, text: this.describe(rule, rule.startOn) } : null
   })
-  protected repeatTitle = computed(() => {
+  repeatTitle = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     return repeat ? this.describe(repeat, this.day()) : this.t('recurring.none')
   })
-  protected repeatSub = computed(() => {
+  repeatSub = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     return repeat ? describeRest(repeat, this.t, this.languageService.locale()) : ''
   })
   /** The line under the card: the next date, and on a rule what is recorded already. */
-  protected repeatHint = computed(() => {
+  repeatHint = computed(() => {
     this.languageService.language()
     const repeat = this.repeat()
     if (!repeat || !this.repeatable()) {
@@ -354,12 +352,12 @@ export class TransferSheet {
    * The note row. The view renders at once, inside the tap, so its text field takes the focus
    * in the same tap: iOS Safari brings the keyboard up only for a focus made there.
    */
-  protected openNote(): void {
+  openNote(): void {
     this.pick('note')
     this.appRef.tick()
   }
 
-  protected pick(view: Side | 'note' | 'repeat'): void {
+  pick(view: Side | 'note' | 'repeat'): void {
     if (view === 'to' && this.paying()) {
       return
     }
@@ -373,7 +371,7 @@ export class TransferSheet {
   }
 
   /** The picker's wallet; a new transfer's first from wallet brings its usual to wallet. */
-  protected choose(side: Side, id: string): void {
+  choose(side: Side, id: string): void {
     const control =
       side === 'from' ? this.form.controls.fromWalletId : this.form.controls.toWalletId
     control.setValue(id)
@@ -389,7 +387,7 @@ export class TransferSheet {
   }
 
   /** ⇅: the two wallets change places. */
-  protected swap(): void {
+  swap(): void {
     const { fromWalletId, toWalletId } = this.form.getRawValue()
     if (!toWalletId) {
       return
@@ -399,14 +397,14 @@ export class TransferSheet {
   }
 
   /** Credit-card rule 5: the amount the card owes. */
-  protected useOwed(amount: number): void {
+  useOwed(amount: number): void {
     const control = this.form.controls.amount
     control.setValue(amountText(amount, this.minorUnit()))
     control.markAsDirty()
     this.keypad.open.set(false)
   }
 
-  protected balanceText(wallet: Wallet): string {
+  balanceText(wallet: Wallet): string {
     return formatMoney(
       this.walletService.balance(wallet),
       wallet.currencyCode,
@@ -416,13 +414,13 @@ export class TransferSheet {
   }
 
   /** "ทำซ้ำ" changed in its view: the form now holds unsaved input. */
-  protected setRepeat(value: RepeatValues | null): void {
+  setRepeat(value: RepeatValues | null): void {
     this.repeat.set(value)
     this.form.markAsDirty()
   }
 
   /** "จากรายการซ้ำ": the rule in this sheet, once nothing here is left unsaved. */
-  protected openRule(id: string): void {
+  openRule(id: string): void {
     if (!this.form.dirty) {
       this.recurringService.open(id)
     }
@@ -431,7 +429,7 @@ export class TransferSheet {
   // ── Template actions: header and footer ───────────────────────────────────
 
   /** Recurring rule 5: pause or resume, at once. */
-  protected togglePause(): void {
+  togglePause(): void {
     const rule = this.rule()
     if (!rule) {
       return
@@ -441,7 +439,7 @@ export class TransferSheet {
   }
 
   /** "Copy": a new transfer with the form's values, dated today. */
-  protected copy(): void {
+  copy(): void {
     const value = this.form.getRawValue()
     const amount = parseMajor(value.amount, this.minorUnit())
     this.transferService.open({
@@ -457,7 +455,7 @@ export class TransferSheet {
   }
 
   /** `addAnother` (adding only): the sheet stays with an empty amount and note. */
-  protected save(addAnother = false): void {
+  save(addAnother = false): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.transferService.canWrite()) {
       return
@@ -518,7 +516,7 @@ export class TransferSheet {
   }
 
   /** Rule 7: both rows go at once, "เลิกทำ" in the toast. */
-  protected remove(): void {
+  remove(): void {
     const id = this.editingId()
     if (!id) {
       return
@@ -545,7 +543,7 @@ export class TransferSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.transferService.sheet.set(null)
   }

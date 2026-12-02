@@ -14,9 +14,9 @@ import { AppUpdateService } from '@/core/pwa'
   templateUrl: './update-banner.html',
 })
 export class UpdateBanner {
-  protected appUpdateService = inject(AppUpdateService)
+  appUpdateService = inject(AppUpdateService)
 
-  protected reload(): void {
+  reload(): void {
     void this.appUpdateService.reload()
   }
 }

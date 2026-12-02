@@ -95,8 +95,14 @@ Then update in smaller batches to find the culprit.
 
 ## Watch list
 
-- `typescript` (pinned with `~` in `api/`) — wait until `typescript-eslint` supports the new
-  version.
+- `typescript` (pinned with `~` in both apps) — wait until `typescript-eslint` supports the new
+  version, and in `web/` until Angular does (`@angular/compiler-cli` names the range it takes).
+- spartan (`@spartan-ng/*`) — the helm files in `web/src/app/shared/ui` are generated: when the
+  CLI's output changes, regenerate them with `npx ng g @spartan-ng/cli:ui <name>` (remove the
+  name's path from `web/tsconfig.json` first) and run its migrations, never edit them by hand.
 - `drizzle-orm` / `drizzle-kit` (`0.x`) — update together; run `npm run db:generate` after and
   check that it creates no migration.
-- Node — `.nvmrc`, `api/Dockerfile` and both `package.json` `engines` move together.
+- Node — `.nvmrc`, `api/Dockerfile`, `web/Dockerfile` and both `package.json` `engines` move
+  together.
+- nginx (`web/Dockerfile`) — the current stable line (even minor, `stable-alpine` on Docker Hub),
+  written as `nginx:1.<minor>-alpine`.

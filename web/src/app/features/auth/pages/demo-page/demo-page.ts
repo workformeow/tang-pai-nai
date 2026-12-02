@@ -28,21 +28,21 @@ export class DemoPage {
   private router = inject(Router)
   private authService = inject(AuthService)
   private languageService = inject(LanguageService)
-  protected networkStatusService = inject(NetworkStatusService)
+  networkStatusService = inject(NetworkStatusService)
   private botCheck = viewChild(BotCheck)
 
-  protected readonly holds = ['demo.holdsRows', 'demo.holdsWallets', 'demo.holdsMore']
+  holds = ['demo.holdsRows', 'demo.holdsWallets', 'demo.holdsMore']
   /** `null` until the API says whether the demo is on (rule 1). */
-  protected enabled = signal<boolean | null>(null)
-  protected isStarting = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  enabled = signal<boolean | null>(null)
+  isStarting = signal(false)
+  error = signal<UiMessage | null>(null)
 
   constructor() {
     void this.authService.providers().then((providers) => this.enabled.set(providers.demo))
   }
 
   /** Rule 4, then the shell's checklist (rule 8) and straight to Transactions. */
-  protected async start(): Promise<void> {
+  async start(): Promise<void> {
     if (this.isStarting()) {
       return
     }

@@ -34,9 +34,9 @@ export class ReportShareList {
   /** Where a row leads: `<base>/<id>`, or `<base>/direct` for money on the parent itself. */
   base = input.required<string>()
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
 
-  protected rows = computed(() => {
+  rows = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const shares = this.shares()

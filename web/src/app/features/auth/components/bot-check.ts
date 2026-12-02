@@ -32,7 +32,7 @@ export class BotCheck {
 
   private box = viewChild.required<ElementRef<HTMLElement>>('box')
   /** Only while Cloudflare asks for a click; otherwise the widget takes no room. */
-  protected visible = signal(false)
+  visible = signal(false)
 
   private turnstile: Turnstile | null = null
   private widgetId: string | null = null

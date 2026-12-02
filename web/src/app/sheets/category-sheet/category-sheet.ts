@@ -104,38 +104,38 @@ export class CategorySheet {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected categoryService = inject(CategoryService)
+  categoryService = inject(CategoryService)
   private walletService = inject(WalletService)
   private bookService = inject(BookService)
 
-  protected iconGroups = CATEGORY_ICON_GROUPS
-  protected defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected colors = USER_COLORS
+  iconGroups = CATEGORY_ICON_GROUPS
+  defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  colors = USER_COLORS
 
   // ── The sheet ─────────────────────────────────────────────────────────────
 
   /** What the sheet is open for; null = closed. Set by `CategoryService.open()`. */
-  protected state = keepWhileClosing(this.categoryService.sheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.categoryService.sheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
   /** Why the category can't come back from the archive (a translation key). */
-  protected refusal = signal<string | null>(null)
+  refusal = signal<string | null>(null)
 
   // ── Mode: what is being created or edited ─────────────────────────────────
 
   /** The category being edited (edit and fix), null when creating. */
-  protected editingId = computed(() => {
+  editingId = computed(() => {
     const state = this.state()
     return state && state.mode !== 'create' ? state.id : null
   })
   /** The live category behind an edit (a refused create has none). */
-  protected editing = computed(() => {
+  editing = computed(() => {
     const id = this.editingId()
     return id ? this.categoryService.byId(id) : null
   })
-  protected editingName = computed(() => this.editing()?.name ?? '')
+  editingName = computed(() => this.editing()?.name ?? '')
   /** The book the name must be unique in (rule 2). */
   private bookId = computed(() => {
     const state = this.state()
@@ -145,19 +145,19 @@ export class CategorySheet {
     return this.editing()?.bookId ?? null
   })
   /** Live sub-categories: the row keeps its type and parent, and can't be deleted (rules 3–6). */
-  protected childCount = computed(() => {
+  childCount = computed(() => {
     const id = this.editingId()
     return id ? this.categoryService.childrenOf(id).length : 0
   })
   /** Rules 4 and 6 (#8): with transactions it keeps its type and can only be archived. */
-  protected used = computed(() => this.categoryService.hasTransactions(this.editingId()))
-  protected usedCount = computed(() => this.categoryService.transactionCount(this.editingId()))
+  used = computed(() => this.categoryService.hasTransactions(this.editingId()))
+  usedCount = computed(() => this.categoryService.transactionCount(this.editingId()))
   /** Rule 15: there is a category to merge into. */
-  protected canMerge = computed(() => {
+  canMerge = computed(() => {
     const id = this.editing()?.id
     return id ? this.categoryService.mergeTargets(id).length > 0 : false
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     switch (this.state()?.mode) {
       case 'edit':
         return 'categories.editHeading'
@@ -215,7 +215,7 @@ export class CategorySheet {
 
   // ── Type and parent ───────────────────────────────────────────────────────
 
-  protected typeOptions = computed<SelectOption[]>(() => {
+  typeOptions = computed<SelectOption[]>(() => {
     this.languageService.language()
     return [
       { value: 'expense', label: this.transloco.translate('categories.expense') },
@@ -223,7 +223,7 @@ export class CategorySheet {
     ]
   })
   /** Why the type can't change, if it can't. */
-  protected typeNote = computed(() => {
+  typeNote = computed(() => {
     if (this.childCount() > 0) {
       return 'categories.typeLocked'
     }
@@ -233,10 +233,10 @@ export class CategorySheet {
     return this.formValue().parentId ? 'categories.typeFollowsParent' : null
   })
   /** The type's top-level open categories, without this one (rule 3). */
-  protected parentOptions = computed(() =>
+  parentOptions = computed(() =>
     this.categoryService.parents(this.formValue().type as CategoryType, this.editingId())
   )
-  protected parentName = computed(() => {
+  parentName = computed(() => {
     const id = this.formValue().parentId
     return id ? (this.categoryService.byId(id)?.name ?? null) : null
   })
@@ -247,7 +247,7 @@ export class CategorySheet {
    * The book's open wallets with a switch each; a wallet that hides the chosen parent shows this
    * one off, locked.
    */
-  protected walletItems = computed<ToggleListItem[]>(() => {
+  walletItems = computed<ToggleListItem[]>(() => {
     const bookId = this.bookId() ?? this.bookService.current()?.id
     if (!bookId) {
       return []
@@ -265,7 +265,7 @@ export class CategorySheet {
     }))
   })
   /** "ทุกกระเป๋า" or "3 จาก 5 กระเป๋า". */
-  protected usedIn = computed(() => {
+  usedIn = computed(() => {
     const items = this.walletItems()
     const off = this.formValue().hiddenIn
     return {
@@ -305,13 +305,13 @@ export class CategorySheet {
 
   // ── Template actions ──────────────────────────────────────────────────────
 
-  protected pickParent(id: string): void {
+  pickParent(id: string): void {
     this.form.controls.parentId.setValue(id)
     this.form.controls.parentId.markAsDirty()
     this.view.set('form')
   }
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.categoryService.canWrite()) {
       return
@@ -339,7 +339,7 @@ export class CategorySheet {
    * Rule 7: archive (or bring back) at once, with "undo" in the toast; coming back may be refused.
    * Unsaved edits keep the sheet open.
    */
-  protected toggleArchive(): void {
+  toggleArchive(): void {
     const category = this.editing()
     if (!category) {
       return
@@ -374,7 +374,7 @@ export class CategorySheet {
     }
   }
 
-  protected remove(): void {
+  remove(): void {
     const id = this.editingId()
     if (id) {
       const name = this.editingName()
@@ -385,7 +385,7 @@ export class CategorySheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.categoryService.sheet.set(null)
   }

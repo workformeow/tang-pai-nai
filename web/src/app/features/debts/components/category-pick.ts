@@ -19,14 +19,14 @@ import type { UserIcon } from '@/shared/components/icon-badge'
 })
 export class DebtCategoryPick {
   private categoryService = inject(CategoryService)
-  protected icon = CATEGORY_DEFAULT_ICON as UserIcon
+  icon = CATEGORY_DEFAULT_ICON as UserIcon
 
   bookId = input.required<string>()
   type = input.required<CategoryType>()
   chosen = input<string | null>(null)
   picked = output<string>()
 
-  protected tree = computed(() =>
+  tree = computed(() =>
     this.categoryService
       .treeOf(this.bookId(), this.type())
       .filter((node) => !node.category.isArchived)

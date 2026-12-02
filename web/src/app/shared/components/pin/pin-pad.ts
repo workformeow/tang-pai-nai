@@ -29,9 +29,9 @@ export class PinPad {
   disabled = input(false)
   completed = output<string>()
 
-  protected readonly keys = KEYS
-  protected readonly dots = Array.from({ length: PIN_LENGTH }, (_, i) => i)
-  protected digits = signal('')
+  keys = KEYS
+  dots = Array.from({ length: PIN_LENGTH }, (_, i) => i)
+  digits = signal('')
   /** How many digits are in, for the parent's label. */
   length = computed(() => this.digits().length)
 
@@ -39,7 +39,7 @@ export class PinPad {
     this.digits.set('')
   }
 
-  protected press(key: string): void {
+  press(key: string): void {
     if (this.disabled() || this.digits().length >= PIN_LENGTH) {
       return
     }
@@ -50,13 +50,13 @@ export class PinPad {
     }
   }
 
-  protected backspace(): void {
+  backspace(): void {
     if (!this.disabled()) {
       this.digits.update((digits) => digits.slice(0, -1))
     }
   }
 
-  protected onKey(event: KeyboardEvent): void {
+  onKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return
     }

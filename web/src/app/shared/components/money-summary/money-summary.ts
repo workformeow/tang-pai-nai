@@ -45,7 +45,7 @@ export class MoneySummaryCard {
   line = input.required<MoneySummaryLine>()
 
   /** The card chip in the card wallet's colour, its glyph readable on it. */
-  protected cardFill = computed(() => {
+  cardFill = computed(() => {
     const split = this.line().split
     if (!split) {
       return null

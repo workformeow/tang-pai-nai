@@ -54,20 +54,18 @@ export class DeletePage {
   private languageService = inject(LanguageService)
   private offlineService = inject(OfflineService)
   private syncService = inject(SyncService)
-  protected networkStatusService = inject(NetworkStatusService)
-  protected reauth = inject(ReauthFlow<PendingAction>)
+  networkStatusService = inject(NetworkStatusService)
+  reauth = inject(ReauthFlow<PendingAction>)
 
-  protected email = computed(() => this.authStore.user()?.email ?? '')
-  protected hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
+  email = computed(() => this.authStore.user()?.email ?? '')
+  hasPassword = computed(() => this.authStore.user()?.hasPassword ?? false)
   /** Privacy rule 10: people whose shared view goes too. */
-  protected sharedWith = signal(0)
+  sharedWith = signal(0)
   /** Privacy rule 5: changes that never reached the server go with the device's copy. */
-  protected unsynced = computed(
-    () => this.syncService.pendingCount() + this.syncService.rejected().length
-  )
+  unsynced = computed(() => this.syncService.pendingCount() + this.syncService.rejected().length)
 
   isProcessing = signal(false)
-  protected error = signal<UiMessage | null>(null)
+  error = signal<UiMessage | null>(null)
 
   private matchesAccount: ValidatorFn = (control) =>
     typeof control.value === 'string' &&
@@ -85,7 +83,7 @@ export class DeletePage {
 
   private typed = toSignal(this.form.controls.email.valueChanges, { initialValue: '' })
   /** Privacy rule 6: the button stays off until the typed email is the account's. */
-  protected matches = computed(
+  matches = computed(
     () => this.email() !== '' && normalize(this.typed()) === normalize(this.email())
   )
 
@@ -103,25 +101,25 @@ export class DeletePage {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.error.set(null))
   }
 
-  protected async onSubmit(): Promise<void> {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid || !this.matches() || this.isProcessing()) {
       return
     }
     await this.run()
   }
 
-  protected async confirmWithCode(code: string): Promise<void> {
+  async confirmWithCode(code: string): Promise<void> {
     if (await this.reauth.verifyCode(code)) {
       await this.run()
     }
   }
 
-  protected back(): void {
+  back(): void {
     this.navHistory.back()
   }
 
   /** Deletes; on `REAUTH_REQUIRED` keeps it pending until the user confirms (rule 6). */
-  protected async run(currentPassword?: string): Promise<void> {
+  async run(currentPassword?: string): Promise<void> {
     this.isProcessing.set(true)
     this.error.set(null)
     this.reauth.clearError()

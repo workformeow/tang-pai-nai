@@ -32,7 +32,7 @@ export class ReportTrend {
   minorUnit = input.required<number>()
 
   /** The pair whose figures show; cleared when the period (and so the parts) changes. */
-  protected picked = linkedSignal<Trend, number | null>({
+  picked = linkedSignal<Trend, number | null>({
     source: () => this.trend(),
     computation: (trend, previous) =>
       previous &&
@@ -49,7 +49,7 @@ export class ReportTrend {
   private max = computed(() => niceCeil(this.largest()))
 
   /** Gridlines at the top, the middle and zero; the bars' area ends 1.5rem above the bottom. */
-  protected scale = computed(() => {
+  scale = computed(() => {
     const max = this.max()
     const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
     const major = (minor: number) => compact.format(minor / 10 ** this.minorUnit())
@@ -65,7 +65,7 @@ export class ReportTrend {
     ]
   })
 
-  protected bars = computed(() => {
+  bars = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const max = this.max()
@@ -98,13 +98,13 @@ export class ReportTrend {
     })
   })
 
-  protected detail = computed(() => {
+  detail = computed(() => {
     const index = this.picked()
     const bar = index === null ? undefined : this.bars().at(index)
     return bar ? { period: bar.period, income: bar.incomeText, expense: bar.expenseText } : null
   })
 
-  protected pick(index: number): void {
+  pick(index: number): void {
     this.picked.update((current) => (current === index ? null : index))
   }
 }

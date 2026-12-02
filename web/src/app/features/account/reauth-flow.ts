@@ -19,18 +19,16 @@ export class ReauthFlow<Action> {
   private languageService = inject(LanguageService)
 
   /** The action to send again once confirmed; `null` while no confirm step is shown. */
-  readonly pending = signal<Action | null>(null)
-  readonly method = signal<ReauthMethod>('code')
-  readonly error = signal<UiMessage | null>(null)
-  readonly codeSent = signal(false)
+  pending = signal<Action | null>(null)
+  method = signal<ReauthMethod>('code')
+  error = signal<UiMessage | null>(null)
+  codeSent = signal(false)
   /** A step-up code is being sent or checked. */
-  readonly isBusy = signal(false)
+  isBusy = signal(false)
 
   private resendAt = signal(0)
   private now = signal(Date.now())
-  readonly secondsLeft = computed(() =>
-    Math.max(0, Math.ceil((this.resendAt() - this.now()) / 1000))
-  )
+  secondsLeft = computed(() => Math.max(0, Math.ceil((this.resendAt() - this.now()) / 1000)))
 
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 1000)

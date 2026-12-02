@@ -39,19 +39,19 @@ export class RepeatView {
   startOn = input.required<string>()
   value = model<RepeatValues | null>(null)
 
-  protected units = RECURRING_FREQUENCIES
-  protected intervalMax = RECURRING_LIMITS.INTERVAL_MAX
-  protected countMax = RECURRING_LIMITS.COUNT_MAX
-  protected interval = computed(() => this.value()?.interval ?? 2)
-  protected frequency = computed(() => this.value()?.frequency ?? 'month')
-  protected choice = computed<Choice>(() => {
+  units = RECURRING_FREQUENCIES
+  intervalMax = RECURRING_LIMITS.INTERVAL_MAX
+  countMax = RECURRING_LIMITS.COUNT_MAX
+  interval = computed(() => this.value()?.interval ?? 2)
+  frequency = computed(() => this.value()?.frequency ?? 'month')
+  choice = computed<Choice>(() => {
     const value = this.value()
     if (!value) {
       return 'none'
     }
     return value.interval === 1 ? value.frequency : 'custom'
   })
-  protected end = computed<End>(() => {
+  end = computed<End>(() => {
     const value = this.value()
     return (value?.endCount ?? null) !== null
       ? 'count'
@@ -60,7 +60,7 @@ export class RepeatView {
         : 'never'
   })
 
-  protected options = computed(() => {
+  options = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const t = (key: string, params?: Record<string, unknown>) =>
@@ -83,7 +83,7 @@ export class RepeatView {
       })),
     ]
   })
-  protected shortMonth = computed(() => {
+  shortMonth = computed(() => {
     this.languageService.language()
     const value = this.value()
     return value
@@ -95,7 +95,7 @@ export class RepeatView {
         )
       : null
   })
-  protected last = computed(() => {
+  last = computed(() => {
     this.languageService.language()
     const value = this.value()
     return value
@@ -106,12 +106,12 @@ export class RepeatView {
         )
       : null
   })
-  protected endOnText = computed(() => {
+  endOnText = computed(() => {
     const endOn = this.value()?.endOn
     return endOn ? shortDate(endOn, this.languageService.locale()) : ''
   })
 
-  protected choose(choice: Choice): void {
+  choose(choice: Choice): void {
     if (choice === 'none') {
       this.value.set(null)
       return
@@ -124,15 +124,15 @@ export class RepeatView {
     this.value.set({ ...current, frequency: choice, interval: 1 })
   }
 
-  protected setInterval(interval: number): void {
+  setInterval(interval: number): void {
     this.update({ interval: Math.min(this.intervalMax, Math.max(2, interval)) })
   }
 
-  protected setFrequency(frequency: RecurringFrequency): void {
+  setFrequency(frequency: RecurringFrequency): void {
     this.update({ frequency })
   }
 
-  protected setEnd(end: End): void {
+  setEnd(end: End): void {
     const current = this.value()
     if (!current) {
       return
@@ -144,18 +144,18 @@ export class RepeatView {
     })
   }
 
-  protected setEndOn(event: Event): void {
+  setEndOn(event: Event): void {
     const day = (event.target as HTMLInputElement).value
     if (day && day >= this.startOn()) {
       this.update({ endOn: day, endCount: null })
     }
   }
 
-  protected setCount(count: number): void {
+  setCount(count: number): void {
     this.update({ endCount: Math.min(this.countMax, Math.max(1, count)), endOn: null })
   }
 
-  protected update(changes: Partial<RepeatValues>): void {
+  update(changes: Partial<RepeatValues>): void {
     const current = this.value()
     if (current) {
       this.value.set({ ...current, ...changes })

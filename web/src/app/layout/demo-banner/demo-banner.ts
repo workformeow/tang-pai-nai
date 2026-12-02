@@ -22,7 +22,7 @@ export class DemoBanner {
   private now = signal(Date.now())
 
   /** Whole hours left (at least 1 until the cron runs); null when this isn't a demo. */
-  protected hoursLeft = computed(() => {
+  hoursLeft = computed(() => {
     const user = this.authStore.user()
     if (!user?.isDemo) {
       return null

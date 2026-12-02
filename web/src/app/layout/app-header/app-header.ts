@@ -37,28 +37,28 @@ import { UpdateBanner } from '@/layout/update-banner/update-banner'
   templateUrl: './app-header.html',
 })
 export class AppHeader {
-  protected pageTitleStrategy = inject(PageTitleStrategy)
-  protected navHistory = inject(NavHistory)
+  pageTitleStrategy = inject(PageTitleStrategy)
+  navHistory = inject(NavHistory)
   private bookService = inject(BookService)
   private walletService = inject(WalletService)
   private url = currentUrl()
 
   /** The book tabs show the current book instead of the title (book.md → Web screens). */
   /** A page inside a tab has a ‹: back where it was opened from, else up (`NavHistory`). */
-  protected parent = computed(() => parentOf(this.url()))
+  parent = computed(() => parentOf(this.url()))
   /** The Reports tab's own page shares the Transactions tab's header (report.md Q2–Q3). */
-  protected reportsHeader = computed(() => isReportsTab(this.url()))
+  reportsHeader = computed(() => isReportsTab(this.url()))
   /** "ดูตาม" on the all-currencies page, the Reports tab's own units (#24). */
-  protected unitMenu = computed(() => isReportCurrencies(this.url()))
+  unitMenu = computed(() => isReportCurrencies(this.url()))
   /** The Transactions tab's own header, once its first-wallet step is done (wallet rule 12). */
-  protected transactionsHeader = computed(
+  transactionsHeader = computed(
     () =>
       (isTransactionsTab(this.url()) || this.reportsHeader()) &&
       this.bookService.current() !== null &&
       this.walletService.hasWallet()
   )
   /** A page inside a tab (‹) shows its title instead of the book. */
-  protected showSwitcher = computed(
+  showSwitcher = computed(
     () => isBookTab(this.url()) && this.parent() === null && this.bookService.current() !== null
   )
 }

@@ -83,21 +83,21 @@ const OWN_ONLY = [
   templateUrl: './app-shell.html',
 })
 export class AppShell {
-  protected keyboardService = inject(KeyboardService)
-  protected bookService = inject(BookService)
-  protected walletService = inject(WalletService)
+  keyboardService = inject(KeyboardService)
+  bookService = inject(BookService)
+  walletService = inject(WalletService)
   /** Also keeps its sweep of orphaned sub-categories running (category rule 6). */
-  protected categoryService = inject(CategoryService)
+  categoryService = inject(CategoryService)
   /** Also keeps its sweep of transactions whose wallet or category was deleted (rule 10). */
-  protected transactionService = inject(TransactionService)
-  protected periodService = inject(PeriodService)
+  transactionService = inject(TransactionService)
+  periodService = inject(PeriodService)
   /** Also keeps its sweep of transfers whose wallet was deleted (transfer rule 8). */
-  protected transferService = inject(TransferService)
-  protected switchSheetOpen = this.bookService.switchSheet
+  transferService = inject(TransferService)
+  switchSheetOpen = this.bookService.switchSheet
   private syncService = inject(SyncService)
   private languageService = inject(LanguageService)
   /** Rows the first pull brought so far, formatted; null until some arrive. */
-  protected pulledText = computed(() => {
+  pulledText = computed(() => {
     const count = this.syncService.pulledRows()
     return count > 0 ? count.toLocaleString(this.languageService.locale()) : null
   })
@@ -106,7 +106,7 @@ export class AppShell {
   private url = currentUrl()
   private injector = inject(Injector)
   /** Family sharing (#16): loaded after the first render, for the Account tab's invite dot. */
-  protected sharing = signal<SharingService | null>(null)
+  sharing = signal<SharingService | null>(null)
 
   constructor() {
     // Recurring rule 7: due occurrences are recorded whatever tab shows. Loaded after the first
@@ -128,15 +128,15 @@ export class AppShell {
     })
   }
 
-  protected navHistory = inject(NavHistory)
+  navHistory = inject(NavHistory)
   /** The bottom tab lit (a page keeps the tab it was opened from): a new one fades in (§8). */
-  protected tab = this.navHistory.tab
+  tab = this.navHistory.tab
 
   /**
    * Book rule 5: the data tabs need a book (wait for a new device's first pull); wallet
    * rule 12: the Transactions and Wallets tabs then need a wallet.
    */
-  protected gate = computed(() => {
+  gate = computed(() => {
     const url = this.url()
     const shared = this.bookService.shared()
     if (shared && OWN_ONLY.some((path) => url.startsWith(path))) {

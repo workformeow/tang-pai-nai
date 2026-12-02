@@ -77,11 +77,11 @@ import { formatAmount, formatMoney } from '@/shared/utils'
   templateUrl: './transactions-page.html',
 })
 export class TransactionsPage {
-  protected transactionService = inject(TransactionService)
-  protected periodService = inject(PeriodService)
+  transactionService = inject(TransactionService)
+  periodService = inject(PeriodService)
   private transferService = inject(TransferService)
   private activityService = inject(ActivityService)
-  protected recurringService = inject(RecurringService)
+  recurringService = inject(RecurringService)
   private walletService = inject(WalletService)
   private bookService = inject(BookService)
   private authStore = inject(AuthStore)
@@ -95,7 +95,7 @@ export class TransactionsPage {
   // ── Balance, the card owed, the due bills ──────────────────────────────────
 
   /** The chosen wallet's balance, or the total per currency (wallet rules 7, 12). */
-  protected balance = computed(() => {
+  balance = computed(() => {
     const locale = this.languageService.locale()
     const wallet = this.transactionService.viewWallet()
     if (wallet) {
@@ -126,7 +126,7 @@ export class TransactionsPage {
     }))
   })
   /** Credit-card rule 7: the card in view, while it owes money (and isn't a shared book's). */
-  protected cardDue = computed(() => {
+  cardDue = computed(() => {
     const wallet = this.transactionService.viewWallet()
     const owed = wallet?.isCreditCard ? this.walletService.owed(wallet) : 0
     if (!wallet || owed <= 0 || wallet.isArchived) {
@@ -143,7 +143,7 @@ export class TransactionsPage {
     }
   })
   /** The "ถึงกำหนด" card: how many are due and which (recurring rule 10). */
-  protected due = computed(() => {
+  due = computed(() => {
     this.languageService.language()
     const due = this.recurringService.due()
     if (due.length === 0) {
@@ -160,12 +160,12 @@ export class TransactionsPage {
     return { count: due.length, text }
   })
   /** The due bills' sheet. */
-  protected dueOpen = signal(false)
+  dueOpen = signal(false)
 
   // ── The period: its summary and its days ───────────────────────────────────
 
   /** Rule 11 per currency; signed figures without the symbol (Money Lover style). */
-  protected summary = computed<MoneySummaryRow[]>(() => {
+  summary = computed<MoneySummaryRow[]>(() => {
     const locale = this.languageService.locale()
     // "ทุกกระเป๋า" only, and only when both kinds were spent: one colour would say nothing.
     const allWallets = this.transactionService.viewWallet() === null
@@ -193,7 +193,7 @@ export class TransactionsPage {
     }))
   })
   /** The period's rows (one page of them at a time) grouped by day, newest first. */
-  protected days = computed<DayGroup[]>(() => {
+  days = computed<DayGroup[]>(() => {
     this.languageService.language()
     const all = this.transactionService.items()
     const context = this.dayContext(all)
@@ -222,7 +222,7 @@ export class TransactionsPage {
     source: () => [this.periodService.range(), this.transactionService.viewWalletIds()],
     computation: () => this.PAGE,
   })
-  protected hasMore = computed(() => this.transactionService.items().length > this.limit())
+  hasMore = computed(() => this.transactionService.items().length > this.limit())
   /** The mark at the end of the list that draws the next page. */
   private more = viewChild<ElementRef<HTMLElement>>('more')
 
@@ -277,7 +277,7 @@ export class TransactionsPage {
   // ── Template actions ───────────────────────────────────────────────────────
 
   /** A row opens its form; either side of a transfer opens the whole transfer (Q6). */
-  protected openRow(item: EntryItem): void {
+  openRow(item: EntryItem): void {
     if (item.kind === 'transfer') {
       this.transferService.open({ mode: 'edit', id: item.id })
     } else if (item.kind === 'debt') {
@@ -290,7 +290,7 @@ export class TransactionsPage {
     }
   }
 
-  protected payCard(id: string): void {
+  payCard(id: string): void {
     this.transferService.pay(id)
   }
 

@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build
 
 # ── Runtime stage: static files + /api proxy ─────────────────────────────────
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 
 # The official image runs envsubst on templates/*.template at start, so API_UPSTREAM (set by
 # compose) picks the API container, like API_ORIGIN does for middleware.js on Vercel.

@@ -7,7 +7,7 @@ import { lucideEye, lucideEyeOff } from '@ng-icons/lucide'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmInput } from '@spartan-ng/helm/input'
-import { fieldErrorMessage } from './field-error'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 
 @Component({
   selector: 'app-password-field',
@@ -21,12 +21,12 @@ export class PasswordField {
   hint = input('')
   autocomplete = input<'current-password' | 'new-password'>('current-password')
 
-  protected visible = signal(false)
+  visible = signal(false)
 
   private field = viewChild.required(BrnField)
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 
-  protected toggleVisible(): void {
+  toggleVisible(): void {
     this.visible.update((visible) => !visible)
   }
 }

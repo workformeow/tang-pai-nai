@@ -29,18 +29,18 @@ export class PinPage {
   private router = inject(Router)
   private navHistory = inject(NavHistory)
   private transloco = inject(TranslocoService)
-  protected offlineService = inject(OfflineService)
+  offlineService = inject(OfflineService)
 
   private pinSetup = viewChild(PinSetup)
   private pad = viewChild(PinPad)
   private wantsOff = inject(ActivatedRoute).snapshot.queryParamMap.get('off') === '1'
-  protected mode: PinMode = !this.offlineService.hasPin() ? 'on' : this.wantsOff ? 'off' : 'change'
-  protected currentChecked = signal(false)
-  protected needsCurrent = computed(() => this.mode !== 'on' && !this.currentChecked())
-  protected isProcessing = signal(false)
-  protected wrong = signal(false)
-  protected failed = signal(false)
-  protected showWarning = computed(
+  mode: PinMode = !this.offlineService.hasPin() ? 'on' : this.wantsOff ? 'off' : 'change'
+  currentChecked = signal(false)
+  needsCurrent = computed(() => this.mode !== 'on' && !this.currentChecked())
+  isProcessing = signal(false)
+  wrong = signal(false)
+  failed = signal(false)
+  showWarning = computed(
     () => (this.offlineService.meta()?.failedAttempts ?? 0) >= WARN_FROM_ATTEMPT
   )
 
@@ -51,7 +51,7 @@ export class PinPage {
     }
   }
 
-  protected async save(pin: string): Promise<void> {
+  async save(pin: string): Promise<void> {
     this.isProcessing.set(true)
     this.failed.set(false)
     try {
@@ -68,7 +68,7 @@ export class PinPage {
   }
 
   /** The current PIN first (a wrong one counts toward rule 3's wipe); turning off ends there. */
-  protected async checkCurrent(pin: string): Promise<void> {
+  async checkCurrent(pin: string): Promise<void> {
     this.isProcessing.set(true)
     this.wrong.set(false)
     this.failed.set(false)
@@ -96,7 +96,7 @@ export class PinPage {
   }
 
   /** Back where it was opened from, else up (NavHistory). */
-  protected back(): void {
+  back(): void {
     this.navHistory.back()
   }
 }

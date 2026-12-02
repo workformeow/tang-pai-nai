@@ -74,7 +74,8 @@ describe('NavProgress', () => {
     expect(middle).toBeGreaterThan(0.2)
     await advance(60_000)
     expect(scale()).toBeGreaterThan(middle)
-    expect(scale()).toBeLessThan(0.9)
+    // jsdom (like browsers) keeps 6 digits in a style, so 0.8999… reads back as 0.9.
+    expect(scale()).toBeLessThanOrEqual(0.9)
 
     release()
     await done

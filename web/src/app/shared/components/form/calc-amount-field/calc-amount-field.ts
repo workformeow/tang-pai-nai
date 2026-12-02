@@ -4,8 +4,8 @@ import type { FormControl } from '@angular/forms'
 import { map, startWith, switchMap } from 'rxjs'
 import { TranslocoService } from '@jsverse/transloco'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
+import { firstErrorMessage } from '@/shared/components/form/field-error'
 import { groupDigits } from '@/shared/utils'
-import { firstErrorMessage } from './field-error'
 
 /**
  * The transaction form's amount row (transaction.md → Web screens): the currency code and the
@@ -44,8 +44,8 @@ export class CalcAmountField {
   )
   private value = computed(() => this.state().value)
   /** The amount grouped in thousands (`8,500`); the control keeps `8500`. */
-  protected shown = computed(() => groupDigits(this.value(), this.locale()) || '0')
-  protected error = computed(() =>
+  shown = computed(() => groupDigits(this.value(), this.locale()) || '0')
+  error = computed(() =>
     this.state().touched
       ? firstErrorMessage(this.control().errors, (key, params) =>
           this.transloco.translate(key, params)

@@ -36,29 +36,29 @@ const PAGE = 100
   templateUrl: './event-page.html',
 })
 export class EventPage {
-  protected eventService = inject(EventService)
-  protected transactionService = inject(TransactionService)
+  eventService = inject(EventService)
+  transactionService = inject(TransactionService)
   private walletService = inject(WalletService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
   private pageTitleStrategy = inject(PageTitleStrategy)
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
-  protected readonly page = PAGE
-  protected shown = signal(PAGE)
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
+  page = PAGE
+  shown = signal(PAGE)
 
   private id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id'))), {
     initialValue: null,
   })
-  protected item = computed(() => {
+  item = computed(() => {
     const id = this.id()
     return id ? this.eventService.item(id) : null
   })
   private t = (key: string, params?: Record<string, unknown>) =>
     this.transloco.translate(key, params)
 
-  protected heroLabel = computed(() => {
+  heroLabel = computed(() => {
     this.languageService.language()
     const event = this.item()?.event
     return event
@@ -66,7 +66,7 @@ export class EventPage {
       : ''
   })
   /** Event rule 4, one line per currency ("0.00" before the first row). */
-  protected money = computed(() => {
+  money = computed(() => {
     const locale = this.languageService.locale()
     const lines = this.item()?.money ?? []
     const shown = lines.length
@@ -80,7 +80,7 @@ export class EventPage {
       positive: line.net >= 0,
     }))
   })
-  protected facts = computed(() => {
+  facts = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
@@ -92,7 +92,7 @@ export class EventPage {
       ...(item.event.isClosed ? [this.t('events.closedTag')] : []),
     ].join(' · ')
   })
-  protected shares = computed(() => {
+  shares = computed(() => {
     const id = this.item()?.event.id
     if (!id) {
       return []
@@ -116,11 +116,11 @@ export class EventPage {
     })
   })
   /** The event's rows (all its dates, every wallet), newest first. */
-  protected rows = computed<TransactionItem[]>(() => {
+  rows = computed<TransactionItem[]>(() => {
     const id = this.item()?.event.id
     return id ? this.transactionService.list({ from: null, to: null }, null, { eventId: id }) : []
   })
-  protected days = computed(() => {
+  days = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const groups: {
@@ -176,7 +176,7 @@ export class EventPage {
     inject(DestroyRef).onDestroy(() => this.pageTitleStrategy.setOverride(null))
   }
 
-  protected setClosed(closed: boolean): void {
+  setClosed(closed: boolean): void {
     const id = this.item()?.event.id
     if (!id) {
       return
@@ -189,7 +189,7 @@ export class EventPage {
   }
 
   /** "เพิ่มรายการ": the transaction form, tagged to this event (event rule 5). */
-  protected add(id: string): void {
+  add(id: string): void {
     this.transactionService.open({ mode: 'create', eventId: id })
   }
 }

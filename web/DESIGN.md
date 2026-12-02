@@ -75,7 +75,7 @@ share the layout below; only the colours change.
 | ------------------------- | --------------------- | ---------------------------------------------------------- |
 | `midnight-gold` (default) | Midnight Gold         | navy page, gold accent: calm like Indigo, bright like Gold |
 | `indigo-night`            | Indigo Night          | cool indigo page and accent                                |
-| `gold-coin`               | Gold Coin             | warm black page, gold accent ("ตังค์" = coins)             |
+| `gold-coin`               | Gold Coin             | warm black page, gold accent ("ตังค์" = coins)               |
 | `plum`                    | Plum                  | deep plum page, orchid accent                              |
 
 Theme names are names, not descriptions, so they stay English in both languages (§11).
@@ -556,26 +556,26 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   `เกิดข้อผิดพลาด`.
 - **Glossary**: use these words everywhere, so the same thing is never called two names.
 
-  | Concept          | Thai                                 | English                   | Note                                          |
-  | ---------------- | ------------------------------------ | ------------------------- | --------------------------------------------- |
-  | Transaction      | ธุรกรรม                              | Transaction               |                                               |
-  | Book             | สมุด                                 | Book                      | #6.1; a separate area of money (code: book)   |
-  | Profile          | โปรไฟล์                              | Profile                   | The user: name, email (code: user)            |
-  | Wallet           | กระเป๋าเงิน                          | Wallet                    | Thai tab bar label shortens to กระเป๋า        |
-  | Category         | หมวดหมู่                             | Category                  |                                               |
-  | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent) | Sub-category              | #7; "Parent category" in English              |
-  | Income / expense | รายรับ / รายจ่าย                     | Income / Expense          |                                               |
-  | Balance          | คงเหลือ (summary), ยอดเงิน (wallet)  | Balance                   |                                               |
-  | Transfer         | โอนเงิน                              | Transfer                  | #9                                            |
-  | Budget           | งบประมาณ                             | Budget                    | backlog (was #11)                             |
-  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย             | Starting / Ending balance | #10, a period's balances (not ต้นงวด)         |
-  | Report           | รายงาน                               | Report                    |                                               |
-  | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)   | Recurring / Repeat        | #12; ถึงกำหนด / Due, ข้าม / Skip              |
-  | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)     |
-  | Online / offline | ออนไลน์ / ออฟไลน์                    | Online / Offline          |                                               |
-  | Sync             | sync                                 | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
-  | Undo             | เลิกทำ                               | Undo                      |                                               |
-  | Theme / mode     | ธีม / โหมดสี                         | Theme / Mode              | Theme names themselves stay English           |
+  | Concept          | Thai                              | English                   | Note                                         |
+  | ---------------- | --------------------------------- | ------------------------- | -------------------------------------------- |
+  | Transaction      | ธุรกรรม                            | Transaction               |                                              |
+  | Book             | สมุด                               | Book                      | #6.1; a separate area of money (code: book)  |
+  | Profile          | โปรไฟล์                            | Profile                   | The user: name, email (code: user)           |
+  | Wallet           | กระเป๋าเงิน                         | Wallet                    | Thai tab bar label shortens to กระเป๋า        |
+  | Category         | หมวดหมู่                            | Category                  |                                              |
+  | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | #7; "Parent category" in English             |
+  | Income / expense | รายรับ / รายจ่าย                    | Income / Expense          |                                              |
+  | Balance          | คงเหลือ (summary), ยอดเงิน (wallet) | Balance                   |                                              |
+  | Transfer         | โอนเงิน                            | Transfer                  | #9                                           |
+  | Budget           | งบประมาณ                          | Budget                    | backlog (was #11)                            |
+  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | #10, a period's balances (not ต้นงวด)         |
+  | Report           | รายงาน                            | Report                    |                                              |
+  | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | #12; ถึงกำหนด / Due, ข้าม / Skip               |
+  | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)       |
+  | Online / offline | ออนไลน์ / ออฟไลน์                   | Online / Offline          |                                              |
+  | Sync             | sync                              | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
+  | Undo             | เลิกทำ                             | Undo                      |                                              |
+  | Theme / mode     | ธีม / โหมดสี                        | Theme / Mode              | Theme names themselves stay English          |
 
 ## 12. Before opening a PR with UI changes
 

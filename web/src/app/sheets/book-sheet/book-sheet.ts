@@ -51,21 +51,21 @@ export class BookSheet {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected bookService = inject(BookService)
+  bookService = inject(BookService)
 
-  protected icons = BOOK_ICON_NAMES
-  protected colors = USER_COLORS
-  protected state = keepWhileClosing(this.bookService.sheet)
-  protected view = signal<View>('form')
+  icons = BOOK_ICON_NAMES
+  colors = USER_COLORS
+  state = keepWhileClosing(this.bookService.sheet)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
 
   /** The book being edited (edit and fix), null when creating. */
-  protected editingId = computed(() => {
+  editingId = computed(() => {
     const state = this.state()
     return state && state.mode !== 'create' ? state.id : null
   })
-  protected editingName = computed(() => {
+  editingName = computed(() => {
     const id = this.editingId()
     return (id && this.bookService.byId(id)?.name) ?? ''
   })
@@ -73,7 +73,7 @@ export class BookSheet {
    * Rule 8 (category rule 12, transaction rule 9): the confirm step says how many wallets,
    * categories and transactions go with the book.
    */
-  protected deleteText = computed(() => {
+  deleteText = computed(() => {
     this.languageService.language()
     const id = this.editingId()
     const t = (key: string, params?: object) => this.transloco.translate(`books.${key}`, params)
@@ -95,7 +95,7 @@ export class BookSheet {
     const list = new Intl.ListFormat(this.languageService.locale(), { type: 'conjunction' })
     return t('deleteTextWith', { items: list.format(items) })
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     switch (this.state()?.mode) {
       case 'edit':
         return 'books.editHeading'
@@ -125,7 +125,7 @@ export class BookSheet {
     color: [USER_COLORS[0] as string],
   })
 
-  protected open = signal(false)
+  open = signal(false)
 
   constructor() {
     effect(() => {
@@ -139,7 +139,7 @@ export class BookSheet {
     })
   }
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.bookService.canWrite()) {
       return
@@ -157,7 +157,7 @@ export class BookSheet {
     this.finish()
   }
 
-  protected remove(): void {
+  remove(): void {
     const id = this.editingId()
     if (id) {
       // Read before the delete: the book is gone from the list right after.
@@ -169,7 +169,7 @@ export class BookSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.bookService.sheet.set(null)
   }

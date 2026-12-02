@@ -19,8 +19,8 @@ export class PinSetup {
   chosen = output<string>()
 
   private pad = viewChild.required(PinPad)
-  protected first = signal<string | null>(null)
-  protected mismatch = signal(false)
+  first = signal<string | null>(null)
+  mismatch = signal(false)
 
   /** Back to the first entry (e.g. after the parent failed to save). */
   reset(): void {
@@ -28,7 +28,7 @@ export class PinSetup {
     this.pad().clear()
   }
 
-  protected onCompleted(pin: string): void {
+  onCompleted(pin: string): void {
     const first = this.first()
     this.pad().clear()
     if (first === null) {

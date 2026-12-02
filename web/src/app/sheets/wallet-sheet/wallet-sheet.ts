@@ -88,38 +88,38 @@ export class WalletSheet {
   private nnfb = inject(NonNullableFormBuilder)
   private transloco = inject(TranslocoService)
   private languageService = inject(LanguageService)
-  protected walletService = inject(WalletService)
+  walletService = inject(WalletService)
   private categoryService = inject(CategoryService)
   private bookService = inject(BookService)
 
-  protected iconGroups = WALLET_ICON_GROUPS
-  protected defaultIcon = WALLET_DEFAULT_ICON
-  protected colors = USER_COLORS
+  iconGroups = WALLET_ICON_GROUPS
+  defaultIcon = WALLET_DEFAULT_ICON
+  colors = USER_COLORS
 
   // ── The sheet ──────────────────────────────────────────────────────────────
 
   /** What the sheet is open for; null = closed. Set by `WalletService.open()`. */
-  protected state = keepWhileClosing(this.walletService.sheet)
-  protected open = signal(false)
-  protected view = signal<View>('form')
+  state = keepWhileClosing(this.walletService.sheet)
+  open = signal(false)
+  view = signal<View>('form')
   /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  protected depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  depth = computed(() => (this.view() === 'form' ? 0 : 1))
   /** Why the wallet can't come back from the archive (a translation key). */
-  protected refusal = signal<string | null>(null)
+  refusal = signal<string | null>(null)
 
   // ── Mode: what is being created or edited ──────────────────────────────────
 
   /** The wallet being edited (edit and fix), null when creating. */
-  protected editingId = computed(() => {
+  editingId = computed(() => {
     const state = this.state()
     return state && state.mode !== 'create' ? state.id : null
   })
   /** The live wallet behind an edit (a refused create has none). */
-  protected editing = computed(() => {
+  editing = computed(() => {
     const id = this.editingId()
     return id ? this.walletService.byId(id) : null
   })
-  protected editingName = computed(() => this.editing()?.name ?? '')
+  editingName = computed(() => this.editing()?.name ?? '')
   /** The book the name must be unique in (wallet rule 3). */
   private bookId = computed(() => {
     const state = this.state()
@@ -128,7 +128,7 @@ export class WalletSheet {
     }
     return this.editing()?.bookId ?? null
   })
-  protected heading = computed(() => {
+  heading = computed(() => {
     switch (this.state()?.mode) {
       case 'edit':
         return 'wallets.editHeading'
@@ -139,9 +139,7 @@ export class WalletSheet {
     }
   })
   /** Rule 4: shown read-only once the wallet has transactions (#8). */
-  protected currencyLocked = computed(
-    () => !this.walletService.canChangeCurrency(this.editing()?.id ?? null)
-  )
+  currencyLocked = computed(() => !this.walletService.canChangeCurrency(this.editing()?.id ?? null))
 
   // ── The form ───────────────────────────────────────────────────────────────
 
@@ -195,14 +193,14 @@ export class WalletSheet {
   })
 
   /** The credit-card switch, for the template's hint (credit-card rule 1). */
-  protected isCard = signal(false)
+  isCard = signal(false)
 
   // ── Currency (currency.md) ─────────────────────────────────────────────────
 
   /** The form's currency as a signal (the chip's label reads it). */
   private currencyCode = signal('')
   /** The chip's full name, for its label. */
-  protected currencyName = computed(() => {
+  currencyName = computed(() => {
     const code = this.currencyCode()
     return code
       ? (new Intl.DisplayNames(this.languageService.locale(), { type: 'currency' }).of(code) ??
@@ -212,15 +210,15 @@ export class WalletSheet {
 
   // ── "หมวดหมู่ที่ใช้" (category rule 13) ────────────────────────────────────
 
-  protected categoryTabs = CATEGORY_TABS
+  categoryTabs = CATEGORY_TABS
   /** The categories view's tab: รายจ่าย or รายรับ. */
-  protected categoryTab = signal<CategoryType>('expense')
+  categoryTab = signal<CategoryType>('expense')
   /** The book whose categories the wallet picks from (category rule 13). */
   private categoryBookId = computed(() => this.bookId() ?? this.bookService.current()?.id ?? null)
   /** The ids switched off in the categories view (signal copy of the control). */
   private hidden = signal<readonly string[]>([])
   /** "ซ่อน n": the book's open categories hidden here, children of a hidden parent too. */
-  protected hiddenCount = computed(() => {
+  hiddenCount = computed(() => {
     const bookId = this.categoryBookId()
     const hidden = this.hidden()
     if (!bookId || hidden.length === 0) {
@@ -234,7 +232,7 @@ export class WalletSheet {
     ).length
   })
   /** The tab's categories, each with a switch; a child of a hidden parent is off, locked. */
-  protected categoryItems = computed<ToggleListItem[]>(() => {
+  categoryItems = computed<ToggleListItem[]>(() => {
     const bookId = this.categoryBookId()
     if (!bookId) {
       return []
@@ -253,7 +251,7 @@ export class WalletSheet {
   })
 
   /** The master switch's line: "ใช้ 9 จาก 12 หมวดหมู่" (the tab's rows; a locked child is off). */
-  protected categoriesUsed = computed(() => {
+  categoriesUsed = computed(() => {
     const items = this.categoryItems()
     const hidden = this.hidden()
     return {
@@ -290,13 +288,13 @@ export class WalletSheet {
   // ── Template actions ───────────────────────────────────────────────────────
 
   /** The "สกุลเงิน" view's pick: back to the form at once (currency.md → Web screens). */
-  protected pickCurrency(code: string): void {
+  pickCurrency(code: string): void {
     this.form.controls.currencyCode.setValue(code)
     this.form.controls.currencyCode.markAsDirty()
     this.view.set('form')
   }
 
-  protected save(): void {
+  save(): void {
     const state = this.state()
     if (!state || this.form.invalid || !this.walletService.canWrite()) {
       return
@@ -329,7 +327,7 @@ export class WalletSheet {
    * Rule 6: archive (or bring back) at once, with "undo" in the toast; coming back may be refused
    * (rule 3). Unsaved edits keep the sheet open.
    */
-  protected toggleArchive(): void {
+  toggleArchive(): void {
     const wallet = this.editing()
     if (!wallet) {
       return
@@ -361,7 +359,7 @@ export class WalletSheet {
     }
   }
 
-  protected remove(): void {
+  remove(): void {
     const id = this.editingId()
     if (id) {
       const name = this.editingName()
@@ -372,7 +370,7 @@ export class WalletSheet {
   }
 
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
-  protected finish(): void {
+  finish(): void {
     this.form.markAsPristine()
     this.walletService.sheet.set(null)
   }

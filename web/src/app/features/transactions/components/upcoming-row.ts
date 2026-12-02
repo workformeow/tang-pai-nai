@@ -22,6 +22,6 @@ export class UpcomingRow {
   /** Tapped: the page opens the rule. */
   opened = output()
 
-  protected categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  protected walletIcon = WALLET_DEFAULT_ICON
+  categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
+  walletIcon = WALLET_DEFAULT_ICON
 }

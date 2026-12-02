@@ -72,10 +72,10 @@ export class ActivityPage {
     const scope = this.activityService.scope()
     return scope ? this.activityService.list(scope) : []
   })
-  protected hasMore = computed(() => this.items().length > this.limit())
+  hasMore = computed(() => this.items().length > this.limit())
 
   /** The ended-share line: "ดูกิจกรรมได้ถึง <date>", with the days left in the last week. */
-  protected ended = computed(() => {
+  ended = computed(() => {
     this.languageService.language()
     const scope = this.activityService.scope()
     if (!scope?.ended || scope.expiresAt === null) {
@@ -91,7 +91,7 @@ export class ActivityPage {
     return days !== null && days <= 7 ? `${until} (${activityLeftText(days, this.t)})` : until
   })
 
-  protected days = computed<ActivityDay[]>(() => {
+  days = computed<ActivityDay[]>(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
     const people = this.activityService.people()
@@ -157,7 +157,7 @@ export class ActivityPage {
     })
   }
 
-  protected open(id: string): void {
+  open(id: string): void {
     this.transactionService.open({ mode: 'edit', id })
   }
 

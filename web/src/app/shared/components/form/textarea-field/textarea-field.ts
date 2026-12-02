@@ -5,7 +5,7 @@ import type { FormControl } from '@angular/forms'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmTextarea } from '@spartan-ng/helm/textarea'
-import { fieldErrorMessage } from './field-error'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 
 @Component({
   selector: 'app-textarea-field',
@@ -32,7 +32,7 @@ export class TextareaField {
 
   private field = viewChild.required(BrnField)
   private textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textarea')
-  protected error = fieldErrorMessage(this.field)
+  error = fieldErrorMessage(this.field)
 
   constructor() {
     afterNextRender(() => {
@@ -42,7 +42,7 @@ export class TextareaField {
     })
   }
 
-  protected onKeydown(event: KeyboardEvent): void {
+  onKeydown(event: KeyboardEvent): void {
     if (!this.doneOnEnter() || event.key !== 'Enter' || event.shiftKey || event.isComposing) {
       return
     }
@@ -51,7 +51,7 @@ export class TextareaField {
   }
 
   /** Only a blur the user made: not the app or tab going to the background. */
-  protected onBlur(): void {
+  onBlur(): void {
     const doc = this.textarea().nativeElement.ownerDocument
     if (this.doneOnEnter() && !doc.hidden && doc.hasFocus()) {
       this.done.emit()
