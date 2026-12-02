@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: NodeJS Template API
+  title: Tang Pai Nai API
   version: 1.0.0
-  description: API documentation for the Node.js template project
+  description: REST API of Tang Pai Nai (ตังค์ไปไหน), a personal income / expense tracker
 
 servers:
   - url: http://localhost:3000
@@ -23,8 +23,6 @@ tags:
     description: Family sharing, invitations and shared books (docs/features/sharing.md)
   - name: Live
     description: Live sync pokes after a push (docs/features/live-sync.md)
-  - name: Todo
-    description: Reference CRUD feature (in-memory, resets on restart)
 
 paths:
   /health:
@@ -107,12 +105,6 @@ paths:
     $ref: './paths/live/token.yaml'
   /live/events:
     $ref: './paths/live/events.yaml'
-  /todos:
-    $ref: './paths/todo/todos.yaml'
-  /todos/{id}:
-    $ref: './paths/todo/todo-by-id.yaml'
-  /todos/{id}/toggle:
-    $ref: './paths/todo/todo-toggle.yaml'
 
 components:
   securitySchemes:
@@ -140,10 +132,6 @@ components:
       $ref: './components/models/health.schema.yaml'
     Error:
       $ref: './components/models/error.schema.yaml'
-    Todo:
-      $ref: './components/models/todo.schema.yaml'
-    CreateTodoRequest:
-      $ref: './components/models/todo-create.schema.yaml'
     AuthUser:
       $ref: './components/models/auth-user.schema.yaml'
     AuthSessionResponse:

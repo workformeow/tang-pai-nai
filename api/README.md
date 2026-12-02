@@ -97,15 +97,7 @@ SHUTDOWN_TIMEOUT_MS="10000"
 - `GET /docs`: API documentation page
 - `/auth`: email code / magic-link sign-in, refresh, sign-out, `GET /auth/me`
   ([spec](../docs/features/auth.md), shapes in `/docs`)
-- `/todos`: reference CRUD feature (in-memory, data resets on restart)
-
-| Method   | Path                | Success | Errors                               |
-| -------- | ------------------- | ------- | ------------------------------------ |
-| `GET`    | `/todos`            | 200     | —                                    |
-| `POST`   | `/todos`            | 201     | 409 duplicate title, 422 blank title |
-| `GET`    | `/todos/:id`        | 200     | 404 not found, 422 id is not a UUID  |
-| `PATCH`  | `/todos/:id/toggle` | 200     | 404 not found, 422 id is not a UUID  |
-| `DELETE` | `/todos/:id`        | 200     | 404 not found, 422 id is not a UUID  |
+- `/currencies`, `/sync`, `/sharing`, `/live`: see [`docs/features/`](../docs/features/README.md)
 
 The standard response envelope is:
 
@@ -135,7 +127,7 @@ Folders are split by feature (`src/features/<name>/`). Inside a feature, code is
 
 Because services only depend on an interface, their tests inject an in-memory repository instead of mocking modules.
 
-`src/features/todo/` is the reference implementation. See [`AGENTS.md`](./AGENTS.md) §2 and §6 for the full rules and the step-by-step recipe.
+See [`AGENTS.md`](./AGENTS.md) §2 and §8 for the full rules and the step-by-step recipe.
 
 ## API Documentation
 
@@ -168,8 +160,7 @@ http://localhost:3000/docs
 
 Tests run on [Vitest](https://vitest.dev/) and live next to the code they cover as `<name>.test.ts` (e.g. `src/core/error/app-error.test.ts`), mirroring the `src/` layout — no separate `test/` folder.
 
-- Service tests inject a fresh in-memory repository per test, with no `vi.mock` (see `src/features/todo/todo.service.test.ts`).
-- HTTP tests use supertest against an isolated app per test (see `src/features/todo/todo.controller.test.ts`).
+See [`AGENTS.md`](./AGENTS.md) §9 for how tests are written.
 
 ```bash
 npm test          # run once
@@ -208,8 +199,7 @@ Compose gives the API a `healthcheck` on `GET /health` every 30s, and the web co
 |  |  \- server/              # Server bootstrap + graceful shutdown (onShutdown hooks)
 |  |- features/               # Feature modules (one folder per feature)
 |  |  |- docs/                # OpenAPI spec + Scalar API reference UI
-|  |  |- health/              # Health check (liveness probe)
-|  |  \- todo/                # Reference feature: entity, repository port + memory adapter, service, schema, controller, routes
+|  |  \- health/              # Health check (liveness probe)
 |  |- shared/                 # Cross-cutting building blocks
 |  |  |- constants/           # HttpStatus, log levels, messages (SUCCESS/ERRORS/LOG)
 |  |  |- types/               # Shared types
@@ -225,7 +215,7 @@ Compose gives the API a `healthcheck` on `GET /health` every 30s, and the web co
 
 ## Contributing / Adding Features
 
-This project follows a strict, consistent structure. Before adding or changing a feature, read [`AGENTS.md`](./AGENTS.md) for the conventions and the feature-creation recipe (based on `src/features/todo/`). Always run `npm run fix`, `npm run typecheck`, and `npm test` before committing (CI runs the same checks).
+This project follows a strict, consistent structure. Before adding or changing a feature, read [`AGENTS.md`](./AGENTS.md) for the conventions and the feature-creation recipe. Always run `npm run fix`, `npm run typecheck`, and `npm test` before committing (CI runs the same checks).
 
 ## License
 

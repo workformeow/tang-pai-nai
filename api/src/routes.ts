@@ -14,7 +14,6 @@ import '@/features/debt'
 import '@/features/event'
 import { sharingRouter } from '@/features/sharing'
 import { syncRouter } from '@/features/sync'
-import { todoRouter } from '@/features/todo'
 
 const router = Router()
 
@@ -24,7 +23,6 @@ router.use('/currencies', currencyRouter)
 router.use('/sync', syncRouter)
 router.use('/sharing', sharingRouter)
 router.use('/live', liveRouter)
-router.use('/todos', todoRouter)
 router.use('/docs', docsRouter)
 
 export const mainRoutes = router

@@ -1894,8 +1894,8 @@ The plan written before #17, and where each item ended up:
 - Seed script for dev data.
 - ✅ All of the above: see `api/AGENTS.md` §3 "Database" for how to add a table. No tables exist
   yet; each feature adds its own (`schema/<feature>.ts` + a generated migration).
-- Still open: delete the starter's `todo` reference feature once the first real layered feature exists, and
-  point `AGENTS.md` at that feature instead (see `AGENTS.md` §9).
+- ✅ Deleted the starter's `todo` reference feature (2026-12); `AGENTS.md` points at `currency`,
+  `event` and `health` instead.
 
 ---
 

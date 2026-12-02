@@ -73,7 +73,7 @@ The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line
 - **Not found is not an error in the repository**: reads/updates return `null`, deletes `false`.
   Only the service decides it's a `NotFoundError`.
 - Skip files you don't need; keep the names for those you add.
-- **Being refactored:** `todo/` and `*.repository.memory.ts` are starter leftovers to delete, and
+- **Being refactored:** `*.repository.memory.ts` are starter leftovers to delete, and
   `x.repository.ts` (port) + `x.repository.drizzle.ts` pairs are being merged into one
   `x.repository.ts`. Don't copy the old shape.
 
