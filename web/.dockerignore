@@ -1,6 +1,17 @@
+# Dependencies (reinstalled by npm ci)
 node_modules
-.angular
+
+# Build output, caches and test results
 dist
+.angular
+coverage
+test-results
+playwright-report
+playwright
+
+# Secrets and env files (.env.tunnel too): the build needs none
+.env*
+
+# Git
 .git
-.env
-.env.*
+.gitignore
