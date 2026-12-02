@@ -240,7 +240,8 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   nothing moves), with "บันทึกแล้วเพิ่มต่อ" as an outline icon beside the main button when
   adding. **Quick amounts** (8.2) are a chip row on top of the keypad's panel (`20 · 50 · 100 ·
 500 · 1,000`, a tap adds; THB wallets only, #23), switched off in Account › การแสดงผล; with
-  a 0-digit currency the "." key is off. The note is its own view
+  a 0-digit currency the "." key is off. A key or chip lights up in the theme's primary colour
+  while the finger is on it and fades back over 300ms when let go, like a phone's calculator. The note is its own view
   (‹ back keeps the text), so it can be long. It opens with the text focused and the keyboard
   up, and the keyboard's return key reads "done" and goes back to the form (so does leaving
   the text, e.g. the iOS keyboard's ✓): one tap in, one tap out (owner, 2026-11). There are no type tabs on the form (2026-11): the
