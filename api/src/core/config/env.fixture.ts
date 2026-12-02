@@ -4,10 +4,7 @@
  * `@/core/config` (the barrel runs `env.ts`, which exits before Vitest sets `test.env`).
  */
 export const requiredTestEnv: Record<string, string> = {
-  NODE_ENV: 'development',
-  LOG_LEVEL_CONSOLE: 'error',
-  LOG_LEVEL_FILE: 'error',
-  LOG_LEVEL_ERROR_FILE: 'error',
+  NODE_ENV: 'test',
   JWT_SECRET: 'test-jwt-secret-test-jwt-secret-0000',
   OTP_PEPPER: 'test-otp-pepper-test-otp-pepper-0000',
 }

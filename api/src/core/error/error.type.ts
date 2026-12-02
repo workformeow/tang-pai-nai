@@ -1,5 +1,5 @@
-import type { Source, StackFrame } from '@/core/logger'
 import type { ErrorSeverity, HttpStatus } from '@/shared/constants'
+import type { StackFrame } from './stack-trace'
 
 export type EndpointContext = {
   method: string
@@ -18,7 +18,8 @@ export type ErrorContext = {
 // JSON-serializable error shape shared by structured logging and dev responses.
 export type StructuredError = {
   message: string
-  source?: Source
+  /** Where the error was thrown: the first frame of its stack. */
+  source?: Pick<StackFrame, 'function' | 'file' | 'line'>
   status: HttpStatus
   severity: ErrorSeverity
   context: ErrorContext

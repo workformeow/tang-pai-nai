@@ -13,7 +13,6 @@ export default defineConfig({
     globalSetup: ['./src/shared/testing/global-setup.ts'],
     env: {
       ...requiredTestEnv,
-      LOG_SILENT: 'true',
       DATABASE_URL: ':memory:',
       // Tests never call HIBP.
       PASSWORD_BREACH_CHECK: 'off',

@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { ERRORS, LOG_LEVELS } from '@/shared/constants'
-import type { LogLevel } from '@/shared/constants'
+import { ERRORS } from '@/shared/constants'
 import {
   AppEnv,
   EmailProviderName,
@@ -13,7 +12,7 @@ import {
 // Vercel and Docker inject the variables. This module only validates them: the schema is the
 // single source of truth, and `Env` is inferred from it.
 
-const logLevel = Object.keys(LOG_LEVELS) as LogLevel[]
+const LOG_LEVELS = ['error', 'warn', 'info', 'http', 'verbose', 'debug'] as const
 
 const splitComma = (value: string): string[] =>
   value
@@ -34,17 +33,15 @@ const httpUrl = (fallback: string) =>
 
 export const envSchema = z
   .object({
-    NODE_ENV: z.enum([AppEnv.DEVELOPMENT, AppEnv.PRODUCTION]),
+    // `test` silences the logger (Vitest sets it).
+    NODE_ENV: z.enum(AppEnv),
     // Vercel runs the app as a function and sets no PORT; only `npm run dev` / `start` listen.
     PORT: z.coerce.number().int().positive().max(65535).default(3000),
     BASE_URL: z.string().default('http://localhost:3000'),
     CORS_ORIGINS: z.string().default('').transform(splitComma),
-    LOG_LEVEL_CONSOLE: z.enum(logLevel),
-    LOG_LEVEL_FILE: z.enum(logLevel),
-    LOG_LEVEL_ERROR_FILE: z.enum(logLevel),
-    LOG_SILENT: z.stringbool().default(false),
-    // The daily log files; `false` where the filesystem is read-only (Vercel), console only then.
-    LOG_FILE_ENABLED: z.stringbool().default(true),
+    LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    // Daily JSON files in logs/ besides the console; never on Vercel (read-only filesystem).
+    LOG_FILE: z.stringbool().default(false),
     SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
 
     // Outgoing mail and SMS (core/notification).

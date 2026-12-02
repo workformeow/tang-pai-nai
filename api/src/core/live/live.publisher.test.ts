@@ -28,7 +28,7 @@ describe('createLivePublisher', () => {
   })
 
   it('logs a failed publish as a warning and still resolves (live-sync rule 7)', async () => {
-    const warn = vi.spyOn(logger, 'warn').mockReturnValue(undefined)
+    const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger)
     const publisher = createLivePublisher({
       name: LiveProviderName.ABLY,
       publish: async (m) =>
@@ -38,11 +38,11 @@ describe('createLivePublisher', () => {
       publisher.publish([message('user:alice'), message('book:pa')])
     ).resolves.toBeUndefined()
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn.mock.calls[0][1]).toEqual({ channel: 'user:alice', cause: 'down' })
+    expect((warn.mock.calls[0] as unknown[])[1]).toEqual({ channel: 'user:alice', cause: 'down' })
   })
 
   it('gives up on a publish that takes longer than the timeout', async () => {
-    const warn = vi.spyOn(logger, 'warn').mockReturnValue(undefined)
+    const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger)
     const publisher = createLivePublisher(
       { name: LiveProviderName.ABLY, publish: async () => new Promise(() => undefined) },
       20
@@ -50,7 +50,7 @@ describe('createLivePublisher', () => {
     const started = Date.now()
     await publisher.publish([message('user:alice')])
     expect(Date.now() - started).toBeLessThan(1_000)
-    expect(warn.mock.calls[0][1]).toEqual({
+    expect((warn.mock.calls[0] as unknown[])[1]).toEqual({
       channel: 'user:alice',
       cause: 'timed out after 20 ms',
     })

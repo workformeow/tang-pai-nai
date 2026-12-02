@@ -1,7 +1,7 @@
-import { getLogWriter, parseStackTrace } from '@/core/logger'
+import { logger } from '@/core/logger'
 import { ErrorSeverity, HttpStatus } from '@/shared/constants'
-import type { LogLevel } from '@/shared/constants'
 import { AppError } from './app-error'
+import { parseStackTrace } from './stack-trace'
 import type { ErrorContext, StructuredError } from './error.type'
 
 export class ErrorLogger {
@@ -36,11 +36,10 @@ export class ErrorLogger {
   // Logs at the level matching the error severity and returns the structured form.
   static log(error: AppError | Error, additionalContext?: Partial<ErrorContext>): StructuredError {
     const structured = this.toStructured(error, additionalContext)
-    const level = (error instanceof AppError ? error.severity : ErrorSeverity.ERROR) as LogLevel
+    const level = error instanceof AppError ? error.severity : ErrorSeverity.ERROR
     const hasContext = Object.keys(structured.context).length > 0
 
-    const write = getLogWriter(level)
-    write(structured.message, {
+    logger.log(level, structured.message, {
       source: structured.source,
       status: structured.status,
       severity: structured.severity,

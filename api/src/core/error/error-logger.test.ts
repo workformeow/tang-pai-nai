@@ -1,25 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as CoreLogger from '@/core/logger'
+import { logger } from '@/core/logger'
 import { ErrorSeverity, HttpStatus } from '@/shared/constants'
-import type { LogLevel } from '@/shared/constants'
 import { AppError } from './app-error'
 import { ErrorLogger } from './error-logger'
+import type { MockInstance } from 'vitest'
 
-const write = vi.fn()
-const getLogWriter = vi.fn((_level: LogLevel) => write)
-
-vi.mock('@/core/logger', async (importOriginal) => {
-  const actual = await importOriginal<typeof CoreLogger>()
-  return {
-    ...actual,
-    getLogWriter: (level: LogLevel) => getLogWriter(level),
-  }
-})
+let log: MockInstance
 
 describe('ErrorLogger.log', () => {
   beforeEach(() => {
-    write.mockClear()
-    getLogWriter.mockClear()
+    log = vi.spyOn(logger, 'log').mockImplementation(() => logger)
   })
 
   afterEach(() => {
@@ -59,12 +49,12 @@ describe('ErrorLogger.log', () => {
     expect(structured.context).toEqual({ operation: 'createUser', metadata: { userId: 1 } })
   })
 
-  it('picks the log writer matching the error severity', () => {
+  it('logs at the level matching the error severity', () => {
     const error = new AppError('bad input', HttpStatus.BAD_REQUEST, ErrorSeverity.WARN)
 
     ErrorLogger.log(error)
-    expect(getLogWriter).toHaveBeenCalledWith(ErrorSeverity.WARN)
-    expect(write).toHaveBeenCalledWith(
+    expect(log).toHaveBeenCalledWith(
+      ErrorSeverity.WARN,
       'bad input',
       expect.objectContaining({ status: HttpStatus.BAD_REQUEST, severity: ErrorSeverity.WARN })
     )
@@ -73,7 +63,7 @@ describe('ErrorLogger.log', () => {
   it('omits context from the log payload when it is empty', () => {
     ErrorLogger.log(new Error('boom'))
 
-    const [, payload] = write.mock.calls[0] as [string, { context?: unknown }]
+    const [, , payload] = log.mock.calls[0] as unknown as [string, string, { context?: unknown }]
     expect(payload.context).toBeUndefined()
   })
 

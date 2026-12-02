@@ -27,7 +27,7 @@ describe('envSchema', () => {
   })
 
   it('rejects an unrecognized log level', () => {
-    const result = envSchema.safeParse({ ...validEnv, LOG_LEVEL_CONSOLE: 'trace' })
+    const result = envSchema.safeParse({ ...validEnv, LOG_LEVEL: 'trace' })
     expect(result.success).toBe(false)
   })
 
@@ -105,14 +105,14 @@ describe('envSchema', () => {
     expect(prod.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['GOOGLE_ISSUER'])
   })
 
-  it('defaults PORT to 3000 and keeps log files on when they are not set (Vercel sets no PORT)', () => {
+  it('defaults PORT to 3000 and keeps log files off when they are not set (Vercel sets no PORT)', () => {
     const { PORT: _port, ...rest } = validEnv
     const result = envSchema.safeParse(rest)
 
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.PORT).toBe(3000)
-      expect(result.data.LOG_FILE_ENABLED).toBe(true)
+      expect(result.data.LOG_FILE).toBe(false)
     }
   })
 
