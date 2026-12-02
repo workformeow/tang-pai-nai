@@ -11,7 +11,7 @@ import { books } from '@/core/database/schema/book'
 import { transactions } from '@/core/database/schema/transaction'
 import { createTestDatabase } from '@/core/database/test-database'
 import type { TestDatabase } from '@/core/database/test-database'
-import { createDrizzleAuthRepository, toChallenge, toUser } from './auth.repository.drizzle'
+import { createAuthRepository, toChallenge, toUser } from './auth.repository'
 import type { OtpChallenge, RateLimitHit, Session, User, UserIdentity } from './auth.entity'
 
 // Test data for the auth service and HTTP tests (docs/features/auth.md): the real repository on
@@ -84,7 +84,7 @@ export const createAuthTestRepository = async (seed: AuthSeed = {}) => {
   /** How many books exist at all (a deleted demo leaves none). */
   const bookCount = async (): Promise<number> => (await db.select().from(books)).length
 
-  return Object.assign(createDrizzleAuthRepository(db), {
+  return Object.assign(createAuthRepository(db), {
     db,
     state,
     disableUser,

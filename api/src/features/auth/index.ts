@@ -12,11 +12,11 @@ import {
 import { PasswordBreachCheck, SmsProviderName } from '@/shared/types'
 import { AUTH_LIMITS, GOOGLE_OIDC } from './auth.const'
 import { createAuthController } from './auth.controller'
-import { createDrizzleAuthRepository } from './auth.repository.drizzle'
+import { createAuthRepository } from './auth.repository'
 import { createAuthRouter } from './auth.routes'
 import { createAuthService } from './auth.service'
 
-const authRepo = createDrizzleAuthRepository(db)
+const authRepo = createAuthRepository(db)
 const breachChecker =
   env.PASSWORD_BREACH_CHECK === PasswordBreachCheck.HIBP
     ? createPwnedPasswordsChecker({

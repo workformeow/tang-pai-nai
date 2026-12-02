@@ -17,7 +17,7 @@ import {
 } from '@/core/database/schema'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { buildDemoSeed, demoSeedSize } from './auth.demo-seed'
-import { createDrizzleAuthRepository } from './auth.repository.drizzle'
+import { createAuthRepository } from './auth.repository'
 import type { AuthRepository } from './auth.repository'
 
 const AT = new Date('2026-10-19T00:00:00.000Z')
@@ -34,7 +34,7 @@ beforeEach(async () => {
   dir = makeTempDir('auth')
   const { client, db } = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
   await migrate(db, { migrationsFolder: 'drizzle' })
-  repo = createDrizzleAuthRepository(db)
+  repo = createAuthRepository(db)
   database = db
   close = () => client.close()
 })

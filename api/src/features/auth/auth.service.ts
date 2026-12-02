@@ -64,7 +64,7 @@ import type {
   User,
   UserProfile,
 } from './auth.entity'
-import type { AuthRepository } from './auth.repository'
+import type { AuthQueries, AuthRepository } from './auth.repository'
 
 export interface AuthServiceConfig {
   webOrigin: string
@@ -445,7 +445,7 @@ export const createAuthService = ({
   })
 
   const issueSession = async (
-    repo: AuthRepository,
+    repo: AuthQueries,
     grant: SessionGrant,
     at: Date
   ): Promise<{ refreshToken: string; refreshExpiresAt: Date }> => {
@@ -463,7 +463,7 @@ export const createAuthService = ({
 
   /** A new sign-in: a new session family whose credential was checked just now. */
   const startSession = async (
-    repo: AuthRepository,
+    repo: AuthQueries,
     userId: string,
     client: ClientContext,
     at: Date
