@@ -92,6 +92,7 @@ chats and commits.
 | `OTP_PEPPER`            | yes      | —                                | **secret**, ≥ 32 characters                                             |
 | `SIGNUP_ENABLED`        | no       | `true`                           | `false` closes sign-up; existing users still sign in                    |
 | `TEST_VERSION`          | no       | `false`                          | `true` says "test version" on sign-in and the privacy notice (staging)  |
+| `DEMO_ENABLED`          | no       | `false`                          | `true` turns on the demo sign-in ([demo.md](features/demo.md))          |
 | `EMAIL_DAILY_LIMIT`     | no       | `100`                            | global cap on sign-in mails per day                                     |
 | `SMS_DAILY_LIMIT`       | no       | `100`                            | global cap on SMS per day                                               |
 | `PASSWORD_BREACH_CHECK` | no       | `hibp`                           | `hibp` or `off`                                                         |
