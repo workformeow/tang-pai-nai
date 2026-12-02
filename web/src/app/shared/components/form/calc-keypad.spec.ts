@@ -25,7 +25,7 @@ describe('CalcKeypad', () => {
     fixture.detectChanges()
     const host = fixture.nativeElement as HTMLElement
     const point = host.querySelector<HTMLButtonElement>(`button[aria-label="${th.keypad.point}"]`)
-    return { host, point }
+    return { fixture, host, point }
   }
 
   it('turns the "." key off for a currency without decimals (currency rule 7)', () => {
@@ -39,6 +39,33 @@ describe('CalcKeypad', () => {
       render({ quickAmounts: [20, 50] }).host.querySelectorAll(`${label} button`)
     ).toHaveLength(2)
     expect(render({ quickAmounts: [] }).host.querySelector(label)).toBeNull()
+  })
+
+  it('lights a key or chip while pressed, and lets go on release, cancel or leave', () => {
+    const { fixture, host } = render({ quickAmounts: [20, 50] })
+    const seven = [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === '7')!
+    const chip = host.querySelector<HTMLButtonElement>(
+      `[aria-label="${th.keypad.quickLabel}"] button`
+    )!
+    const fire = (el: HTMLElement, type: string): void => {
+      el.dispatchEvent(new Event(type))
+      fixture.detectChanges()
+    }
+    const lit = (): HTMLElement[] => [...host.querySelectorAll<HTMLElement>('[data-pressed]')]
+
+    fire(seven, 'pointerdown')
+    expect(lit()).toEqual([seven])
+    fire(seven, 'pointerup')
+    expect(lit()).toEqual([])
+
+    fire(chip, 'pointerdown')
+    expect(lit()).toEqual([chip])
+    fire(chip, 'pointercancel')
+    expect(lit()).toEqual([])
+
+    fire(seven, 'pointerdown')
+    fire(seven, 'pointerleave')
+    expect(lit()).toEqual([])
   })
 })
 

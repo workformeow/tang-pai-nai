@@ -69,6 +69,14 @@ export class CalcKeypad {
   /** A selector of the row the keypad grows up to (first match in its form); none = natural size. */
   fitBelow = input<string | null>(null)
 
+  /**
+   * The key or quick chip under the finger (`'q' + value` for a chip). It lights up in the
+   * theme's primary colour at once and fades back over 300ms when let go, like a phone's
+   * calculator (owner, 2026-12), so a tap shows on a phone too. Pointer events, not `:active`,
+   * which iOS Safari skips on quick taps.
+   */
+  protected held = signal<string | null>(null)
+
   /** The fitted height, or null for the natural one. */
   protected height = signal<number | null>(null)
 
@@ -147,11 +155,11 @@ export class CalcKeypad {
   protected classOf(item: Key): string {
     switch (item.kind) {
       case 'done':
-        return 'row-span-2 bg-primary text-primary-foreground'
+        return 'row-span-2 bg-primary text-primary-foreground data-pressed:bg-primary/60'
       case 'op':
-        return 'bg-card font-semibold text-brand'
+        return 'bg-card font-semibold text-brand data-pressed:bg-primary data-pressed:text-primary-foreground'
       default:
-        return 'bg-card'
+        return 'bg-card data-pressed:bg-primary data-pressed:text-primary-foreground'
     }
   }
 }
