@@ -1,13 +1,10 @@
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { env } from '@/core/config'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { findMergeTarget } from './category-merge'
-import { createDatabase } from './client'
 import { users } from './schema/auth'
 import { books } from './schema/book'
 import { categories } from './schema/category'
+import { openMigratedDatabase } from './test-database'
 import type { Database } from './client'
 
 let dir: string
@@ -41,8 +38,7 @@ const merged = (id: string, into: string, extra: Partial<typeof categories.$infe
 
 beforeEach(async () => {
   dir = makeTempDir('merge')
-  const created = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(created.db, { migrationsFolder: 'drizzle' })
+  const created = await openMigratedDatabase(dir)
   await created.db.insert(users).values([
     { id: 'alice', email: 'a@example.com', displayName: 'a' },
     { id: 'bob', email: 'b@example.com', displayName: 'b' },

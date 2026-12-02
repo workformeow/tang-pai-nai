@@ -1,9 +1,9 @@
-import { migrate } from 'drizzle-orm/libsql/migrator'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/core/config'
 import { createDatabase } from '@/core/database/client'
 import { users } from '@/core/database/schema/auth'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import { createSyncRegistry } from '@/core/sync'
 import type { SyncPushHandler, SyncTableHandler } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
@@ -34,8 +34,7 @@ const LAPTOP = '22222222-2222-4222-8222-222222222222'
 
 beforeEach(async () => {
   dir = makeTempDir('sync')
-  const { client, db } = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(db, { migrationsFolder: 'drizzle' })
+  const { client, db } = await openMigratedDatabase(dir)
   await db.insert(users).values({ id: ALICE, email: 'a@example.com', displayName: 'a' })
   const registry = createSyncRegistry()
   registry.register(handler)

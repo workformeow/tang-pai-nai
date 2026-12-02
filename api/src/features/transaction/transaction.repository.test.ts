@@ -1,10 +1,6 @@
 import { eq } from 'drizzle-orm'
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { env } from '@/core/config'
 import type { Database } from '@/core/database'
-import { createDatabase } from '@/core/database/client'
 import { users } from '@/core/database/schema/auth'
 import { books } from '@/core/database/schema/book'
 import { categories } from '@/core/database/schema/category'
@@ -12,6 +8,7 @@ import { currencies } from '@/core/database/schema/currency'
 import { debts } from '@/core/database/schema/debt'
 import { events } from '@/core/database/schema/event'
 import { wallets } from '@/core/database/schema/wallet'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { TRANSACTION_MESSAGE } from './transaction.const'
@@ -105,8 +102,7 @@ const category = (
 
 beforeEach(async () => {
   dir = makeTempDir('transaction')
-  const created = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(created.db, { migrationsFolder: 'drizzle' })
+  const created = await openMigratedDatabase(dir)
   await created.db.update(currencies).set({ isActive: true }).where(eq(currencies.code, 'USD'))
   await created.db.insert(users).values([
     { id: 'alice', email: 'a@example.com', displayName: 'a' },
