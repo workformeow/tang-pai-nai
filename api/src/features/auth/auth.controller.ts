@@ -123,7 +123,6 @@ const clientOf = <P, B>(req: Request<P, unknown, B>): ClientContext => ({
 
 const refreshTokenOf = (req: Request): string | undefined => {
   const cookies = req.cookies as Record<string, unknown> | undefined
-  // eslint-disable-next-line security/detect-object-injection -- a constant key
   const value = cookies?.[REFRESH_COOKIE]
   return typeof value === 'string' && value !== '' ? value : undefined
 }
@@ -505,7 +504,6 @@ export const createAuthController = (authService: AuthService, config: AuthContr
     }
     res.set('Cache-Control', 'no-store')
     const cookies = req.cookies as Record<string, unknown> | undefined
-    // eslint-disable-next-line security/detect-object-injection -- a constant key
     const flowCookie = cookies?.[GOOGLE_FLOW_COOKIE]
     const flowToken = typeof flowCookie === 'string' ? flowCookie : undefined
     // One use: whatever happens next, the round trip is over.

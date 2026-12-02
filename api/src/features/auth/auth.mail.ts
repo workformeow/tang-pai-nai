@@ -34,10 +34,8 @@ const SIGN_IN_WORDS: Record<MailLanguage, SignInWords> = {
     orLink: 'หรือเปิดลิงก์ด้านล่างบนอุปกรณ์ที่คุณกำลังใช้งาน เพื่อเข้าสู่ระบบทันที',
     orButton: 'หรือกดปุ่มด้านล่างบนอุปกรณ์ที่คุณกำลังใช้งาน เพื่อเข้าสู่ระบบทันที',
     button: 'เข้าสู่ระบบ',
-    expiry: (minutes) =>
-      `หมายเหตุ: รหัสและลิงก์นี้มีอายุการใช้งาน ${minutes} นาที และใช้ได้เพียงครั้งเดียวเท่านั้น`,
-    safety:
-      'เพื่อความปลอดภัย โปรดอย่าเปิดเผยรหัสนี้แก่ผู้อื่น หากคุณไม่ได้เป็นผู้ดำเนินการ กรุณาเพิกเฉยต่ออีเมลฉบับนี้',
+    expiry: (minutes) => `หมายเหตุ: รหัสและลิงก์นี้มีอายุการใช้งาน ${minutes} นาที และใช้ได้เพียงครั้งเดียวเท่านั้น`,
+    safety: 'เพื่อความปลอดภัย โปรดอย่าเปิดเผยรหัสนี้แก่ผู้อื่น หากคุณไม่ได้เป็นผู้ดำเนินการ กรุณาเพิกเฉยต่ออีเมลฉบับนี้',
     thanks: 'ขอบคุณ',
     team: 'ทีมงาน ตังค์ไปไหน',
   },
@@ -207,7 +205,6 @@ export const buildCredentialChangeMail = ({
   timeZone,
   phoneLastDigits,
 }: CredentialChangeMail) => {
-  // eslint-disable-next-line security/detect-object-injection -- `change` is a union of constants
   const what = CHANGE_TEXT[change][lang]
   const number = phoneLastDigits
     ? lang === 'en'

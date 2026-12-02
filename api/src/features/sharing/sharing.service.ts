@@ -75,7 +75,6 @@ const toColumns = (rows: RowData[]): { columns: string[]; rows: unknown[][] } =>
   const columns = Object.keys(rows.at(0) ?? {})
   return {
     columns,
-    // eslint-disable-next-line security/detect-object-injection -- keys of the row itself
     rows: rows.map((row) => columns.map((column) => row[column] ?? null)),
   }
 }

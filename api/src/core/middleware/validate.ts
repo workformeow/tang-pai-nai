@@ -39,7 +39,6 @@ export const validate =
   (schema: ValidatedShape): RequestHandler =>
   (req: Request, _res: Response, next: NextFunction): void => {
     for (const source of SOURCES) {
-      // eslint-disable-next-line security/detect-object-injection
       const segmentSchema = schema[source]
       if (!segmentSchema) {
         continue

@@ -157,9 +157,7 @@ const passwordRefused = (
     | AuthErrorCode.PASSWORD_MATCHES_EMAIL
     | AuthErrorCode.PASSWORD_BREACHED
   >
-) =>
-  // eslint-disable-next-line security/detect-object-injection -- `code` is one of five enum values
-  new BusinessRuleError(AUTH_MESSAGE[code]).withCode(code)
+) => new BusinessRuleError(AUTH_MESSAGE[code]).withCode(code)
 
 type PasswordRefusal = Parameters<typeof passwordRefused>[0]
 
@@ -205,7 +203,6 @@ const isGoogleFlow = (
   value: Record<string, unknown> | null
 ): value is Record<string, unknown> & GoogleFlow =>
   value !== null &&
-  // eslint-disable-next-line security/detect-object-injection -- four constant keys
   ['state', 'nonce', 'verifier', 'returnUrl'].every((key) => typeof value[key] === 'string')
 
 const isCaller = (value: unknown): value is Caller =>

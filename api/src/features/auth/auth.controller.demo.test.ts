@@ -118,7 +118,6 @@ describe('routes a demo cannot use (rule 9)', () => {
     const { app } = buildApp()
     const { token } = await startDemo(app)
 
-    // eslint-disable-next-line security/detect-object-injection -- a method from the table above
     const res = await request(app)[method](path).set('Authorization', `Bearer ${token}`).send(body)
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
