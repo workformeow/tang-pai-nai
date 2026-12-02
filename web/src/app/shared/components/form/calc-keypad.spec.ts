@@ -43,7 +43,7 @@ describe('CalcKeypad', () => {
 
   it('lights a key or chip while pressed, and lets go on release, cancel or leave', () => {
     const { fixture, host } = render({ quickAmounts: [20, 50] })
-    const seven = [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === '7')!
+    const seven = [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === '7')!
     const chip = host.querySelector<HTMLButtonElement>(
       `[aria-label="${th.keypad.quickLabel}"] button`
     )!
