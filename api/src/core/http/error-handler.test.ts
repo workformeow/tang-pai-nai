@@ -20,7 +20,7 @@ const makeRes = () => {
 }
 const next = vi.fn<(err?: unknown) => void>()
 
-type ErrorBody = AppResponse<ErrorDebugData> & { code?: string }
+type ErrorBody = AppResponse<ErrorDebugData>
 const bodyOf = (json: ReturnType<typeof makeRes>['json']) => (json.mock.calls[0] as [ErrorBody])[0]
 
 afterEach(() => {

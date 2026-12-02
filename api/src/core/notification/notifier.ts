@@ -18,7 +18,7 @@ export const createNotifier = ({ email, sms }: NotifierDeps) => {
   const providerFor = (channel: NotificationChannel) =>
     channel === NotificationChannel.EMAIL ? email : sms
 
-  const send = async (notification: Notification): Promise<void> => {
+  const send = async (notification: Notification) => {
     const { channel } = notification
     const provider = providerFor(channel).name
 
@@ -42,7 +42,7 @@ export const createNotifier = ({ email, sms }: NotifierDeps) => {
     logger.info(`[Notification] Sent ${channel} via ${provider}`)
   }
 
-  const close = async (): Promise<void> => {
+  const close = async () => {
     await Promise.all([email.close?.(), sms.close?.()])
   }
 

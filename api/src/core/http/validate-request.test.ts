@@ -53,7 +53,9 @@ describe('validateRequest', () => {
   })
 
   it('replaces req.params and req.query with their parsed values', () => {
-    const req = makeReq({ params: { id: '42' }, query: { page: '2' } })
+    const req = makeReq({ params: { id: '42' } })
+    // Express 5 makes req.query a getter, so a plain assignment wouldn't stick.
+    Object.defineProperty(req, 'query', { get: () => ({ page: '2' }), configurable: true })
 
     validateRequest({
       params: z.object({ id: z.coerce.number() }),

@@ -12,7 +12,7 @@ const digest = (value: string): Buffer => createHash('sha256').update(value).dig
  */
 export const requireCronSecret =
   (secret: string | undefined): RequestHandler =>
-  (req: Request, _res: Response, next: NextFunction): void => {
+  (req: Request, _res: Response, next: NextFunction) => {
     if (!secret) {
       throw new NotFoundError('Route')
     }

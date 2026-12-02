@@ -149,7 +149,7 @@ export type Env = z.infer<typeof envSchema>
  * Loads `.env` into `process.env`, never overriding a variable already set. Tests skip it: a
  * local `.env` (staging's keys, say) must not change what a test does.
  */
-const loadEnvFile = (): void => {
+const loadEnvFile = () => {
   if (process.env.NODE_ENV === AppEnv.TEST) {
     return
   }

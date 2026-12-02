@@ -168,6 +168,9 @@ banned). Order and `import type` are enforced and auto-fixed by `npm run fix`.
 
 - `strict`; no `any` (use `unknown` + narrowing); unused params start with `_`; every Promise
   awaited or handled.
+- Return types: omit them for `void` / `Promise<void>` (handlers, middleware, commands). Write
+  them on functions returning data others rely on (services, repositories), so a missed `null`
+  check fails where it happens.
 - `null` = "deliberately absent" in our own returns (`User | null`). `undefined` = optional
   params/props and values from runtime APIs. Don't swap them in logs or responses: the logger
   and `JSON.stringify` drop `undefined` but print `null`.
@@ -212,7 +215,10 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
   business layer, throw `new AppError(message, HttpStatus.X, metadata?, { cause }?)` directly.
 - **`.withCode('UPPER_SNAKE')`** when the client must react to _which_ failure: `code` is sent
   beside `message` in every environment, and the web switches on it (`OTP_EXPIRED`,
-  `OTP_INVALID` are both 400). Codes live in the feature's `x.const.ts` and its spec.
+  `OTP_INVALID` are both 400). Codes live in the feature's `x.const.ts` and its spec. Add one
+  only if the client _acts_ differently on it, and never split reasons that would tell an
+  attacker which check failed (a forged token vs one signed with another key): send one code
+  and put the real reason in `metadata`, which only reaches the log.
 - `errorHandler` logs one line per error: `warn` under 500, `error` from 500, with the original
   message, `metadata`, `code`, method, URL and stack.
 - Anything thrown that isn't an `AppError` (a driver, an SDK, a bug) answers a generic 500, so
@@ -251,6 +257,12 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
 - **HTTP:** build an isolated app per test (`express()` + `express.json()` + the router +
   `errorHandler`), not the shared `createApp()`. Auth routes pass the shared `accessTokens` from
   `@/core/security`, because `authenticate` verifies with that instance.
+- **E2E:** `x.e2e.test.ts` runs one main journey through the real `createApp()`, to catch what
+  isolated tests can't (a router not mounted, wiring, middleware order). Happy path only; edge
+  cases belong in controller tests. The real app opens `DATABASE_URL` when it's imported, so the
+  test points it at a migrated file (`openMigratedDatabase`) and imports `@/app` afresh. See
+  `sync.e2e.test.ts`. `app.test.ts` covers app-level wiring only (`/health`, malformed JSON, the
+  JSON 404).
 - No network: `PASSWORD_BREACH_CHECK=off`, a fake `oidc`, a fake Turnstile `verify`, the
   `notifier` fake for codes.
 - Mocks: `vi.fn()` in typed local variables; type `next` as `vi.fn<(err?: unknown) => void>()`.

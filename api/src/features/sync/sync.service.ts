@@ -105,7 +105,7 @@ export const createSyncService = ({
    * Live-sync rules 6–7: one poke per channel for the rows this push applied, after they
    * committed. Awaited (a serverless function may freeze after the response), never failing it.
    */
-  const announce = async (deviceId: string, touched: Touched[]): Promise<void> => {
+  const announce = async (deviceId: string, touched: Touched[]) => {
     if (!live || touched.length === 0) {
       return
     }

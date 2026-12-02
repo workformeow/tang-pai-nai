@@ -164,7 +164,7 @@ const createSharingQueries = (db: Executor) => {
       role: ShareRole,
       walletIds: string[],
       at: number
-    ): Promise<void> => {
+    ) => {
       const inBook = sql`${walletMembers.walletId} IN (SELECT id FROM wallets WHERE book_id = ${bookId})`
       const kept = await db
         .select({ walletId: walletMembers.walletId, addedAt: walletMembers.addedAt })
@@ -241,15 +241,15 @@ const createSharingQueries = (db: Executor) => {
       return toInvite(row)
     },
 
-    markSent: async (id: string, at: number): Promise<void> => {
+    markSent: async (id: string, at: number) => {
       await db.update(walletInvites).set({ lastSentAt: at }).where(eq(walletInvites.id, id))
     },
 
-    deleteInvite: async (id: string): Promise<void> => {
+    deleteInvite: async (id: string) => {
       await db.delete(walletInvites).where(eq(walletInvites.id, id))
     },
 
-    deleteExpiredInvites: async (now: number): Promise<void> => {
+    deleteExpiredInvites: async (now: number) => {
       await db.delete(walletInvites).where(lte(walletInvites.expiresAt, now))
     },
 

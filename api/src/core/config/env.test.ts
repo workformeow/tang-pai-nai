@@ -1,148 +1,157 @@
-import { describe, expect, it } from 'vitest'
-import { AppEnv } from '@/shared/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  AppEnv,
+  EmailProviderName,
+  LiveProviderName,
+  PasswordBreachCheck,
+  SmsProviderName,
+} from '@/shared/types'
 import { envSchema } from './env'
 import { requiredTestEnv } from './env.fixture'
 
-const validEnv = { ...requiredTestEnv, PORT: '3000', SHUTDOWN_TIMEOUT_MS: '10000' }
+/** What production needs besides the required variables: no console providers. */
+const productionEnv = {
+  ...requiredTestEnv,
+  NODE_ENV: AppEnv.PRODUCTION,
+  EMAIL_PROVIDER: 'smtp',
+  SMTP_URL: 'smtp://mail.test',
+  SMS_PROVIDER: 'disabled',
+}
+
+const failedFields = (input: Record<string, string>) =>
+  envSchema.safeParse(input).error?.issues.map((issue) => issue.path.join('.'))
+
+describe('env', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('skips the .env file under NODE_ENV=test', async () => {
+    const loadEnvFile = vi.spyOn(process, 'loadEnvFile')
+    vi.resetModules()
+
+    await import('./env')
+
+    expect(loadEnvFile).not.toHaveBeenCalled()
+  })
+})
 
 describe('envSchema', () => {
-  it('parses a minimal valid env, coercing PORT to a number', () => {
-    const result = envSchema.safeParse(validEnv)
+  it('fills every optional variable with its default', () => {
+    const data = envSchema.parse(requiredTestEnv)
 
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.PORT).toBe(3000)
-      expect(result.data.SHUTDOWN_TIMEOUT_MS).toBe(10_000)
-    }
+    expect(data).toEqual({
+      ...requiredTestEnv,
+      PORT: 3000,
+      BASE_URL: 'http://localhost:3000',
+      CORS_ORIGINS: [],
+      LOG_LEVEL: 'info',
+      LOG_FILE: false,
+      SHUTDOWN_TIMEOUT_MS: 10_000,
+      EMAIL_PROVIDER: EmailProviderName.CONSOLE,
+      EMAIL_FROM: 'Tang Pai Nai <no-reply@localhost>',
+      SMS_PROVIDER: SmsProviderName.CONSOLE,
+      DATABASE_URL: 'file:./data/local.db',
+      WEB_ORIGIN: 'http://localhost:4200',
+      TRUST_PROXY_HOPS: 1,
+      SIGNUP_ENABLED: true,
+      TEST_VERSION: false,
+      DEMO_ENABLED: false,
+      EMAIL_DAILY_LIMIT: 100,
+      SMS_DAILY_LIMIT: 100,
+      PASSWORD_BREACH_CHECK: PasswordBreachCheck.HIBP,
+      HIBP_API_URL: 'https://api.pwnedpasswords.com',
+      GOOGLE_ISSUER: 'https://accounts.google.com',
+      LIVE_PROVIDER: LiveProviderName.DISABLED,
+    })
   })
 
-  it('rejects a PORT outside the valid range', () => {
-    const result = envSchema.safeParse({ ...validEnv, PORT: '70000' })
-    expect(result.success).toBe(false)
+  it('coerces numeric strings to numbers', () => {
+    const result = envSchema.parse({
+      ...requiredTestEnv,
+      PORT: '8080',
+      SHUTDOWN_TIMEOUT_MS: '5000',
+    })
+    expect(result.PORT).toBe(8080)
+    expect(result.SHUTDOWN_TIMEOUT_MS).toBe(5000)
   })
 
-  it('rejects an unrecognized NODE_ENV', () => {
-    const result = envSchema.safeParse({ ...validEnv, NODE_ENV: 'staging' })
-    expect(result.success).toBe(false)
+  it('parses "false" as false', () => {
+    const result = envSchema.parse({ ...requiredTestEnv, SIGNUP_ENABLED: 'false' })
+    expect(result.SIGNUP_ENABLED).toBe(false)
   })
 
-  it('rejects an unrecognized log level', () => {
-    const result = envSchema.safeParse({ ...validEnv, LOG_LEVEL: 'trace' })
-    expect(result.success).toBe(false)
+  it('splits CORS_ORIGINS into a trimmed list', () => {
+    const result = envSchema.parse({
+      ...requiredTestEnv,
+      CORS_ORIGINS: 'http://localhost:4000 , http://localhost:4200, ',
+    })
+    expect(result.CORS_ORIGINS).toEqual(['http://localhost:4000', 'http://localhost:4200'])
   })
 
-  it('splits, trims, and drops empty entries in CORS_ORIGINS', () => {
-    const result = envSchema.safeParse({
-      ...validEnv,
-      CORS_ORIGINS: 'http://a.com, http://b.com ,,',
+  it('rejects invalid values', () => {
+    const fields = failedFields({
+      ...requiredTestEnv,
+      NODE_ENV: 'staging',
+      PORT: '70000',
+      LOG_LEVEL: 'trace',
+      SHUTDOWN_TIMEOUT_MS: '0',
     })
 
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.CORS_ORIGINS).toEqual(['http://a.com', 'http://b.com'])
-    }
+    expect(fields).toEqual(['NODE_ENV', 'PORT', 'LOG_LEVEL', 'SHUTDOWN_TIMEOUT_MS'])
   })
 
-  it('defaults CORS_ORIGINS to an empty array when omitted', () => {
-    const result = envSchema.safeParse(validEnv)
-
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.CORS_ORIGINS).toEqual([])
-    }
-  })
-
-  it('coerces SHUTDOWN_TIMEOUT_MS when provided', () => {
-    const result = envSchema.safeParse({ ...validEnv, SHUTDOWN_TIMEOUT_MS: '5000' })
-
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.SHUTDOWN_TIMEOUT_MS).toBe(5000)
-    }
-  })
-
-  it('leaves Google sign-in off when its settings are empty, with Google as the issuer', () => {
-    const result = envSchema.safeParse({
-      ...validEnv,
+  it('treats an empty value as unset', () => {
+    const result = envSchema.parse({
+      ...requiredTestEnv,
       GOOGLE_CLIENT_ID: '',
       GOOGLE_CLIENT_SECRET: '',
+      CRON_SECRET: '',
     })
 
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.GOOGLE_CLIENT_ID).toBeUndefined()
-      expect(result.data.GOOGLE_ISSUER).toBe('https://accounts.google.com')
-    }
+    expect(result.GOOGLE_CLIENT_ID).toBeUndefined()
+    expect(result.CRON_SECRET).toBeUndefined()
   })
 
   it.each([
     [{ GOOGLE_CLIENT_ID: 'id' }, 'GOOGLE_CLIENT_SECRET'],
     [{ GOOGLE_CLIENT_SECRET: 'secret' }, 'GOOGLE_CLIENT_ID'],
-  ])('needs both Google settings or neither (%o)', (google, missing) => {
-    const result = envSchema.safeParse({ ...validEnv, ...google })
-
-    expect(result.success).toBe(false)
-    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toContain(missing)
+    [{ TURNSTILE_SITE_KEY: 'site' }, 'TURNSTILE_SECRET_KEY'],
+    [{ EMAIL_PROVIDER: 'smtp' }, 'SMTP_URL'],
+    [{ LIVE_PROVIDER: 'ably' }, 'ABLY_API_KEY'],
+  ])('names the setting %o needs', (setting, missing) => {
+    expect(failedFields({ ...requiredTestEnv, ...setting })).toEqual([missing])
   })
 
-  it('allows a plain-http issuer (the local stand-in) only outside production', () => {
+  it('refuses a CRON_SECRET shorter than 32 characters', () => {
+    expect(failedFields({ ...requiredTestEnv, CRON_SECRET: 'x'.repeat(31) })).toEqual([
+      'CRON_SECRET',
+    ])
+  })
+
+  it('allows a plain-http Google issuer (the local stand-in) only outside production', () => {
     const google = {
       GOOGLE_CLIENT_ID: 'dev-client',
       GOOGLE_CLIENT_SECRET: 'dev-secret',
       GOOGLE_ISSUER: 'http://localhost:4400/',
     }
-    const dev = envSchema.safeParse({ ...validEnv, ...google })
-    const prod = envSchema.safeParse({
-      ...validEnv,
-      ...google,
+
+    expect(envSchema.parse({ ...requiredTestEnv, ...google }).GOOGLE_ISSUER).toBe(
+      'http://localhost:4400'
+    )
+    expect(failedFields({ ...productionEnv, ...google })).toEqual(['GOOGLE_ISSUER'])
+  })
+
+  it('refuses console providers and the example secrets in production', () => {
+    const fields = failedFields({
+      ...requiredTestEnv,
       NODE_ENV: AppEnv.PRODUCTION,
-      EMAIL_PROVIDER: 'smtp',
-      SMTP_URL: 'smtp://mail.test',
-      SMS_PROVIDER: 'disabled',
-    })
-
-    expect(dev.success && dev.data.GOOGLE_ISSUER).toBe('http://localhost:4400')
-    expect(prod.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['GOOGLE_ISSUER'])
-  })
-
-  it('defaults PORT to 3000 and keeps log files off when they are not set (Vercel sets no PORT)', () => {
-    const { PORT: _port, ...rest } = validEnv
-    const result = envSchema.safeParse(rest)
-
-    expect(result.success).toBe(true)
-    if (result.success) {
-      expect(result.data.PORT).toBe(3000)
-      expect(result.data.LOG_FILE).toBe(false)
-    }
-  })
-
-  it('treats an empty CRON_SECRET as unset and refuses one shorter than 32 characters', () => {
-    const empty = envSchema.safeParse({ ...validEnv, CRON_SECRET: '' })
-    const short = envSchema.safeParse({ ...validEnv, CRON_SECRET: 'x'.repeat(31) })
-
-    expect(empty.success && empty.data.CRON_SECRET).toBeUndefined()
-    expect(short.success).toBe(false)
-  })
-
-  it('refuses the example secrets in production, and allows them elsewhere', () => {
-    const example = {
-      ...validEnv,
       JWT_SECRET: 'local-dev-jwt-secret-not-for-production',
       OTP_PEPPER: 'local-dev-otp-pepper-not-for-production',
-    }
-    const prod = envSchema.safeParse({
-      ...example,
-      NODE_ENV: AppEnv.PRODUCTION,
-      EMAIL_PROVIDER: 'smtp',
-      SMTP_URL: 'smtp://mail.test',
-      SMS_PROVIDER: 'disabled',
     })
 
-    expect(envSchema.safeParse(example).success).toBe(true)
-    expect(prod.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
-      'JWT_SECRET',
-      'OTP_PEPPER',
-    ])
+    expect(fields).toEqual(['EMAIL_PROVIDER', 'SMS_PROVIDER', 'JWT_SECRET', 'OTP_PEPPER'])
+    expect(failedFields(productionEnv)).toBeUndefined()
   })
 
   it('names every missing required variable', () => {

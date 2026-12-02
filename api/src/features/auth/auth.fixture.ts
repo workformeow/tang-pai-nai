@@ -71,7 +71,7 @@ export const createAuthTestRepository = async (seed: AuthSeed = {}) => {
   })
 
   /** An admin disabling the user (`users.status`), outside any auth flow. */
-  const disableUser = async (userId: string): Promise<void> => {
+  const disableUser = async (userId: string) => {
     await db.update(users).set({ status: 'disabled' }).where(eq(users.id, userId))
   }
 
@@ -96,7 +96,7 @@ export const createAuthTestRepository = async (seed: AuthSeed = {}) => {
 export type AuthTestRepository = Awaited<ReturnType<typeof createAuthTestRepository>>
 
 /** Closes every database `createAuthTestRepository` opened (call it in `afterEach`). */
-export const closeAuthTestDatabases = (): void => {
+export const closeAuthTestDatabases = () => {
   for (const test of open.splice(0)) {
     test.close()
   }

@@ -237,7 +237,7 @@ export const createSharingService = ({
     return found
   }
 
-  const resend = async (userId: string, inviteId: string, lang: Lang): Promise<void> => {
+  const resend = async (userId: string, inviteId: string, lang: Lang) => {
     const found = await ownInvite(userId, inviteId)
     const waited = now() - found.lastSentAt
     if (waited < L.RESEND_COOLDOWN_MS) {
@@ -254,7 +254,7 @@ export const createSharingService = ({
     await sharingRepo.markSent(found.id, now())
   }
 
-  const cancel = async (userId: string, inviteId: string): Promise<void> => {
+  const cancel = async (userId: string, inviteId: string) => {
     const found = await ownInvite(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
   }
@@ -264,7 +264,7 @@ export const createSharingService = ({
     bookId: string,
     memberId: string,
     change: { role: ShareRole; walletIds: string[] }
-  ): Promise<void> => {
+  ) => {
     await requireOwner(userId, bookId)
     const rows = await sharingRepo.membersOf(bookId)
     if (!rows.some((row) => row.userId === memberId)) {
@@ -347,7 +347,7 @@ export const createSharingService = ({
     return [...groups.values()]
   }
 
-  const accept = async (userId: string, inviteId: string): Promise<void> => {
+  const accept = async (userId: string, inviteId: string) => {
     const found = await inviteToMe(userId, inviteId)
     const wallets = (await sharingRepo.openWallets(found.walletIds)).filter(
       (w) => w.bookId === found.bookId
@@ -366,12 +366,12 @@ export const createSharingService = ({
     })
   }
 
-  const decline = async (userId: string, inviteId: string): Promise<void> => {
+  const decline = async (userId: string, inviteId: string) => {
     const found = await inviteToMe(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
   }
 
-  const leave = async (userId: string, bookId: string): Promise<void> => {
+  const leave = async (userId: string, bookId: string) => {
     await sharingRepo.setMembership(bookId, userId, 'viewer', [], now())
   }
 

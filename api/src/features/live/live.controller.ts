@@ -20,13 +20,13 @@ export const createLiveController = (
   }
 ) => {
   /** `POST /live/token` (rule 8). */
-  const token = async (req: Request, res: Response): Promise<void> => {
+  const token = async (req: Request, res: Response) => {
     const data = await liveService.token(userIdOf(req))
     res.status(HttpStatus.OK).json(createResponse(LIVE_MESSAGE.TOKEN, data))
   }
 
   /** `GET /live/events` (rule 9): server-sent `poke` events while the request stays open. */
-  const events = (req: Request, res: Response): void => {
+  const events = (req: Request, res: Response) => {
     const stop = liveService.listen(userIdOf(req), (message) => {
       res.write(
         `event: poke\ndata: ${JSON.stringify({ channel: message.channel, ...message.poke })}\n\n`

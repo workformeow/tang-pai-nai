@@ -10,7 +10,7 @@ type Seeder = { name: string; run: (db: Database) => Promise<void> }
 
 const seeders: Seeder[] = []
 
-const run = async (): Promise<void> => {
+const run = async () => {
   if (env.NODE_ENV === AppEnv.PRODUCTION) {
     logger.warn('[Database] Seed skipped: never runs in production')
     return

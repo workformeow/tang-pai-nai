@@ -12,7 +12,7 @@ export const DEMO_NOT_ALLOWED = 'DEMO_NOT_ALLOWED'
  */
 export const refuseDemo =
   (isDemo: (userId: string) => Promise<boolean>): RequestHandler =>
-  async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  async (req: Request, _res: Response, next: NextFunction) => {
     if (req.auth && (await isDemo(req.auth.userId))) {
       throw new ForbiddenError(ERRORS.DEMO_NOT_ALLOWED).withCode(DEMO_NOT_ALLOWED)
     }

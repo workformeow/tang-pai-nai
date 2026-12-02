@@ -86,7 +86,7 @@ const createSyncQueries = (db: Executor, registry: Pick<SyncRegistry, 'get'>) =>
       return rows.at(0)?.purgedSeq ?? 0
     },
 
-    raisePurgedSeq: async (seq: number): Promise<void> => {
+    raisePurgedSeq: async (seq: number) => {
       await db
         .update(syncState)
         .set({ purgedSeq: sql`max(${syncState.purgedSeq}, ${seq})` })
@@ -99,11 +99,11 @@ const createSyncQueries = (db: Executor, registry: Pick<SyncRegistry, 'get'>) =>
       return row ? { userId: row.userId, result: JSON.parse(row.result) as OpResult } : null
     },
 
-    saveOp: async ({ result, ...op }: SavedOp): Promise<void> => {
+    saveOp: async ({ result, ...op }: SavedOp) => {
       await db.insert(syncOps).values({ ...op, result: JSON.stringify(result) })
     },
 
-    addHistory: async ({ previous, ...entry }: HistoryEntry): Promise<void> => {
+    addHistory: async ({ previous, ...entry }: HistoryEntry) => {
       await db.insert(changeHistory).values({ ...entry, previous: JSON.stringify(previous) })
     },
 
@@ -185,7 +185,7 @@ const createSyncQueries = (db: Executor, registry: Pick<SyncRegistry, 'get'>) =>
       pushHandler(table).write(db, userId, row),
 
     /** The handler's `followUp`, if it has one. */
-    followUp: async (table: string, userId: string, row: SyncRow): Promise<void> => {
+    followUp: async (table: string, userId: string, row: SyncRow) => {
       const push = pushHandler(table)
       if (push.followUp) {
         await push.followUp(db, userId, row, takeSeqs)

@@ -73,7 +73,60 @@ the usual envelope and is logged like any other error. The Scalar CSP comment co
 The steps are small, so one or two commits, after `npm run fix`, `typecheck`, `test` and `build`
 pass. Docs (`api/AGENTS.md`, README) in the same commit as the change they describe.
 
+## Round 2 (second comparison, after the starter's `11e3030` and `e0a3170`)
+
+Agreed with the owner on 2026-12-02. Status: steps 8–16 done in one commit (`refactor(api): follow the starter's second round`).
+
+### Step 8: `code` on `AppResponse`
+
+`AppResponse` gets `code?: string` as in the starter; the error-handler test drops its own
+`& { code?: string }`.
+
+### Step 9: the error-code rule in `AGENTS.md` §7
+
+Add a code only when the client _acts_ differently on it, and never split reasons that would tell
+an attacker which check failed: one code, the real reason in `metadata` (log only).
+
+### Step 10: no `void` return types
+
+As the starter's AGENTS.md says: omit `: void` / `: Promise<void>`; write return types on
+functions that return data.
+
+### Step 11: CI runs the build
+
+`.github/workflows/api.yml` adds `npm run build`, as the starter's `ci.yml`.
+
+### Step 12: `env.test.ts` as in the starter
+
+`parse` instead of `safeParse` + `if (result.success)`; the first test checks every default at
+once with `toEqual`; add `skips the .env file under NODE_ENV=test`. The project's own cases
+(Google, Turnstile, cron, example secrets) stay.
+
+### Step 13: `validate-request.test.ts` covers the Express 5 `req.query` getter
+
+The test fakes `req.query` as a getter, as the starter does, so it tests what the code works
+around.
+
+### Step 14: `typescript` pinned with `~`
+
+`~6.0.3` as in the starter (TypeScript doesn't follow semver).
+
+### Step 15: root `.vscode/settings.json`
+
+Format on save, ESLint fix on save, `files.eol: \n`, final newline, shortest import specifier.
+No `tsdk` path: this repo has two `node_modules`.
+
+### Step 16: one e2e journey per feature API
+
+The starter's `<feature>.e2e.test.ts`: one main journey through the real `createApp()`, to catch
+what isolated tests can't (a router not mounted, wiring, middleware order); happy path only.
+The real app here needs a migrated SQLite file (libsql `:memory:` gives each transaction its own
+empty database), so the test points `DATABASE_URL` at one and imports the app afresh.
+First `sync.e2e.test.ts` (push a book → pull it → delete it → pull the tombstone); `auth` next,
+later.
+
 ## Follow-ups outside this repo
 
-- **node-express-ts-starter** (owner): add `.withCode()` to `AppError`; skip loading `.env` when
-  `NODE_ENV=test`; fix `data` in `error.schema.yaml` to match `ErrorDebugData`.
+- **node-express-ts-starter** (owner): fix `data` in `error.schema.yaml` to match
+  `ErrorDebugData`. (`.withCode()`, `NotFoundError('Route')` and skipping `.env` in tests are
+  done there: `11e3030`, `e0a3170`.)

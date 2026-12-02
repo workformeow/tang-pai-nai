@@ -161,7 +161,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   }
 
   // Strips the raw refresh token out of the body: it only ever travels in the cookie.
-  const sendSession = (res: Response, message: string, result: SignInResult): void => {
+  const sendSession = (res: Response, message: string, result: SignInResult) => {
     const { accessToken, expiresIn, user } = result
     setRefreshCookie(res, result)
     const data: AuthSessionData = { accessToken, expiresIn, user: toUserData(user) }
@@ -169,19 +169,13 @@ export const createAuthController = (authService: AuthService, config: AuthContr
     res.status(HttpStatus.OK).json(response)
   }
 
-  const emailStart = async (
-    req: Request<unknown, unknown, EmailStartInput>,
-    res: Response
-  ): Promise<void> => {
+  const emailStart = async (req: Request<unknown, unknown, EmailStartInput>, res: Response) => {
     await authService.startEmailSignIn(req.body.email, req.body.lang, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.CODE_SENT)
     res.status(HttpStatus.ACCEPTED).json(response)
   }
 
-  const emailVerify = async (
-    req: Request<unknown, unknown, EmailVerifyInput>,
-    res: Response
-  ): Promise<void> => {
+  const emailVerify = async (req: Request<unknown, unknown, EmailVerifyInput>, res: Response) => {
     const result = await authService.verifyEmailSignIn(req.body, clientOf(req))
     sendSession(res, AUTH_MESSAGE.SIGNED_IN, result)
   }
@@ -189,25 +183,19 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   const passwordSignIn = async (
     req: Request<unknown, unknown, PasswordSignInInput>,
     res: Response
-  ): Promise<void> => {
+  ) => {
     const { email, password } = req.body
     const result = await authService.signInWithPassword(email, password, clientOf(req))
     sendSession(res, AUTH_MESSAGE.SIGNED_IN, result)
   }
 
-  const passwordSet = async (
-    req: Request<unknown, unknown, PasswordSetInput>,
-    res: Response
-  ): Promise<void> => {
+  const passwordSet = async (req: Request<unknown, unknown, PasswordSetInput>, res: Response) => {
     const user = await authService.setPassword(callerOf(req), req.body, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.PASSWORD_SAVED, toUserData(user))
     res.status(HttpStatus.OK).json(response)
   }
 
-  const passwordRemove = async (
-    req: Request<unknown, unknown, RecentAuthInput>,
-    res: Response
-  ): Promise<void> => {
+  const passwordRemove = async (req: Request<unknown, unknown, RecentAuthInput>, res: Response) => {
     const { currentPassword, lang } = req.body
     const user = await authService.removePassword(
       callerOf(req),
@@ -220,7 +208,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   }
 
   /** Privacy rule 10. */
-  const accountDeletion = async (req: Request, res: Response): Promise<void> => {
+  const accountDeletion = async (req: Request, res: Response) => {
     const data: DeletionSummary = await authService.deletionSummary(callerOf(req))
     const response = createResponse(AUTH_MESSAGE.ACCOUNT_DELETION, data)
     res.status(HttpStatus.OK).json(response)
@@ -230,31 +218,25 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   const accountDelete = async (
     req: Request<unknown, unknown, AccountDeleteInput>,
     res: Response
-  ): Promise<void> => {
+  ) => {
     await authService.deleteAccount(callerOf(req), req.body, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.ACCOUNT_DELETED)
     res.status(HttpStatus.OK).json(response)
   }
 
-  const reauthStart = async (
-    req: Request<unknown, unknown, ReauthStartInput>,
-    res: Response
-  ): Promise<void> => {
+  const reauthStart = async (req: Request<unknown, unknown, ReauthStartInput>, res: Response) => {
     await authService.startReauth(callerOf(req), req.body.lang, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.REAUTH_CODE_SENT)
     res.status(HttpStatus.ACCEPTED).json(response)
   }
 
-  const reauthVerify = async (
-    req: Request<unknown, unknown, ReauthVerifyInput>,
-    res: Response
-  ): Promise<void> => {
+  const reauthVerify = async (req: Request<unknown, unknown, ReauthVerifyInput>, res: Response) => {
     await authService.verifyReauth(callerOf(req), req.body.code, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.REAUTHENTICATED)
     res.status(HttpStatus.OK).json(response)
   }
 
-  const refresh = async (req: Request, res: Response): Promise<void> => {
+  const refresh = async (req: Request, res: Response) => {
     try {
       const result = await authService.refresh(refreshTokenOf(req), clientOf(req))
       sendSession(res, AUTH_MESSAGE.REFRESHED, result)
@@ -267,14 +249,14 @@ export const createAuthController = (authService: AuthService, config: AuthContr
     }
   }
 
-  const signOut = async (req: Request, res: Response): Promise<void> => {
+  const signOut = async (req: Request, res: Response) => {
     await authService.signOut(refreshTokenOf(req))
     res.clearCookie(REFRESH_COOKIE, COOKIE_OPTIONS)
     const response = createResponse(AUTH_MESSAGE.SIGNED_OUT)
     res.status(HttpStatus.OK).json(response)
   }
 
-  const providers = (_req: Request, res: Response): void => {
+  const providers = (_req: Request, res: Response) => {
     const data: AuthProvidersData = {
       google: authService.googleEnabled,
       phone: authService.phoneEnabled,
@@ -289,7 +271,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
    * Rule 32: in front of `/email/start`, `/password/sign-in` and `/phone/start`, before `validate`
    * (which drops `botToken` from the body).
    */
-  const botGate = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  const botGate = async (req: Request, _res: Response, next: NextFunction) => {
     const body: unknown = req.body
     const token =
       body && typeof body === 'object' && 'botToken' in body && typeof body.botToken === 'string'
@@ -303,7 +285,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
    * Rule 21: in front of every `/auth/phone*` route, before the body or the caller is looked at,
    * so a disabled SMS provider never tells known numbers from unknown ones.
    */
-  const phoneGate = (_req: Request, _res: Response, next: NextFunction): void => {
+  const phoneGate = (_req: Request, _res: Response, next: NextFunction) => {
     if (!authService.phoneEnabled) {
       throw new AppError(AUTH_MESSAGE.PHONE_DISABLED, HttpStatus.SERVICE_UNAVAILABLE).withCode(
         AuthErrorCode.PHONE_DISABLED
@@ -313,50 +295,35 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   }
 
   /** Rule 22: always `202`, SMS or not. */
-  const phoneStart = async (
-    req: Request<unknown, unknown, PhoneStartInput>,
-    res: Response
-  ): Promise<void> => {
+  const phoneStart = async (req: Request<unknown, unknown, PhoneStartInput>, res: Response) => {
     await authService.startPhoneSignIn(req.body.phone, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.PHONE_CODE_SENT)
     res.status(HttpStatus.ACCEPTED).json(response)
   }
 
   /** Rule 24. */
-  const phoneVerify = async (
-    req: Request<unknown, unknown, PhoneVerifyInput>,
-    res: Response
-  ): Promise<void> => {
+  const phoneVerify = async (req: Request<unknown, unknown, PhoneVerifyInput>, res: Response) => {
     const { phone, code } = req.body
     const result = await authService.verifyPhoneSignIn(phone, code, clientOf(req))
     sendSession(res, AUTH_MESSAGE.SIGNED_IN, result)
   }
 
   /** Rule 25: add or change the number; the code goes to the new one. */
-  const phoneChange = async (
-    req: Request<unknown, unknown, PhoneChangeInput>,
-    res: Response
-  ): Promise<void> => {
+  const phoneChange = async (req: Request<unknown, unknown, PhoneChangeInput>, res: Response) => {
     const { phone, currentPassword } = req.body
     await authService.startPhoneChange(callerOf(req), phone, currentPassword, clientOf(req))
     const response = createResponse(AUTH_MESSAGE.PHONE_VERIFY_CODE_SENT)
     res.status(HttpStatus.ACCEPTED).json(response)
   }
 
-  const phoneConfirm = async (
-    req: Request<unknown, unknown, PhoneConfirmInput>,
-    res: Response
-  ): Promise<void> => {
+  const phoneConfirm = async (req: Request<unknown, unknown, PhoneConfirmInput>, res: Response) => {
     const { code, lang } = req.body
     const user = await authService.confirmPhone(callerOf(req), code, lang, clientOf(req))
     const data: AuthUserData = toUserData(user)
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.PHONE_SAVED, data))
   }
 
-  const phoneRemove = async (
-    req: Request<unknown, unknown, RecentAuthInput>,
-    res: Response
-  ): Promise<void> => {
+  const phoneRemove = async (req: Request<unknown, unknown, RecentAuthInput>, res: Response) => {
     const { currentPassword, lang } = req.body
     const user = await authService.removePhone(callerOf(req), currentPassword, lang, clientOf(req))
     const data: AuthUserData = toUserData(user)
@@ -367,7 +334,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   const googleStart = async (
     req: Request<unknown, unknown, unknown, GoogleStartQuery>,
     res: Response
-  ): Promise<void> => {
+  ) => {
     if (!authService.googleEnabled) {
       throw notFoundGoogle()
     }
@@ -403,7 +370,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   const googleCallback = async (
     req: Request<unknown, unknown, unknown, GoogleCallbackQuery>,
     res: Response
-  ): Promise<void> => {
+  ) => {
     if (!authService.googleEnabled) {
       throw notFoundGoogle()
     }
@@ -448,10 +415,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   }
 
   /** Rule 29: an API call (recent auth); the web then navigates to `authorizationUrl`. */
-  const googleLink = async (
-    req: Request<unknown, unknown, RecentAuthInput>,
-    res: Response
-  ): Promise<void> => {
+  const googleLink = async (req: Request<unknown, unknown, RecentAuthInput>, res: Response) => {
     const { currentPassword, lang } = req.body
     const { authorizationUrl, flowToken } = await authService.startGoogleLink(
       callerOf(req),
@@ -465,44 +429,38 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   }
 
   /** Rule 30. */
-  const googleUnlink = async (
-    req: Request<unknown, unknown, RecentAuthInput>,
-    res: Response
-  ): Promise<void> => {
+  const googleUnlink = async (req: Request<unknown, unknown, RecentAuthInput>, res: Response) => {
     const { currentPassword, lang } = req.body
     const user = await authService.unlinkGoogle(callerOf(req), currentPassword, lang, clientOf(req))
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.GOOGLE_UNLINKED, toUserData(user)))
   }
 
   /** Rule 28. */
-  const sessions = async (req: Request, res: Response): Promise<void> => {
+  const sessions = async (req: Request, res: Response) => {
     const list = await authService.listSessions(callerOf(req))
     const data: AuthDeviceSessionData[] = list.map(toDeviceSessionData)
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.SESSIONS, data))
   }
 
-  const sessionRevoke = async (req: Request<SessionParams>, res: Response): Promise<void> => {
+  const sessionRevoke = async (req: Request<SessionParams>, res: Response) => {
     await authService.revokeSession(callerOf(req), req.params.id)
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.SESSION_SIGNED_OUT))
   }
 
-  const sessionsRevokeOthers = async (req: Request, res: Response): Promise<void> => {
+  const sessionsRevokeOthers = async (req: Request, res: Response) => {
     const revoked = await authService.revokeOtherSessions(callerOf(req))
     const data: AuthSessionsRevokedData = { revoked }
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.OTHER_SESSIONS_SIGNED_OUT, data))
   }
 
-  const me = async (req: Request, res: Response): Promise<void> => {
+  const me = async (req: Request, res: Response) => {
     const user = await authService.getMe(callerOf(req).userId)
     const data: AuthUserData = toUserData(user)
     const response = createResponse(AUTH_MESSAGE.SIGNED_IN, data)
     res.status(HttpStatus.OK).json(response)
   }
 
-  const updateMe = async (
-    req: Request<unknown, unknown, UpdateMeInput>,
-    res: Response
-  ): Promise<void> => {
+  const updateMe = async (req: Request<unknown, unknown, UpdateMeInput>, res: Response) => {
     const user = await authService.updateMe(callerOf(req).userId, req.body.displayName)
     const data: AuthUserData = toUserData(user)
     const response = createResponse(AUTH_MESSAGE.PROFILE_SAVED, data)
@@ -511,23 +469,20 @@ export const createAuthController = (authService: AuthService, config: AuthContr
 
   /** Rule 20, daily from Vercel Cron (`requireCronSecret` in front). */
   /** Demo rule 4: answers like a sign-in (the refresh cookie + `{ accessToken, user }`). */
-  const demoStart = async (
-    req: Request<unknown, unknown, DemoStartInput>,
-    res: Response
-  ): Promise<void> => {
+  const demoStart = async (req: Request<unknown, unknown, DemoStartInput>, res: Response) => {
     const result = await authService.startDemo(req.body.lang, clientOf(req))
     sendSession(res, AUTH_MESSAGE.DEMO_STARTED, result)
   }
 
   /** Demo rule 12: the account is gone, so the refresh cookie goes too. */
-  const demoEnd = async (req: Request, res: Response): Promise<void> => {
+  const demoEnd = async (req: Request, res: Response) => {
     await authService.endDemo(callerOf(req))
     res.clearCookie(REFRESH_COOKIE, COOKIE_OPTIONS)
     res.status(HttpStatus.OK).json(createResponse(AUTH_MESSAGE.DEMO_ENDED))
   }
 
   /** Demo rule 1: `404` while `DEMO_ENABLED` is off, before the bot check looks at anything. */
-  const demoOn = (_req: Request, _res: Response, next: NextFunction): void => {
+  const demoOn = (_req: Request, _res: Response, next: NextFunction) => {
     if (!authService.demoEnabled) {
       throw authService.demoDisabled()
     }
@@ -537,7 +492,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   /** Demo rule 9: in front of the routes a demo can't use. */
   const demoGate = refuseDemo(authService.isDemo)
 
-  const cleanup = async (_req: Request, res: Response): Promise<void> => {
+  const cleanup = async (_req: Request, res: Response) => {
     const data: CleanupResult = await authService.cleanup()
     logger.info(
       `[Auth] Cleanup removed ${data.challenges} challenges, ${data.sessions} sessions, ${data.rateLimitBuckets} rate-limit buckets, ${data.invites} wallet invites, ${data.demoUsers} demo users`

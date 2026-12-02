@@ -9,7 +9,7 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express'
  */
 export const requireOrigin =
   (origin: string): RequestHandler =>
-  (req: Request, _res: Response, next: NextFunction): void => {
+  (req: Request, _res: Response, next: NextFunction) => {
     if (req.get('origin') !== origin) {
       throw new AppError(ERRORS.FORBIDDEN, HttpStatus.FORBIDDEN, {
         origin: req.get('origin') ?? null,

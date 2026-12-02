@@ -393,7 +393,7 @@ export const createAuthService = ({
     lang: MailLanguage,
     at: Date,
     phone?: string
-  ): Promise<void> =>
+  ) =>
     sendNoticeMail(user, change, at, () =>
       buildCredentialChangeMail({
         change,
@@ -414,7 +414,7 @@ export const createAuthService = ({
     change: CredentialChange | 'account_deleted',
     at: Date,
     build: () => { subject: string; text: string }
-  ): Promise<void> => {
+  ) => {
     try {
       const daily = await authRepo.hitRateLimit('email:global:day', L.EMAILS_PER_DAY_WINDOW_MS, at)
       if (daily.count > config.emailDailyLimit) {
@@ -499,11 +499,7 @@ export const createAuthService = ({
   })
 
   /** Rules 4–6: always the same answer; mail only goes to someone who may sign in. */
-  const startEmailSignIn = async (
-    email: string,
-    lang: MailLanguage,
-    client: ClientContext
-  ): Promise<void> => {
+  const startEmailSignIn = async (email: string, lang: MailLanguage, client: ClientContext) => {
     // Real elapsed time for the minimum duration; `now()` is the business clock (tests move it).
     const startedAt = Date.now()
     const at = now()
@@ -786,11 +782,7 @@ export const createAuthService = ({
   }
 
   /** Rule 13: mail a code-only step-up challenge to the caller's own email. */
-  const startReauth = async (
-    caller: Caller,
-    lang: MailLanguage,
-    client: ClientContext
-  ): Promise<void> => {
+  const startReauth = async (caller: Caller, lang: MailLanguage, client: ClientContext) => {
     const at = now()
     const { user } = await activeCaller(caller, at)
     await enforceLimits(emailStartChecks(user.email, client), at)
@@ -1182,7 +1174,7 @@ export const createAuthService = ({
   }
 
   /** Rule 28: sign out one other device. No recent auth: revoking only protects the account. */
-  const revokeSession = async (caller: Caller, familyId: string): Promise<void> => {
+  const revokeSession = async (caller: Caller, familyId: string) => {
     const at = now()
     const { user } = await activeCaller(caller, at)
     if (familyId === caller.sessionFamilyId) {
@@ -1226,7 +1218,7 @@ export const createAuthService = ({
    * Rule 22: an SMS code only for an active user with that verified number. Always the same
    * answer and at least the same time; an unknown number costs no SMS and stores nothing.
    */
-  const startPhoneSignIn = async (phone: string, client: ClientContext): Promise<void> => {
+  const startPhoneSignIn = async (phone: string, client: ClientContext) => {
     const startedAt = Date.now()
     const at = now()
     await enforceLimits(smsStartChecks(phone, client), at)
@@ -1323,7 +1315,7 @@ export const createAuthService = ({
     phone: string,
     currentPassword: string | undefined,
     client: ClientContext
-  ): Promise<void> => {
+  ) => {
     const at = now()
     const access = await activeCaller(caller, at)
     const { user } = access
@@ -1504,7 +1496,7 @@ export const createAuthService = ({
   }
 
   /** Rule 17: revokes the whole family of the presented token. Unknown tokens are a no-op. */
-  const signOut = async (refreshToken: string | undefined): Promise<void> => {
+  const signOut = async (refreshToken: string | undefined) => {
     const session = refreshToken
       ? await authRepo.findSessionByTokenHash(sha256(refreshToken))
       : null
@@ -1550,7 +1542,7 @@ export const createAuthService = ({
     caller: Caller,
     { email, currentPassword, lang = 'th' }: AccountDeletion,
     client: ClientContext
-  ): Promise<void> => {
+  ) => {
     const at = now()
     const access = await activeCaller(caller, at)
     const { user } = access
@@ -1604,7 +1596,7 @@ export const createAuthService = ({
   }
 
   /** Demo rule 12: จบ Demo deletes the caller at once (a demo only; no mail, no recent auth). */
-  const endDemo = async (caller: Caller): Promise<void> => {
+  const endDemo = async (caller: Caller) => {
     const { user } = await activeCaller(caller, now())
     if (!user.isDemo) {
       throw new ForbiddenError(AUTH_MESSAGE.NOT_DEMO).withCode(AuthErrorCode.NOT_DEMO)

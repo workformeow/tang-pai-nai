@@ -8,7 +8,7 @@ import { client, db } from './index'
 // Run with `npm run db:migrate`; it reads DATABASE_URL like the app does.
 const MIGRATIONS_FOLDER = 'drizzle'
 
-const run = async (): Promise<void> => {
+const run = async () => {
   if (!existsSync(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'))) {
     logger.info('[Database] No migrations yet (run `npm run db:generate` after adding a table)')
     return

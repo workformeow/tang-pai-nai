@@ -202,7 +202,7 @@ const createAuthQueries = (db: Executor) => {
       return rows.length > 0
     },
 
-    touchIdentity: async (id: string, at: Date): Promise<void> => {
+    touchIdentity: async (id: string, at: Date) => {
       await db.update(userIdentities).set({ lastUsedAt: at }).where(eq(userIdentities.id, id))
     },
 
@@ -215,7 +215,7 @@ const createAuthQueries = (db: Executor) => {
     },
 
     /** Creates or replaces the user's password. */
-    savePasswordHash: async (userId: string, passwordHash: string, at: Date): Promise<void> => {
+    savePasswordHash: async (userId: string, passwordHash: string, at: Date) => {
       await db
         .insert(passwordCredentials)
         .values({ userId, passwordHash, updatedAt: at })
@@ -249,7 +249,7 @@ const createAuthQueries = (db: Executor) => {
       purpose: ChallengePurpose,
       at: Date,
       channel?: ChallengeChannel
-    ): Promise<void> => {
+    ) => {
       await db
         .update(otpChallenges)
         .set({ expiresAt: at })
@@ -275,11 +275,7 @@ const createAuthQueries = (db: Executor) => {
     },
 
     /** Ends every open `purpose` challenge of the user (any destination) at `at`. */
-    expireOpenUserChallenges: async (
-      userId: string,
-      purpose: ChallengePurpose,
-      at: Date
-    ): Promise<void> => {
+    expireOpenUserChallenges: async (userId: string, purpose: ChallengePurpose, at: Date) => {
       await db
         .update(otpChallenges)
         .set({ expiresAt: at })
@@ -372,7 +368,7 @@ const createAuthQueries = (db: Executor) => {
     },
 
     /** Sets `authTime` on the family's sessions that aren't revoked (step-up, rule 13). */
-    setFamilyAuthTime: async (familyId: string, at: Date): Promise<void> => {
+    setFamilyAuthTime: async (familyId: string, at: Date) => {
       await db
         .update(sessions)
         .set({ authTime: at })
@@ -481,7 +477,7 @@ const createAuthQueries = (db: Executor) => {
      * Demo rule 4: writes the demo's seed as the user's own synced rows, each with a `changeSeq` of
      * its own, so the first pull brings them like any device's.
      */
-    seedDemo: async (userId: string, seed: DemoSeed, at: Date): Promise<void> => {
+    seedDemo: async (userId: string, seed: DemoSeed, at: Date) => {
       const count = demoSeedSize(seed)
       // A block of `changeSeq`s, as a push takes them (one counter for the whole database).
       const [state] = await db

@@ -18,7 +18,7 @@ const userIdOf = <P, B, Q>(req: Request<P, unknown, B, Q>): string => {
 }
 
 export const createSyncController = (syncService: SyncService) => {
-  const pull = async (req: Request, res: Response): Promise<void> => {
+  const pull = async (req: Request, res: Response) => {
     const userId = userIdOf(req)
     // Already parsed (coerced, defaults filled) by validateRequest(); Express types it as ParsedQs.
     const query = req.query as unknown as SyncPullQuery
@@ -27,10 +27,7 @@ export const createSyncController = (syncService: SyncService) => {
     res.status(HttpStatus.OK).json(response)
   }
 
-  const push = async (
-    req: Request<unknown, unknown, SyncPushBody>,
-    res: Response
-  ): Promise<void> => {
+  const push = async (req: Request<unknown, unknown, SyncPushBody>, res: Response) => {
     const userId = userIdOf(req)
     const data: SyncPushData = {
       results: await syncService.push(userId, req.body.deviceId, req.body.ops),
@@ -40,7 +37,7 @@ export const createSyncController = (syncService: SyncService) => {
   }
 
   /** Rule 9, daily from Vercel Cron (`requireCronSecret` in front). */
-  const cleanup = async (_req: Request, res: Response): Promise<void> => {
+  const cleanup = async (_req: Request, res: Response) => {
     const data: SyncCleanupData = await syncService.cleanup()
     logger.info(
       `[Sync] Cleanup removed ${data.tombstones} tombstones, ${data.ops} op records, ${data.history} conflict history entries`
