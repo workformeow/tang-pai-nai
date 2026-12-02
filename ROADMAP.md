@@ -384,7 +384,7 @@ Built and tested 2026-11-17 on `feat/currency-picker`. [spec](docs/features/curr
 - **Verified**: Playwright on 375×812, Thai (new wallet THB → picker → JPY → no decimals; three
   wallets in three currencies on the Wallets tab; the JPY transaction sheet without quick
   amounts and with "." off); the owner confirmed the behaviour (Reports B included).
-- **Tests**: API `currency.repository.drizzle.test.ts` (the set, order, digits, the LAK guard,
+- **Tests**: API `currency.repository.test.ts` (the set, order, digits, the LAK guard,
   `changeSeq`s); the "active currency" tests switch one off; the sync counter starts at 38.
   Web: the wallet sheet's picker, `compareCurrency` / `currencyOrder`, `forCurrency`, the
   keypad, `app-currency-flag`, the Wallets tab's lines, the Reports tiles and chips, the
