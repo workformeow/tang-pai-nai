@@ -119,7 +119,7 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 | `DEMO_ENABLED`               | `false`                  |                                            |
 | `JWT_SECRET`, `OTP_PEPPER`   | random per run           | required by the API                        |
 | `TRUST_PROXY_HOPS`           | `1`                      | per-test IP (rate limits, below)           |
-| `LOG_FILE_ENABLED`           | `false`, console `warn`  | no files in `api/logs`, quiet output       |
+| `LOG_FILE`, `LOG_LEVEL`      | `false`, `warn`          | no files in `api/logs`, quiet output       |
 
 ### Reading the email code
 

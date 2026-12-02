@@ -53,18 +53,15 @@ chats and commits.
 
 ### App and logs
 
-| Name                   | Required | Default | What                                                                          |
-| ---------------------- | -------- | ------- | ----------------------------------------------------------------------------- |
-| `NODE_ENV`             | yes      | —       | `development` or `production` (staging too: it bars the console providers)    |
-| `PORT`                 | no       | `3000`  | local runs only; Vercel sets none                                             |
-| `BASE_URL`             | yes      | —       | this API's URL, only logged                                                   |
-| `CORS_ORIGINS`         | no       | empty   | comma-separated; not needed in production (same origin through `/api`)        |
-| `LOG_LEVEL_CONSOLE`    | yes      | —       | `debug` locally, `info` deployed (`http` briefly to check `TRUST_PROXY_HOPS`) |
-| `LOG_LEVEL_FILE`       | yes      | —       | `info`                                                                        |
-| `LOG_LEVEL_ERROR_FILE` | yes      | —       | `error`                                                                       |
-| `LOG_FILE_ENABLED`     | no       | `true`  | `false` on Vercel (read-only filesystem)                                      |
-| `LOG_SILENT`           | no       | `false` | tests and scripts only                                                        |
-| `SHUTDOWN_TIMEOUT_MS`  | no       | `10000` | graceful shutdown deadline                                                    |
+| Name                  | Required | Default                 | What                                                                                                      |
+| --------------------- | -------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`            | yes      | —                       | `development` or `production` (staging too: it bars the console providers); `test` in tests (silent logs) |
+| `PORT`                | no       | `3000`                  | local runs only; Vercel sets none                                                                         |
+| `BASE_URL`            | no       | `http://localhost:3000` | this API's URL, only logged                                                                               |
+| `CORS_ORIGINS`        | no       | empty                   | comma-separated; not needed in production (same origin through `/api`)                                    |
+| `LOG_LEVEL`           | no       | `info`                  | `debug` locally, `info` deployed (`http` briefly to check `TRUST_PROXY_HOPS`)                             |
+| `LOG_FILE`            | no       | `false`                 | `true` also writes `logs/YYYY-MM-DD.log` and `.error.log`; never on Vercel                                |
+| `SHUTDOWN_TIMEOUT_MS` | no       | `10000`                 | graceful shutdown deadline                                                                                |
 
 ### Database
 

@@ -171,12 +171,13 @@ banned). Order and `import type` are enforced and auto-fixed by `npm run fix`.
   and `JSON.stringify` drop `undefined` but print `null`.
 
 **Env** — never read `process.env` outside `core/config`; import `env` from `@/core/config`.
-New var → `env.type.ts`, `env.schema.ts`, `.env.example`, `docs/env.md`. Numbers use
-`z.coerce.number()` with bounds.
+New var → the schema in `core/config/env.ts` (the `Env` type follows), `.env.example`,
+`docs/env.md`, and `requiredTestEnv` (`env.fixture.ts`) if it has no default. Numbers use
+`z.coerce.number()` with bounds, booleans `z.stringbool()`.
 
 **Logging** — `logger` from `@/core/logger`, never `console.*` (only `env.ts`, before the logger
-exists). Log-only text lives in `LOG` (`@/shared/constants`). `LOG_SILENT=true` for tests and
-scripts; `LOG_FILE_ENABLED=false` on Vercel.
+exists). Write log text inline at the call; `meta` is a flat object, no secrets. `LOG_LEVEL`
+(default `info`) and `LOG_FILE` (default off; never on Vercel); `NODE_ENV=test` is silent.
 
 **Messages** — client-facing text comes from `SUCCESS` / `ERRORS` (`@/shared/constants`, flat:
 `UPPER_CASE` fixed text, `camelCase` builders) or the feature's `X_MESSAGE` in `x.const.ts`.

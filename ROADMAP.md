@@ -1872,7 +1872,7 @@ The plan written before #17, and where each item ended up:
 1. **GitHub** (`develop` default, branch protection): owner, docs/deploy.md step 1.
 2. **API on Vercel**: `api/api/index.js` (the built app as one function) + `api/vercel.json`
    (rewrite everything to it, `includeFiles` for the OpenAPI spec). `PORT` defaults to 3000,
-   `LOG_FILE_ENABLED=false` keeps logs on the console. Auth cleanup is `GET /auth/cleanup` (and
+   logs stay on the console (`LOG_FILE` is off by default). Auth cleanup is `GET /auth/cleanup` (and
    sync's `GET /sync/cleanup`), Vercel Cron sends `GET` with `CRON_SECRET`. The request log ends
    with `:remote-addr` to check `TRUST_PROXY_HOPS`. Graceful shutdown doesn't run on Vercel.
 3. **Web on Vercel**: `web/vercel.json` (SPA fallback outside `/api`, no-cache for `index.html`
