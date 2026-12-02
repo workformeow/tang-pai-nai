@@ -1,8 +1,4 @@
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { join } from 'node:path'
-import { env } from '@/core/config'
 import type { Database } from '@/core/database'
-import { createDatabase } from '@/core/database/client'
 import {
   categories,
   debtEntries,
@@ -13,9 +9,10 @@ import {
   users,
   wallets,
 } from '@/core/database/schema'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import type { NotificationChannel } from '@/shared/types'
-import { createDrizzleSharingRepository } from './sharing.repository.drizzle'
+import { createSharingRepository } from './sharing.repository'
 import { createSharingService } from './sharing.service'
 
 // Test data for sharing (docs/features/sharing.md): ids are UUIDs so HTTP tests pass validation.
@@ -182,13 +179,12 @@ export interface SentMail {
 /** A temporary SQLite file with the committed migrations, seeded, and a service on it. */
 export const setUpSharing = async (start = Date.UTC(2026, 10, 9)) => {
   const dir = makeTempDir('sharing')
-  const created = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(created.db, { migrationsFolder: 'drizzle' })
+  const created = await openMigratedDatabase(dir)
   await seed(created.db)
   const clock = { now: start }
   const sent: SentMail[] = []
   const service = createSharingService({
-    sharingRepo: createDrizzleSharingRepository(created.db),
+    sharingRepo: createSharingRepository(created.db),
     notifier: {
       send: async (mail) => {
         sent.push(mail)

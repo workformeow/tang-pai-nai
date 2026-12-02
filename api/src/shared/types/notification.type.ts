@@ -1,5 +1,5 @@
 // Values for EMAIL_PROVIDER / SMS_PROVIDER. Adding a provider = a new value here + an adapter in
-// core/notification/<channel>.<provider>.ts + an entry in provider.registry.ts (see api/AGENTS.md §2).
+// core/notification/<channel>.<provider>.ts + an entry in provider.registry.ts (see api/AGENTS.md §5).
 export enum EmailProviderName {
   CONSOLE = 'console',
   SMTP = 'smtp',

@@ -4,12 +4,12 @@ import { db } from '@/core/database'
 import { livePublisher } from '@/core/live'
 import { syncRegistry } from '@/core/sync'
 import { createSyncController } from './sync.controller'
-import { createDrizzleSyncRepository } from './sync.repository.drizzle'
+import { createSyncRepository } from './sync.repository'
 import { createSyncRouter } from './sync.routes'
 import { createSyncService } from './sync.service'
 
 // Tables come from the registry, which each synced feature fills from its own index.ts.
-const syncRepo = createDrizzleSyncRepository(db, syncRegistry)
+const syncRepo = createSyncRepository(db, syncRegistry)
 export const syncService = createSyncService({
   syncRepo,
   registry: syncRegistry,

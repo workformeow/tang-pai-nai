@@ -1,11 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { sql } from 'drizzle-orm'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Notification } from '@/core/notification'
 import { createAccessTokens, skipBreachCheck } from '@/core/security'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthService } from './auth.service'
 import type { Caller, User } from './auth.entity'
-import type { MemoryAuthState } from './auth.repository.memory'
+import type { AuthSeed } from './auth.fixture'
 
 // ทดลองใช้ Demo (docs/features/demo.md rules 1, 4–5, 9, 12–13).
 
@@ -36,11 +37,11 @@ const user = (overrides: Partial<User>): User => ({
   ...overrides,
 })
 
-const setup = ({
+const setup = async ({
   demoEnabled = true,
   seed,
-}: { demoEnabled?: boolean; seed?: Partial<MemoryAuthState> } = {}) => {
-  const repo = createMemoryAuthRepository(seed)
+}: { demoEnabled?: boolean; seed?: AuthSeed } = {}) => {
+  const repo = await createAuthTestRepository(seed)
   const clock = { now: START }
   const sent: Notification[] = []
   const service = createAuthService({
@@ -77,51 +78,55 @@ const callerOf = async (accessToken: string): Promise<Caller> => {
   return { userId: claims.sub, sessionFamilyId: claims.sid }
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('demoEnabled', () => {
-  it('follows DEMO_ENABLED, off when it is not set (rule 1)', () => {
-    expect(setup().service.demoEnabled).toBe(true)
-    expect(setup({ demoEnabled: false }).service.demoEnabled).toBe(false)
+  it('follows DEMO_ENABLED, off when it is not set (rule 1)', async () => {
+    expect((await setup()).service.demoEnabled).toBe(true)
+    expect((await setup({ demoEnabled: false })).service.demoEnabled).toBe(false)
   })
 })
 
 describe('startDemo', () => {
   it('is 404 DEMO_DISABLED while the demo is off, and makes nothing', async () => {
-    const ctx = setup({ demoEnabled: false })
+    const ctx = await setup({ demoEnabled: false })
 
     await expect(ctx.service.startDemo('th', CLIENT)).rejects.toMatchObject({
       status: 404,
       code: AuthErrorCode.DEMO_DISABLED,
     })
-    expect(ctx.repo.state().users).toHaveLength(0)
+    expect((await ctx.repo.state()).users).toHaveLength(0)
   })
 
   it('makes a demo user with a placeholder address, its seed and a session (rule 4)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const result = await ctx.service.startDemo('th', CLIENT)
 
     expect(result.user).toMatchObject({ displayName: 'ผู้ทดลองใช้', isDemo: true })
     expect(result.user.email).toMatch(/^demo-[0-9a-f-]{36}@demo\.invalid$/)
     expect(result.refreshToken).not.toBe('')
-    const seed = ctx.repo.state().demoSeeds.get(result.user.id)
-    expect(seed?.book.name).toBe('ส่วนตัว')
+    const seed = await ctx.repo.demoRows(result.user.id)
+    expect(seed.book?.name).toBe('ส่วนตัว')
     // Rule 7: dated from today in the user's time zone (Bangkok: still the 17th at 05:00 UTC).
-    expect(seed?.transactions.some((t) => t.occurredOn === '2026-11-17')).toBe(true)
-    expect(ctx.repo.state().sessions).toHaveLength(1)
+    expect(seed.transactions.some((t) => t.occurredOn === '2026-11-17')).toBe(true)
+    expect((await ctx.repo.state()).sessions).toHaveLength(1)
     await expect(callerOf(result.accessToken)).resolves.toMatchObject({ userId: result.user.id })
   })
 
   it('names the user and the seed in the language asked', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const result = await ctx.service.startDemo('en', CLIENT)
 
     expect(result.user.displayName).toBe('Demo user')
-    expect(ctx.repo.state().demoSeeds.get(result.user.id)?.book.name).toBe('Personal')
+    expect((await ctx.repo.demoRows(result.user.id)).book?.name).toBe('Personal')
   })
 
   it('allows 5 demos per IP per hour, then 429 RATE_LIMITED (rule 5)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     for (let i = 0; i < 5; i++) {
       await ctx.service.startDemo('th', CLIENT)
     }
@@ -136,32 +141,34 @@ describe('startDemo', () => {
   })
 
   it('leaves nothing behind when a step fails (one transaction)', async () => {
-    const ctx = setup()
-    const failing = vi.spyOn(ctx.repo, 'seedDemo').mockRejectedValueOnce(new Error('disk full'))
+    const ctx = await setup()
+    // The seed's first write fails inside the transaction, after the user was created.
+    await ctx.repo.db.run(
+      sql`CREATE TRIGGER fail_seed BEFORE INSERT ON books BEGIN SELECT RAISE(ABORT, 'disk full'); END`
+    )
 
-    await expect(ctx.service.startDemo('th', CLIENT)).rejects.toThrow('disk full')
+    await expect(ctx.service.startDemo('th', CLIENT)).rejects.toThrow()
 
-    expect(failing).toHaveBeenCalledOnce()
-    expect(ctx.repo.state().users).toHaveLength(0)
-    expect(ctx.repo.state().sessions).toHaveLength(0)
+    expect((await ctx.repo.state()).users).toHaveLength(0)
+    expect((await ctx.repo.state()).sessions).toHaveLength(0)
   })
 })
 
 describe('endDemo', () => {
   it('deletes the demo at once, with no mail (rule 12)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const started = await ctx.service.startDemo('th', CLIENT)
 
     await ctx.service.endDemo(await callerOf(started.accessToken))
 
-    expect(ctx.repo.state().users).toHaveLength(0)
-    expect(ctx.repo.state().demoSeeds.size).toBe(0)
-    expect(ctx.repo.state().sessions).toHaveLength(0)
+    expect((await ctx.repo.state()).users).toHaveLength(0)
+    expect(await ctx.repo.bookCount()).toBe(0)
+    expect((await ctx.repo.state()).sessions).toHaveLength(0)
     expect(ctx.sent).toHaveLength(0)
   })
 
   it('is 403 NOT_DEMO for an account that is not a demo', async () => {
-    const ctx = setup({ seed: { users: [user({})] } })
+    const ctx = await setup({ seed: { users: [user({})] } })
     await ctx.service.startEmailSignIn('someone@example.com', 'th', CLIENT)
     const code = /^ {4}(\d{6})$/m.exec(ctx.sent.at(-1)?.text ?? '')?.[1] ?? ''
     const signedIn = await ctx.service.verifyEmailSignIn(
@@ -173,13 +180,13 @@ describe('endDemo', () => {
       status: 403,
       code: AuthErrorCode.NOT_DEMO,
     })
-    expect(ctx.repo.state().users).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
   })
 })
 
 describe('isDemo', () => {
   it('says whether the user is a demo; an unknown user is not', async () => {
-    const ctx = setup({
+    const ctx = await setup({
       seed: {
         users: [user({}), user({ id: 'demo-1', email: 'demo-1@demo.invalid', isDemo: true })],
       },
@@ -193,7 +200,7 @@ describe('isDemo', () => {
 
 describe('startEmailSignIn for a demo address', () => {
   it('sends no mail to a demo’s placeholder address (rule 9)', async () => {
-    const ctx = setup({
+    const ctx = await setup({
       seed: { users: [user({ id: 'demo-1', email: 'demo-1@demo.invalid', isDemo: true })] },
     })
 
@@ -206,7 +213,7 @@ describe('startEmailSignIn for a demo address', () => {
 describe('cleanup', () => {
   it('deletes demos created more than 24 hours ago, and only demos (rule 13)', async () => {
     const old = new Date(START.getTime() - AUTH_LIMITS.DEMO_LIFETIME_MS - 1)
-    const ctx = setup({
+    const ctx = await setup({
       seed: {
         users: [
           user({ createdAt: old }),
@@ -219,6 +226,6 @@ describe('cleanup', () => {
     const removed = await ctx.service.cleanup()
 
     expect(removed.demoUsers).toBe(1)
-    expect(ctx.repo.state().users.map((u) => u.id)).toEqual([user({}).id, 'demo-new'])
+    expect((await ctx.repo.state()).users.map((u) => u.id)).toEqual([user({}).id, 'demo-new'])
   })
 })

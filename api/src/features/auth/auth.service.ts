@@ -64,7 +64,7 @@ import type {
   User,
   UserProfile,
 } from './auth.entity'
-import type { AuthRepository } from './auth.repository'
+import type { AuthQueries, AuthRepository } from './auth.repository'
 
 export interface AuthServiceConfig {
   webOrigin: string
@@ -157,9 +157,7 @@ const passwordRefused = (
     | AuthErrorCode.PASSWORD_MATCHES_EMAIL
     | AuthErrorCode.PASSWORD_BREACHED
   >
-) =>
-  // eslint-disable-next-line security/detect-object-injection -- `code` is one of five enum values
-  new BusinessRuleError(AUTH_MESSAGE[code]).withCode(code)
+) => new BusinessRuleError(AUTH_MESSAGE[code]).withCode(code)
 
 type PasswordRefusal = Parameters<typeof passwordRefused>[0]
 
@@ -205,7 +203,6 @@ const isGoogleFlow = (
   value: Record<string, unknown> | null
 ): value is Record<string, unknown> & GoogleFlow =>
   value !== null &&
-  // eslint-disable-next-line security/detect-object-injection -- four constant keys
   ['state', 'nonce', 'verifier', 'returnUrl'].every((key) => typeof value[key] === 'string')
 
 const isCaller = (value: unknown): value is Caller =>
@@ -448,7 +445,7 @@ export const createAuthService = ({
   })
 
   const issueSession = async (
-    repo: AuthRepository,
+    repo: AuthQueries,
     grant: SessionGrant,
     at: Date
   ): Promise<{ refreshToken: string; refreshExpiresAt: Date }> => {
@@ -466,7 +463,7 @@ export const createAuthService = ({
 
   /** A new sign-in: a new session family whose credential was checked just now. */
   const startSession = async (
-    repo: AuthRepository,
+    repo: AuthQueries,
     userId: string,
     client: ClientContext,
     at: Date

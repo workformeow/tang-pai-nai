@@ -1,13 +1,13 @@
-import { migrate } from 'drizzle-orm/libsql/migrator'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/core/config'
 import { createDatabase } from '@/core/database/client'
 import { users } from '@/core/database/schema/auth'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import { createSyncRegistry } from '@/core/sync'
 import type { SyncPushHandler, SyncTableHandler } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
-import { createDrizzleSyncRepository } from './sync.repository.drizzle'
+import { createSyncRepository } from './sync.repository'
 import type { HistoryEntry, OpResult } from './sync.entity'
 import type { SyncRepository } from './sync.repository'
 
@@ -34,13 +34,12 @@ const LAPTOP = '22222222-2222-4222-8222-222222222222'
 
 beforeEach(async () => {
   dir = makeTempDir('sync')
-  const { client, db } = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(db, { migrationsFolder: 'drizzle' })
+  const { client, db } = await openMigratedDatabase(dir)
   await db.insert(users).values({ id: ALICE, email: 'a@example.com', displayName: 'a' })
   const registry = createSyncRegistry()
   registry.register(handler)
   registry.register({ table: 'currencies', pull: async () => Promise.resolve([]) })
-  repo = createDrizzleSyncRepository(db, registry)
+  repo = createSyncRepository(db, registry)
   close = () => client.close()
 })
 
@@ -65,7 +64,7 @@ const history = (overrides: Partial<HistoryEntry>): HistoryEntry => ({
   ...overrides,
 })
 
-describe('createDrizzleSyncRepository', () => {
+describe('createSyncRepository', () => {
   it('starts after the currency migrations (0005, 0022) and counts up', async () => {
     expect(await repo.lastSeq()).toBe(38)
     expect(await repo.nextSeq()).toBe(39)
@@ -103,7 +102,7 @@ describe('createDrizzleSyncRepository', () => {
     const registry = createSyncRegistry()
     registry.register({ ...handler, table: 'hooked', push: { ...handler.push, resolve, followUp } })
     const { client, db } = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-    const hooked = createDrizzleSyncRepository(db, registry)
+    const hooked = createSyncRepository(db, registry)
     const row = { id: 'n1', createdAt: 1, updatedAt: 1, deletedAt: null }
     expect(await hooked.resolve('hooked', ALICE, row)).toEqual({ ...row, title: 'Moved' })
     await hooked.followUp('hooked', ALICE, { ...row, changeSeq: 39 })

@@ -1,14 +1,14 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { errorHandler } from '@/core/error'
 import { accessTokens, skipBreachCheck } from '@/core/security'
 import { HttpStatus } from '@/shared/constants'
 import type { AppResponse } from '@/shared/types'
 import { REFRESH_COOKIE } from './auth.const'
 import { createAuthController } from './auth.controller'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthRouter } from './auth.routes'
 import { createAuthService } from './auth.service'
 import type { BotCheck } from './auth.service'
@@ -18,11 +18,11 @@ import type { AuthProvidersData, AuthSessionData } from './auth.type'
 
 const WEB = 'http://web.test'
 
-const buildApp = ({
+const buildApp = async ({
   demoEnabled = true,
   botCheck = null,
 }: { demoEnabled?: boolean; botCheck?: BotCheck | null } = {}) => {
-  const repo = createMemoryAuthRepository()
+  const repo = await createAuthTestRepository()
   const authService = createAuthService({
     authRepo: repo,
     notifier: { send: async () => undefined },
@@ -53,9 +53,13 @@ const startDemo = async (app: express.Express, lang = 'th') => {
   return { res, token: body.data?.accessToken ?? '' }
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('GET /auth/providers', () => {
   it.each([true, false])('says whether the demo is on (%s)', async (demoEnabled) => {
-    const res = await request(buildApp({ demoEnabled }).app).get('/auth/providers')
+    const res = await request((await buildApp({ demoEnabled })).app).get('/auth/providers')
 
     expect((res.body as AppResponse<AuthProvidersData>).data?.demo).toBe(demoEnabled)
   })
@@ -63,7 +67,7 @@ describe('GET /auth/providers', () => {
 
 describe('POST /auth/demo', () => {
   it('answers like a sign-in: the user, an access token and the refresh cookie', async () => {
-    const { app } = buildApp()
+    const { app } = await buildApp()
 
     const { res } = await startDemo(app)
 
@@ -77,7 +81,7 @@ describe('POST /auth/demo', () => {
 
   it('is 404 DEMO_DISABLED while off, before the bot check looks at it (rule 1)', async () => {
     const verify = async () => Promise.resolve(false)
-    const { app } = buildApp({ demoEnabled: false, botCheck: { siteKey: 'site', verify } })
+    const { app } = await buildApp({ demoEnabled: false, botCheck: { siteKey: 'site', verify } })
 
     const res = await request(app).post('/auth/demo').send({ lang: 'th' })
 
@@ -87,7 +91,7 @@ describe('POST /auth/demo', () => {
 
   it('is 403 BOT_CHECK_FAILED without a token the bot check accepts (rule 5)', async () => {
     const verify = async (token: string) => Promise.resolve(token === 'good')
-    const { app } = buildApp({ botCheck: { siteKey: 'site', verify } })
+    const { app } = await buildApp({ botCheck: { siteKey: 'site', verify } })
 
     const refused = await request(app).post('/auth/demo').send({ lang: 'th' })
     const passed = await request(app).post('/auth/demo').send({ lang: 'th', botToken: 'good' })
@@ -98,7 +102,9 @@ describe('POST /auth/demo', () => {
   })
 
   it('is 422 for a language it has no seed in', async () => {
-    const res = await request(buildApp().app).post('/auth/demo').send({ lang: 'fr' })
+    const res = await request((await buildApp()).app)
+      .post('/auth/demo')
+      .send({ lang: 'fr' })
 
     expect(res.status).toBe(HttpStatus.UNPROCESSABLE_ENTITY)
   })
@@ -115,10 +121,9 @@ describe('routes a demo cannot use (rule 9)', () => {
     ['get', '/auth/account/deletion', undefined],
     ['delete', '/auth/account', { email: 'x@example.com' }],
   ] as const)('%s %s is 403 DEMO_NOT_ALLOWED', async (method, path, body) => {
-    const { app } = buildApp()
+    const { app } = await buildApp()
     const { token } = await startDemo(app)
 
-    // eslint-disable-next-line security/detect-object-injection -- a method from the table above
     const res = await request(app)[method](path).set('Authorization', `Bearer ${token}`).send(body)
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
@@ -126,7 +131,7 @@ describe('routes a demo cannot use (rule 9)', () => {
   })
 
   it('still lets a demo read and rename itself', async () => {
-    const { app } = buildApp()
+    const { app } = await buildApp()
     const { token } = await startDemo(app)
 
     const me = await request(app).get('/auth/me').set('Authorization', `Bearer ${token}`)
@@ -142,18 +147,18 @@ describe('routes a demo cannot use (rule 9)', () => {
 
 describe('DELETE /auth/demo', () => {
   it('deletes the demo and drops the refresh cookie (rule 12)', async () => {
-    const { app, repo } = buildApp()
+    const { app, repo } = await buildApp()
     const { token } = await startDemo(app)
 
     const res = await request(app).delete('/auth/demo').set('Authorization', `Bearer ${token}`)
 
     expect(res.status).toBe(HttpStatus.OK)
     expect(String(res.headers['set-cookie'])).toContain(`${REFRESH_COOKIE}=;`)
-    expect(repo.state().users).toHaveLength(0)
+    expect((await repo.state()).users).toHaveLength(0)
   })
 
   it('is 401 without a session', async () => {
-    const res = await request(buildApp().app).delete('/auth/demo')
+    const res = await request((await buildApp()).app).delete('/auth/demo')
 
     expect(res.status).toBe(HttpStatus.UNAUTHORIZED)
   })

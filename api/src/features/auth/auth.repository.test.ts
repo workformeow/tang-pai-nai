@@ -1,9 +1,6 @@
 import { eq } from 'drizzle-orm'
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { env } from '@/core/config'
-import { createDatabase } from '@/core/database/client'
+import type { createDatabase } from '@/core/database/client'
 import { demoRowCount } from '@/core/database/demo-rows'
 import {
   categories,
@@ -15,9 +12,10 @@ import {
   walletMembers,
   wallets,
 } from '@/core/database/schema'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { buildDemoSeed, demoSeedSize } from './auth.demo-seed'
-import { createDrizzleAuthRepository } from './auth.repository.drizzle'
+import { createAuthRepository } from './auth.repository'
 import type { AuthRepository } from './auth.repository'
 
 const AT = new Date('2026-10-19T00:00:00.000Z')
@@ -32,9 +30,8 @@ let database: ReturnType<typeof createDatabase>['db']
 
 beforeEach(async () => {
   dir = makeTempDir('auth')
-  const { client, db } = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(db, { migrationsFolder: 'drizzle' })
-  repo = createDrizzleAuthRepository(db)
+  const { client, db } = await openMigratedDatabase(dir)
+  repo = createAuthRepository(db)
   database = db
   close = () => client.close()
 })

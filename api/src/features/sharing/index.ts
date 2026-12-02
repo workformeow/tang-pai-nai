@@ -2,11 +2,11 @@ import { env } from '@/core/config'
 import { db } from '@/core/database'
 import { notifier } from '@/core/notification'
 import { createSharingController } from './sharing.controller'
-import { createDrizzleSharingRepository } from './sharing.repository.drizzle'
+import { createSharingRepository } from './sharing.repository'
 import { createSharingRouter } from './sharing.routes'
 import { createSharingService } from './sharing.service'
 
-const sharingRepo = createDrizzleSharingRepository(db)
+const sharingRepo = createSharingRepository(db)
 const sharingService = createSharingService({
   sharingRepo,
   notifier,

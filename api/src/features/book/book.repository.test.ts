@@ -1,14 +1,11 @@
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { env } from '@/core/config'
 import type { Database } from '@/core/database'
-import { createDatabase } from '@/core/database/client'
 import { users } from '@/core/database/schema/auth'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { BOOK_MESSAGE } from './book.const'
-import { bookSyncHandler } from './book.repository.drizzle'
+import { bookSyncHandler } from './book.repository'
 
 let dir: string
 let close: () => void
@@ -32,8 +29,7 @@ const book = (id: string, name: string, changeSeq: number, extra: Partial<SyncRo
 
 beforeEach(async () => {
   dir = makeTempDir('book')
-  const created = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(created.db, { migrationsFolder: 'drizzle' })
+  const created = await openMigratedDatabase(dir)
   await created.db.insert(users).values([
     { id: 'alice', email: 'a@example.com', displayName: 'a' },
     { id: 'bob', email: 'b@example.com', displayName: 'b' },

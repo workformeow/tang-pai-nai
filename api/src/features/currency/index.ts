@@ -1,11 +1,11 @@
 import { db } from '@/core/database'
 import { syncRegistry } from '@/core/sync'
 import { createCurrencyController } from './currency.controller'
-import { createDrizzleCurrencyRepository, currencySyncHandler } from './currency.repository.drizzle'
+import { createCurrencyRepository, currencySyncHandler } from './currency.repository'
 import { createCurrencyRouter } from './currency.routes'
 import { createCurrencyService } from './currency.service'
 
-const currencyRepo = createDrizzleCurrencyRepository(db)
+const currencyRepo = createCurrencyRepository(db)
 const currencyService = createCurrencyService({ currencyRepo })
 const currencyController = createCurrencyController(currencyService)
 

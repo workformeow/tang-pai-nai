@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Notification } from '@/core/notification'
 import { createAccessTokens, skipBreachCheck } from '@/core/security'
 import { NotificationChannel } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { buildAccountDeletedMail } from './auth.mail'
-import { createMemoryAuthRepository } from './auth.repository.memory'
 import { createAuthService } from './auth.service'
 import type { Caller } from './auth.entity'
 
@@ -23,8 +23,8 @@ const accessTokens = createAccessTokens({
   ttlSeconds: 600,
 })
 
-const setup = ({ testVersion = false, failSend = false } = {}) => {
-  const repo = createMemoryAuthRepository()
+const setup = async ({ testVersion = false, failSend = false } = {}) => {
+  const repo = await createAuthTestRepository()
   const clock = { now: START }
   const sent: Notification[] = []
   const send = vi.fn(async (notification: Notification) => {
@@ -61,7 +61,7 @@ const setup = ({ testVersion = false, failSend = false } = {}) => {
   const lastCode = () => /^ {4}(\d{6})$/m.exec(mails().at(-1)?.text ?? '')?.[1] ?? ''
   return { service, repo, advance, mails, lastCode }
 }
-type Ctx = ReturnType<typeof setup>
+type Ctx = Awaited<ReturnType<typeof setup>>
 
 const signIn = async (ctx: Ctx, email = EMAIL): Promise<Caller> => {
   ctx.advance(MINUTE)
@@ -76,16 +76,20 @@ const signIn = async (ctx: Ctx, email = EMAIL): Promise<Caller> => {
 
 const goStale = (ctx: Ctx) => ctx.advance(AUTH_LIMITS.RECENT_AUTH_MS + 1)
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('testVersion', () => {
-  it('follows TEST_VERSION, off when it is not set', () => {
-    expect(setup({ testVersion: true }).service.testVersion).toBe(true)
-    expect(setup().service.testVersion).toBe(false)
+  it('follows TEST_VERSION, off when it is not set', async () => {
+    expect((await setup({ testVersion: true })).service.testVersion).toBe(true)
+    expect((await setup()).service.testVersion).toBe(false)
   })
 })
 
 describe('deletionSummary', () => {
-  it('answers how many people the shared wallets reach (none in the memory adapter)', async () => {
-    const ctx = setup()
+  it('answers how many people the shared wallets reach (none without shared wallets)', async () => {
+    const ctx = await setup()
     const caller = await signIn(ctx)
     await expect(ctx.service.deletionSummary(caller)).resolves.toEqual({ sharedWith: 0 })
   })
@@ -93,14 +97,14 @@ describe('deletionSummary', () => {
 
 describe('deleteAccount', () => {
   it('deletes the user, their sessions and their sign-in codes at once, then mails it', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     // Another user's code must stay.
     await ctx.service.startEmailSignIn('other@example.com', 'th', CLIENT)
 
     await ctx.service.deleteAccount(caller, { email: EMAIL, lang: 'en' }, CLIENT)
 
-    const state = ctx.repo.state()
+    const state = await ctx.repo.state()
     expect(state.users.map((user) => user.email)).toEqual([])
     expect(state.sessions).toEqual([])
     expect(state.challenges.map((challenge) => challenge.destination)).toEqual([
@@ -112,61 +116,61 @@ describe('deleteAccount', () => {
   })
 
   it('takes the typed email trimmed and in any case', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     await ctx.service.deleteAccount(caller, { email: `  ${EMAIL.toUpperCase()} ` }, CLIENT)
-    expect(ctx.repo.state().users).toEqual([])
+    expect((await ctx.repo.state()).users).toEqual([])
   })
 
   it('refuses another email before asking for proof, and deletes nothing', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     goStale(ctx)
     await expect(
       ctx.service.deleteAccount(caller, { email: 'someone@example.com' }, CLIENT)
     ).rejects.toMatchObject({ code: AuthErrorCode.ACCOUNT_EMAIL_MISMATCH })
-    expect(ctx.repo.state().users).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
   })
 
   it('needs recent auth: a sign-in over 10 minutes ago asks for proof first', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     goStale(ctx)
     await expect(ctx.service.deleteAccount(caller, { email: EMAIL }, CLIENT)).rejects.toMatchObject(
       { code: AuthErrorCode.REAUTH_REQUIRED }
     )
-    expect(ctx.repo.state().users).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
   })
 
   it('takes the current password as the proof', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     await ctx.service.setPassword(caller, { newPassword: PASSWORD }, CLIENT)
     goStale(ctx)
     await ctx.service.deleteAccount(caller, { email: EMAIL, currentPassword: PASSWORD }, CLIENT)
-    expect(ctx.repo.state().users).toEqual([])
-    expect(ctx.repo.state().passwords.size).toBe(0)
+    expect((await ctx.repo.state()).users).toEqual([])
+    expect((await ctx.repo.state()).passwords.size).toBe(0)
   })
 
   it('takes a step-up code as the proof', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     goStale(ctx)
     await ctx.service.startReauth(caller, 'th', CLIENT)
     await ctx.service.verifyReauth(caller, ctx.lastCode(), CLIENT)
     await ctx.service.deleteAccount(caller, { email: EMAIL }, CLIENT)
-    expect(ctx.repo.state().users).toEqual([])
+    expect((await ctx.repo.state()).users).toEqual([])
   })
 
   it('still deletes when the mail fails to send', async () => {
-    const ctx = setup({ failSend: true })
+    const ctx = await setup({ failSend: true })
     const caller = await signIn(ctx)
     await ctx.service.deleteAccount(caller, { email: EMAIL }, CLIENT)
-    expect(ctx.repo.state().users).toEqual([])
+    expect((await ctx.repo.state()).users).toEqual([])
   })
 
   it('refuses a caller whose session is gone, then signing in again starts a new account', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await signIn(ctx)
     await ctx.service.deleteAccount(caller, { email: EMAIL }, CLIENT)
     await expect(ctx.service.deleteAccount(caller, { email: EMAIL }, CLIENT)).rejects.toThrow()

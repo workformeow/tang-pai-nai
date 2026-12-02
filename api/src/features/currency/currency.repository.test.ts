@@ -1,17 +1,15 @@
 import { eq } from 'drizzle-orm'
-import { migrate } from 'drizzle-orm/libsql/migrator'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { env } from '@/core/config'
 import type { Database } from '@/core/database'
-import { createDatabase } from '@/core/database/client'
 import { users } from '@/core/database/schema/auth'
 import { books } from '@/core/database/schema/book'
 import { currencies } from '@/core/database/schema/currency'
 import { wallets } from '@/core/database/schema/wallet'
+import { openMigratedDatabase } from '@/core/database/test-database'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
-import { createDrizzleCurrencyRepository, currencySyncHandler } from './currency.repository.drizzle'
+import { createCurrencyRepository, currencySyncHandler } from './currency.repository'
 import type { Client } from '@libsql/client'
 
 let dir: string
@@ -50,8 +48,7 @@ const NO_DECIMALS = ['JPY', 'KRW', 'TWD', 'VND', 'LAK', 'KHR', 'IDR', 'MMK']
 
 beforeEach(async () => {
   dir = makeTempDir('currency')
-  const created = createDatabase({ ...env, DATABASE_URL: `file:${join(dir, 'test.db')}` })
-  await migrate(created.db, { migrationsFolder: 'drizzle' })
+  const created = await openMigratedDatabase(dir)
   db = created.db
   client = created.client
 })
@@ -61,15 +58,15 @@ afterEach(() => {
   removeTempDir(dir)
 })
 
-describe('createDrizzleCurrencyRepository', () => {
+describe('createCurrencyRepository', () => {
   it('lists the 25 currencies of the set, all active, in the picker order (0022)', async () => {
-    const list = await createDrizzleCurrencyRepository(db).listActive()
+    const list = await createCurrencyRepository(db).listActive()
     expect(list.map((currency) => currency.code)).toEqual(SET)
     expect(list.every((currency) => currency.isActive)).toBe(true)
   })
 
   it('gives the currencies used without decimals 0 digits and the rest 2 (rule 2)', async () => {
-    const list = await createDrizzleCurrencyRepository(db).listActive()
+    const list = await createCurrencyRepository(db).listActive()
     for (const currency of list) {
       expect([currency.code, currency.minorUnit]).toEqual([
         currency.code,
@@ -80,13 +77,13 @@ describe('createDrizzleCurrencyRepository', () => {
 
   it('orders active currencies by sortOrder, then code', async () => {
     await db.update(currencies).set({ sortOrder: 0 }) // every row ties
-    const list = await createDrizzleCurrencyRepository(db).listActive()
+    const list = await createCurrencyRepository(db).listActive()
     expect(list.map((currency) => currency.code).slice(0, 4)).toEqual(['AED', 'AUD', 'CAD', 'CHF'])
   })
 
   it('leaves out a currency switched off (rule 3)', async () => {
     await db.update(currencies).set({ isActive: false }).where(eq(currencies.code, 'NZD'))
-    const list = await createDrizzleCurrencyRepository(db).listActive()
+    const list = await createCurrencyRepository(db).listActive()
     expect(list.map((currency) => currency.code)).not.toContain('NZD')
   })
 })

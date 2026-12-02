@@ -34,7 +34,7 @@ centre the same layout (max width ~480px). The full design guide is [`DESIGN.md`
 
 ### Testing
 
-Same policy as the API (`../api/AGENTS.md` §1 Testing): **feature first, tests once it's settled.**
+Same policy as the API (`../api/AGENTS.md` §9 Testing): **feature first, tests once it's settled.**
 Build the screens, check them in the browser (§5), and once the developer confirms the behavior,
 write the tests as the last commit(s) of the same PR. Existing tests must keep passing; update them
 in the same PR when a behavior change is intended. Put `<name>.spec.ts` beside the file under test
@@ -1088,7 +1088,7 @@ are on, so don't disable them.
   `isUnreachable()` is true for no network (status 0) or a proxy answering for a dead API
   (502–504 without a body). Pick UI text from `code`, never from the English `message`.
 - **Session** (`@/core/auth`, spec: [`auth.md`](../docs/features/auth.md), API side:
-  `../api/AGENTS.md` §4):
+  `../api/AGENTS.md` §5 Auth):
   - `AuthStore` holds the access token, user and `status` (`unknown` → `signedIn` /
     `signedOut` / `unreachable`) as signals. The access token lives **in memory only**, never in
     any storage. The refresh token is the httpOnly `__Host-rt` cookie the app can't read.
@@ -1195,12 +1195,12 @@ CI (`.github/workflows/web.yml` at the repo root) runs lint, typecheck, test and
 
 ## 6. Commit messages & git
 
-Same as the API (`../api/AGENTS.md` §10–11): Conventional Commits (`feat(<scope>): ...`) with a bullet
+Same as the API (`../api/AGENTS.md` §10): Conventional Commits (`feat(<scope>): ...`) with a bullet
 body, one logical change per commit. **Do NOT run `git commit` or `git push` unless the user
 explicitly asks.** When the user wants to commit themselves, suggest a message instead.
 
 ## 7. Reporting back
 
-Same as the API (`../api/AGENTS.md` §12): when a task or step is finished, report it short,
+Same as the API (`../api/AGENTS.md` §10): when a task or step is finished, report it short,
 easy to read and complete. What changed (grouped, with file links), what was checked and its
 result (and what wasn't), anything found that changes the plan, and what comes next.

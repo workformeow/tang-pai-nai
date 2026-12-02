@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-/* eslint-disable no-process-env */
 import chalk from 'chalk'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'

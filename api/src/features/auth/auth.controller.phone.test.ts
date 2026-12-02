@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errorHandler } from '@/core/error'
 import type { Notification } from '@/core/notification'
 import { accessTokens, skipBreachCheck } from '@/core/security'
@@ -10,7 +10,7 @@ import { NotificationChannel } from '@/shared/types'
 import type { AppResponse } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode, REFRESH_COOKIE } from './auth.const'
 import { createAuthController } from './auth.controller'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthRouter } from './auth.routes'
 import { createAuthService } from './auth.service'
 import type { AuthProvidersData, AuthSessionData, AuthUserData } from './auth.type'
@@ -23,11 +23,11 @@ const WEB = 'http://web.test'
 const START = new Date('2026-10-20T00:00:00.000Z')
 const MINUTE = 60_000
 
-const buildApp = ({ phoneEnabled = true } = {}) => {
+const buildApp = async ({ phoneEnabled = true } = {}) => {
   const sent: Notification[] = []
   const clock = { now: START }
   const authService = createAuthService({
-    authRepo: createMemoryAuthRepository(),
+    authRepo: await createAuthTestRepository(),
     notifier: {
       send: vi.fn(async (notification: Notification) => {
         sent.push(notification)
@@ -62,7 +62,7 @@ const buildApp = ({ phoneEnabled = true } = {}) => {
   }
   return { app, lastCode, advance, sent }
 }
-type Ctx = ReturnType<typeof buildApp>
+type Ctx = Awaited<ReturnType<typeof buildApp>>
 
 const signIn = async (ctx: Ctx, email = 'mom@example.com') => {
   ctx.advance(MINUTE)
@@ -84,10 +84,14 @@ const addPhone = async (ctx: Ctx, bearer: string, phone = '081-234-5678') => {
     .send({ code: ctx.lastCode(), lang: 'en' })
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('GET /auth/providers', () => {
   it('says whether phone sign-in is on', async () => {
     for (const phoneEnabled of [true, false]) {
-      const res = await request(buildApp({ phoneEnabled }).app).get('/auth/providers')
+      const res = await request((await buildApp({ phoneEnabled })).app).get('/auth/providers')
       const body = res.body as AppResponse<AuthProvidersData>
       expect(body.data).toEqual({
         google: false,
@@ -102,7 +106,7 @@ describe('GET /auth/providers', () => {
 
 describe('/auth/phone* with SMS off', () => {
   it('answers 503 PHONE_DISABLED before the token or the body is looked at', async () => {
-    const ctx = buildApp({ phoneEnabled: false })
+    const ctx = await buildApp({ phoneEnabled: false })
     const calls = [
       request(ctx.app).post('/auth/phone/start').send({ phone: '0812345678' }),
       request(ctx.app).post('/auth/phone/start').send({ phone: 'not a number' }),
@@ -121,7 +125,7 @@ describe('/auth/phone* with SMS off', () => {
 
 describe('POST /auth/phone + /auth/phone/confirm', () => {
   it('normalises the number, answers 202, then saves it and answers the user', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const bearer = await signIn(ctx)
 
     const start = await request(ctx.app)
@@ -144,7 +148,7 @@ describe('POST /auth/phone + /auth/phone/confirm', () => {
   })
 
   it('refuses a number that isn’t a Thai mobile with 422', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const bearer = await signIn(ctx)
 
     for (const phone of ['021234567', '+1 555 123 4567', '081234567', '']) {
@@ -157,7 +161,7 @@ describe('POST /auth/phone + /auth/phone/confirm', () => {
   })
 
   it('answers 422 PHONE_UNCHANGED for the saved number and 409 PHONE_IN_USE for another user’s', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const mom = await signIn(ctx)
     await addPhone(ctx, mom)
 
@@ -175,7 +179,7 @@ describe('POST /auth/phone + /auth/phone/confirm', () => {
   })
 
   it('answers 403 REAUTH_REQUIRED once the sign-in is no longer recent', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const bearer = await signIn(ctx)
     ctx.advance(AUTH_LIMITS.RECENT_AUTH_MS + 1)
 
@@ -189,7 +193,7 @@ describe('POST /auth/phone + /auth/phone/confirm', () => {
   })
 
   it('needs a Bearer token and a 6-digit code', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const bearer = await signIn(ctx)
 
     const noToken = await request(ctx.app).post('/auth/phone').send({ phone: '0812345678' })
@@ -205,7 +209,7 @@ describe('POST /auth/phone + /auth/phone/confirm', () => {
 
 describe('DELETE /auth/phone', () => {
   it('removes the number and answers the user, also without a body', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const bearer = await signIn(ctx)
     await addPhone(ctx, bearer)
 
@@ -219,7 +223,7 @@ describe('DELETE /auth/phone', () => {
 
 describe('POST /auth/phone/start + /auth/phone/verify', () => {
   it('always answers 202, then signs in with the SMS code and sets the refresh cookie', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     await addPhone(ctx, await signIn(ctx))
     ctx.advance(MINUTE)
 
@@ -243,7 +247,7 @@ describe('POST /auth/phone/start + /auth/phone/verify', () => {
   })
 
   it('answers 400 OTP_EXPIRED for a number with no code', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
 
     const res = await request(ctx.app)
       .post('/auth/phone/verify')
@@ -254,7 +258,7 @@ describe('POST /auth/phone/start + /auth/phone/verify', () => {
   })
 
   it('answers 429 with Retry-After inside the resend cooldown', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     await request(ctx.app).post('/auth/phone/start').send({ phone: '0812345678' })
 
     const res = await request(ctx.app).post('/auth/phone/start').send({ phone: '0812345678' })
@@ -264,7 +268,7 @@ describe('POST /auth/phone/start + /auth/phone/verify', () => {
   })
 
   it('never echoes the number in an error response body', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
 
     const res = await request(ctx.app).post('/auth/phone/start').send({ phone: '02-123-4567' })
 

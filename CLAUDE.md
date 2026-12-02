@@ -55,6 +55,6 @@ the released branch. It only receives merges from `develop`, done by the owner.
   describing what changed and how it was verified. Never push to `develop` or `main` directly, and
   never open a PR into `main`.
 - **Local sessions** (VS Code / terminal on the owner's PC): don't commit or push unless asked; suggest
-  a commit message instead (`api/AGENTS.md` §10–11).
+  a commit message instead (`api/AGENTS.md` §10).
 - Commit format: `<type>(<scope>): <summary>` with a bullet body. Scope is the feature or area, and
   is prefixed `api`/`web` when it helps, e.g. `feat(web/wallet): ...`.
