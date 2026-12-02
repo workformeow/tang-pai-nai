@@ -1,7 +1,7 @@
 import { AppError, ErrorLogger } from '@/core/error'
 import { logger } from '@/core/logger'
 import { refuseDemo } from '@/core/middleware'
-import { ERRORS, ErrorSeverity, HttpStatus, LOG, SUCCESS } from '@/shared/constants'
+import { ERRORS, ErrorSeverity, HttpStatus, SUCCESS } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import {
   AUTH_LIMITS,
@@ -541,7 +541,9 @@ export const createAuthController = (authService: AuthService, config: AuthContr
 
   const cleanup = async (_req: Request, res: Response): Promise<void> => {
     const data: CleanupResult = await authService.cleanup()
-    logger.info(LOG.AUTH.cleanedUp(data))
+    logger.info(
+      `[Auth] Cleanup removed ${data.challenges} challenges, ${data.sessions} sessions, ${data.rateLimitBuckets} rate-limit buckets, ${data.invites} wallet invites, ${data.demoUsers} demo users`
+    )
     const response = createResponse(SUCCESS.OK, data)
     res.status(HttpStatus.OK).json(response)
   }

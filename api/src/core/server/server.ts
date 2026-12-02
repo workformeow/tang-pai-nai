@@ -1,6 +1,5 @@
 import { env } from '@/core/config'
 import { logger } from '@/core/logger'
-import { LOG } from '@/shared/constants'
 import type { Express } from 'express'
 import type { Server } from 'http'
 
@@ -8,7 +7,7 @@ let serverInstance: Server | null = null
 let isShuttingDown = false
 
 export const startServer = (app: Express, port: number): void => {
-  serverInstance = app.listen(port, () => logger.info(LOG.SERVER.listening(env.BASE_URL)))
+  serverInstance = app.listen(port, () => logger.info(`Server listening at ${env.BASE_URL}`))
 
   process.on('unhandledRejection', handleFatalError)
   process.on('uncaughtException', handleFatalError)

@@ -32,7 +32,7 @@ import type {
   OidcIdentity,
   SealedBox,
 } from '@/core/security'
-import { ERRORS, LOG } from '@/shared/constants'
+import { ERRORS } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { maskPhone, phoneLastDigits } from '@/shared/utils'
 import { AUTH_LIMITS, AUTH_MESSAGE, AuthErrorCode, PASSWORD_POLICY } from './auth.const'
@@ -272,11 +272,11 @@ export const createAuthService = ({
     }
     const human = token ? await botCheck.verify(token, ip) : false
     if (human === null) {
-      logger.warn(LOG.AUTH.botCheckUnavailable)
+      logger.warn('[Auth] ⚠️ Bot check unavailable: allowed (fail open)')
       return
     }
     if (!human) {
-      logger.warn(LOG.AUTH.botCheckFailed)
+      logger.warn('[Auth] Bot check failed')
       throw new ForbiddenError(AUTH_MESSAGE.BOT_CHECK_FAILED)
         .withCode(AuthErrorCode.BOT_CHECK_FAILED)
         .withOperation('checkHuman')
@@ -333,7 +333,7 @@ export const createAuthService = ({
   const countDailyEmail = async (at: Date, operation: string) => {
     const daily = await authRepo.hitRateLimit('email:global:day', L.EMAILS_PER_DAY_WINDOW_MS, at)
     if (daily.count > config.emailDailyLimit) {
-      logger.warn(LOG.AUTH.emailDailyLimit(config.emailDailyLimit))
+      logger.warn(`[Auth] ⚠️ Daily email cap (${config.emailDailyLimit}) reached`)
       const retryAfterMs = daily.windowStart.getTime() + L.EMAILS_PER_DAY_WINDOW_MS - at.getTime()
       throw tooManyRequests(retryAfterMs, operation)
     }
@@ -367,7 +367,7 @@ export const createAuthService = ({
   const ensureSmsUnderDailyCap = async (at: Date, operation: string) => {
     const bucket = await authRepo.peekRateLimit(SMS_DAILY_KEY, L.SMS_PER_DAY_WINDOW_MS, at)
     if (bucket && bucket.count >= config.smsDailyLimit) {
-      logger.warn(LOG.AUTH.smsDailyLimit(config.smsDailyLimit))
+      logger.warn(`[Auth] ⚠️ Daily SMS cap (${config.smsDailyLimit}) reached`)
       const retryAfterMs = bucket.windowStart.getTime() + L.SMS_PER_DAY_WINDOW_MS - at.getTime()
       throw tooManyRequests(retryAfterMs, operation)
     }
@@ -419,14 +419,17 @@ export const createAuthService = ({
     try {
       const daily = await authRepo.hitRateLimit('email:global:day', L.EMAILS_PER_DAY_WINDOW_MS, at)
       if (daily.count > config.emailDailyLimit) {
-        logger.warn(LOG.AUTH.emailDailyLimit(config.emailDailyLimit))
-        logger.warn(LOG.AUTH.credentialMailSkipped('daily cap'), { userId: user.id, change })
+        logger.warn(`[Auth] ⚠️ Daily email cap (${config.emailDailyLimit}) reached`)
+        logger.warn('[Auth] ⚠️ Credential change mail not sent: daily cap', {
+          userId: user.id,
+          change,
+        })
         return
       }
       await notifier.send({ channel: NotificationChannel.EMAIL, to: user.email, ...build() })
     } catch (error) {
       const detail = error instanceof Error ? error.message : undefined
-      logger.warn(LOG.AUTH.credentialMailSkipped('send failed'), {
+      logger.warn('[Auth] ⚠️ Credential change mail not sent: send failed', {
         userId: user.id,
         change,
         detail,
@@ -539,7 +542,7 @@ export const createAuthService = ({
       })
       await notifier.send({ channel: NotificationChannel.EMAIL, to: email, ...mail })
     }
-    logger.info(LOG.AUTH.codeRequested, { challengeId: challenge.id, sent: shouldSend })
+    logger.info('[Auth] Sign-in code requested', { challengeId: challenge.id, sent: shouldSend })
 
     const remainingMs = startedAt + config.startMinDurationMs - Date.now()
     if (remainingMs > 0) {
@@ -587,7 +590,7 @@ export const createAuthService = ({
       throw codeExpired().withOperation('verifyEmailSignIn')
     }
     const code = 'code' in input ? input.code : undefined
-    await checkCode(challenge, code, LOG.AUTH.signInFailed('email'), 'verifyEmailSignIn')
+    await checkCode(challenge, code, '[Auth] Sign-in with email failed', 'verifyEmailSignIn')
 
     const outcome = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -600,7 +603,7 @@ export const createAuthService = ({
         }
         const displayName = challenge.destination.split('@')[0]
         user = await repo.createUser({ email: challenge.destination, displayName })
-        logger.info(LOG.AUTH.userCreated, { userId: user.id })
+        logger.info('[Auth] User created', { userId: user.id })
       }
       // Checked after the credential, so a stranger can't learn the account's state (rule 3).
       if (user.status === 'disabled') {
@@ -617,10 +620,13 @@ export const createAuthService = ({
       throw codeExpired().withOperation('verifyEmailSignIn')
     }
     if (outcome.kind === 'disabled') {
-      logger.warn(LOG.AUTH.signInFailed('email'), { userId: outcome.userId, reason: 'disabled' })
+      logger.warn('[Auth] Sign-in with email failed', {
+        userId: outcome.userId,
+        reason: 'disabled',
+      })
       throw userDisabled().withOperation('verifyEmailSignIn')
     }
-    logger.info(LOG.AUTH.signedIn('email'), {
+    logger.info('[Auth] Signed in with email', {
       userId: outcome.user.id,
       sessionFamilyId: outcome.familyId,
     })
@@ -644,24 +650,24 @@ export const createAuthService = ({
       : await verifyDummyPassword(password)
     if (!user || !passwordHash || !matches) {
       await recordFailures(failureChecks, at)
-      logger.warn(LOG.AUTH.signInFailed('password'), { userId: user?.id })
+      logger.warn('[Auth] Sign-in with password failed', { userId: user?.id })
       throw invalidCredentials().withOperation('signInWithPassword')
     }
     // Checked after the credential, so a stranger can't learn the account's state (rule 3).
     if (user.status === 'disabled') {
-      logger.warn(LOG.AUTH.signInFailed('password'), { userId: user.id, reason: 'disabled' })
+      logger.warn('[Auth] Sign-in with password failed', { userId: user.id, reason: 'disabled' })
       throw userDisabled().withOperation('signInWithPassword')
     }
     // Rule 10: upgrade a hash made with older parameters while the password is at hand.
     if (passwordNeedsRehash(passwordHash)) {
       await authRepo.savePasswordHash(user.id, await hashPassword(password), at)
-      logger.info(LOG.AUTH.passwordRehashed, { userId: user.id })
+      logger.info('[Auth] Password hash upgraded', { userId: user.id })
     }
 
     const { familyId, refresh } = await authRepo.transaction(async (repo) =>
       startSession(repo, user.id, client, at)
     )
-    logger.info(LOG.AUTH.signedIn('password'), { userId: user.id, sessionFamilyId: familyId })
+    logger.info('[Auth] Signed in with password', { userId: user.id, sessionFamilyId: familyId })
     return signedIn(await profileOf(user), familyId, refresh)
   }
 
@@ -711,10 +717,10 @@ export const createAuthService = ({
     await ensureUnderLimits(failureChecks, at, operation)
     if (!(await verifyPassword(passwordHash, currentPassword))) {
       await recordFailures(failureChecks, at)
-      logger.warn(LOG.AUTH.reauthFailed('password'), { userId: user.id })
+      logger.warn('[Auth] Identity check with password failed', { userId: user.id })
       throw currentPasswordInvalid().withOperation(operation)
     }
-    logger.info(LOG.AUTH.reauthenticated('password'), {
+    logger.info('[Auth] Identity confirmed with password', {
       userId: user.id,
       sessionFamilyId: session.familyId,
     })
@@ -724,7 +730,7 @@ export const createAuthService = ({
   const rejectBreached = async (password: string) => {
     const breached = await breachChecker(password)
     if (breached === null) {
-      logger.warn(LOG.AUTH.breachCheckUnavailable)
+      logger.warn('[Auth] ⚠️ Breached-password check unavailable: allowed (fail open)')
     }
     if (breached) {
       throw passwordRefused(AuthErrorCode.PASSWORD_BREACHED).withOperation('setPassword')
@@ -755,7 +761,7 @@ export const createAuthService = ({
       const revoked = await repo.revokeOtherFamilies(user.id, session.familyId, at)
       return { hadPassword: had, revokedSessions: revoked }
     })
-    logger.info(hadPassword ? LOG.AUTH.passwordChanged : LOG.AUTH.passwordSet, {
+    logger.info(hadPassword ? '[Auth] Password changed' : '[Auth] Password set', {
       userId: user.id,
       sessionFamilyId: session.familyId,
       revokedSessions,
@@ -779,7 +785,7 @@ export const createAuthService = ({
     }
     await requireRecentAuth(access, currentPassword, client, at, 'removePassword')
     await authRepo.deletePasswordHash(user.id)
-    logger.info(LOG.AUTH.passwordRemoved, {
+    logger.info('[Auth] Password removed', {
       userId: user.id,
       sessionFamilyId: caller.sessionFamilyId,
     })
@@ -817,7 +823,7 @@ export const createAuthService = ({
       expiresInMinutes: minutes(L.CHALLENGE_TTL_MS),
     })
     await notifier.send({ channel: NotificationChannel.EMAIL, to: user.email, ...mail })
-    logger.info(LOG.AUTH.reauthRequested, { challengeId: challenge.id, userId: user.id })
+    logger.info('[Auth] Step-up code requested', { challengeId: challenge.id, userId: user.id })
   }
 
   /** Rule 13: a right step-up code marks the caller's session family as just checked. */
@@ -833,7 +839,7 @@ export const createAuthService = ({
     if (!challenge || challenge.userId !== user.id || !isOpen(challenge, at)) {
       throw codeExpired().withOperation('verifyReauth')
     }
-    await checkCode(challenge, code, LOG.AUTH.reauthFailed('email'), 'verifyReauth')
+    await checkCode(challenge, code, '[Auth] Identity check with email failed', 'verifyReauth')
 
     const confirmed = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -845,7 +851,7 @@ export const createAuthService = ({
     if (!confirmed) {
       throw codeExpired().withOperation('verifyReauth')
     }
-    logger.info(LOG.AUTH.reauthenticated('email'), {
+    logger.info('[Auth] Identity confirmed with email', {
       userId: user.id,
       sessionFamilyId: session.familyId,
     })
@@ -918,7 +924,7 @@ export const createAuthService = ({
   const failGoogle = (reason: string, cause?: unknown, mode: GoogleFlowMode = 'signIn'): never => {
     const detail = cause instanceof Error ? cause.message : undefined
     const message =
-      mode === 'link' ? LOG.AUTH.identityLinkFailed('google') : LOG.AUTH.signInFailed('google')
+      mode === 'link' ? '[Auth] Linking google failed' : '[Auth] Sign-in with google failed'
     logger.warn(message, { reason, detail })
     throw googleFailed().withOperation(mode === 'link' ? 'finishGoogleLink' : 'finishGoogleSignIn')
   }
@@ -934,7 +940,7 @@ export const createAuthService = ({
     if (callback.error) {
       if (callback.error === 'access_denied') {
         logger.info(
-          mode === 'link' ? LOG.AUTH.identityLinkFailed('google') : LOG.AUTH.signInFailed('google'),
+          mode === 'link' ? '[Auth] Linking google failed' : '[Auth] Sign-in with google failed',
           { reason: 'cancelled' }
         )
         throw googleCancelled().withOperation('finishGoogleSignIn')
@@ -1007,7 +1013,7 @@ export const createAuthService = ({
           const displayName = googleDisplayName(identity, email)
           user = await repo.createUser({ email, displayName, avatarUrl: picture })
           user = (await repo.markEmailVerified(user.id, at)) ?? user
-          logger.info(LOG.AUTH.userCreated, { userId: user.id, method: 'google' })
+          logger.info('[Auth] User created', { userId: user.id, method: 'google' })
         }
         await repo.createIdentity({
           userId: user.id,
@@ -1029,25 +1035,28 @@ export const createAuthService = ({
     })
 
     if (outcome.kind === 'emailUnverified') {
-      logger.warn(LOG.AUTH.signInFailed('google'), { reason: 'email unverified' })
+      logger.warn('[Auth] Sign-in with google failed', { reason: 'email unverified' })
       throw emailUnverified().withOperation('finishGoogleSignIn')
     }
     if (outcome.kind === 'signupClosed') {
-      logger.info(LOG.AUTH.signInFailed('google'), { reason: 'sign-up closed' })
+      logger.info('[Auth] Sign-in with google failed', { reason: 'sign-up closed' })
       throw signupClosed().withOperation('finishGoogleSignIn')
     }
     if (outcome.kind === 'failed') {
       return failGoogle('identity without user')
     }
     if (outcome.kind === 'disabled') {
-      logger.warn(LOG.AUTH.signInFailed('google'), { userId: outcome.userId, reason: 'disabled' })
+      logger.warn('[Auth] Sign-in with google failed', {
+        userId: outcome.userId,
+        reason: 'disabled',
+      })
       throw userDisabled().withOperation('finishGoogleSignIn')
     }
     if (outcome.linked) {
-      logger.info(LOG.AUTH.identityLinked('google'), { userId: outcome.user.id })
+      logger.info('[Auth] google identity linked', { userId: outcome.user.id })
       await notifyCredentialChange(outcome.user, 'google_linked', flowLanguage(flow), at)
     }
-    logger.info(LOG.AUTH.signedIn('google'), {
+    logger.info('[Auth] Signed in with google', {
       userId: outcome.user.id,
       sessionFamilyId: outcome.familyId,
     })
@@ -1112,7 +1121,7 @@ export const createAuthService = ({
     // The session may have ended, or the user been disabled, while they were at Google.
     const { user } = await activeCaller(linkTo, at, 'finishGoogleLink').catch((error: unknown) => {
       if (error instanceof ForbiddenError) {
-        logger.warn(LOG.AUTH.identityLinkFailed('google'), {
+        logger.warn('[Auth] Linking google failed', {
           userId: linkTo.userId,
           reason: 'disabled',
         })
@@ -1144,18 +1153,18 @@ export const createAuthService = ({
     })
 
     if (outcome === 'inUse') {
-      logger.warn(LOG.AUTH.identityLinkFailed('google'), { userId: user.id, reason: 'in use' })
+      logger.warn('[Auth] Linking google failed', { userId: user.id, reason: 'in use' })
       throw googleInUse().withOperation('finishGoogleLink')
     }
     if (outcome === 'otherLinked') {
-      logger.warn(LOG.AUTH.identityLinkFailed('google'), {
+      logger.warn('[Auth] Linking google failed', {
         userId: user.id,
         reason: 'another google already linked',
       })
       throw identityAlreadyLinked().withOperation('finishGoogleLink')
     }
     if (outcome === 'linked') {
-      logger.info(LOG.AUTH.identityLinked('google'), { userId: user.id })
+      logger.info('[Auth] google identity linked', { userId: user.id })
       await notifyCredentialChange(user, 'google_linked', flowLanguage(flow), at)
     }
     return { returnUrl: flow.returnUrl }
@@ -1176,7 +1185,7 @@ export const createAuthService = ({
     }
     await requireRecentAuth(access, currentPassword, client, at, 'unlinkGoogle')
     if (await authRepo.deleteIdentity(user.id, 'google')) {
-      logger.info(LOG.AUTH.identityUnlinked('google'), {
+      logger.info('[Auth] google identity unlinked', {
         userId: user.id,
         sessionFamilyId: caller.sessionFamilyId,
       })
@@ -1220,7 +1229,7 @@ export const createAuthService = ({
       throw new NotFoundError(AUTH_MESSAGE.SESSION).withOperation('revokeSession')
     }
     await authRepo.revokeFamily(familyId, at)
-    logger.info(LOG.AUTH.sessionRevoked, {
+    logger.info('[Auth] Session revoked from another device', {
       userId: user.id,
       sessionFamilyId: caller.sessionFamilyId,
       revokedFamilyId: familyId,
@@ -1238,7 +1247,7 @@ export const createAuthService = ({
         .filter((familyId) => familyId !== caller.sessionFamilyId)
     )
     await authRepo.revokeOtherFamilies(user.id, caller.sessionFamilyId, at)
-    logger.info(LOG.AUTH.otherSessionsRevoked, {
+    logger.info('[Auth] Other sessions revoked', {
       userId: user.id,
       sessionFamilyId: caller.sessionFamilyId,
       revoked: others.size,
@@ -1276,7 +1285,7 @@ export const createAuthService = ({
       challengeId = challenge.id
       await sendSms(phone, 'sign_in', code, at)
     }
-    logger.info(LOG.AUTH.codeRequested, {
+    logger.info('[Auth] Sign-in code requested', {
       channel: 'sms',
       challengeId,
       sent: shouldSend,
@@ -1305,7 +1314,7 @@ export const createAuthService = ({
     if (!challenge || !isOpen(challenge, at)) {
       throw codeExpired().withOperation('verifyPhoneSignIn')
     }
-    await checkCode(challenge, code, LOG.AUTH.signInFailed('phone'), 'verifyPhoneSignIn')
+    await checkCode(challenge, code, '[Auth] Sign-in with phone failed', 'verifyPhoneSignIn')
 
     const outcome = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -1328,10 +1337,13 @@ export const createAuthService = ({
       throw codeExpired().withOperation('verifyPhoneSignIn')
     }
     if (outcome.kind === 'disabled') {
-      logger.warn(LOG.AUTH.signInFailed('phone'), { userId: outcome.userId, reason: 'disabled' })
+      logger.warn('[Auth] Sign-in with phone failed', {
+        userId: outcome.userId,
+        reason: 'disabled',
+      })
       throw userDisabled().withOperation('verifyPhoneSignIn')
     }
-    logger.info(LOG.AUTH.signedIn('phone'), {
+    logger.info('[Auth] Signed in with phone', {
       userId: outcome.user.id,
       sessionFamilyId: outcome.familyId,
       phone: maskPhone(phone),
@@ -1373,7 +1385,7 @@ export const createAuthService = ({
       })
     })
     await sendSms(phone, 'verify_phone', code, at)
-    logger.info(LOG.AUTH.phoneCodeRequested, {
+    logger.info('[Auth] Phone confirmation code requested', {
       challengeId: challenge.id,
       userId: user.id,
       phone: maskPhone(phone),
@@ -1401,7 +1413,7 @@ export const createAuthService = ({
     if (!challenge || !isOpen(challenge, at)) {
       throw codeExpired().withOperation('confirmPhone')
     }
-    await checkCode(challenge, code, LOG.AUTH.phoneConfirmFailed, 'confirmPhone')
+    await checkCode(challenge, code, '[Auth] Phone number confirmation failed', 'confirmPhone')
 
     const phone = challenge.destination
     // Read before the update: an adapter may hand back the same object it changes.
@@ -1422,7 +1434,7 @@ export const createAuthService = ({
       throw codeExpired().withOperation('confirmPhone')
     }
     if (outcome.kind === 'inUse') {
-      logger.warn(LOG.AUTH.phoneConfirmFailed, {
+      logger.warn('[Auth] Phone number confirmation failed', {
         userId: user.id,
         reason: 'in use',
         phone: maskPhone(phone),
@@ -1431,7 +1443,7 @@ export const createAuthService = ({
     }
     if (!outcome.unchanged) {
       const change = previousPhone ? 'phone_changed' : 'phone_added'
-      logger.info(previousPhone ? LOG.AUTH.phoneChanged : LOG.AUTH.phoneAdded, {
+      logger.info(previousPhone ? '[Auth] Phone number changed' : '[Auth] Phone number added', {
         userId: user.id,
         sessionFamilyId: caller.sessionFamilyId,
         phone: maskPhone(phone),
@@ -1457,7 +1469,7 @@ export const createAuthService = ({
     }
     await requireRecentAuth(access, currentPassword, client, at, 'removePhone')
     const updated = (await authRepo.setUserPhone(user.id, null, at)) ?? user
-    logger.info(LOG.AUTH.phoneRemoved, {
+    logger.info('[Auth] Phone number removed', {
       userId: user.id,
       sessionFamilyId: caller.sessionFamilyId,
       phone: maskPhone(removed),
@@ -1468,7 +1480,10 @@ export const createAuthService = ({
 
   const revokeForReuse = async (familyId: string, userId: string, at: Date) => {
     await authRepo.revokeFamily(familyId, at)
-    logger.warn(LOG.AUTH.refreshReuse, { userId, sessionFamilyId: familyId })
+    logger.warn('[Auth] ⚠️ Refresh token reused: session family revoked', {
+      userId,
+      sessionFamilyId: familyId,
+    })
   }
 
   /** Rotation + reuse detection (Tokens & session). */
@@ -1538,7 +1553,7 @@ export const createAuthService = ({
       return
     }
     await authRepo.revokeFamily(session.familyId, now())
-    logger.info(LOG.AUTH.signedOut, { userId: session.userId, sessionFamilyId: session.familyId })
+    logger.info('[Auth] Signed out', { userId: session.userId, sessionFamilyId: session.familyId })
   }
 
   const getMe = async (userId: string): Promise<UserProfile> => {
@@ -1587,7 +1602,7 @@ export const createAuthService = ({
     }
     await requireRecentAuth(access, currentPassword, client, at, 'deleteAccount')
     await authRepo.transaction(async (repo) => repo.deleteUser(user.id, user.email))
-    logger.info(LOG.AUTH.accountDeleted, { userId: user.id })
+    logger.info('[Auth] Account deleted', { userId: user.id })
     await sendNoticeMail(user, 'account_deleted', at, () =>
       buildAccountDeletedMail({ email: user.email, lang, at, timeZone: user.timezone })
     )
@@ -1627,7 +1642,7 @@ export const createAuthService = ({
       const { familyId, refresh } = await startSession(repo, user.id, client, at)
       return { user, familyId, refresh }
     })
-    logger.info(LOG.AUTH.demoStarted, {
+    logger.info('[Auth] Demo started', {
       userId: outcome.user.id,
       sessionFamilyId: outcome.familyId,
     })
@@ -1643,7 +1658,7 @@ export const createAuthService = ({
         .withOperation('endDemo')
     }
     await authRepo.transaction(async (repo) => repo.deleteUser(user.id, user.email))
-    logger.info(LOG.AUTH.demoEnded, { userId: user.id })
+    logger.info('[Auth] Demo ended', { userId: user.id })
   }
 
   /** Demo rule 9: the lookup `refuseDemo` runs in front of the routes a demo can't use. */

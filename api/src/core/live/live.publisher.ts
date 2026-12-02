@@ -1,5 +1,4 @@
 import { logger } from '@/core/logger'
-import { LOG } from '@/shared/constants'
 import { LIVE_LIMITS } from './live.const'
 import type { LiveMessage, LiveProvider } from './live.type'
 
@@ -26,7 +25,7 @@ export const createLivePublisher = (
           await Promise.race([provider.publish(message), timeout(timeoutMs)])
         } catch (error) {
           // Ids only: the channel names a user or book id, never data.
-          logger.warn(LOG.LIVE.publishFailed(provider.name), {
+          logger.warn(`[Live] ⚠️ Poke via ${provider.name} not sent (push kept)`, {
             channel: message.channel,
             cause: error instanceof Error ? error.message : String(error),
           })

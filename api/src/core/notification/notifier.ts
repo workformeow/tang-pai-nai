@@ -1,6 +1,5 @@
 import { wrapUnexpected } from '@/core/error'
 import { logger } from '@/core/logger'
-import { LOG } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { NOTIFICATION_MESSAGE } from './notification.const'
 import type { EmailProvider, Notification, SmsProvider } from './notification.type'
@@ -34,7 +33,7 @@ export const createNotifier = ({ email, sms }: NotifierDeps) => {
         metadata: { channel, provider },
       }
     )
-    logger.info(LOG.NOTIFICATION.sent(channel, provider))
+    logger.info(`[Notification] Sent ${channel} via ${provider}`)
   }
 
   const close = async (): Promise<void> => {

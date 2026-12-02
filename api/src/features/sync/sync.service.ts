@@ -10,7 +10,6 @@ import type {
   SyncRowWrite,
   SyncSharedRows,
 } from '@/core/sync'
-import { LOG } from '@/shared/constants'
 import { SYNC_LIMITS, SYNC_MESSAGE, SyncErrorCode, SyncRejectCode } from './sync.const'
 import type { OpResult, PullChange, PullResult, PushOp, SyncNotice } from './sync.entity'
 import type { SyncQueries, SyncRepository } from './sync.repository'
@@ -130,7 +129,7 @@ export const createSyncService = ({
       }
     } catch (error) {
       // A shared book we can't look up only loses its poke; the timed rounds catch up.
-      logger.warn(LOG.LIVE.lookupFailed, {
+      logger.warn('[Live] ⚠️ Shared book lookup failed: its poke is skipped (push kept)', {
         cause: error instanceof Error ? error.message : String(error),
       })
     }
