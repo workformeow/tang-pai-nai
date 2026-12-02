@@ -327,9 +327,7 @@ describe('SharingService › a shared book in use (sharing rules 9–16)', () =>
     TestBed.inject(TransactionService).remove('t1')
     TestBed.tick()
     await settle()
-    expect(toastState.toasts().map((item) => item.title)).toContain(
-      'คุณไม่ได้เป็นสมาชิกของกระเป๋านี้แล้ว'
-    )
+    expect(toastState.toasts().map((item) => item.title)).toContain('คุณไม่ได้เป็นสมาชิกของกระเป๋านี้แล้ว')
     expect(bookService.shared()).toBeNull()
     expect(setup.sharedActive()).toBe(false)
     setup.http.expectOne('/api/sharing/with-me').flush(envelope(NOTHING))

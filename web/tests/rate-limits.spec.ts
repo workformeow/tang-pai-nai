@@ -32,10 +32,7 @@ test('stops password sign-in after 5 wrong passwords, even the right one', async
   // PASSWORD_FAILURES_PER_EMAIL: 5 wrong tries are told apart from the limit.
   for (let attempt = 1; attempt <= 5; attempt++) {
     await signIn(`wrong-${attempt}-${password}`)
-    await expect(
-      page.getByText('อีเมลหรือรหัสผ่านไม่ถูกต้อง'),
-      `wrong try ${attempt}`
-    ).toBeVisible()
+    await expect(page.getByText('อีเมลหรือรหัสผ่านไม่ถูกต้อง'), `wrong try ${attempt}`).toBeVisible()
   }
   await signIn(password)
   await expect(page.getByRole('alert').filter({ hasText: WAIT })).toBeVisible()

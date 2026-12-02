@@ -199,9 +199,7 @@ describe('BookService', () => {
     pulled(row('p2', 'Work', 1, { deletedAt: 5, changeSeq: 11 }))
     TestBed.tick()
     expect(service.current()?.id).toBe('p1')
-    expect(toastState.toasts().map((toast) => toast.title)).toEqual([
-      'สมุด “Work” ถูกลบจากเครื่องอื่น',
-    ])
+    expect(toastState.toasts().map((toast) => toast.title)).toEqual(['สมุด “Work” ถูกลบจากเครื่องอื่น'])
   })
 
   it('moves a book and rewrites sortOrder only where it changed (rule 7)', () => {

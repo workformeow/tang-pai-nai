@@ -28,9 +28,7 @@ describe('vault crypto', () => {
     expect(unwrapped).not.toBeNull()
     // The unwrapped key opens what the original sealed.
     const sealed = await seal(dataKey, bytes('ข้าวมันไก่'))
-    expect(new TextDecoder().decode(await unseal(unwrapped as CryptoKey, sealed))).toBe(
-      'ข้าวมันไก่'
-    )
+    expect(new TextDecoder().decode(await unseal(unwrapped as CryptoKey, sealed))).toBe('ข้าวมันไก่')
   })
 
   it('wraps with a fresh salt each time, so a new PIN never reuses the old one', async () => {

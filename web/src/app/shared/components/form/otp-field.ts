@@ -2,7 +2,6 @@ import { Component, computed, input, viewChild } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
 import type { FormControl } from '@angular/forms'
 import { BrnField } from '@spartan-ng/brain/field'
-import { BrnInputOtp } from '@spartan-ng/brain/input-otp'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp'
 import { fieldErrorMessage } from './field-error'
@@ -10,7 +9,7 @@ import { fieldErrorMessage } from './field-error'
 /** One-time code (sign-in email code). `autocomplete="one-time-code"` lets the phone auto-fill it. */
 @Component({
   selector: 'app-otp-field',
-  imports: [ReactiveFormsModule, HlmFieldImports, BrnInputOtp, HlmInputOtpImports],
+  imports: [ReactiveFormsModule, HlmFieldImports, HlmInputOtpImports],
   templateUrl: './otp-field.html',
 })
 export class OtpField {

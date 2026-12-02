@@ -934,7 +934,7 @@ initialValue })`.
   | `app-color-field`       | `FormControl<string>`   | pick a user colour (radio swatches)                                         |
   | `app-name-icon-field`   | `FormControl<string>`   | compact sheet: icon button + name                                           |
   | `app-amount-field`      | text + `negative` bool  | money in major units, +/− button, currency                                  |
-  | `app-segmented-field`   | `FormControl<string>`   | two or three short options (รายจ่าย / รายรับ)                               |
+  | `app-segmented-field`   | `FormControl<string>`   | two or three short options (รายจ่าย / รายรับ)                                 |
   | `app-toggle-list-field` | `FormControl<string[]>` | rows with a switch each; holds the ids off; `allLabel` adds a master switch |
   | `app-calc-amount-field` | `FormControl<string>`   | the keypad's number (amount row)                                            |
 
