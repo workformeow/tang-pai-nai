@@ -13,7 +13,7 @@ import type {
 import { LOG } from '@/shared/constants'
 import { SYNC_LIMITS, SYNC_MESSAGE, SyncErrorCode, SyncRejectCode } from './sync.const'
 import type { OpResult, PullChange, PullResult, PushOp, SyncNotice } from './sync.entity'
-import type { SyncRepository } from './sync.repository'
+import type { SyncQueries, SyncRepository } from './sync.repository'
 
 export interface SyncServiceDeps {
   syncRepo: SyncRepository
@@ -49,7 +49,7 @@ interface Touched {
 
 /** One op's write: the caller, the row's owner and whether the caller writes as an editor. */
 interface Write {
-  tx: SyncRepository
+  tx: SyncQueries
   userId: string
   ownerId: string
   editor: boolean
@@ -167,7 +167,7 @@ export const createSyncService = ({
   }
 
   const decide = async (
-    tx: SyncRepository,
+    tx: SyncQueries,
     userId: string,
     deviceId: string,
     op: PushOp,
@@ -211,7 +211,7 @@ export const createSyncService = ({
 
   /** Sharing rules 11–13: who the op writes for, or why it is refused. */
   const actingAs = async (
-    tx: SyncRepository,
+    tx: SyncQueries,
     userId: string,
     op: PushOp,
     existing: Stored | null,
@@ -232,7 +232,7 @@ export const createSyncService = ({
 
   /** A new row: the caller's own, unless its wallet is someone else's. */
   const editorOfNew = async (
-    tx: SyncRepository,
+    tx: SyncQueries,
     userId: string,
     op: PushOp,
     shared: SyncSharedRows
@@ -248,7 +248,7 @@ export const createSyncService = ({
 
   /** Someone else's row: an editor of its wallet (before and after), with the current `baseSeq`. */
   const editorOfStored = async (
-    tx: SyncRepository,
+    tx: SyncQueries,
     userId: string,
     op: PushOp,
     existing: Stored,
@@ -460,7 +460,7 @@ export const createSyncService = ({
   }
 
   const record = async (
-    tx: SyncRepository,
+    tx: SyncQueries,
     table: string,
     entry: {
       previous: Record<string, unknown>

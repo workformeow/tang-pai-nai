@@ -14,7 +14,7 @@ import {
   testTable,
   uniqueTitle,
 } from './sync.fixture'
-import { createDrizzleSyncRepository } from './sync.repository.drizzle'
+import { createSyncRepository } from './sync.repository'
 import { createSyncService } from './sync.service'
 import type { OpResult, PushOp } from './sync.entity'
 import type { SyncTestDatabase } from './sync.fixture'
@@ -62,7 +62,7 @@ const setup = (hooks: Partial<SyncPushHandler> = {}, live = createMemoryLiveProv
   const registry = createSyncRegistry()
   registry.register(currencyTable)
   registry.register(testTable('notes', { validate: validateNote, check: uniqueTitle, ...hooks }))
-  const repo = createDrizzleSyncRepository(store.db, registry)
+  const repo = createSyncRepository(store.db, registry)
   const service = createSyncService({
     syncRepo: repo,
     registry,
@@ -558,7 +558,7 @@ const setupShared = async (live = createMemoryLiveProvider()) => {
     })
   )
   const service = createSyncService({
-    syncRepo: createDrizzleSyncRepository(store.db, registry),
+    syncRepo: createSyncRepository(store.db, registry),
     registry,
     clock: () => now,
     newId: () => `history-${++ids}`,

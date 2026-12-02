@@ -9,7 +9,7 @@ import { HttpStatus } from '@/shared/constants'
 import type { AppResponse } from '@/shared/types'
 import { createSyncController } from './sync.controller'
 import { createSyncTestDatabase, currencyTable, testTable } from './sync.fixture'
-import { createDrizzleSyncRepository } from './sync.repository.drizzle'
+import { createSyncRepository } from './sync.repository'
 import { createSyncRouter } from './sync.routes'
 import { createSyncService } from './sync.service'
 import type { PullResult } from './sync.entity'
@@ -39,7 +39,7 @@ const buildApp = (cronSecret?: string) => {
     testTable('notes', { validate: (row): SyncValidation => ({ ok: true, row: row as never }) })
   )
   registry.register(currencyTable)
-  const repo = createDrizzleSyncRepository(store.db, registry)
+  const repo = createSyncRepository(store.db, registry)
   const service = createSyncService({ syncRepo: repo, registry, newId: () => 'h1' })
   const app = express()
   app.use(express.json())
