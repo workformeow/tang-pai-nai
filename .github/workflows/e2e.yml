@@ -23,11 +23,8 @@ jobs:
           cache-dependency-path: |
             web/package-lock.json
             api/package-lock.json
-      # The API Playwright starts (tests/support/start-api.ts): its packages, and the .env.dev
-      # it insists on in development (start-api.ts sets every value it reads itself).
+      # The API Playwright starts (tests/support/start-api.ts sets every variable, no .env).
       - run: npm ci
-        working-directory: api
-      - run: npm run setup-env
         working-directory: api
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit

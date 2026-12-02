@@ -41,6 +41,17 @@ const env: NodeJS.ProcessEnv = {
   TURNSTILE_SITE_KEY: '',
   TURNSTILE_SECRET_KEY: '',
   LIVE_PROVIDER: 'disabled',
+  // The API also reads api/.env, which never overrides a value set here: set every variable it
+  // knows, so a developer's .env (staging's keys, say) can't change a run.
+  SHUTDOWN_TIMEOUT_MS: '10000',
+  EMAIL_FROM: 'Tang Pai Nai <no-reply@localhost>',
+  SMTP_URL: '',
+  SMS_DAILY_LIMIT: '100',
+  TEST_VERSION: 'false',
+  HIBP_API_URL: 'https://api.pwnedpasswords.com',
+  GOOGLE_ISSUER: 'https://accounts.google.com',
+  CRON_SECRET: '',
+  ABLY_API_KEY: '',
 }
 
 // A clean database every run.

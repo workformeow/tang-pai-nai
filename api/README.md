@@ -16,13 +16,13 @@ Requires Node.js 26 (see the root `.nvmrc`). Run every command from this folder.
 
 ```bash
 npm install
-npm run setup-env   # makes .env.dev and .env.staging from .env.example, with random secrets
+cp .env.example .env  # local settings that work as is
 npm run db:migrate  # creates data/local.db
 npm run dev         # http://localhost:3000  ·  docs at /docs
 ```
 
-Env files: `npm run dev` loads `.env.dev`, `npm start` loads `.env.staging`. Production's values
-live only in Vercel. Every variable is validated with Zod at startup
+Every script reads `.env` (tests never do). To try staging's real services, put staging's
+values in `.env`; copy `.env.example` again to go back. Production's values live only in Vercel. Every variable is validated with Zod at startup
 (`src/core/config/env/env.schema.ts`); the full list is in [`docs/env.md`](../docs/env.md).
 
 ## Scripts
@@ -35,11 +35,9 @@ for Google sign-in on `:4400`)
 
 **Build:** `build` (compile, rewrite `@/` aliases, copy the OpenAPI spec) · `clean`
 
-**Database:** `db:generate` (a migration from schema changes) · `db:migrate` · `db:migrate:staging`
-· `db:seed` · `db:studio`
+**Database:** `db:generate` (a migration from schema changes) · `db:migrate` · `db:seed` · `db:studio`
 
-**Maintenance:** `setup-env` · `auth:cleanup` · `sync:cleanup` · `cleanup:staging` (Vercel Cron
-runs the cleanups in production)
+**Maintenance:** `auth:cleanup` · `sync:cleanup` (Vercel Cron runs them in production)
 
 ## API
 

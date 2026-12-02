@@ -170,7 +170,7 @@ export default defineConfig(
     },
   },
 
-  // CLI scripts (setup-env, dev-oidc): print with console and exit with a status code
+  // CLI scripts (dev-oidc): print with console and exit with a status code
   {
     files: ['scripts/**/*.ts'],
     extends: typeScript,

@@ -98,8 +98,8 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 - **CI** (step 9): its own workflow, `.github/workflows/e2e.yml`, run on every PR and push to
   `develop` / `main` that touches `web/` **or `api/`** (a change to either can break the
   pair); `web.yml` and `api.yml` stay as they were, so an API-only change doesn't rerun the
-  web's unit tests and build. It installs `api/` and runs its `setup-env` (the API exits
-  without `.env.dev` in development; `start-api.ts` sets every value it reads itself), then
+  web's unit tests and build. It installs `api/` (no `.env`: `start-api.ts` sets every variable
+  the API reads, so a local `api/.env` changes nothing), then
   `npm run e2e`. With `CI` set, `playwright.config.ts` runs one worker, retries a failed test
   twice (a trace of each retry), never reuses `ng serve`, and prints each test to the log; the
   HTML report, `test-results/` and `playwright/api.log` go up as the `playwright-report`

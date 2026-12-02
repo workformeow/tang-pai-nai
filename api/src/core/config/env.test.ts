@@ -124,6 +124,27 @@ describe('envSchema', () => {
     expect(short.success).toBe(false)
   })
 
+  it('refuses the example secrets in production, and allows them elsewhere', () => {
+    const example = {
+      ...validEnv,
+      JWT_SECRET: 'local-dev-jwt-secret-not-for-production',
+      OTP_PEPPER: 'local-dev-otp-pepper-not-for-production',
+    }
+    const prod = envSchema.safeParse({
+      ...example,
+      NODE_ENV: AppEnv.PRODUCTION,
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_URL: 'smtp://mail.test',
+      SMS_PROVIDER: 'disabled',
+    })
+
+    expect(envSchema.safeParse(example).success).toBe(true)
+    expect(prod.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+      'JWT_SECRET',
+      'OTP_PEPPER',
+    ])
+  })
+
   it('names every missing required variable', () => {
     const result = envSchema.safeParse({})
 

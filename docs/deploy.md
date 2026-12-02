@@ -28,12 +28,11 @@ Same for `tang-pai-nai-prod`. Apply the migrations from your PC, in `api/`, befo
 deploy and again whenever a merge adds a file to `api/drizzle/`:
 
 ```bash
-npm run db:migrate:staging   # staging: DATABASE_URL / DATABASE_AUTH_TOKEN from api/.env.staging
-DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run db:migrate   # production (bash)
+DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run db:migrate   # staging or production (bash)
 ```
 
-Production has no env file on the PC, so its URL and token are given inline from the password
-manager. A variable already set in the shell wins over the env file, so don't leave a
+Their URL and token are given inline from the password manager (or, for staging, from
+`api/.env` while it holds staging's values). A variable already set in the shell wins over the env file, so don't leave a
 `DATABASE_URL` exported when running the staging script.
 
 The currencies come with the migrations; there is nothing to seed. Deploys never migrate by
@@ -76,8 +75,8 @@ themselves (a pull request's preview must not change the staging database).
 - Settings → Deployment Protection: **off for this project**. The web's middleware calls it from
   the server side and can't pass Vercel's login; the API has its own auth.
 - Environment variables (Production and Preview, each with its own values). **Preview** =
-  import `api/.env.staging` (Settings → Environment Variables → Import .env, branch `develop`)
-  once it works with `docker compose --profile staging` ([env.md](env.md) → Environments).
+  import staging's values (Settings → Environment Variables → Import .env, branch `develop`)
+  once they work locally in `api/.env` ([env.md](env.md) → Environments).
   **Production**: type or import them from your password manager; they never sit in a file in
   the repo folder.
 
@@ -100,11 +99,11 @@ themselves (a pull request's preview must not change the staging database).
 Vercel Cron calls `GET /auth/cleanup` and `GET /sync/cleanup` every day (02:17 and 02:47 Thai
 time) with `CRON_SECRET`, on **production only**: preview deployments never run cron, and the
 dashboard's Schedules page stays empty until the first production deployment. On staging run
-both by hand now and then, either from `api/` against the staging Turso database (loads
-`api/.env.staging`):
+both by hand now and then, either from `api/` against the staging Turso database (with
+staging's values in `api/.env`):
 
 ```bash
-npm run cleanup:staging
+npm run auth:cleanup && npm run sync:cleanup
 ```
 
 or through the staging API:
