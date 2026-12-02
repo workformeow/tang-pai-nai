@@ -10,7 +10,7 @@ import { events } from '@/core/database/schema/event'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { EVENT_LIMITS, EVENT_MESSAGE } from './event.const'
-import { eventSyncHandler } from './event.repository.drizzle'
+import { eventSyncHandler } from './event.repository'
 
 let dir: string
 let close: () => void

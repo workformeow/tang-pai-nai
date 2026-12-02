@@ -8,7 +8,7 @@ import { users } from '@/core/database/schema/auth'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { BOOK_MESSAGE } from './book.const'
-import { bookSyncHandler } from './book.repository.drizzle'
+import { bookSyncHandler } from './book.repository'
 
 let dir: string
 let close: () => void

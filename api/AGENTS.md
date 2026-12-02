@@ -238,7 +238,7 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
   with the committed migrations, seeded through the repository. Not libsql `:memory:`: there
   each transaction gets its own empty DB. Use a temp file via `makeTempDir` / `removeTempDir`
   (`@/shared/testing/temp-dir`), because libsql keeps files open on Windows. See
-  `wallet.repository.drizzle.test.ts` and `sharing.fixture.ts`.
+  `wallet.repository.test.ts` and `sharing.fixture.ts`.
 - **HTTP:** build an isolated app per test (`express()` + `express.json()` + the router +
   `errorHandler`), not the shared `createApp()`. Auth routes pass the shared `accessTokens` from
   `@/core/security`, because `authenticate` verifies with that instance.

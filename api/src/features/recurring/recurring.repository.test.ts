@@ -14,7 +14,7 @@ import { wallets } from '@/core/database/schema/wallet'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { RECURRING_LIMITS, RECURRING_MESSAGE } from './recurring.const'
-import { recurringSyncHandler } from './recurring.repository.drizzle'
+import { recurringSyncHandler } from './recurring.repository'
 
 let dir: string
 let close: () => void

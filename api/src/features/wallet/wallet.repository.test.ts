@@ -17,7 +17,7 @@ import { wallets } from '@/core/database/schema/wallet'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { WALLET_MESSAGE } from './wallet.const'
-import { walletSyncHandler } from './wallet.repository.drizzle'
+import { walletSyncHandler } from './wallet.repository'
 
 let dir: string
 let close: () => void
