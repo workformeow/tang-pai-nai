@@ -15,11 +15,7 @@ export const refuseDemo =
   async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
       if (req.auth && (await isDemo(req.auth.userId))) {
-        next(
-          new ForbiddenError(ERRORS.DEMO_NOT_ALLOWED)
-            .withCode(DEMO_NOT_ALLOWED)
-            .withOperation('refuseDemo')
-        )
+        next(new ForbiddenError(ERRORS.DEMO_NOT_ALLOWED).withCode(DEMO_NOT_ALLOWED))
         return
       }
       next()

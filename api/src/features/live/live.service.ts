@@ -24,7 +24,7 @@ export const createLiveService = ({ liveRepo, provider }: LiveServiceDeps) => {
    */
   const listen = (userId: string, send: (message: LiveMessage) => void): (() => void) => {
     if (provider.name !== LiveProviderName.LOCAL || !provider.listen) {
-      throw new NotFoundError(LIVE_MESSAGE.STREAM).withOperation('liveListen')
+      throw new NotFoundError(LIVE_MESSAGE.STREAM)
     }
     return provider.listen({
       userId,

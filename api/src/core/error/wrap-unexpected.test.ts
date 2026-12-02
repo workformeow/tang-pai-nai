@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import { AppError } from './app-error'
 import { wrapUnexpected } from './wrap-unexpected'
 
@@ -10,11 +10,7 @@ describe('wrapUnexpected', () => {
   })
 
   it('rethrows an AppError from fn unchanged, without wrapping it', async () => {
-    const original = new AppError(
-      'invalid credentials',
-      HttpStatus.UNAUTHORIZED,
-      ErrorSeverity.WARN
-    )
+    const original = new AppError('invalid credentials', HttpStatus.UNAUTHORIZED)
 
     await expect(
       wrapUnexpected(
@@ -37,7 +33,6 @@ describe('wrapUnexpected', () => {
     ).rejects.toMatchObject({
       message: ERRORS.INTERNAL_SERVER_ERROR,
       status: HttpStatus.INTERNAL_SERVER_ERROR,
-      severity: ErrorSeverity.ERROR,
     })
   })
 
@@ -56,50 +51,18 @@ describe('wrapUnexpected', () => {
     })
   })
 
-  it('sets the operation on the wrapped AppError context', async () => {
+  it('keeps the operation and metadata, and the original error as its cause', async () => {
+    const original = new TypeError('bad shape')
     await expect(
       wrapUnexpected(
         async () => {
-          throw new Error('boom')
-        },
-        { operation: 'persistRefreshToken' }
-      )
-    ).rejects.toMatchObject({
-      context: { operation: 'persistRefreshToken' },
-    })
-  })
-
-  it('preserves the original error as metadata.cause when it is an Error', async () => {
-    await expect(
-      wrapUnexpected(
-        async () => {
-          throw new TypeError('bad shape')
+          throw original
         },
         { operation: 'login', metadata: { userId: 'user-1' } }
       )
     ).rejects.toMatchObject({
-      context: {
-        metadata: {
-          userId: 'user-1',
-          cause: { name: 'TypeError', message: 'bad shape' },
-        },
-      },
-    })
-  })
-
-  it('falls back to a generic cause name when the thrown value is not an Error', async () => {
-    await expect(
-      wrapUnexpected(
-        async () => {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
-          throw 'boom'
-        },
-        { operation: 'login' }
-      )
-    ).rejects.toMatchObject({
-      context: {
-        metadata: { cause: { name: 'UnknownError', message: 'boom' } },
-      },
+      metadata: { userId: 'user-1', operation: 'login' },
+      cause: original,
     })
   })
 

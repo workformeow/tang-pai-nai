@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import { LIVE_MESSAGE, LIVE_STREAM } from './live.const'
 import type { LiveService } from './live.service'
@@ -7,7 +7,7 @@ import type { Request, Response } from 'express'
 
 const userIdOf = (req: Request): string => {
   if (!req.auth) {
-    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN)
+    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
   }
   return req.auth.userId
 }

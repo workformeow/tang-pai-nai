@@ -277,19 +277,19 @@ export const createAuthService = ({
     }
     if (!human) {
       logger.warn('[Auth] Bot check failed')
-      throw new ForbiddenError(AUTH_MESSAGE.BOT_CHECK_FAILED)
-        .withCode(AuthErrorCode.BOT_CHECK_FAILED)
-        .withOperation('checkHuman')
+      throw new ForbiddenError(AUTH_MESSAGE.BOT_CHECK_FAILED).withCode(
+        AuthErrorCode.BOT_CHECK_FAILED
+      )
     }
   }
 
-  const tooManyRequests = (retryAfterMs: number, operation: string) =>
-    new TooManyRequestsError(ERRORS.TOO_MANY_REQUESTS, Math.ceil(retryAfterMs / 1000))
-      .withCode(AuthErrorCode.RATE_LIMITED)
-      .withOperation(operation)
+  const tooManyRequests = (retryAfterMs: number) =>
+    new TooManyRequestsError(ERRORS.TOO_MANY_REQUESTS, Math.ceil(retryAfterMs / 1000)).withCode(
+      AuthErrorCode.RATE_LIMITED
+    )
 
   /** Counts a hit on every check, then fails with the longest wait if any is over its limit. */
-  const enforceLimits = async (checks: RateLimitCheck[], at: Date, operation: string) => {
+  const enforceLimits = async (checks: RateLimitCheck[], at: Date) => {
     let retryAfterMs = 0
     for (const { key, limit, windowMs } of checks) {
       const hit = await authRepo.hitRateLimit(key, windowMs, at)
@@ -299,12 +299,12 @@ export const createAuthService = ({
       }
     }
     if (retryAfterMs > 0) {
-      throw tooManyRequests(retryAfterMs, operation)
+      throw tooManyRequests(retryAfterMs)
     }
   }
 
   /** Failure-counting limits (rule 12): refuses once a bucket is full, without counting a hit. */
-  const ensureUnderLimits = async (checks: RateLimitCheck[], at: Date, operation: string) => {
+  const ensureUnderLimits = async (checks: RateLimitCheck[], at: Date) => {
     let retryAfterMs = 0
     for (const { key, limit, windowMs } of checks) {
       const bucket = await authRepo.peekRateLimit(key, windowMs, at)
@@ -314,7 +314,7 @@ export const createAuthService = ({
       }
     }
     if (retryAfterMs > 0) {
-      throw tooManyRequests(retryAfterMs, operation)
+      throw tooManyRequests(retryAfterMs)
     }
   }
 
@@ -330,12 +330,12 @@ export const createAuthService = ({
   ]
 
   /** Rule 6: the global cap on mails per day, shared by every mail auth sends. */
-  const countDailyEmail = async (at: Date, operation: string) => {
+  const countDailyEmail = async (at: Date) => {
     const daily = await authRepo.hitRateLimit('email:global:day', L.EMAILS_PER_DAY_WINDOW_MS, at)
     if (daily.count > config.emailDailyLimit) {
       logger.warn(`[Auth] ⚠️ Daily email cap (${config.emailDailyLimit}) reached`)
       const retryAfterMs = daily.windowStart.getTime() + L.EMAILS_PER_DAY_WINDOW_MS - at.getTime()
-      throw tooManyRequests(retryAfterMs, operation)
+      throw tooManyRequests(retryAfterMs)
     }
   }
 
@@ -364,12 +364,12 @@ export const createAuthService = ({
    * Rule 23: the daily SMS cap is checked on every start, so a full cap refuses known and unknown
    * numbers alike; it is counted only when an SMS goes out (`countDailySms`).
    */
-  const ensureSmsUnderDailyCap = async (at: Date, operation: string) => {
+  const ensureSmsUnderDailyCap = async (at: Date) => {
     const bucket = await authRepo.peekRateLimit(SMS_DAILY_KEY, L.SMS_PER_DAY_WINDOW_MS, at)
     if (bucket && bucket.count >= config.smsDailyLimit) {
       logger.warn(`[Auth] ⚠️ Daily SMS cap (${config.smsDailyLimit}) reached`)
       const retryAfterMs = bucket.windowStart.getTime() + L.SMS_PER_DAY_WINDOW_MS - at.getTime()
-      throw tooManyRequests(retryAfterMs, operation)
+      throw tooManyRequests(retryAfterMs)
     }
   }
 
@@ -509,8 +509,8 @@ export const createAuthService = ({
     const startedAt = Date.now()
     const at = now()
 
-    await enforceLimits(emailStartChecks(email, client), at, 'startEmailSignIn')
-    await countDailyEmail(at, 'startEmailSignIn')
+    await enforceLimits(emailStartChecks(email, client), at)
+    await countDailyEmail(at)
 
     const user = await authRepo.findUserByEmail(email)
     // A demo's placeholder address never gets mail (demo rule 9).
@@ -559,17 +559,16 @@ export const createAuthService = ({
   const checkCode = async (
     challenge: OtpChallenge,
     code: string | undefined,
-    failedLog: string,
-    operation: string
+    failedLog: string
   ) => {
     if (challenge.attempts >= L.MAX_CODE_ATTEMPTS) {
-      throw codeLocked().withOperation(operation)
+      throw codeLocked()
     }
     if (code !== undefined && !safeEqualHex(hashCode(code), challenge.codeHash)) {
       const attempts = (await authRepo.recordFailedAttempt(challenge.id)) ?? L.MAX_CODE_ATTEMPTS
       logger.warn(failedLog, { challengeId: challenge.id, attempts })
       const error = attempts >= L.MAX_CODE_ATTEMPTS ? codeLocked() : codeInvalid()
-      throw error.withOperation(operation)
+      throw error
     }
   }
 
@@ -579,18 +578,14 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<SignInResult> => {
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'verifyEmailSignIn'
-    )
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
 
     const challenge = await findChallenge(input)
     if (!challenge || !isOpen(challenge, at)) {
-      throw codeExpired().withOperation('verifyEmailSignIn')
+      throw codeExpired()
     }
     const code = 'code' in input ? input.code : undefined
-    await checkCode(challenge, code, '[Auth] Sign-in with email failed', 'verifyEmailSignIn')
+    await checkCode(challenge, code, '[Auth] Sign-in with email failed')
 
     const outcome = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -617,14 +612,14 @@ export const createAuthService = ({
     })
 
     if (outcome.kind === 'expired') {
-      throw codeExpired().withOperation('verifyEmailSignIn')
+      throw codeExpired()
     }
     if (outcome.kind === 'disabled') {
       logger.warn('[Auth] Sign-in with email failed', {
         userId: outcome.userId,
         reason: 'disabled',
       })
-      throw userDisabled().withOperation('verifyEmailSignIn')
+      throw userDisabled()
     }
     logger.info('[Auth] Signed in with email', {
       userId: outcome.user.id,
@@ -641,7 +636,7 @@ export const createAuthService = ({
   ): Promise<SignInResult> => {
     const at = now()
     const failureChecks = passwordFailureChecks(email, client)
-    await ensureUnderLimits(failureChecks, at, 'signInWithPassword')
+    await ensureUnderLimits(failureChecks, at)
 
     const user = await authRepo.findUserByEmail(email)
     const passwordHash = user ? await authRepo.findPasswordHash(user.id) : null
@@ -651,12 +646,12 @@ export const createAuthService = ({
     if (!user || !passwordHash || !matches) {
       await recordFailures(failureChecks, at)
       logger.warn('[Auth] Sign-in with password failed', { userId: user?.id })
-      throw invalidCredentials().withOperation('signInWithPassword')
+      throw invalidCredentials()
     }
     // Checked after the credential, so a stranger can't learn the account's state (rule 3).
     if (user.status === 'disabled') {
       logger.warn('[Auth] Sign-in with password failed', { userId: user.id, reason: 'disabled' })
-      throw userDisabled().withOperation('signInWithPassword')
+      throw userDisabled()
     }
     // Rule 10: upgrade a hash made with older parameters while the password is at hand.
     if (passwordNeedsRehash(passwordHash)) {
@@ -677,22 +672,21 @@ export const createAuthService = ({
    */
   const activeCaller = async (
     caller: Caller,
-    at: Date,
-    operation: string
+    at: Date
   ): Promise<{ user: User; session: Session }> => {
     const user = await authRepo.findUserById(caller.userId)
     if (!user) {
-      throw new UnauthorizedError(ERRORS.UNAUTHORIZED).withOperation(operation)
+      throw new UnauthorizedError(ERRORS.UNAUTHORIZED)
     }
     if (user.status === 'disabled') {
-      throw userDisabled().withOperation(operation)
+      throw userDisabled()
     }
     const session = await authRepo.findActiveSession(caller.sessionFamilyId)
     const end = session
       ? Math.min(session.expiresAt.getTime(), session.absoluteExpiresAt.getTime())
       : 0
     if (!session || session.userId !== user.id || end <= at.getTime()) {
-      throw new UnauthorizedError(ERRORS.UNAUTHORIZED).withOperation(operation)
+      throw new UnauthorizedError(ERRORS.UNAUTHORIZED)
     }
     return { user, session }
   }
@@ -702,8 +696,7 @@ export const createAuthService = ({
     { user, session }: { user: User; session: Session },
     currentPassword: string | undefined,
     client: ClientContext,
-    at: Date,
-    operation: string
+    at: Date
   ) => {
     if (at.getTime() - session.authTime.getTime() <= L.RECENT_AUTH_MS) {
       return
@@ -711,14 +704,14 @@ export const createAuthService = ({
     const passwordHash =
       currentPassword === undefined ? null : await authRepo.findPasswordHash(user.id)
     if (currentPassword === undefined || !passwordHash) {
-      throw reauthRequired().withOperation(operation)
+      throw reauthRequired()
     }
     const failureChecks = passwordFailureChecks(user.email, client)
-    await ensureUnderLimits(failureChecks, at, operation)
+    await ensureUnderLimits(failureChecks, at)
     if (!(await verifyPassword(passwordHash, currentPassword))) {
       await recordFailures(failureChecks, at)
       logger.warn('[Auth] Identity check with password failed', { userId: user.id })
-      throw currentPasswordInvalid().withOperation(operation)
+      throw currentPasswordInvalid()
     }
     logger.info('[Auth] Identity confirmed with password', {
       userId: user.id,
@@ -733,7 +726,7 @@ export const createAuthService = ({
       logger.warn('[Auth] ⚠️ Breached-password check unavailable: allowed (fail open)')
     }
     if (breached) {
-      throw passwordRefused(AuthErrorCode.PASSWORD_BREACHED).withOperation('setPassword')
+      throw passwordRefused(AuthErrorCode.PASSWORD_BREACHED)
     }
   }
 
@@ -744,15 +737,15 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<UserProfile> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'setPassword')
+    const access = await activeCaller(caller, at)
     const { user, session } = access
     // The password is judged before asking for proof, so a refused one doesn't cost a re-auth.
     const refusal = passwordPolicyRefusal(newPassword, user.email)
     if (refusal) {
-      throw passwordRefused(refusal).withOperation('setPassword')
+      throw passwordRefused(refusal)
     }
     await rejectBreached(newPassword)
-    await requireRecentAuth(access, currentPassword, client, at, 'setPassword')
+    await requireRecentAuth(access, currentPassword, client, at)
 
     const passwordHash = await hashPassword(newPassword)
     const { hadPassword, revokedSessions } = await authRepo.transaction(async (repo) => {
@@ -778,12 +771,12 @@ export const createAuthService = ({
     lang: MailLanguage = 'th'
   ): Promise<UserProfile> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'removePassword')
+    const access = await activeCaller(caller, at)
     const { user } = access
     if ((await authRepo.findPasswordHash(user.id)) === null) {
       return profileOf(user)
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'removePassword')
+    await requireRecentAuth(access, currentPassword, client, at)
     await authRepo.deletePasswordHash(user.id)
     logger.info('[Auth] Password removed', {
       userId: user.id,
@@ -800,9 +793,9 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<void> => {
     const at = now()
-    const { user } = await activeCaller(caller, at, 'startReauth')
-    await enforceLimits(emailStartChecks(user.email, client), at, 'startReauth')
-    await countDailyEmail(at, 'startReauth')
+    const { user } = await activeCaller(caller, at)
+    await enforceLimits(emailStartChecks(user.email, client), at)
+    await countDailyEmail(at)
 
     const code = randomCode(L.CODE_DIGITS)
     const challenge = await authRepo.transaction(async (repo) => {
@@ -829,17 +822,13 @@ export const createAuthService = ({
   /** Rule 13: a right step-up code marks the caller's session family as just checked. */
   const verifyReauth = async (caller: Caller, code: string, client: ClientContext) => {
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'verifyReauth'
-    )
-    const { user, session } = await activeCaller(caller, at, 'verifyReauth')
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
+    const { user, session } = await activeCaller(caller, at)
     const challenge = await authRepo.findLatestChallenge(user.email, 'reauth')
     if (!challenge || challenge.userId !== user.id || !isOpen(challenge, at)) {
-      throw codeExpired().withOperation('verifyReauth')
+      throw codeExpired()
     }
-    await checkCode(challenge, code, '[Auth] Identity check with email failed', 'verifyReauth')
+    await checkCode(challenge, code, '[Auth] Identity check with email failed')
 
     const confirmed = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -849,7 +838,7 @@ export const createAuthService = ({
       return true
     })
     if (!confirmed) {
-      throw codeExpired().withOperation('verifyReauth')
+      throw codeExpired()
     }
     logger.info('[Auth] Identity confirmed with email', {
       userId: user.id,
@@ -857,9 +846,9 @@ export const createAuthService = ({
     })
   }
 
-  const requireGoogle = (operation: string): GoogleSignIn => {
+  const requireGoogle = (): GoogleSignIn => {
     if (!google) {
-      throw new NotFoundError(AUTH_MESSAGE.GOOGLE).withOperation(operation)
+      throw new NotFoundError(AUTH_MESSAGE.GOOGLE)
     }
     return google
   }
@@ -896,7 +885,7 @@ export const createAuthService = ({
     lang: MailLanguage = 'th'
   ): Promise<{ authorizationUrl: string; flowToken: string }> =>
     beginGoogleFlow(
-      requireGoogle('startGoogleSignIn'),
+      requireGoogle(),
       { returnUrl: safeReturnUrl(returnUrl), lang },
       'startGoogleSignIn'
     )
@@ -926,7 +915,7 @@ export const createAuthService = ({
     const message =
       mode === 'link' ? '[Auth] Linking google failed' : '[Auth] Sign-in with google failed'
     logger.warn(message, { reason, detail })
-    throw googleFailed().withOperation(mode === 'link' ? 'finishGoogleLink' : 'finishGoogleSignIn')
+    throw googleFailed()
   }
 
   /** Rule 14: state → code exchange → ID token. `mode` must match what the cookie was made for. */
@@ -943,7 +932,7 @@ export const createAuthService = ({
           mode === 'link' ? '[Auth] Linking google failed' : '[Auth] Sign-in with google failed',
           { reason: 'cancelled' }
         )
-        throw googleCancelled().withOperation('finishGoogleSignIn')
+        throw googleCancelled()
       }
       return failGoogle(`provider error: ${callback.error.slice(0, 64)}`, undefined, mode)
     }
@@ -974,13 +963,9 @@ export const createAuthService = ({
     flowToken: string | undefined,
     client: ClientContext
   ): Promise<GoogleSignInResult> => {
-    const googleSignIn = requireGoogle('finishGoogleSignIn')
+    const googleSignIn = requireGoogle()
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'finishGoogleSignIn'
-    )
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
     const { identity, flow } = await verifiedGoogleIdentity(
       googleSignIn,
       callback,
@@ -1036,11 +1021,11 @@ export const createAuthService = ({
 
     if (outcome.kind === 'emailUnverified') {
       logger.warn('[Auth] Sign-in with google failed', { reason: 'email unverified' })
-      throw emailUnverified().withOperation('finishGoogleSignIn')
+      throw emailUnverified()
     }
     if (outcome.kind === 'signupClosed') {
       logger.info('[Auth] Sign-in with google failed', { reason: 'sign-up closed' })
-      throw signupClosed().withOperation('finishGoogleSignIn')
+      throw signupClosed()
     }
     if (outcome.kind === 'failed') {
       return failGoogle('identity without user')
@@ -1050,7 +1035,7 @@ export const createAuthService = ({
         userId: outcome.userId,
         reason: 'disabled',
       })
-      throw userDisabled().withOperation('finishGoogleSignIn')
+      throw userDisabled()
     }
     if (outcome.linked) {
       logger.info('[Auth] google identity linked', { userId: outcome.user.id })
@@ -1074,13 +1059,13 @@ export const createAuthService = ({
     lang: MailLanguage,
     client: ClientContext
   ): Promise<{ authorizationUrl: string; flowToken: string }> => {
-    const googleSignIn = requireGoogle('startGoogleLink')
+    const googleSignIn = requireGoogle()
     const at = now()
-    const access = await activeCaller(caller, at, 'startGoogleLink')
+    const access = await activeCaller(caller, at)
     if (await authRepo.findUserIdentity(access.user.id, 'google')) {
-      throw identityAlreadyLinked().withOperation('startGoogleLink')
+      throw identityAlreadyLinked()
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'startGoogleLink')
+    await requireRecentAuth(access, currentPassword, client, at)
     return beginGoogleFlow(
       googleSignIn,
       {
@@ -1101,13 +1086,9 @@ export const createAuthService = ({
     flowToken: string | undefined,
     client: ClientContext
   ): Promise<{ returnUrl: string }> => {
-    const googleSignIn = requireGoogle('finishGoogleLink')
+    const googleSignIn = requireGoogle()
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'finishGoogleLink'
-    )
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
     const { identity, flow } = await verifiedGoogleIdentity(
       googleSignIn,
       callback,
@@ -1119,7 +1100,7 @@ export const createAuthService = ({
     }
     const linkTo = flow.link
     // The session may have ended, or the user been disabled, while they were at Google.
-    const { user } = await activeCaller(linkTo, at, 'finishGoogleLink').catch((error: unknown) => {
+    const { user } = await activeCaller(linkTo, at).catch((error: unknown) => {
       if (error instanceof ForbiddenError) {
         logger.warn('[Auth] Linking google failed', {
           userId: linkTo.userId,
@@ -1154,14 +1135,14 @@ export const createAuthService = ({
 
     if (outcome === 'inUse') {
       logger.warn('[Auth] Linking google failed', { userId: user.id, reason: 'in use' })
-      throw googleInUse().withOperation('finishGoogleLink')
+      throw googleInUse()
     }
     if (outcome === 'otherLinked') {
       logger.warn('[Auth] Linking google failed', {
         userId: user.id,
         reason: 'another google already linked',
       })
-      throw identityAlreadyLinked().withOperation('finishGoogleLink')
+      throw identityAlreadyLinked()
     }
     if (outcome === 'linked') {
       logger.info('[Auth] google identity linked', { userId: user.id })
@@ -1178,12 +1159,12 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<UserProfile> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'unlinkGoogle')
+    const access = await activeCaller(caller, at)
     const { user } = access
     if (!(await authRepo.findUserIdentity(user.id, 'google'))) {
       return profileOf(user)
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'unlinkGoogle')
+    await requireRecentAuth(access, currentPassword, client, at)
     if (await authRepo.deleteIdentity(user.id, 'google')) {
       logger.info('[Auth] google identity unlinked', {
         userId: user.id,
@@ -1197,7 +1178,7 @@ export const createAuthService = ({
   /** Rule 28: the caller's signed-in devices, one per session family, latest use first. */
   const listSessions = async (caller: Caller): Promise<SessionSummary[]> => {
     const at = now()
-    const { user } = await activeCaller(caller, at, 'listSessions')
+    const { user } = await activeCaller(caller, at)
     const sessions = await authRepo.listActiveSessions(user.id, at)
     const families = new Map<string, SessionSummary>()
     for (const session of sessions) {
@@ -1217,16 +1198,16 @@ export const createAuthService = ({
   /** Rule 28: sign out one other device. No recent auth: revoking only protects the account. */
   const revokeSession = async (caller: Caller, familyId: string): Promise<void> => {
     const at = now()
-    const { user } = await activeCaller(caller, at, 'revokeSession')
+    const { user } = await activeCaller(caller, at)
     if (familyId === caller.sessionFamilyId) {
-      throw currentSession().withOperation('revokeSession')
+      throw currentSession()
     }
     const session = await authRepo.findActiveSession(familyId)
     const end = session
       ? Math.min(session.expiresAt.getTime(), session.absoluteExpiresAt.getTime())
       : 0
     if (!session || session.userId !== user.id || end <= at.getTime()) {
-      throw new NotFoundError(AUTH_MESSAGE.SESSION).withOperation('revokeSession')
+      throw new NotFoundError(AUTH_MESSAGE.SESSION)
     }
     await authRepo.revokeFamily(familyId, at)
     logger.info('[Auth] Session revoked from another device', {
@@ -1239,7 +1220,7 @@ export const createAuthService = ({
   /** Rules 17 and 28: "sign out other devices". Returns how many families were signed out. */
   const revokeOtherSessions = async (caller: Caller): Promise<number> => {
     const at = now()
-    const { user } = await activeCaller(caller, at, 'revokeOtherSessions')
+    const { user } = await activeCaller(caller, at)
     const before = await authRepo.listActiveSessions(user.id, at)
     const others = new Set(
       before
@@ -1262,8 +1243,8 @@ export const createAuthService = ({
   const startPhoneSignIn = async (phone: string, client: ClientContext): Promise<void> => {
     const startedAt = Date.now()
     const at = now()
-    await enforceLimits(smsStartChecks(phone, client), at, 'startPhoneSignIn')
-    await ensureSmsUnderDailyCap(at, 'startPhoneSignIn')
+    await enforceLimits(smsStartChecks(phone, client), at)
+    await ensureSmsUnderDailyCap(at)
 
     const user = await authRepo.findUserByPhone(phone)
     const shouldSend = user?.status === 'active'
@@ -1305,16 +1286,12 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<SignInResult> => {
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'verifyPhoneSignIn'
-    )
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
     const challenge = await authRepo.findLatestChallenge(phone, 'sign_in', 'sms')
     if (!challenge || !isOpen(challenge, at)) {
-      throw codeExpired().withOperation('verifyPhoneSignIn')
+      throw codeExpired()
     }
-    await checkCode(challenge, code, '[Auth] Sign-in with phone failed', 'verifyPhoneSignIn')
+    await checkCode(challenge, code, '[Auth] Sign-in with phone failed')
 
     const outcome = await authRepo.transaction(async (repo) => {
       if (!(await repo.consumeChallenge(challenge.id, at))) {
@@ -1334,14 +1311,14 @@ export const createAuthService = ({
     })
 
     if (outcome.kind === 'expired') {
-      throw codeExpired().withOperation('verifyPhoneSignIn')
+      throw codeExpired()
     }
     if (outcome.kind === 'disabled') {
       logger.warn('[Auth] Sign-in with phone failed', {
         userId: outcome.userId,
         reason: 'disabled',
       })
-      throw userDisabled().withOperation('verifyPhoneSignIn')
+      throw userDisabled()
     }
     logger.info('[Auth] Signed in with phone', {
       userId: outcome.user.id,
@@ -1362,14 +1339,14 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<void> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'startPhoneChange')
+    const access = await activeCaller(caller, at)
     const { user } = access
     if (user.phone === phone) {
-      throw phoneUnchanged().withOperation('startPhoneChange')
+      throw phoneUnchanged()
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'startPhoneChange')
-    await enforceLimits(smsStartChecks(phone, client), at, 'startPhoneChange')
-    await ensureSmsUnderDailyCap(at, 'startPhoneChange')
+    await requireRecentAuth(access, currentPassword, client, at)
+    await enforceLimits(smsStartChecks(phone, client), at)
+    await ensureSmsUnderDailyCap(at)
 
     const code = randomCode(L.CODE_DIGITS)
     const challenge = await authRepo.transaction(async (repo) => {
@@ -1403,17 +1380,13 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<UserProfile> => {
     const at = now()
-    await enforceLimits(
-      [{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }],
-      at,
-      'confirmPhone'
-    )
-    const { user } = await activeCaller(caller, at, 'confirmPhone')
+    await enforceLimits([{ key: `verify:ip:${ipKey(client.ip)}`, ...L.VERIFIES_PER_IP }], at)
+    const { user } = await activeCaller(caller, at)
     const challenge = await authRepo.findLatestUserChallenge(user.id, 'verify_phone')
     if (!challenge || !isOpen(challenge, at)) {
-      throw codeExpired().withOperation('confirmPhone')
+      throw codeExpired()
     }
-    await checkCode(challenge, code, '[Auth] Phone number confirmation failed', 'confirmPhone')
+    await checkCode(challenge, code, '[Auth] Phone number confirmation failed')
 
     const phone = challenge.destination
     // Read before the update: an adapter may hand back the same object it changes.
@@ -1431,7 +1404,7 @@ export const createAuthService = ({
     })
 
     if (outcome.kind === 'expired') {
-      throw codeExpired().withOperation('confirmPhone')
+      throw codeExpired()
     }
     if (outcome.kind === 'inUse') {
       logger.warn('[Auth] Phone number confirmation failed', {
@@ -1439,7 +1412,7 @@ export const createAuthService = ({
         reason: 'in use',
         phone: maskPhone(phone),
       })
-      throw phoneInUse().withOperation('confirmPhone')
+      throw phoneInUse()
     }
     if (!outcome.unchanged) {
       const change = previousPhone ? 'phone_changed' : 'phone_added'
@@ -1461,13 +1434,13 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<UserProfile> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'removePhone')
+    const access = await activeCaller(caller, at)
     const { user } = access
     const removed = user.phone
     if (!removed) {
       return profileOf(user)
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'removePhone')
+    await requireRecentAuth(access, currentPassword, client, at)
     const updated = (await authRepo.setUserPhone(user.id, null, at)) ?? user
     logger.info('[Auth] Phone number removed', {
       userId: user.id,
@@ -1496,25 +1469,25 @@ export const createAuthService = ({
       ? await authRepo.findSessionByTokenHash(sha256(refreshToken))
       : null
     if (!session) {
-      throw sessionExpired().withOperation('refresh')
+      throw sessionExpired()
     }
     if (session.revokedAt) {
       if (session.replacedById) {
         await revokeForReuse(session.familyId, session.userId, at)
       }
-      throw sessionRevoked().withOperation('refresh')
+      throw sessionRevoked()
     }
     const end = Math.min(session.expiresAt.getTime(), session.absoluteExpiresAt.getTime())
     if (end <= at.getTime()) {
-      throw sessionExpired().withOperation('refresh')
+      throw sessionExpired()
     }
 
     const user = await authRepo.findUserById(session.userId)
     if (!user) {
-      throw sessionRevoked().withOperation('refresh')
+      throw sessionRevoked()
     }
     if (user.status === 'disabled') {
-      throw userDisabled().withOperation('refresh')
+      throw userDisabled()
     }
 
     const rotated = await authRepo.transaction(async (repo) => {
@@ -1539,7 +1512,7 @@ export const createAuthService = ({
     // Another request rotated this token first: the same token was used twice.
     if (!rotated) {
       await revokeForReuse(session.familyId, session.userId, at)
-      throw sessionRevoked().withOperation('refresh')
+      throw sessionRevoked()
     }
     return signedIn(await profileOf(user), session.familyId, rotated)
   }
@@ -1559,10 +1532,10 @@ export const createAuthService = ({
   const getMe = async (userId: string): Promise<UserProfile> => {
     const user = await authRepo.findUserById(userId)
     if (!user) {
-      throw new UnauthorizedError(ERRORS.UNAUTHORIZED).withOperation('getMe')
+      throw new UnauthorizedError(ERRORS.UNAUTHORIZED)
     }
     if (user.status === 'disabled') {
-      throw userDisabled().withOperation('getMe')
+      throw userDisabled()
     }
     return profileOf(user)
   }
@@ -1572,14 +1545,14 @@ export const createAuthService = ({
     await getMe(userId)
     const user = await authRepo.setDisplayName(userId, displayName, now())
     if (!user) {
-      throw new UnauthorizedError(ERRORS.UNAUTHORIZED).withOperation('updateMe')
+      throw new UnauthorizedError(ERRORS.UNAUTHORIZED)
     }
     return profileOf(user)
   }
 
   /** Privacy rule 10: what the delete page warns about before anything can be pressed. */
   const deletionSummary = async (caller: Caller): Promise<DeletionSummary> => {
-    const { user } = await activeCaller(caller, now(), 'deletionSummary')
+    const { user } = await activeCaller(caller, now())
     return { sharedWith: await authRepo.countSharedPeople(user.id) }
   }
 
@@ -1593,14 +1566,14 @@ export const createAuthService = ({
     client: ClientContext
   ): Promise<void> => {
     const at = now()
-    const access = await activeCaller(caller, at, 'deleteAccount')
+    const access = await activeCaller(caller, at)
     const { user } = access
     if (email.trim().toLowerCase() !== user.email.toLowerCase()) {
-      throw new BusinessRuleError(AUTH_MESSAGE.ACCOUNT_EMAIL_MISMATCH)
-        .withCode(AuthErrorCode.ACCOUNT_EMAIL_MISMATCH)
-        .withOperation('deleteAccount')
+      throw new BusinessRuleError(AUTH_MESSAGE.ACCOUNT_EMAIL_MISMATCH).withCode(
+        AuthErrorCode.ACCOUNT_EMAIL_MISMATCH
+      )
     }
-    await requireRecentAuth(access, currentPassword, client, at, 'deleteAccount')
+    await requireRecentAuth(access, currentPassword, client, at)
     await authRepo.transaction(async (repo) => repo.deleteUser(user.id, user.email))
     logger.info('[Auth] Account deleted', { userId: user.id })
     await sendNoticeMail(user, 'account_deleted', at, () =>
@@ -1612,19 +1585,14 @@ export const createAuthService = ({
    * Demo rules 4–7: a demo user, its book and seed, and a session, all in one transaction (a
    * failure leaves nothing). The bot check (rule 32) runs in front of it, like a sign-in.
    */
-  const demoDisabled = () =>
-    new NotFoundError('Demo').withCode(AuthErrorCode.DEMO_DISABLED).withOperation('startDemo')
+  const demoDisabled = () => new NotFoundError('Demo').withCode(AuthErrorCode.DEMO_DISABLED)
 
   const startDemo = async (lang: DemoLanguage, client: ClientContext): Promise<SignInResult> => {
     if (!config.demoEnabled) {
       throw demoDisabled()
     }
     const at = now()
-    await enforceLimits(
-      [{ key: `demo:ip:${ipKey(client.ip)}`, ...L.DEMOS_PER_IP }],
-      at,
-      'startDemo'
-    )
+    await enforceLimits([{ key: `demo:ip:${ipKey(client.ip)}`, ...L.DEMOS_PER_IP }], at)
     const outcome = await authRepo.transaction(async (repo) => {
       const user = await repo.createUser({
         // `.invalid` is reserved (RFC 2606): no mail can ever reach it.
@@ -1651,11 +1619,9 @@ export const createAuthService = ({
 
   /** Demo rule 12: จบ Demo deletes the caller at once (a demo only; no mail, no recent auth). */
   const endDemo = async (caller: Caller): Promise<void> => {
-    const { user } = await activeCaller(caller, now(), 'endDemo')
+    const { user } = await activeCaller(caller, now())
     if (!user.isDemo) {
-      throw new ForbiddenError(AUTH_MESSAGE.NOT_DEMO)
-        .withCode(AuthErrorCode.NOT_DEMO)
-        .withOperation('endDemo')
+      throw new ForbiddenError(AUTH_MESSAGE.NOT_DEMO).withCode(AuthErrorCode.NOT_DEMO)
     }
     await authRepo.transaction(async (repo) => repo.deleteUser(user.id, user.email))
     logger.info('[Auth] Demo ended', { userId: user.id })

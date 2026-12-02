@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ERRORS, ErrorSeverity, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import type {
   InviteBody,
@@ -17,7 +17,7 @@ import type { NextFunction, Request, Response } from 'express'
 /** `req.auth`, set by `authenticate` in front of every sharing route. */
 const userOf = (req: Request<unknown, unknown, unknown, unknown>): string => {
   if (!req.auth) {
-    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN)
+    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
   }
   return req.auth.userId
 }

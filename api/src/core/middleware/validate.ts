@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { HttpStatus } from '@/shared/constants'
 import type { ValidatedShape } from './validate.type'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
@@ -48,12 +48,7 @@ export const validate =
 
       if (!result.success) {
         const message = result.error.issues.map((issue) => issue.message).join(', ')
-        next(
-          new AppError(message, HttpStatus.UNPROCESSABLE_ENTITY, ErrorSeverity.WARN)
-            .withOperation('validate')
-            .withEndpoint(req)
-            .withMetadata({ source })
-        )
+        next(new AppError(message, HttpStatus.UNPROCESSABLE_ENTITY, { source }))
         return
       }
       writeSource(req, source, result.data)

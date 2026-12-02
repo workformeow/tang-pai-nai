@@ -491,9 +491,9 @@ export const createSyncService = ({
     { since, limit, deviceId }: PullQuery
   ): Promise<PullResult> => {
     if (since > 0 && since < (await syncRepo.purgedSeq())) {
-      throw new GoneError(SYNC_MESSAGE.CURSOR_EXPIRED, { since })
-        .withCode(SyncErrorCode.CURSOR_EXPIRED)
-        .withOperation('syncPull')
+      throw new GoneError(SYNC_MESSAGE.CURSOR_EXPIRED, { since }).withCode(
+        SyncErrorCode.CURSOR_EXPIRED
+      )
     }
     // Read before the rows: writes commit in `changeSeq` order, so every row up to it is visible.
     const lastSeq = await syncRepo.lastSeq()

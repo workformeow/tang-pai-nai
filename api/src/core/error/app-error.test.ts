@@ -1,119 +1,74 @@
 import { describe, expect, it } from 'vitest'
-import { ErrorSeverity, HttpStatus } from '@/shared/constants'
-import { AppError } from './app-error'
-import type { Request } from 'express'
-
-const makeReq = (overrides: Partial<Request> = {}): Request =>
-  ({
-    method: 'GET',
-    originalUrl: '/foo',
-    params: {},
-    query: {},
-    body: undefined,
-    ...overrides,
-  }) as Request
+import { ERRORS, HttpStatus } from '@/shared/constants'
+import {
+  AppError,
+  BadRequestError,
+  BusinessRuleError,
+  ConflictError,
+  ForbiddenError,
+  GoneError,
+  NotFoundError,
+  TooManyRequestsError,
+  UnauthorizedError,
+} from './app-error'
 
 describe('AppError', () => {
-  it('defaults status, severity, and context when not provided', () => {
-    const error = new AppError('boom')
+  it('defaults to 500 with no metadata and no code', () => {
+    const error = new AppError(ERRORS.INTERNAL_SERVER_ERROR)
 
-    expect(error.status).toBe(HttpStatus.INTERNAL_SERVER_ERROR)
-    expect(error.severity).toBe(ErrorSeverity.ERROR)
-    expect(error.context).toEqual({})
-    expect(error.message).toBe('boom')
     expect(error.name).toBe('AppError')
+    expect(error.status).toBe(HttpStatus.INTERNAL_SERVER_ERROR)
+    expect(error.message).toBe(ERRORS.INTERNAL_SERVER_ERROR)
+    expect(error.metadata).toBeUndefined()
+    expect(error.code).toBeUndefined()
   })
 
-  it('accepts explicit status, severity, and context', () => {
-    const error = new AppError('bad input', HttpStatus.BAD_REQUEST, ErrorSeverity.WARN, {
-      operation: 'createUser',
-    })
+  it('keeps the given status, metadata and cause', () => {
+    const cause = new Error('db down')
+    const error = new AppError(ERRORS.BAD_REQUEST, HttpStatus.BAD_REQUEST, { id: 'a' }, { cause })
 
     expect(error.status).toBe(HttpStatus.BAD_REQUEST)
-    expect(error.severity).toBe(ErrorSeverity.WARN)
-    expect(error.context).toEqual({ operation: 'createUser' })
+    expect(error.metadata).toEqual({ id: 'a' })
+    expect(error.cause).toBe(cause)
   })
 
-  describe('withEndpoint', () => {
-    it('sets method and url, omitting params/query/body when empty', () => {
-      const error = new AppError('boom').withEndpoint(makeReq())
-      expect(error.context.endpoint).toEqual({ method: 'GET', url: '/foo' })
-    })
+  it('sets the client code with withCode, on the same instance', () => {
+    const error = new AppError(ERRORS.BAD_REQUEST, HttpStatus.BAD_REQUEST)
 
-    it('includes params, query, and body when present', () => {
-      const req = makeReq({
-        params: { id: '1' },
-        query: { page: '2' },
-        body: { name: 'x' },
-      })
-      const error = new AppError('boom').withEndpoint(req)
+    expect(error.withCode('OTP_EXPIRED')).toBe(error)
+    expect(error.code).toBe('OTP_EXPIRED')
+  })
+})
 
-      expect(error.context.endpoint).toEqual({
-        method: 'GET',
-        url: '/foo',
-        params: { id: '1' },
-        query: { page: '2' },
-        body: { name: 'x' },
-      })
-    })
+describe('domain errors', () => {
+  it.each([
+    [BadRequestError, HttpStatus.BAD_REQUEST],
+    [UnauthorizedError, HttpStatus.UNAUTHORIZED],
+    [ForbiddenError, HttpStatus.FORBIDDEN],
+    [ConflictError, HttpStatus.CONFLICT],
+    [GoneError, HttpStatus.GONE],
+    [BusinessRuleError, HttpStatus.UNPROCESSABLE_ENTITY],
+  ])('%o is an AppError with its own status, message and metadata', (ErrorClass, status) => {
+    const error = new ErrorClass('Refused', { id: 'a' })
 
-    it('is chainable and returns the same instance', () => {
-      const error = new AppError('boom')
-      expect(error.withEndpoint(makeReq())).toBe(error)
-    })
-
-    it('redacts secret body fields so they never reach a log', () => {
-      const req = makeReq({ body: { email: 'a@b.c', code: '123456', token: 't', password: 'p' } })
-      const error = new AppError('boom').withEndpoint(req)
-
-      expect(error.context.endpoint?.body).toEqual({
-        email: 'a@b.c',
-        code: '[redacted]',
-        token: '[redacted]',
-        password: '[redacted]',
-      })
-    })
-
-    it('redacts a phone number too, so logs never hold one in full (auth rule 27)', () => {
-      const req = makeReq({ body: { phone: '0812345678', lang: 'th' } })
-      const error = new AppError('boom').withEndpoint(req)
-
-      expect(error.context.endpoint?.body).toEqual({ phone: '[redacted]', lang: 'th' })
-    })
+    expect(error).toBeInstanceOf(AppError)
+    expect(error.name).toBe(ErrorClass.name)
+    expect(error.status).toBe(status)
+    expect(error.message).toBe('Refused')
+    expect(error.metadata).toEqual({ id: 'a' })
   })
 
-  describe('withCode', () => {
-    it('sets the machine-readable code and is chainable', () => {
-      const error = new AppError('boom')
-      expect(error.withCode('OTP_EXPIRED')).toBe(error)
-      expect(error.code).toBe('OTP_EXPIRED')
-    })
+  it('NotFoundError names the resource in its message', () => {
+    const error = new NotFoundError('Wallet', { id: 'a' })
+
+    expect(error.status).toBe(HttpStatus.NOT_FOUND)
+    expect(error.message).toBe(ERRORS.notFound('Wallet'))
   })
 
-  describe('withOperation', () => {
-    it('sets the operation on context', () => {
-      const error = new AppError('boom').withOperation('createUser')
-      expect(error.context.operation).toBe('createUser')
-    })
-  })
+  it('TooManyRequestsError keeps how long to wait', () => {
+    const error = new TooManyRequestsError(ERRORS.TOO_MANY_REQUESTS, 30)
 
-  describe('withMetadata', () => {
-    it('sets metadata on context', () => {
-      const error = new AppError('boom').withMetadata({ userId: 42 })
-      expect(error.context.metadata).toEqual({ userId: 42 })
-    })
-  })
-
-  it('supports chaining multiple with* calls', () => {
-    const error = new AppError('boom')
-      .withOperation('createUser')
-      .withMetadata({ userId: 42 })
-      .withEndpoint(makeReq())
-
-    expect(error.context).toEqual({
-      operation: 'createUser',
-      metadata: { userId: 42 },
-      endpoint: { method: 'GET', url: '/foo' },
-    })
+    expect(error.status).toBe(HttpStatus.TOO_MANY_REQUESTS)
+    expect(error.retryAfterSeconds).toBe(30)
   })
 })

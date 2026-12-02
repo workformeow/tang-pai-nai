@@ -1,5 +1,5 @@
 import { AppError } from '@/core/error'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 /**
@@ -15,8 +15,6 @@ export const requireOrigin =
       return
     }
     next(
-      new AppError(ERRORS.FORBIDDEN, HttpStatus.FORBIDDEN, ErrorSeverity.WARN)
-        .withOperation('requireOrigin')
-        .withMetadata({ origin: req.get('origin') ?? null })
+      new AppError(ERRORS.FORBIDDEN, HttpStatus.FORBIDDEN, { origin: req.get('origin') ?? null })
     )
   }

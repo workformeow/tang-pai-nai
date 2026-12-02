@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
 import { accessTokens } from '@/core/security'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import type { NextFunction, Request, Response } from 'express'
 
 const BEARER = /^Bearer (\S+)$/
@@ -18,11 +18,7 @@ export const authenticate = async (
   const claims = token ? await accessTokens.verify(token) : null
 
   if (!claims) {
-    next(
-      new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN).withOperation(
-        'authenticate'
-      )
-    )
+    next(new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED))
     return
   }
 

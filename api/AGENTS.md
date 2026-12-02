@@ -129,8 +129,8 @@ Spec: [`offline-sync.md`](../docs/features/offline-sync.md). Devices push their 
   query of user data by it.
 - `401` means only "access token missing / invalid / expired" (the web refreshes once on it).
   Everything else is 400/403/404/409/422/429, with a `code` when the client must react.
-- Codes, tokens and passwords are stored as hashes, never logged or put in error metadata. A new
-  secret request field goes into `SECRET_FIELDS` (`core/error/app-error.ts`).
+- Codes, tokens and passwords are stored as hashes, never logged or put in error metadata.
+  `errorHandler` never logs a request body, so a secret field in one never reaches a log.
 - Security rate limits live in the DB (`rate_limit_buckets`), not in memory: serverless
   instances share nothing.
 - A route that mails, texts, changes a credential or shares goes behind `refuseDemo`.
@@ -205,11 +205,14 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
 | `BusinessRuleError`    | well-formed input breaks a domain rule | 422    |
 | `TooManyRequestsError` | rate limit hit (sends `Retry-After`)   | 429    |
 
-- None fits? Add a class in `domain-error.ts`. Outside the business layer, throw `AppError`
-  directly with `HttpStatus`.
-- Chain context: `.withOperation('x')`, `.withMetadata({ id })` (no secrets), and
-  `.withCode('UPPER_SNAKE')` when the client must react to _which_ failure. Codes live in the
-  feature's `x.const.ts` and its spec.
+- Each takes `(message, metadata?)`; `metadata` (no secrets) goes to the log and, in development
+  only, to the response. None fits? Add a class in `core/error/app-error.ts`. Outside the
+  business layer, throw `new AppError(message, HttpStatus.X, metadata?, { cause }?)` directly.
+- **`.withCode('UPPER_SNAKE')`** when the client must react to _which_ failure: `code` is sent
+  beside `message` in every environment, and the web switches on it (`OTP_EXPIRED`,
+  `OTP_INVALID` are both 400). Codes live in the feature's `x.const.ts` and its spec.
+- `errorHandler` logs one line per error: `warn` under 500, `error` from 500, with the original
+  message, `metadata`, `code`, method, URL and stack.
 - **`wrapUnexpected`** around every external call (DB, SDK, HTTP client): it turns anything that
   isn't an `AppError` into a generic 500, so driver text never reaches the client.
 - **Just throw.** Express 5 forwards sync throws and rejected promises to `errorHandler` (last

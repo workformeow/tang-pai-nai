@@ -1,6 +1,6 @@
 import { AppError } from '@/core/error'
 import { logger } from '@/core/logger'
-import { ERRORS, ErrorSeverity, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import { SYNC_MESSAGE } from './sync.const'
 import type { PullResult } from './sync.entity'
@@ -12,7 +12,7 @@ import type { Request, Response } from 'express'
 /** `req.auth.userId`, set by `authenticate` in front of every sync route. */
 const userIdOf = <P, B, Q>(req: Request<P, unknown, B, Q>): string => {
   if (!req.auth) {
-    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN)
+    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
   }
   return req.auth.userId
 }

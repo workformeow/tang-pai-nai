@@ -44,8 +44,7 @@ describe('validate', () => {
     expect(error).toBeInstanceOf(AppError)
     expect(error.status).toBe(HttpStatus.UNPROCESSABLE_ENTITY)
     expect(error.message).toBe('Email is required, Password must be at least 8 characters')
-    expect(error.context.operation).toBe('validate')
-    expect(error.context.metadata).toEqual({ source: 'body' })
+    expect(error.metadata).toEqual({ source: 'body' })
   })
 
   it('does not mutate req.body when validation fails', () => {
@@ -102,7 +101,7 @@ describe('validate', () => {
 
     const [error] = next.mock.calls[0] as [AppError]
     expect(error).toBeInstanceOf(AppError)
-    expect(error.context.metadata).toEqual({ source: 'body' })
+    expect(error.metadata).toEqual({ source: 'body' })
   })
 
   it('stops at the first invalid segment (params before query before body) and never validates the rest', () => {
@@ -116,6 +115,6 @@ describe('validate', () => {
 
     const [error] = next.mock.calls[0] as [AppError]
     expect(error.message).toBe('Id is required')
-    expect(error.context.metadata).toEqual({ source: 'params' })
+    expect(error.metadata).toEqual({ source: 'params' })
   })
 })

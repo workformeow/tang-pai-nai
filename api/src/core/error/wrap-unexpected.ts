@@ -1,4 +1,4 @@
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import { AppError } from './app-error'
 
 interface WrapOptions {
@@ -6,16 +6,6 @@ interface WrapOptions {
   message?: string
   metadata?: Record<string, unknown>
 }
-
-interface Cause {
-  name: string
-  message: string
-}
-
-const toCause = (error: unknown): Cause =>
-  error instanceof Error
-    ? { name: error.name, message: error.message }
-    : { name: 'UnknownError', message: String(error) }
 
 /**
  * Runs `fn` and, if it throws something that isn't already an `AppError`,
@@ -35,8 +25,11 @@ export const wrapUnexpected = async <T>(
       throw error
     }
 
-    throw new AppError(message, HttpStatus.INTERNAL_SERVER_ERROR, ErrorSeverity.ERROR)
-      .withOperation(operation)
-      .withMetadata({ ...metadata, cause: toCause(error) })
+    throw new AppError(
+      message,
+      HttpStatus.INTERNAL_SERVER_ERROR,
+      { ...metadata, operation },
+      { cause: error }
+    )
   }
 }

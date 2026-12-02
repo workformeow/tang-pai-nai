@@ -1,7 +1,7 @@
-import { AppError, ErrorLogger } from '@/core/error'
+import { AppError } from '@/core/error'
 import { logger } from '@/core/logger'
 import { refuseDemo } from '@/core/middleware'
-import { ERRORS, ErrorSeverity, HttpStatus, SUCCESS } from '@/shared/constants'
+import { ERRORS, HttpStatus, SUCCESS } from '@/shared/constants'
 import { createResponse } from '@/shared/utils'
 import {
   AUTH_LIMITS,
@@ -111,7 +111,7 @@ const toDeviceSessionData = (session: SessionSummary): AuthDeviceSessionData => 
 /** `req.auth`, set by `authenticate` in front of every Bearer route. */
 const callerOf = <P, B>(req: Request<P, unknown, B>): Caller => {
   if (!req.auth) {
-    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN)
+    throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
   }
   return req.auth
 }
@@ -151,7 +151,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
     webUrl('/auth/callback', params)
 
   const notFoundGoogle = () =>
-    new AppError(ERRORS.notFound(AUTH_MESSAGE.GOOGLE), HttpStatus.NOT_FOUND, ErrorSeverity.WARN)
+    new AppError(ERRORS.notFound(AUTH_MESSAGE.GOOGLE), HttpStatus.NOT_FOUND)
 
   const setGoogleFlowCookie = (res: Response, flowToken: string) => {
     res.cookie(GOOGLE_FLOW_COOKIE, flowToken, {
@@ -305,11 +305,9 @@ export const createAuthController = (authService: AuthService, config: AuthContr
    */
   const phoneGate = (_req: Request, _res: Response, next: NextFunction): void => {
     if (!authService.phoneEnabled) {
-      throw new AppError(
-        AUTH_MESSAGE.PHONE_DISABLED,
-        HttpStatus.SERVICE_UNAVAILABLE,
-        ErrorSeverity.WARN
-      ).withCode(AuthErrorCode.PHONE_DISABLED)
+      throw new AppError(AUTH_MESSAGE.PHONE_DISABLED, HttpStatus.SERVICE_UNAVAILABLE).withCode(
+        AuthErrorCode.PHONE_DISABLED
+      )
     }
     next()
   }
@@ -383,7 +381,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
       res.redirect(HttpStatus.FOUND, authorizationUrl)
     } catch (error) {
       // Google unreachable (discovery): the browser is mid-navigation, so show the web's page.
-      ErrorLogger.log(error instanceof Error ? error : new Error(String(error)))
+      logger.error(error)
       res.redirect(HttpStatus.FOUND, webCallbackUrl({ error: 'failed' }))
     }
   }
@@ -393,7 +391,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
     const code = error instanceof AppError ? error.code : undefined
     // Domain failures are already logged by the service; anything else is unexpected.
     if (!code) {
-      ErrorLogger.log(error instanceof Error ? error : new Error(String(error)))
+      logger.error(error)
     }
     return (code && reasons.get(code)) ?? 'failed'
   }

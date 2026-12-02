@@ -1,62 +1,51 @@
 import { env } from '@/core/config'
 import { logger } from '@/core/logger'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import { AppEnv } from '@/shared/types'
 import { createResponse } from '@/shared/utils'
-import { AppError } from './app-error'
-import { TooManyRequestsError } from './domain-error'
-import { ErrorLogger } from './error-logger'
+import { AppError, TooManyRequestsError } from './app-error'
 import type { NextFunction, Request, Response } from 'express'
 
 const isJsonBodyError = (error: Error): boolean =>
   error instanceof SyntaxError && 'type' in error && error.type === 'entity.parse.failed'
 
-export const errorHandler = async (
-  error: AppError | Error,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-): Promise<void> => {
-  try {
-    const normalized = isJsonBodyError(error)
-      ? new AppError(ERRORS.INVALID_JSON_BODY, HttpStatus.BAD_REQUEST, ErrorSeverity.WARN)
-      : error
-
-    const structured = ErrorLogger.log(normalized)
-
-    // Only an AppError carries a client-safe message. Anything else is an unexpected failure
-    // whose raw message (driver errors, TypeErrors, …) must never reach the client; it is
-    // already in the log above.
-    const isAppError = normalized instanceof AppError
-    const status = isAppError ? normalized.status : HttpStatus.INTERNAL_SERVER_ERROR
-    const message =
-      isAppError && normalized.message ? normalized.message : ERRORS.INTERNAL_SERVER_ERROR
-
-    // Production: only message + timestamp reach the client.
-    // Development: attach structured details (status, context, stack) for debugging.
-    const data =
-      env.NODE_ENV === AppEnv.DEVELOPMENT
-        ? {
-            name: structured.error.name,
-            status: structured.status,
-            severity: structured.severity,
-            context: structured.context,
-            stack: structured.error.stack,
-          }
-        : undefined
-
-    const code = isAppError ? normalized.code : undefined
-    const response = { ...createResponse(message, data), code }
-
-    if (normalized instanceof TooManyRequestsError) {
-      res.set('Retry-After', String(normalized.retryAfterSeconds))
-    }
-    res.status(status).json(response)
-  } catch (error) {
-    logger.error(error)
-    const data = env.NODE_ENV === AppEnv.DEVELOPMENT ? error : undefined
-    const response = createResponse(ERRORS.INTERNAL_SERVER_ERROR, data)
-
-    res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(response)
+/** Anything that isn't an `AppError` is a 500 with a generic message: its own never leaves. */
+const toAppError = (error: Error): AppError => {
+  if (error instanceof AppError) {
+    return error
   }
+  if (isJsonBodyError(error)) {
+    return new AppError(ERRORS.INVALID_JSON_BODY, HttpStatus.BAD_REQUEST)
+  }
+  return new AppError(ERRORS.INTERNAL_SERVER_ERROR, HttpStatus.INTERNAL_SERVER_ERROR)
+}
+
+/**
+ * The one place errors become responses: logs one line (`warn` under 500, `error` from 500, with
+ * the original message and stack), then answers `{ message, code?, timestamp }`. Development
+ * adds the name, metadata and stack as `data`. Express spots it by its 4 parameters.
+ */
+export const errorHandler = (error: Error, req: Request, res: Response, _next: NextFunction) => {
+  const appError = toAppError(error)
+  const level = appError.status >= HttpStatus.INTERNAL_SERVER_ERROR ? 'error' : 'warn'
+
+  logger.log(level, error.message, {
+    ...appError.metadata,
+    code: appError.code,
+    status: appError.status,
+    method: req.method,
+    url: req.originalUrl,
+    stack: error.stack,
+  })
+
+  const data =
+    env.NODE_ENV === AppEnv.DEVELOPMENT
+      ? { name: error.name, metadata: appError.metadata, stack: error.stack?.split('\n') }
+      : undefined
+  const response = { ...createResponse(appError.message, data), code: appError.code }
+
+  if (appError instanceof TooManyRequestsError) {
+    res.set('Retry-After', String(appError.retryAfterSeconds))
+  }
+  res.status(appError.status).json(response)
 }

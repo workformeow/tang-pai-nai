@@ -1,6 +1,6 @@
 import type { Env } from '@/core/config'
 import { AppError } from '@/core/error'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/constants'
 import { EmailProviderName, SmsProviderName } from '@/shared/types'
 import { createConsoleEmailProvider } from './email.console'
 import { createSmtpEmailProvider } from './email.smtp'
@@ -19,11 +19,7 @@ const emailProviders: Record<EmailProviderName, EmailProviderFactory> = {
   [EmailProviderName.CONSOLE]: (env) => createConsoleEmailProvider({ from: env.EMAIL_FROM }),
   [EmailProviderName.SMTP]: (env) => {
     if (!env.SMTP_URL) {
-      throw new AppError(
-        ERRORS.requiredField('SMTP_URL'),
-        HttpStatus.INTERNAL_SERVER_ERROR,
-        ErrorSeverity.ERROR
-      ).withOperation('createEmailProvider')
+      throw new AppError(ERRORS.requiredField('SMTP_URL'), HttpStatus.INTERNAL_SERVER_ERROR)
     }
     return createSmtpEmailProvider({ from: env.EMAIL_FROM, url: env.SMTP_URL })
   },
