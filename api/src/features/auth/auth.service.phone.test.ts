@@ -1,12 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '@/core/logger'
 import type { Notification } from '@/core/notification'
 import { createAccessTokens, skipBreachCheck } from '@/core/security'
 import { LOG } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { buildCredentialChangeMail, buildPhoneSms } from './auth.mail'
-import { createMemoryAuthRepository } from './auth.repository.memory'
 import { createAuthService } from './auth.service'
 import type { Caller } from './auth.entity'
 
@@ -27,8 +27,8 @@ const accessTokens = createAccessTokens({
   ttlSeconds: 600,
 })
 
-const setup = ({ smsDailyLimit = 100, startMinDurationMs = 0 } = {}) => {
-  const repo = createMemoryAuthRepository()
+const setup = async ({ smsDailyLimit = 100, startMinDurationMs = 0 } = {}) => {
+  const repo = await createAuthTestRepository()
   const clock = { now: START }
   const sent: Notification[] = []
   const send = vi.fn(async (notification: Notification) => {
@@ -64,7 +64,7 @@ const setup = ({ smsDailyLimit = 100, startMinDurationMs = 0 } = {}) => {
   const lastSmsCode = () => /: (\d{6}) /.exec(texts().at(-1)?.text ?? '')?.[1] ?? ''
   return { service, repo, clock, advance, sent, mails, texts, lastMailCode, lastSmsCode }
 }
-type Ctx = ReturnType<typeof setup>
+type Ctx = Awaited<ReturnType<typeof setup>>
 
 const callerOf = async (accessToken: string): Promise<Caller> => {
   const claims = await accessTokens.verify(accessToken)
@@ -91,12 +91,7 @@ const addPhone = async (ctx: Ctx, caller: Caller, phone = PHONE, lang: 'th' | 'e
 
 const goStale = (ctx: Ctx) => ctx.advance(AUTH_LIMITS.RECENT_AUTH_MS + 1)
 
-const disable = (ctx: Ctx, userId: string) => {
-  const user = ctx.repo.state().users.find((candidate) => candidate.id === userId)
-  if (user) {
-    user.status = 'disabled'
-  }
-}
+const disable = async (ctx: Ctx, userId: string) => ctx.repo.disableUser(userId)
 
 /** A user who has `phone` saved, signed out of nothing. */
 const userWithPhone = async (ctx: Ctx, email = EMAIL, phone = PHONE) => {
@@ -105,9 +100,13 @@ const userWithPhone = async (ctx: Ctx, email = EMAIL, phone = PHONE) => {
   return caller
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('startPhoneChange + confirmPhone', () => {
   it('texts a verify_phone code to the new number and saves it once confirmed', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
 
     await ctx.service.startPhoneChange(caller, PHONE, undefined, CLIENT)
@@ -128,7 +127,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('refuses the number already saved before any SMS', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await userWithPhone(ctx)
     const before = ctx.texts().length
 
@@ -139,7 +138,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('needs recent auth to start, by time, the current password or a step-up code', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await ctx.service.setPassword(caller, { newPassword: PASSWORD }, CLIENT)
     goStale(ctx)
@@ -163,7 +162,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('confirms without recent auth: the code was only sent after it', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     // Started just inside the 10 minutes of recent auth, confirmed just after them.
     ctx.advance(AUTH_LIMITS.RECENT_AUTH_MS - MINUTE)
@@ -175,7 +174,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('keeps the saved number until the new one is confirmed', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await userWithPhone(ctx)
 
     ctx.advance(MINUTE)
@@ -187,7 +186,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('checks the code like rule 24: wrong, locked, expired, single use', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await ctx.service.startPhoneChange(caller, PHONE, undefined, CLIENT)
     const code = ctx.lastSmsCode()
@@ -214,7 +213,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('ends the earlier code when a new number is started', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await ctx.service.startPhoneChange(caller, PHONE, undefined, CLIENT)
     const first = ctx.lastSmsCode()
@@ -231,7 +230,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('never lets one user confirm another user’s code', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const mom = await signIn(ctx)
     const dad = await signIn(ctx, 'dad@example.com')
     await ctx.service.startPhoneChange(mom.caller, PHONE, undefined, CLIENT)
@@ -242,7 +241,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('answers a generic 409 for a number another user holds, and uses the code up', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await userWithPhone(ctx)
     const dad = await signIn(ctx, 'dad@example.com')
     ctx.advance(MINUTE)
@@ -260,7 +259,7 @@ describe('startPhoneChange + confirmPhone', () => {
   })
 
   it('refuses a caller whose session was revoked (its access token still verifies)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { session, caller } = await signIn(ctx)
     await ctx.service.signOut(session.refreshToken)
 
@@ -272,7 +271,7 @@ describe('startPhoneChange + confirmPhone', () => {
 
 describe('removePhone', () => {
   it('needs recent auth, removes the number and mails the change', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await userWithPhone(ctx)
     await ctx.service.setPassword(caller, { newPassword: PASSWORD }, CLIENT)
     goStale(ctx)
@@ -292,7 +291,7 @@ describe('removePhone', () => {
   })
 
   it('is a no-op without a number: no proof asked, no mail', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     goStale(ctx)
     const before = ctx.mails().length
@@ -304,7 +303,7 @@ describe('removePhone', () => {
   })
 
   it('frees the number for another user', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const mom = await userWithPhone(ctx)
     await ctx.service.removePhone(mom, undefined, 'th', CLIENT)
     const dad = await signIn(ctx, 'dad@example.com')
@@ -315,7 +314,7 @@ describe('removePhone', () => {
 
 describe('startPhoneSignIn', () => {
   it('texts a sign-in code to an active user’s verified number', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await userWithPhone(ctx)
     ctx.advance(MINUTE)
 
@@ -329,22 +328,22 @@ describe('startPhoneSignIn', () => {
   })
 
   it('sends nothing and stores nothing for an unknown number or a disabled user', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const caller = await userWithPhone(ctx)
-    const challenges = ctx.repo.state().challenges.length
+    const challenges = (await ctx.repo.state()).challenges.length
     const texts = ctx.texts().length
 
     await ctx.service.startPhoneSignIn('+66899999999', CLIENT)
-    disable(ctx, caller.userId)
+    await disable(ctx, caller.userId)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
 
     expect(ctx.texts()).toHaveLength(texts)
-    expect(ctx.repo.state().challenges).toHaveLength(challenges)
+    expect((await ctx.repo.state()).challenges).toHaveLength(challenges)
   })
 
   it('takes at least the minimum time, SMS or not', async () => {
-    const ctx = setup({ startMinDurationMs: 50 })
+    const ctx = await setup({ startMinDurationMs: 50 })
     const started = Date.now()
 
     await ctx.service.startPhoneSignIn('+66899999999', CLIENT)
@@ -353,7 +352,7 @@ describe('startPhoneSignIn', () => {
   })
 
   it('limits starts: 60 s cooldown and 3 per number per hour', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
     await expect(ctx.service.startPhoneSignIn(PHONE, CLIENT)).rejects.toMatchObject({
       status: 429,
@@ -371,7 +370,7 @@ describe('startPhoneSignIn', () => {
   })
 
   it('limits starts per IP (10 per hour), unknown numbers included', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     for (let i = 0; i < AUTH_LIMITS.SMS_STARTS_PER_IP.limit; i += 1) {
       await ctx.service.startPhoneSignIn(`+6689000000${i}`, CLIENT)
     }
@@ -382,7 +381,7 @@ describe('startPhoneSignIn', () => {
   })
 
   it('shares the per-number buckets with adding a number', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
 
@@ -393,7 +392,7 @@ describe('startPhoneSignIn', () => {
 
   it('refuses every start at the daily SMS cap, known number or not, and logs a warning', async () => {
     const warn = vi.spyOn(logger, 'warn')
-    const ctx = setup({ smsDailyLimit: 1 })
+    const ctx = await setup({ smsDailyLimit: 1 })
     await userWithPhone(ctx)
     ctx.advance(MINUTE)
 
@@ -408,7 +407,7 @@ describe('startPhoneSignIn', () => {
   })
 
   it('counts the daily cap only for SMS that went out', async () => {
-    const ctx = setup({ smsDailyLimit: 1 })
+    const ctx = await setup({ smsDailyLimit: 1 })
     for (let i = 0; i < 3; i += 1) {
       await ctx.service.startPhoneSignIn(`+6689000000${i}`, CLIENT)
     }
@@ -421,7 +420,7 @@ describe('startPhoneSignIn', () => {
 
 describe('verifyPhoneSignIn', () => {
   it('signs the number’s owner in with a fresh session (recent auth)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const owner = await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
@@ -437,7 +436,7 @@ describe('verifyPhoneSignIn', () => {
   })
 
   it('answers OTP_EXPIRED for an unknown number and a used code', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
@@ -453,7 +452,7 @@ describe('verifyPhoneSignIn', () => {
   })
 
   it('expires the code after 5 minutes and locks it after 5 wrong tries', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
@@ -478,11 +477,11 @@ describe('verifyPhoneSignIn', () => {
   })
 
   it('refuses a user disabled after the code was sent, after the code check', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const owner = await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
-    disable(ctx, owner.userId)
+    await disable(ctx, owner.userId)
 
     await expect(
       ctx.service.verifyPhoneSignIn(PHONE, ctx.lastSmsCode(), CLIENT)
@@ -490,7 +489,7 @@ describe('verifyPhoneSignIn', () => {
   })
 
   it('refuses a code whose number was removed meanwhile', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const owner = await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
@@ -502,7 +501,7 @@ describe('verifyPhoneSignIn', () => {
   })
 
   it('shares the per-IP verify limit (30 per 15 min)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     for (let i = 0; i < AUTH_LIMITS.VERIFIES_PER_IP.limit; i += 1) {
       await expect(ctx.service.verifyPhoneSignIn(PHONE, '000000', CLIENT)).rejects.toMatchObject({
         status: 400,
@@ -517,7 +516,7 @@ describe('verifyPhoneSignIn', () => {
 describe('phone logs (rule 27)', () => {
   it('logs numbers masked, never in full', async () => {
     const info = vi.spyOn(logger, 'info')
-    const ctx = setup()
+    const ctx = await setup()
     await userWithPhone(ctx)
     ctx.advance(MINUTE)
     await ctx.service.startPhoneSignIn(PHONE, CLIENT)
@@ -534,7 +533,7 @@ describe('phone logs (rule 27)', () => {
 
 describe('mail on a phone change (rule 31)', () => {
   it('mails an added and a changed number with its last 4 digits, in the request’s language', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
 
     await addPhone(ctx, caller, PHONE, 'th')

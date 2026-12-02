@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errorHandler } from '@/core/error'
 import {
   accessTokens,
@@ -16,11 +16,11 @@ import { HttpStatus } from '@/shared/constants'
 import type { AppResponse } from '@/shared/types'
 import { GOOGLE_FLOW_COOKIE, REFRESH_COOKIE } from './auth.const'
 import { createAuthController } from './auth.controller'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthRouter } from './auth.routes'
 import { createAuthService } from './auth.service'
 import type { User } from './auth.entity'
-import type { MemoryAuthState } from './auth.repository.memory'
+import type { AuthSeed } from './auth.fixture'
 import type { GoogleSignIn } from './auth.service'
 import type { AuthProvidersData, AuthSessionData } from './auth.type'
 import type { Express } from 'express'
@@ -54,12 +54,12 @@ const disabledUser: User = {
 
 interface BuildOptions {
   google?: boolean
-  seed?: Partial<MemoryAuthState>
+  seed?: AuthSeed
   signupEnabled?: boolean
 }
 
-// The feature on its own in-memory repo, with a fake Google that checks PKCE and the nonce.
-const buildApp = ({ google = true, seed, signupEnabled = true }: BuildOptions = {}) => {
+// The feature on its own database, with a fake Google that checks PKCE and the nonce.
+const buildApp = async ({ google = true, seed, signupEnabled = true }: BuildOptions = {}) => {
   let pending: AuthorizationRequest | null = null
   const accounts = new Map<string, OidcIdentity>()
   const oidc: GoogleSignIn['oidc'] = {
@@ -82,7 +82,7 @@ const buildApp = ({ google = true, seed, signupEnabled = true }: BuildOptions = 
     }),
   }
   const authService = createAuthService({
-    authRepo: createMemoryAuthRepository(seed),
+    authRepo: await createAuthTestRepository(seed),
     notifier: { send: vi.fn() },
     accessTokens,
     breachChecker: skipBreachCheck,
@@ -122,7 +122,7 @@ const cookieValue = (setCookie: string) => setCookie.split(';')[0]
 
 /** GET start, then the callback with whatever Google answered and the flow cookie. */
 const roundTrip = async (
-  ctx: ReturnType<typeof buildApp>,
+  ctx: Awaited<ReturnType<typeof buildApp>>,
   identity = account(),
   returnUrl = '/wallets'
 ) => {
@@ -135,9 +135,13 @@ const roundTrip = async (
   return { start, flowCookie, callback }
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('GET /auth/providers', () => {
   it.each([true, false])('says whether Google sign-in is on (%s)', async (google) => {
-    const { app } = buildApp({ google })
+    const { app } = await buildApp({ google })
 
     const res = await request(app).get('/auth/providers')
 
@@ -155,7 +159,7 @@ describe('GET /auth/providers', () => {
 
 describe('GET /auth/google/start', () => {
   it('answers 404 for both Google routes while Google is off', async () => {
-    const { app } = buildApp({ google: false })
+    const { app } = await buildApp({ google: false })
 
     const start = await request(app).get('/auth/google/start')
     const callback = await request(app)
@@ -168,7 +172,7 @@ describe('GET /auth/google/start', () => {
   })
 
   it('redirects to Google with a sealed, Lax, 10-minute flow cookie', async () => {
-    const { app } = buildApp()
+    const { app } = await buildApp()
 
     const res = await request(app).get('/auth/google/start').query({ returnUrl: '/reports' })
 
@@ -186,7 +190,7 @@ describe('GET /auth/google/start', () => {
   })
 
   it('sends the browser to the web error page when Google can’t be reached', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     vi.mocked(ctx.oidc.authorizationUrl).mockRejectedValueOnce(new Error('fetch failed'))
 
     const res = await request(ctx.app).get('/auth/google/start')
@@ -199,7 +203,7 @@ describe('GET /auth/google/start', () => {
 
 describe('GET /auth/google/callback', () => {
   it('sets the refresh cookie, clears the flow cookie and goes back with no token in the URL', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
 
     const { callback } = await roundTrip(ctx)
 
@@ -214,7 +218,7 @@ describe('GET /auth/google/callback', () => {
   })
 
   it('leaves out returnUrl for the home page and says when an identity was just linked', async () => {
-    const ctx = buildApp({ seed: { users: [{ ...disabledUser, status: 'active' }] } })
+    const ctx = await buildApp({ seed: { users: [{ ...disabledUser, status: 'active' }] } })
 
     const { callback } = await roundTrip(ctx, account(), '/')
 
@@ -222,7 +226,7 @@ describe('GET /auth/google/callback', () => {
   })
 
   it('gives a session that /auth/refresh then answers with', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { callback } = await roundTrip(ctx)
 
     const res = await request(ctx.app)
@@ -247,7 +251,7 @@ describe('GET /auth/google/callback', () => {
   ])(
     'redirects a refused sign-in to the web error page (%s)',
     async (_, options, identity, reason) => {
-      const ctx = buildApp(options)
+      const ctx = await buildApp(options)
 
       const { callback } = await roundTrip(ctx, identity)
 
@@ -258,7 +262,7 @@ describe('GET /auth/google/callback', () => {
   )
 
   it('calls a refusal at Google a cancel', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const start = await request(ctx.app).get('/auth/google/start')
 
     const res = await request(ctx.app)
@@ -270,7 +274,7 @@ describe('GET /auth/google/callback', () => {
   })
 
   it('fails a forged state, a missing cookie and a replayed callback', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const start = await request(ctx.app).get('/auth/google/start')
     const flowCookie = cookieValue(cookieNamed(start, GOOGLE_FLOW_COOKIE))
     const callback = ctx.approve()
@@ -294,7 +298,7 @@ describe('GET /auth/google/callback', () => {
   })
 
   it('never answers with JSON, even for an odd query', async () => {
-    const { app } = buildApp()
+    const { app } = await buildApp()
 
     const res = await request(app)
       .get('/auth/google/callback')

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '@/core/logger'
 import type { Notification } from '@/core/notification'
 import {
@@ -13,8 +13,8 @@ import type { AuthorizationRequest, OidcIdentity } from '@/core/security'
 import { LOG } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { buildCredentialChangeMail } from './auth.mail'
-import { createMemoryAuthRepository } from './auth.repository.memory'
 import { createAuthService } from './auth.service'
 import type { Caller, GoogleCallback, MailLanguage } from './auth.entity'
 import type { GoogleSignIn } from './auth.service'
@@ -75,8 +75,8 @@ const fakeGoogle = () => {
   return { oidc, approve }
 }
 
-const setup = ({ emailDailyLimit = 100 } = {}) => {
-  const repo = createMemoryAuthRepository()
+const setup = async ({ emailDailyLimit = 100 } = {}) => {
+  const repo = await createAuthTestRepository()
   const google = fakeGoogle()
   const clock = { now: START }
   const sent: Notification[] = []
@@ -112,7 +112,7 @@ const setup = ({ emailDailyLimit = 100 } = {}) => {
   const lastCode = () => /^ {4}(\d{6})$/m.exec(mails().at(-1)?.text ?? '')?.[1] ?? ''
   return { service, repo, google, clock, advance, send, mails, lastCode }
 }
-type Ctx = ReturnType<typeof setup>
+type Ctx = Awaited<ReturnType<typeof setup>>
 
 const callerOf = async (accessToken: string): Promise<Caller> => {
   const claims = await accessTokens.verify(accessToken)
@@ -140,9 +140,13 @@ const link = async (ctx: Ctx, caller: Caller, identity = account(), lang: MailLa
   return ctx.service.finishGoogleLink(ctx.google.approve(identity), flowToken, CLIENT)
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('listSessions', () => {
   it('lists one entry per active family, the last used first, and flags the caller', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const phone = await signIn(ctx, EMAIL, 'phone-agent')
     const laptop = await signIn(ctx, EMAIL, 'laptop-agent')
     await signIn(ctx, 'dad@example.com')
@@ -171,7 +175,7 @@ describe('listSessions', () => {
   })
 
   it('leaves out revoked and expired families', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const signedOut = await signIn(ctx)
     await ctx.service.signOut(signedOut.session.refreshToken)
     const current = await signIn(ctx)
@@ -184,7 +188,7 @@ describe('listSessions', () => {
   })
 
   it('refuses a caller whose session was revoked (its access token still verifies)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { session, caller } = await signIn(ctx)
     await ctx.service.signOut(session.refreshToken)
 
@@ -194,7 +198,7 @@ describe('listSessions', () => {
 
 describe('revokeSession', () => {
   it('signs another device out without any recent auth', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const other = await signIn(ctx, EMAIL, 'other')
     const current = await signIn(ctx)
     goStale(ctx)
@@ -209,7 +213,7 @@ describe('revokeSession', () => {
   })
 
   it('refuses the caller’s own session: that is a sign-out', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
 
     await expect(ctx.service.revokeSession(caller, caller.sessionFamilyId)).rejects.toMatchObject({
@@ -219,7 +223,7 @@ describe('revokeSession', () => {
   })
 
   it('answers 404 for someone else’s, unknown or already ended sessions', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const dad = await signIn(ctx, 'dad@example.com')
     const ended = await signIn(ctx)
     await ctx.service.signOut(ended.session.refreshToken)
@@ -241,7 +245,7 @@ describe('revokeSession', () => {
 
 describe('revokeOtherSessions', () => {
   it('signs out every other device of the user, keeps this one and counts them', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const one = await signIn(ctx)
     const two = await signIn(ctx)
     const dad = await signIn(ctx, 'dad@example.com')
@@ -262,14 +266,14 @@ describe('revokeOtherSessions', () => {
 
 describe('linking Google while signed in', () => {
   it('links the Google account to the caller without a new session, and mails the change', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
-    const sessionsBefore = ctx.repo.state().sessions.length
+    const sessionsBefore = (await ctx.repo.state()).sessions.length
 
     const result = await link(ctx, caller, account(), 'en')
 
     expect(result).toEqual({ returnUrl: '/account/security' })
-    expect(ctx.repo.state().sessions).toHaveLength(sessionsBefore)
+    expect((await ctx.repo.state()).sessions).toHaveLength(sessionsBefore)
     const me = await ctx.service.getMe(caller.userId)
     // The Google email need not match the account's.
     expect(me.email).toBe(EMAIL)
@@ -285,7 +289,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('does not need email_verified: the user just proved both accounts', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
 
     await link(ctx, caller, account({ emailVerified: false }))
@@ -294,7 +298,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('needs recent auth, by time or the current password', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await ctx.service.setPassword(caller, { newPassword: PASSWORD }, CLIENT)
     goStale(ctx)
@@ -311,7 +315,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('allows one Google account per user: unlink first', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await link(ctx, caller)
 
@@ -321,7 +325,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('never takes a Google account from another user (no merging)', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const dad = await signIn(ctx, 'dad@example.com')
     await link(ctx, dad.caller)
     const mom = await signIn(ctx)
@@ -337,7 +341,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('fails when the session ended or the user was disabled during the round trip', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { session, caller } = await signIn(ctx)
     const ended = await ctx.service.startGoogleLink(caller, undefined, 'th', CLIENT)
     await ctx.service.signOut(session.refreshToken)
@@ -347,18 +351,15 @@ describe('linking Google while signed in', () => {
 
     const other = await signIn(ctx)
     const pending = await ctx.service.startGoogleLink(other.caller, undefined, 'th', CLIENT)
-    const user = ctx.repo.state().users.find((candidate) => candidate.id === other.caller.userId)
-    if (user) {
-      user.status = 'disabled'
-    }
+    await ctx.repo.disableUser(other.caller.userId)
     await expect(
       ctx.service.finishGoogleLink(ctx.google.approve(account()), pending.flowToken, CLIENT)
     ).rejects.toMatchObject({ code: AuthErrorCode.USER_DISABLED })
-    expect(ctx.repo.state().identities).toEqual([])
+    expect((await ctx.repo.state()).identities).toEqual([])
   })
 
   it('keeps the two kinds of round trip apart', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     const signInFlow = await ctx.service.startGoogleSignIn('/')
     expect(await ctx.service.googleFlowMode(signInFlow.flowToken)).toBe('signIn')
@@ -374,7 +375,7 @@ describe('linking Google while signed in', () => {
   })
 
   it('reports a cancel at Google as such', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     const { flowToken } = await ctx.service.startGoogleLink(caller, undefined, 'th', CLIENT)
 
@@ -386,7 +387,7 @@ describe('linking Google while signed in', () => {
 
 describe('unlinkGoogle', () => {
   it('needs recent auth, removes the identity and mails the change', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     await link(ctx, caller)
     goStale(ctx)
@@ -406,7 +407,7 @@ describe('unlinkGoogle', () => {
   })
 
   it('is a no-op without a Google identity: no proof asked, no mail', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
     goStale(ctx)
     const mailsBefore = ctx.mails().length
@@ -420,7 +421,7 @@ describe('unlinkGoogle', () => {
 
 describe('mail on credential change (rule 31)', () => {
   it('mails a password set, change and removal in the request’s language', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { caller } = await signIn(ctx)
 
     await ctx.service.setPassword(caller, { newPassword: PASSWORD, lang: 'en' }, CLIENT)
@@ -440,7 +441,7 @@ describe('mail on credential change (rule 31)', () => {
   })
 
   it('mails an automatic link at Google sign-in in the language of the start', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     await signIn(ctx)
     const { flowToken } = await ctx.service.startGoogleSignIn('/', 'en')
 
@@ -457,7 +458,7 @@ describe('mail on credential change (rule 31)', () => {
   })
 
   it('skips the mail at the daily cap, and the change still goes through', async () => {
-    const ctx = setup({ emailDailyLimit: 1 })
+    const ctx = await setup({ emailDailyLimit: 1 })
     const warn = vi.spyOn(logger, 'warn')
     const { caller } = await signIn(ctx)
 
@@ -472,7 +473,7 @@ describe('mail on credential change (rule 31)', () => {
   })
 
   it('skips the mail when sending fails, and the change still goes through', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const warn = vi.spyOn(logger, 'warn')
     const { caller } = await signIn(ctx)
     ctx.send.mockRejectedValueOnce(new Error('smtp down'))

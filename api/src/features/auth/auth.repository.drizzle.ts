@@ -39,7 +39,7 @@ type Executor = Database | Transaction
 type UserRow = typeof users.$inferSelect
 type ChallengeRow = typeof otpChallenges.$inferSelect
 
-const toUser = (row: UserRow): User => ({
+export const toUser = (row: UserRow): User => ({
   id: row.id,
   email: row.email,
   displayName: row.displayName,
@@ -54,7 +54,7 @@ const toUser = (row: UserRow): User => ({
   updatedAt: row.updatedAt,
 })
 
-const toChallenge = (row: ChallengeRow): OtpChallenge => ({
+export const toChallenge = (row: ChallengeRow): OtpChallenge => ({
   id: row.id,
   channel: row.channel,
   purpose: row.purpose,

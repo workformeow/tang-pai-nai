@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errorHandler } from '@/core/error'
 import type { Notification } from '@/core/notification'
 import {
@@ -18,7 +18,7 @@ import { NotificationChannel } from '@/shared/types'
 import type { AppResponse } from '@/shared/types'
 import { GOOGLE_FLOW_COOKIE, REFRESH_COOKIE } from './auth.const'
 import { createAuthController } from './auth.controller'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthRouter } from './auth.routes'
 import { createAuthService } from './auth.service'
 import type { GoogleSignIn } from './auth.service'
@@ -47,7 +47,7 @@ const account = (overrides: Partial<OidcIdentity> = {}): OidcIdentity => ({
   ...overrides,
 })
 
-const buildApp = () => {
+const buildApp = async () => {
   let pending: AuthorizationRequest | null = null
   const accounts = new Map<string, OidcIdentity>()
   const oidc: GoogleSignIn['oidc'] = {
@@ -72,7 +72,7 @@ const buildApp = () => {
   const sent: Notification[] = []
   const clock = { now: START }
   const authService = createAuthService({
-    authRepo: createMemoryAuthRepository(),
+    authRepo: await createAuthTestRepository(),
     notifier: {
       send: vi.fn(async (notification: Notification) => {
         sent.push(notification)
@@ -115,7 +115,7 @@ const buildApp = () => {
   }
   return { app, approve, lastCode, advance, sent }
 }
-type Ctx = ReturnType<typeof buildApp>
+type Ctx = Awaited<ReturnType<typeof buildApp>>
 
 const setCookies = (res: request.Response): string[] => {
   const header: unknown = res.headers['set-cookie']
@@ -159,9 +159,13 @@ const linkRoundTrip = async (ctx: Ctx, bearer: string, identity = account()) => 
   return { start, callback }
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('GET /auth/sessions', () => {
   it('lists the signed-in devices with ISO dates and the current one flagged', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     await signIn(ctx, 'mom@example.com', 'Phone UA')
     const { bearer } = await signIn(ctx, 'mom@example.com', 'Laptop UA')
 
@@ -177,7 +181,7 @@ describe('GET /auth/sessions', () => {
   })
 
   it('needs a Bearer token', async () => {
-    const res = await request(buildApp().app).get('/auth/sessions')
+    const res = await request((await buildApp()).app).get('/auth/sessions')
 
     expect(res.status).toBe(HttpStatus.UNAUTHORIZED)
   })
@@ -185,7 +189,7 @@ describe('GET /auth/sessions', () => {
 
 describe('DELETE /auth/sessions/:id', () => {
   it('signs the other device out; its refresh cookie then answers SESSION_REVOKED', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const phone = await signIn(ctx)
     const { bearer } = await signIn(ctx)
     const other = (await listSessions(ctx, bearer)).find((session) => !session.current)
@@ -204,7 +208,7 @@ describe('DELETE /auth/sessions/:id', () => {
   })
 
   it('answers 400 CURRENT_SESSION for the caller’s own, 404 for an unknown one', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
     const [own] = await listSessions(ctx, bearer)
 
@@ -221,7 +225,7 @@ describe('DELETE /auth/sessions/:id', () => {
   })
 
   it('refuses an id that isn’t a UUID before anything else', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
 
     const res = await request(ctx.app).delete('/auth/sessions/nope').set('Authorization', bearer)
@@ -232,7 +236,7 @@ describe('DELETE /auth/sessions/:id', () => {
 
 describe('DELETE /auth/sessions', () => {
   it('signs out every other device and says how many', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     await signIn(ctx)
     await signIn(ctx)
     const { bearer } = await signIn(ctx)
@@ -247,7 +251,7 @@ describe('DELETE /auth/sessions', () => {
 
 describe('POST /auth/google/link', () => {
   it('answers Google’s URL as JSON and sets the sealed Lax flow cookie', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
 
     const res = await request(ctx.app)
@@ -264,7 +268,7 @@ describe('POST /auth/google/link', () => {
   })
 
   it('answers 403 REAUTH_REQUIRED once the sign-in is no longer recent', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
     ctx.advance(11 * MINUTE)
 
@@ -281,7 +285,7 @@ describe('POST /auth/google/link', () => {
 
 describe('GET /auth/google/callback in link mode', () => {
   it('links and goes back to the Security page, without a new refresh cookie', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
 
     const { callback } = await linkRoundTrip(ctx, bearer)
@@ -293,7 +297,7 @@ describe('GET /auth/google/callback in link mode', () => {
   })
 
   it('goes back with error=google_in_use when the account belongs to someone else', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const dad = await signIn(ctx, 'dad@example.com')
     await linkRoundTrip(ctx, dad.bearer)
     const mom = await signIn(ctx)
@@ -304,7 +308,7 @@ describe('GET /auth/google/callback in link mode', () => {
   })
 
   it('goes back with no error after a cancel at Google', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
     const start = await request(ctx.app)
       .post('/auth/google/link')
@@ -322,7 +326,7 @@ describe('GET /auth/google/callback in link mode', () => {
 
 describe('DELETE /auth/google/link', () => {
   it('unlinks and answers the user without the identity', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
     await linkRoundTrip(ctx, bearer)
 
@@ -336,7 +340,7 @@ describe('DELETE /auth/google/link', () => {
 
 describe('the account (privacy rules 6–10)', () => {
   it('says what deleting takes, then deletes the account with the typed email', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
 
     const summary = await request(ctx.app)
@@ -356,7 +360,7 @@ describe('the account (privacy rules 6–10)', () => {
   })
 
   it('answers 422 ACCOUNT_EMAIL_MISMATCH for another email, and 422 without one', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
 
     const other = await request(ctx.app)
@@ -371,7 +375,7 @@ describe('the account (privacy rules 6–10)', () => {
   })
 
   it('answers 403 REAUTH_REQUIRED after 10 minutes, and 401 without a token', async () => {
-    const ctx = buildApp()
+    const ctx = await buildApp()
     const { bearer } = await signIn(ctx)
     ctx.advance(11 * MINUTE)
 

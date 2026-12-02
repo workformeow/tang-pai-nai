@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '@/core/logger'
 import {
   createAccessTokens,
@@ -11,10 +11,10 @@ import {
 import type { AuthorizationRequest, OidcIdentity } from '@/core/security'
 import { LOG } from '@/shared/constants'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
-import { createMemoryAuthRepository } from './auth.repository.memory'
+import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthService } from './auth.service'
 import type { GoogleCallback, User } from './auth.entity'
-import type { MemoryAuthState } from './auth.repository.memory'
+import type { AuthSeed } from './auth.fixture'
 import type { AuthServiceConfig, GoogleSignIn } from './auth.service'
 
 // Google sign-in (auth spec rule 14) against a fake provider. The provider itself (discovery,
@@ -91,13 +91,13 @@ const fakeGoogle = () => {
 }
 
 interface SetupOptions {
-  seed?: Partial<MemoryAuthState>
+  seed?: AuthSeed
   config?: Partial<AuthServiceConfig>
   google?: boolean
 }
 
-const setup = ({ seed, config, google = true }: SetupOptions = {}) => {
-  const repo = createMemoryAuthRepository(seed)
+const setup = async ({ seed, config, google = true }: SetupOptions = {}) => {
+  const repo = await createAuthTestRepository(seed)
   const provider = fakeGoogle()
   const flowBox = createSealedBox('service-test-secret-service-test-secret', 'google-oidc-flow')
   const service = createAuthService({
@@ -125,9 +125,13 @@ const setup = ({ seed, config, google = true }: SetupOptions = {}) => {
   return { service, repo, provider, flowBox, signInWithGoogle }
 }
 
+afterEach(() => {
+  closeAuthTestDatabases()
+})
+
 describe('Google sign-in switched off', () => {
   it('is not found, and says so to the providers check', async () => {
-    const ctx = setup({ google: false })
+    const ctx = await setup({ google: false })
 
     expect(ctx.service.googleEnabled).toBe(false)
     await expect(ctx.service.startGoogleSignIn('/')).rejects.toMatchObject({ status: 404 })
@@ -139,7 +143,7 @@ describe('Google sign-in switched off', () => {
 
 describe('startGoogleSignIn', () => {
   it('sends a PKCE S256 challenge and seals state, nonce and verifier into the flow cookie', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const { authorizationUrl, flowToken } = await ctx.service.startGoogleSignIn('/reports')
 
@@ -160,7 +164,7 @@ describe('startGoogleSignIn', () => {
   it.each(['//evil.example', 'https://evil.example/x', '/\\evil.example', 'wallets', ''])(
     'only keeps an in-app return path (%s → /)',
     async (returnUrl) => {
-      const ctx = setup()
+      const ctx = await setup()
       const { flowToken } = await ctx.service.startGoogleSignIn(returnUrl)
 
       await expect(ctx.flowBox.open(flowToken)).resolves.toMatchObject({ returnUrl: '/' })
@@ -168,7 +172,7 @@ describe('startGoogleSignIn', () => {
   )
 
   it('makes fresh state, nonce and verifier every time', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const first = await ctx.flowBox.open((await ctx.service.startGoogleSignIn('/')).flowToken)
     const second = await ctx.flowBox.open((await ctx.service.startGoogleSignIn('/')).flowToken)
 
@@ -180,7 +184,7 @@ describe('startGoogleSignIn', () => {
 
 describe('finishGoogleSignIn: who signs in', () => {
   it('creates a verified user from a new Google account, with its name and picture', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const result = await ctx.signInWithGoogle()
 
@@ -194,12 +198,12 @@ describe('finishGoogleSignIn: who signs in', () => {
       identities: [{ provider: 'google', email: 'somchai@gmail.com' }],
     })
     expect(result.refreshToken).toHaveLength(43)
-    const [session] = ctx.repo.state().sessions
+    const [session] = (await ctx.repo.state()).sessions
     expect(session).toMatchObject({ userId: result.user.id, authTime: START })
   })
 
   it('falls back to the email’s local part for the name and drops a non-https picture', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const result = await ctx.signInWithGoogle(
       account({ name: null, picture: 'http://example.com/me.png' })
@@ -209,7 +213,7 @@ describe('finishGoogleSignIn: who signs in', () => {
   })
 
   it('cuts a very long Google name to the display-name limit', async () => {
-    const ctx = setup()
+    const ctx = await setup()
 
     const result = await ctx.signInWithGoogle(account({ name: 'ก'.repeat(150) }))
 
@@ -217,7 +221,7 @@ describe('finishGoogleSignIn: who signs in', () => {
   })
 
   it('finds the same user by sub next time, and never overwrites the name or picture', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const first = await ctx.signInWithGoogle()
 
     const second = await ctx.signInWithGoogle(
@@ -230,12 +234,12 @@ describe('finishGoogleSignIn: who signs in', () => {
       displayName: 'Somchai Jaidee',
       avatarUrl: 'https://lh3.googleusercontent.com/a/somchai',
     })
-    expect(ctx.repo.state().users).toHaveLength(1)
-    expect(ctx.repo.state().identities).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
+    expect((await ctx.repo.state()).identities).toHaveLength(1)
   })
 
   it('matches on sub, not email: a changed Google email still reaches the same user', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const first = await ctx.signInWithGoogle()
 
     const second = await ctx.signInWithGoogle(account({ email: 'renamed@gmail.com' }))
@@ -246,7 +250,7 @@ describe('finishGoogleSignIn: who signs in', () => {
 
   it('links a new Google account to the user with that verified email', async () => {
     const info = vi.spyOn(logger, 'info')
-    const ctx = setup({ seed: { users: [existingUser()] } })
+    const ctx = await setup({ seed: { users: [existingUser()] } })
 
     const result = await ctx.signInWithGoogle()
 
@@ -257,7 +261,7 @@ describe('finishGoogleSignIn: who signs in', () => {
       avatarUrl: 'https://lh3.googleusercontent.com/a/somchai',
       identities: [{ provider: 'google', email: 'somchai@gmail.com' }],
     })
-    expect(ctx.repo.state().users).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
     expect(info).toHaveBeenCalledWith(LOG.AUTH.identityLinked('google'), {
       userId: existingUser().id,
     })
@@ -265,7 +269,9 @@ describe('finishGoogleSignIn: who signs in', () => {
   })
 
   it('keeps an avatar the user already has when linking', async () => {
-    const ctx = setup({ seed: { users: [existingUser({ avatarUrl: 'https://me.test/a.png' })] } })
+    const ctx = await setup({
+      seed: { users: [existingUser({ avatarUrl: 'https://me.test/a.png' })] },
+    })
 
     const result = await ctx.signInWithGoogle()
 
@@ -273,7 +279,7 @@ describe('finishGoogleSignIn: who signs in', () => {
   })
 
   it('refuses an unverified email when there is no identity yet, and links nothing', async () => {
-    const ctx = setup({ seed: { users: [existingUser()] } })
+    const ctx = await setup({ seed: { users: [existingUser()] } })
 
     await expect(ctx.signInWithGoogle(account({ emailVerified: false }))).rejects.toMatchObject({
       code: AuthErrorCode.EMAIL_UNVERIFIED,
@@ -281,12 +287,12 @@ describe('finishGoogleSignIn: who signs in', () => {
     await expect(ctx.signInWithGoogle(account({ email: null }))).rejects.toMatchObject({
       code: AuthErrorCode.EMAIL_UNVERIFIED,
     })
-    expect(ctx.repo.state().identities).toHaveLength(0)
-    expect(ctx.repo.state().sessions).toHaveLength(0)
+    expect((await ctx.repo.state()).identities).toHaveLength(0)
+    expect((await ctx.repo.state()).sessions).toHaveLength(0)
   })
 
   it('lets an identity that already exists in even if Google no longer vouches for the email', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const first = await ctx.signInWithGoogle()
 
     const second = await ctx.signInWithGoogle(account({ emailVerified: false }))
@@ -295,7 +301,7 @@ describe('finishGoogleSignIn: who signs in', () => {
   })
 
   it('refuses a new account while sign-up is closed, but still signs in and links existing users', async () => {
-    const ctx = setup({ config: { signupEnabled: false }, seed: { users: [existingUser()] } })
+    const ctx = await setup({ config: { signupEnabled: false }, seed: { users: [existingUser()] } })
 
     await expect(
       ctx.signInWithGoogle(account({ subject: 'stranger', email: 'stranger@gmail.com' }))
@@ -303,23 +309,23 @@ describe('finishGoogleSignIn: who signs in', () => {
     const linked = await ctx.signInWithGoogle()
 
     expect(linked).toMatchObject({ linked: true, user: { id: existingUser().id } })
-    expect(ctx.repo.state().users).toHaveLength(1)
+    expect((await ctx.repo.state()).users).toHaveLength(1)
   })
 
   it('refuses a disabled user after the Google checks, with no session', async () => {
-    const ctx = setup({ seed: { users: [existingUser({ status: 'disabled' })] } })
+    const ctx = await setup({ seed: { users: [existingUser({ status: 'disabled' })] } })
 
     await expect(ctx.signInWithGoogle()).rejects.toMatchObject({
       status: 403,
       code: AuthErrorCode.USER_DISABLED,
     })
-    expect(ctx.repo.state().sessions).toHaveLength(0)
+    expect((await ctx.repo.state()).sessions).toHaveLength(0)
   })
 })
 
 describe('finishGoogleSignIn: the round trip', () => {
   it('calls a refusal at Google a cancel, and any other provider error a failure', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { flowToken } = await ctx.service.startGoogleSignIn('/')
 
     await expect(
@@ -331,7 +337,7 @@ describe('finishGoogleSignIn: the round trip', () => {
   })
 
   it('fails without the flow cookie, or with one that was changed or sealed for something else', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { flowToken } = await ctx.service.startGoogleSignIn('/')
     const callback = ctx.provider.approve(account())
     const otherBox = createSealedBox('service-test-secret-service-test-secret', 'other-purpose')
@@ -348,7 +354,7 @@ describe('finishGoogleSignIn: the round trip', () => {
   })
 
   it('fails when the state does not match the cookie, before any code exchange', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { flowToken } = await ctx.service.startGoogleSignIn('/')
     const callback = ctx.provider.approve(account())
 
@@ -362,7 +368,7 @@ describe('finishGoogleSignIn: the round trip', () => {
   })
 
   it('fails without a code', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const { flowToken } = await ctx.service.startGoogleSignIn('/')
     const { state } = ctx.provider.approve(account())
 
@@ -372,7 +378,7 @@ describe('finishGoogleSignIn: the round trip', () => {
   })
 
   it('pairs the cookie with its own sign-in: another tab’s cookie fails the PKCE check', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     const first = await ctx.service.startGoogleSignIn('/')
     const firstFlow = await ctx.flowBox.open(first.flowToken)
     // A second start replaces the request at "Google"; the first cookie no longer fits it.
@@ -386,7 +392,7 @@ describe('finishGoogleSignIn: the round trip', () => {
 
   it('turns a failed code exchange or a rejected ID token into one generic failure', async () => {
     const warn = vi.spyOn(logger, 'warn')
-    const ctx = setup()
+    const ctx = await setup()
     const { flowToken } = await ctx.service.startGoogleSignIn('/')
     const callback = ctx.provider.approve(account())
     vi.mocked(ctx.provider.oidc.verifyIdToken).mockRejectedValueOnce(
@@ -404,12 +410,12 @@ describe('finishGoogleSignIn: the round trip', () => {
       reason: 'code exchange or id token',
       detail: 'OIDC: id token rejected: unexpected "aud" claim value',
     })
-    expect(ctx.repo.state().users).toHaveLength(0)
+    expect((await ctx.repo.state()).users).toHaveLength(0)
     warn.mockRestore()
   })
 
   it('counts every callback toward the per-IP verify limit', async () => {
-    const ctx = setup()
+    const ctx = await setup()
     for (let i = 0; i < AUTH_LIMITS.VERIFIES_PER_IP.limit; i++) {
       await ctx.service
         .finishGoogleSignIn({ code: 'x', state: 'y' }, undefined, CLIENT)
@@ -425,7 +431,7 @@ describe('finishGoogleSignIn: the round trip', () => {
 
 describe('identities in responses', () => {
   it('shows the linked Google account through getMe and refresh', async () => {
-    const ctx = setup({ seed: { users: [existingUser()] } })
+    const ctx = await setup({ seed: { users: [existingUser()] } })
     await expect(ctx.service.getMe(existingUser().id)).resolves.toMatchObject({ identities: [] })
 
     const result = await ctx.signInWithGoogle()
