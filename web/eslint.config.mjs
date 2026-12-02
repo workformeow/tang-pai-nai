@@ -184,7 +184,7 @@ export default defineConfig(
       prettier, // MUST be last: turns off ESLint rules that conflict with Prettier
     ],
     // Lints inline templates inside @Component({ template: `...` }). Only spec test hosts still
-    // have them; every app component uses a separate .html (AGENTS.md §3 Component files).
+    // have them; every app component uses a separate .html (AGENTS.md §5 Component files).
     processor: angular.processInlineTemplates,
     languageOptions: {
       parserOptions: {
@@ -228,7 +228,7 @@ export default defineConfig(
       '@typescript-eslint/require-await': 'off',
       complexity: ['warn', { max: 15 }],
 
-      // Members: private, or no modifier; readonly only on a CONST_CASE constant (AGENTS.md §3)
+      // Members: private, or no modifier; readonly only on a CONST_CASE constant (AGENTS.md §5)
       '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'no-public' }],
       'no-restricted-syntax': [
         'error',
@@ -267,7 +267,7 @@ export default defineConfig(
 
       // Angular
       '@angular-eslint/prefer-standalone': 'error',
-      // Signals are preferred, but signal fields are NOT marked readonly (team convention, see AGENTS.md §3)
+      // Signals are preferred, but signal fields are NOT marked readonly (AGENTS.md §5 Members)
       '@angular-eslint/prefer-signals': ['error', { preferReadonlySignalProperties: false }],
       '@angular-eslint/directive-selector': [
         'error',
@@ -278,7 +278,7 @@ export default defineConfig(
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
       // Every component is split into .ts / .html (/ .css), never an inline template or styles
-      // (AGENTS.md §3 Component files). Spec files are exempt below: test hosts stay inline.
+      // (AGENTS.md §5 Component files). Spec files are exempt below: test hosts stay inline.
       '@angular-eslint/component-max-inline-declarations': ['error', { template: 0, styles: 0 }],
     },
   },
