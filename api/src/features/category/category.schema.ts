@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { SyncValidation } from '@/core/sync'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { CATEGORY_LIMITS, CATEGORY_PATTERN, CATEGORY_TYPES } from './category.const'
 
 const epochMs = z.number().int().nonnegative()

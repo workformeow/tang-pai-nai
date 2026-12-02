@@ -9,7 +9,6 @@ import {
   skipBreachCheck,
 } from '@/core/security'
 import type { AuthorizationRequest, OidcIdentity } from '@/core/security'
-import { LOG } from '@/shared/constants'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
 import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
 import { createAuthService } from './auth.service'
@@ -262,7 +261,7 @@ describe('finishGoogleSignIn: who signs in', () => {
       identities: [{ provider: 'google', email: 'somchai@gmail.com' }],
     })
     expect((await ctx.repo.state()).users).toHaveLength(1)
-    expect(info).toHaveBeenCalledWith(LOG.AUTH.identityLinked('google'), {
+    expect(info).toHaveBeenCalledWith('[Auth] google identity linked', {
       userId: existingUser().id,
     })
     info.mockRestore()
@@ -406,7 +405,7 @@ describe('finishGoogleSignIn: the round trip', () => {
         message: 'Google sign-in failed. Try again',
       }
     )
-    expect(warn).toHaveBeenCalledWith(LOG.AUTH.signInFailed('google'), {
+    expect(warn).toHaveBeenCalledWith('[Auth] Sign-in with google failed', {
       reason: 'code exchange or id token',
       detail: 'OIDC: id token rejected: unexpected "aud" claim value',
     })

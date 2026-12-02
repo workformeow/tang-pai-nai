@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'drizzle-kit'
 
-// drizzle-kit runs outside the app, so it reads process.env itself. The npm scripts load .env.dev
-// first (see package.json `db:*`).
+// drizzle-kit runs outside the app, so it reads `.env` itself (never overriding a set variable).
+if (existsSync('.env')) {
+  process.loadEnvFile('.env')
+}
+
 export default defineConfig({
   dialect: 'turso',
   schema: './src/core/database/schema/index.ts',

@@ -25,7 +25,7 @@ export const makeTempDir = (name: string): string =>
  * case is skipped (`sweepTempDirs` removes the folder on a later run). Any other failure, and every
  * failure on Linux/macOS, still throws.
  */
-export const removeTempDir = (dir: string): void => {
+export const removeTempDir = (dir: string) => {
   try {
     rmSync(dir, { recursive: true, force: true })
   } catch (error) {
@@ -39,7 +39,7 @@ export const removeTempDir = (dir: string): void => {
  * Removes leftover test folders older than `olderThanMs` (an hour by default, so a run going on in
  * another terminal keeps its folders). Best effort: a folder still locked stays for the next sweep.
  */
-export const sweepTempDirs = (olderThanMs = 60 * 60 * 1000, now = Date.now()): void => {
+export const sweepTempDirs = (olderThanMs = 60 * 60 * 1000, now = Date.now()) => {
   const root = tmpdir()
   for (const name of readdirSync(root)) {
     if (!name.startsWith(TEMP_DIR_PREFIX)) {

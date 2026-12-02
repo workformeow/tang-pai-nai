@@ -27,10 +27,11 @@ src/
     config/       #   env (Zod) + options.ts (cors/helmet/rate-limit)
     database/     #   Drizzle client, columns, schema/ (one file per feature), migrate, seed,
                   #   queries several features share (wallet-access, category-merge, …)
-    error/        #   AppError, domain errors, errorHandler, wrapUnexpected
+    error/        #   AppError and the domain errors
+    http/         #   Express layer: validateRequest, authenticate, requireOrigin, refuseDemo,
+                  #   requireCronSecret, requestLogger, notFoundHandler (JSON 404), errorHandler
     live/         #   live-sync providers (poke other devices)
     logger/       #   Winston
-    middleware/   #   validate, authenticate, requireOrigin, refuseDemo, requireCronSecret, requestLogger
     notification/ #   notifier: email + SMS providers
     security/     #   tokens, hashing, passwords, OIDC client, sealed box, Turnstile
     server/       #   startServer + graceful shutdown (onShutdown)
@@ -49,15 +50,15 @@ features share goes to `core/` (needs the DB) or `shared/` (pure).
 
 References: `currency` (REST + sync), `event` (sync only), `health` (controller only).
 
-| File                             | Role                                                         | Must NOT import                              |
-| -------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| `x.entity.ts`                    | domain types                                                 | Express, DB, `core/middleware`, `HttpStatus` |
-| `x.service.ts`                   | business rules, throws domain errors                         | same                                         |
-| `x.repository.ts`                | all SQL of the feature + its sync handler; rows → entities   | Express, `core/middleware`, `HttpStatus`     |
-| `x.schema.ts`                    | Zod schemas (request input, synced rows)                     | DB                                           |
-| `x.controller.ts`, `x.routes.ts` | Express handlers / router                                    | DB                                           |
-| `x.const.ts`                     | `X_MESSAGE`, error codes, limits                             | —                                            |
-| `index.ts`                       | composition root: wires repo → service → controller → router | —                                            |
+| File                             | Role                                                         | Must NOT import                        |
+| -------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| `x.entity.ts`                    | domain types                                                 | Express, DB, `core/http`, `HttpStatus` |
+| `x.service.ts`                   | business rules, throws domain errors                         | same                                   |
+| `x.repository.ts`                | all SQL of the feature + its sync handler; rows → entities   | Express, `core/http`, `HttpStatus`     |
+| `x.schema.ts`                    | Zod schemas (request input, synced rows)                     | DB                                     |
+| `x.controller.ts`, `x.routes.ts` | Express handlers / router                                    | DB                                     |
+| `x.const.ts`                     | `X_MESSAGE`, error codes, limits                             | —                                      |
+| `index.ts`                       | composition root: wires repo → service → controller → router | —                                      |
 
 The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line per layer in
 `eslint.config.mjs`. Don't `eslint-disable` it; move the code. "DB" means the client and
@@ -65,7 +66,8 @@ The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line
 
 - **Repository is one file**, no port/adapter split (we don't swap databases).
   `createXRepository(db)` returns its queries; its type is
-  `ReturnType<typeof createXRepository>`. Wrap every call in `wrapUnexpected` (§7).
+  `ReturnType<typeof createXRepository>`. Queries run as is: `errorHandler` turns a driver's
+  error into a generic 500 (§7).
 - **A repository with `transaction()`** builds its queries in a private
   `createXQueries(executor)` and adds `transaction(work)`, which hands `work` the queries bound
   to the transaction (`XQueries`): a `ReturnType` can't name itself. See `sync.repository.ts`.
@@ -129,8 +131,8 @@ Spec: [`offline-sync.md`](../docs/features/offline-sync.md). Devices push their 
   query of user data by it.
 - `401` means only "access token missing / invalid / expired" (the web refreshes once on it).
   Everything else is 400/403/404/409/422/429, with a `code` when the client must react.
-- Codes, tokens and passwords are stored as hashes, never logged or put in error metadata. A new
-  secret request field goes into `SECRET_FIELDS` (`core/error/app-error.ts`).
+- Codes, tokens and passwords are stored as hashes, never logged or put in error metadata.
+  `errorHandler` never logs a request body, so a secret field in one never reaches a log.
 - Security rate limits live in the DB (`rate_limit_buckets`), not in memory: serverless
   instances share nothing.
 - A route that mails, texts, changes a credential or shares goes behind `refuseDemo`.
@@ -166,24 +168,28 @@ banned). Order and `import type` are enforced and auto-fixed by `npm run fix`.
 
 - `strict`; no `any` (use `unknown` + narrowing); unused params start with `_`; every Promise
   awaited or handled.
+- Return types: omit them for `void` / `Promise<void>` (handlers, middleware, commands). Write
+  them on functions returning data others rely on (services, repositories), so a missed `null`
+  check fails where it happens.
 - `null` = "deliberately absent" in our own returns (`User | null`). `undefined` = optional
   params/props and values from runtime APIs. Don't swap them in logs or responses: the logger
   and `JSON.stringify` drop `undefined` but print `null`.
 
 **Env** — never read `process.env` outside `core/config`; import `env` from `@/core/config`.
-New var → `env.type.ts`, `env.schema.ts`, `.env.example`, `docs/env.md`. Numbers use
-`z.coerce.number()` with bounds.
+New var → the schema in `core/config/env.ts` (the `Env` type follows), `.env.example`,
+`docs/env.md`, and `requiredTestEnv` (`env.fixture.ts`) if it has no default. Numbers use
+`z.coerce.number()` with bounds, booleans `z.stringbool()`.
 
 **Logging** — `logger` from `@/core/logger`, never `console.*` (only `env.ts`, before the logger
-exists). Log-only text lives in `LOG` (`@/shared/constants`). `LOG_SILENT=true` for tests and
-scripts; `LOG_FILE_ENABLED=false` on Vercel.
+exists). Write log text inline at the call; `meta` is a flat object, no secrets. `LOG_LEVEL`
+(default `info`) and `LOG_FILE` (default off; never on Vercel); `NODE_ENV=test` is silent.
 
-**Messages** — client-facing text comes from `SUCCESS` / `ERRORS` (`@/shared/constants`, flat:
+**Messages** — client-facing text comes from `SUCCESS` / `ERRORS` (`@/shared/consts`, flat:
 `UPPER_CASE` fixed text, `camelCase` builders) or the feature's `X_MESSAGE` in `x.const.ts`.
 Never inline in responses.
 
 **File names** — kebab-case + role suffix (§2). `x.type.ts` holds shapes that aren't entities
-(response `data` shapes). Middleware in `core/middleware/` has no `.middleware` suffix.
+(response `data` shapes). Files in `core/http/` have no `.middleware` suffix.
 
 ## 7. Errors and responses
 
@@ -204,19 +210,26 @@ The business layer throws a **domain error** (`@/core/error`), never picks an HT
 | `BusinessRuleError`    | well-formed input breaks a domain rule | 422    |
 | `TooManyRequestsError` | rate limit hit (sends `Retry-After`)   | 429    |
 
-- None fits? Add a class in `domain-error.ts`. Outside the business layer, throw `AppError`
-  directly with `HttpStatus`.
-- Chain context: `.withOperation('x')`, `.withMetadata({ id })` (no secrets), and
-  `.withCode('UPPER_SNAKE')` when the client must react to _which_ failure. Codes live in the
-  feature's `x.const.ts` and its spec.
-- **`wrapUnexpected`** around every external call (DB, SDK, HTTP client): it turns anything that
-  isn't an `AppError` into a generic 500, so driver text never reaches the client.
+- Each takes `(message, metadata?)`; `metadata` (no secrets) goes to the log and, in development
+  only, to the response. None fits? Add a class in `core/error/app-error.ts`. Outside the
+  business layer, throw `new AppError(message, HttpStatus.X, metadata?, { cause }?)` directly.
+- **`.withCode('UPPER_SNAKE')`** when the client must react to _which_ failure: `code` is sent
+  beside `message` in every environment, and the web switches on it (`OTP_EXPIRED`,
+  `OTP_INVALID` are both 400). Codes live in the feature's `x.const.ts` and its spec. Add one
+  only if the client _acts_ differently on it, and never split reasons that would tell an
+  attacker which check failed (a forged token vs one signed with another key): send one code
+  and put the real reason in `metadata`, which only reaches the log.
+- `errorHandler` logs one line per error: `warn` under 500, `error` from 500, with the original
+  message, `metadata`, `code`, method, URL and stack.
+- Anything thrown that isn't an `AppError` (a driver, an SDK, a bug) answers a generic 500, so
+  its text never reaches the client: no wrapper needed around external calls. Catch one only to
+  answer differently, and keep it as `{ cause }` (see `core/notification/notifier.ts`).
 - **Just throw.** Express 5 forwards sync throws and rejected promises to `errorHandler` (last
   in `app.ts`), which logs and formats every error, so controllers have no `try/catch` or
   `next(error)`. Use `try/catch` only to _do_ something with an error (clear a cookie, redirect)
   and then rethrow or answer. A gate in front of a handler throws to refuse and calls `next()` to
   let the request through.
-- **Validation:** routes run `validate(xSchema.action)` first; it replaces `params` / `query` /
+- **Validation:** routes run `validateRequest(xSchema.action)` first; it replaces `params` / `query` /
   `body` with parsed values or answers `422`. Controllers type `req` with the schema's inferred
   types.
 
@@ -244,6 +257,12 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
 - **HTTP:** build an isolated app per test (`express()` + `express.json()` + the router +
   `errorHandler`), not the shared `createApp()`. Auth routes pass the shared `accessTokens` from
   `@/core/security`, because `authenticate` verifies with that instance.
+- **E2E:** `x.e2e.test.ts` runs one main journey through the real `createApp()`, to catch what
+  isolated tests can't (a router not mounted, wiring, middleware order). Happy path only; edge
+  cases belong in controller tests. `openE2eApp(name, seed?)` (`@/app.fixture`) gives the real
+  app on a fresh migrated file; call its `close()` in `afterAll`. A code sent by mail is read
+  from the console provider's stdout. See `auth.e2e.test.ts` and `sync.e2e.test.ts`.
+  `app.test.ts` covers app-level wiring only (`/health`, malformed JSON, the JSON 404).
 - No network: `PASSWORD_BREACH_CHECK=off`, a fake `oidc`, a fake Turnstile `verify`, the
   `notifier` fake for codes.
 - Mocks: `vi.fn()` in typed local variables; type `next` as `vi.fn<(err?: unknown) => void>()`.

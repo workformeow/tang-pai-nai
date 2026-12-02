@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { AppError, NotFoundError } from '@/core/error'
-import { ERRORS, ErrorSeverity, HttpStatus } from '@/shared/constants'
+import { ERRORS, HttpStatus } from '@/shared/consts'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest()
@@ -12,19 +12,13 @@ const digest = (value: string): Buffer => createHash('sha256').update(value).dig
  */
 export const requireCronSecret =
   (secret: string | undefined): RequestHandler =>
-  (req: Request, _res: Response, next: NextFunction): void => {
+  (req: Request, _res: Response, next: NextFunction) => {
     if (!secret) {
-      next(new NotFoundError('Route').withOperation('requireCronSecret'))
-      return
+      throw new NotFoundError('Route')
     }
     const sent = /^Bearer (.+)$/.exec(req.get('authorization') ?? '')?.[1] ?? ''
-    if (timingSafeEqual(digest(sent), digest(secret))) {
-      next()
-      return
+    if (!timingSafeEqual(digest(sent), digest(secret))) {
+      throw new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED)
     }
-    next(
-      new AppError(ERRORS.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, ErrorSeverity.WARN).withOperation(
-        'requireCronSecret'
-      )
-    )
+    next()
   }

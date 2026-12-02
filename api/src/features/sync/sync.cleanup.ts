@@ -9,12 +9,14 @@ import '@/features/debt'
 import '@/features/event'
 import { client } from '@/core/database'
 import { logger } from '@/core/logger'
-import { LOG } from '@/shared/constants'
 import { syncService } from './index'
 
 // Rule 9, run as `npm run sync:cleanup` by hand; on Vercel, Cron calls `GET /sync/cleanup` daily.
 try {
-  logger.info(LOG.SYNC.cleanedUp(await syncService.cleanup()))
+  const removed = await syncService.cleanup()
+  logger.info(
+    `[Sync] Cleanup removed ${removed.tombstones} tombstones, ${removed.ops} op records, ${removed.history} conflict history entries`
+  )
 } finally {
   client.close()
 }

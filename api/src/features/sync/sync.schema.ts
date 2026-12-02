@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { SYNC_LIMITS } from './sync.const'
 
 const deviceId = z.uuid({ error: ERRORS.invalidField('deviceId') })

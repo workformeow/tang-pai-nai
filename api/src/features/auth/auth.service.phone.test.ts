@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '@/core/logger'
 import type { Notification } from '@/core/notification'
 import { createAccessTokens, skipBreachCheck } from '@/core/security'
-import { LOG } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
 import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
@@ -402,7 +401,7 @@ describe('startPhoneSignIn', () => {
     await expect(
       ctx.service.startPhoneSignIn('+66899999999', { ...CLIENT, ip: '10.0.0.9' })
     ).rejects.toMatchObject({ status: 429 })
-    expect(warn).toHaveBeenCalledWith(LOG.AUTH.smsDailyLimit(1))
+    expect(warn).toHaveBeenCalledWith('[Auth] ⚠️ Daily SMS cap (1) reached')
     warn.mockRestore()
   })
 
@@ -525,8 +524,8 @@ describe('phone logs (rule 27)', () => {
     const logged = JSON.stringify(info.mock.calls)
     expect(logged).not.toContain(PHONE)
     expect(logged).toContain('+66*****5678')
-    expect(info).toHaveBeenCalledWith(LOG.AUTH.phoneAdded, expect.anything())
-    expect(info).toHaveBeenCalledWith(LOG.AUTH.signedIn('phone'), expect.anything())
+    expect(info).toHaveBeenCalledWith('[Auth] Phone number added', expect.anything())
+    expect(info).toHaveBeenCalledWith('[Auth] Signed in with phone', expect.anything())
     info.mockRestore()
   })
 })

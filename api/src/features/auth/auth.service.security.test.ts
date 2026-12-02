@@ -10,7 +10,6 @@ import {
   skipBreachCheck,
 } from '@/core/security'
 import type { AuthorizationRequest, OidcIdentity } from '@/core/security'
-import { LOG } from '@/shared/constants'
 import { NotificationChannel } from '@/shared/types'
 import { AUTH_LIMITS, AuthErrorCode } from './auth.const'
 import { closeAuthTestDatabases, createAuthTestRepository } from './auth.fixture'
@@ -467,7 +466,7 @@ describe('mail on credential change (rule 31)', () => {
     expect(user.hasPassword).toBe(true)
     expect(ctx.mails()).toHaveLength(1)
     expect(warn).toHaveBeenCalledWith(
-      LOG.AUTH.credentialMailSkipped('daily cap'),
+      '[Auth] ⚠️ Credential change mail not sent: daily cap',
       expect.objectContaining({ change: 'password_set' })
     )
   })
@@ -482,7 +481,7 @@ describe('mail on credential change (rule 31)', () => {
 
     expect(user.hasPassword).toBe(true)
     expect(warn).toHaveBeenCalledWith(
-      LOG.AUTH.credentialMailSkipped('send failed'),
+      '[Auth] ⚠️ Credential change mail not sent: send failed',
       expect.objectContaining({ change: 'password_set', detail: 'smtp down' })
     )
   })

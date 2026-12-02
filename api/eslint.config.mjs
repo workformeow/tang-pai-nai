@@ -16,12 +16,12 @@ const NO_EXPRESS = {
   message: 'Keep Express in *.controller.ts / *.routes.ts.',
 }
 const NO_HTTP_STATUS = {
-  name: '@/shared/constants',
+  name: '@/shared/consts',
   importNames: ['HttpStatus'],
   message: 'Business logic must not pick HTTP status codes. Throw a domain error instead.',
 }
 const NO_HTTP = {
-  group: ['@/core/middleware', '@/core/middleware/*', '@/shared/constants/http-status*'],
+  group: ['@/core/http', '@/core/http/*', '@/shared/consts/http-status*'],
   message: 'HTTP plumbing belongs in *.routes.ts / *.controller.ts.',
 }
 const NO_DB = {
@@ -115,7 +115,7 @@ export default defineConfig(
     rules: {
       // Correctness
       eqeqeq: 'error',
-      curly: ['error', 'all'],
+      curly: ['error', 'multi-line'],
       'no-eval': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
@@ -157,7 +157,7 @@ export default defineConfig(
 
   // env.ts loads env and logs before the logger exists
   {
-    files: ['src/core/config/env/env.ts'],
+    files: ['src/core/config/env.ts'],
     rules: { 'no-console': 'off', 'no-process-env': 'off' },
   },
 
@@ -170,7 +170,7 @@ export default defineConfig(
     },
   },
 
-  // CLI scripts (setup-env, dev-oidc): print with console and exit with a status code
+  // CLI scripts (dev-oidc): print with console and exit with a status code
   {
     files: ['scripts/**/*.ts'],
     extends: typeScript,

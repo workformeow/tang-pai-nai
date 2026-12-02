@@ -23,7 +23,7 @@ First time, set up the API and its local database:
 ```bash
 cd api
 npm install
-npm run setup-env   # creates .env.dev / .env.staging from .env.example
+cp .env.example .env   # local settings that work as is
 npm run db:migrate  # creates data/local.db and applies every migration in drizzle/
 ```
 
@@ -53,41 +53,33 @@ web app's production build behind nginx, which forwards `/api/*` like `web/middl
 Vercel) and runs them together. No npm and no Node needed on the PC, only Docker. Use it to try
 the app as a whole before a deploy.
 
-| Profile   | Opens at                | API settings                    | Database, mail, bot check                       |
-| --------- | ----------------------- | ------------------------------- | ----------------------------------------------- |
-| `dev`     | `http://localhost:8080` | `api/.env.dev` (development)    | SQLite in a volume, codes in the log, test keys |
-| `staging` | `http://localhost:8081` | `api/.env.staging` (production) | staging's Turso, Resend and Turnstile           |
-
-`dev` has its **own SQLite database in a Docker volume** (test users only). `staging` runs this
-PC's code against **staging's real services**: `api/.env.staging` is the same file that is
-imported into Vercel's Preview environment, so what works here works on staging. Migrations run
-every time the API container starts, so starting `staging` migrates the staging database.
-
-First time, the env files must exist (`cd api && npm run setup-env` makes both from
-`.env.example`; without Node, copy `api/.env.example` to `api/.env.dev` and `api/.env.staging` and
-fill `JWT_SECRET` / `OTP_PEPPER` with any 32+ characters, different in each file).
+It opens at `http://localhost:8080`, and the API reads `api/.env`, the same file `npm run dev`
+uses (without Node, copy `api/.env.example` to `api/.env` by hand). With the local values it
+keeps its **own SQLite database in a Docker volume** (test users only).
 
 ```bash
-docker compose --profile dev up --build -d    # build and start in the background
-docker compose --profile dev logs -f api-dev  # follow the API log (sign-in codes show here)
-docker compose --profile dev down             # stop (the database stays)
-docker compose --profile dev down -v          # stop and delete the database
+docker compose up --build -d    # build and start in the background
+docker compose logs -f api      # follow the API log (sign-in codes show here)
+docker compose down             # stop (the database stays)
+docker compose down -v          # stop and delete the database
 ```
 
-The `staging` profile takes the same commands with `staging` and `api-staging`. Both can run at
-once. Rebuild with `--build` after pulling or changing code.
+Rebuild with `--build` after pulling or changing code.
 
-### `api/.env.staging`: staging's keys
+### Staging's keys in `api/.env`
 
-Gitignored and never copied into an image. It holds staging's own values (never production's,
-which live only in Vercel); the file's header and [`docs/env.md`](docs/env.md) say what goes
-where. Fill the `CHANGE-ME` values, try it with the `staging` profile, then import the same file
-into Vercel (API project → Environment Variables → Import .env, **Preview**, branch `develop`).
+To run this PC's code against **staging's real services** (Turso, Resend, Turnstile), put
+staging's values in `api/.env` (they live in the password manager and in Vercel's Preview
+environment; never production's); [`docs/env.md`](docs/env.md) says what goes where. Copy
+`api/.env.example` back to return to local settings. `api/.env` is gitignored and never copied
+into an image.
 
-- Production mode refuses the `console` providers: the file sets `EMAIL_PROVIDER="smtp"` and
-  `SMS_PROVIDER="disabled"`; the API won't start until `SMTP_URL` is filled
-  (`docker compose --profile staging logs api-staging` says what is missing).
-- Compose sets `WEB_ORIGIN` and `BASE_URL` to `localhost:8081` itself, so links in the mails open
+- Migrations run every time the API container starts, so with staging's values that **migrates
+  the staging database**.
+- Production mode refuses the `console` providers and the example secrets: staging's values set
+  `EMAIL_PROVIDER="smtp"`, `SMS_PROVIDER="disabled"` and their own `JWT_SECRET` / `OTP_PEPPER`
+  (`docker compose logs api` says what is missing).
+- Compose sets `WEB_ORIGIN` and `BASE_URL` to `localhost:8080` itself, so links in the mails open
   the local copy. The staging Turnstile widget needs `localhost` among its hostnames for this.
 - Until a domain is verified in Resend, `EMAIL_FROM="onboarding@resend.dev"` sends only to the
   address of your own Resend account.

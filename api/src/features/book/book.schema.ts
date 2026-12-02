@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { SyncValidation } from '@/core/sync'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { BOOK_LIMITS, BOOK_PATTERN } from './book.const'
 
 const epochMs = z.number().int().nonnegative()

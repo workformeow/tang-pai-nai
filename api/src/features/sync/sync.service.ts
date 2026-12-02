@@ -10,7 +10,6 @@ import type {
   SyncRowWrite,
   SyncSharedRows,
 } from '@/core/sync'
-import { LOG } from '@/shared/constants'
 import { SYNC_LIMITS, SYNC_MESSAGE, SyncErrorCode, SyncRejectCode } from './sync.const'
 import type { OpResult, PullChange, PullResult, PushOp, SyncNotice } from './sync.entity'
 import type { SyncQueries, SyncRepository } from './sync.repository'
@@ -106,7 +105,7 @@ export const createSyncService = ({
    * Live-sync rules 6–7: one poke per channel for the rows this push applied, after they
    * committed. Awaited (a serverless function may freeze after the response), never failing it.
    */
-  const announce = async (deviceId: string, touched: Touched[]): Promise<void> => {
+  const announce = async (deviceId: string, touched: Touched[]) => {
     if (!live || touched.length === 0) {
       return
     }
@@ -130,7 +129,7 @@ export const createSyncService = ({
       }
     } catch (error) {
       // A shared book we can't look up only loses its poke; the timed rounds catch up.
-      logger.warn(LOG.LIVE.lookupFailed, {
+      logger.warn('[Live] ⚠️ Shared book lookup failed: its poke is skipped (push kept)', {
         cause: error instanceof Error ? error.message : String(error),
       })
     }
@@ -492,9 +491,9 @@ export const createSyncService = ({
     { since, limit, deviceId }: PullQuery
   ): Promise<PullResult> => {
     if (since > 0 && since < (await syncRepo.purgedSeq())) {
-      throw new GoneError(SYNC_MESSAGE.CURSOR_EXPIRED, { since })
-        .withCode(SyncErrorCode.CURSOR_EXPIRED)
-        .withOperation('syncPull')
+      throw new GoneError(SYNC_MESSAGE.CURSOR_EXPIRED, { since }).withCode(
+        SyncErrorCode.CURSOR_EXPIRED
+      )
     }
     // Read before the rows: writes commit in `changeSeq` order, so every row up to it is visible.
     const lastSeq = await syncRepo.lastSeq()

@@ -41,4 +41,4 @@ EXPOSE 3000
 # Run node directly (not `npm start`) so SIGTERM reaches the app and graceful
 # shutdown + onShutdown hooks run. Env vars come from the platform (Render
 # dashboard, compose env_file), never from a file baked into the image.
-CMD ["node", "dist/main.js"]
+CMD ["node", "--enable-source-maps", "dist/main.js"]

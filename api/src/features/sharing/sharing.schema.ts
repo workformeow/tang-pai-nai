@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { SHARING_LIMITS } from './sharing.const'
 
 // Trimmed and lowercased like sign-in's email (auth rule 2), so it matches `users.email`.

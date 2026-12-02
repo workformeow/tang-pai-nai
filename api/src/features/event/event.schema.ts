@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { SyncValidation } from '@/core/sync'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import { isCalendarDay, isEntryDay } from '@/shared/utils'
 import { EVENT_LIMITS, EVENT_MESSAGE, EVENT_PATTERN } from './event.const'
 

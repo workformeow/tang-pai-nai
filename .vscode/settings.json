@@ -1,5 +1,15 @@
 {
   // ESLint runs per app: each folder has its own flat config and node_modules.
   "eslint.workingDirectories": [{ "pattern": "./api" }, { "pattern": "./web" }],
-  "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "js/ts.preferences.importModuleSpecifier": "shortest"
 }

@@ -12,19 +12,20 @@ chat, an issue or a commit.
 Three sets of values, never sharing a key or a database. Two branches: `develop` → staging,
 `main` → production.
 
-| Set            | Runs                                                   | Values in                                             | Services                                                       |
-| -------------- | ------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------- |
-| **dev**        | `npm run dev`, Docker `dev` (`:8080`)                  | `api/.env.dev`                                        | SQLite file, mail in the log, Turnstile **test keys** (a mock) |
-| **staging**    | Vercel Preview (`develop`), Docker `staging` (`:8081`) | `api/.env.staging` → imported into Vercel **Preview** | its own Turso database, Resend key and Turnstile widget        |
-| **production** | Vercel Production (`main`)                             | Vercel **Production** only (no file on the PC)        | its own Turso database, Resend key and Turnstile widget        |
+| Set            | Runs                            | Values in                                                  | Services                                                |
+| -------------- | ------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| **local**      | `npm run dev`, Docker (`:8080`) | `api/.env`, a copy of `api/.env.example`                   | SQLite file, mail in the log, no keys                   |
+| **staging**    | Vercel Preview (`develop`)      | Vercel **Preview**; staging's values in a password manager | its own Turso database, Resend key and Turnstile widget |
+| **production** | Vercel Production (`main`)      | Vercel **Production** only (no file on the PC)             | its own Turso database, Resend key and Turnstile widget |
 
-- `npm run setup-env` makes `.env.dev` and `.env.staging` from `api/.env.example`, and adds to
-  existing ones any variable they lack.
-- **Staging is tried on the PC first**: fill `api/.env.staging`, run
-  `docker compose --profile staging up --build` (this PC's code against staging's real Turso,
-  Resend and Turnstile; compose only swaps the addresses to `localhost:8081`), then import the same
-  file into Vercel (API project → Settings → Environment Variables → Import .env, environment
-  Preview, branch `develop`). Starting the book **migrates the staging database**.
+- **One file on the PC**: `cp api/.env.example api/.env` runs the app locally as is (its two
+  secrets are local-only; production refuses them). Tests never read `api/.env`.
+- **Staging is tried on the PC first**: put staging's values in `api/.env` and run `npm run dev`
+  or `docker compose up --build` (this PC's code against staging's real Turso, Resend and
+  Turnstile; compose only swaps the addresses to `localhost:8080`), then import the same values
+  into Vercel (API project → Settings → Environment Variables → Import .env, environment
+  Preview, branch `develop`). Starting the API **migrates the staging database**. Copy
+  `api/.env.example` again to go back.
 - The staging Turnstile widget lists two hostnames: the web's `develop` URL and `localhost`.
 - Production's values are typed or imported into Vercel straight from a password manager; they
   never sit in a file in the repo folder.
@@ -53,18 +54,15 @@ chats and commits.
 
 ### App and logs
 
-| Name                   | Required | Default | What                                                                          |
-| ---------------------- | -------- | ------- | ----------------------------------------------------------------------------- |
-| `NODE_ENV`             | yes      | —       | `development` or `production` (staging too: it bars the console providers)    |
-| `PORT`                 | no       | `3000`  | local runs only; Vercel sets none                                             |
-| `BASE_URL`             | yes      | —       | this API's URL, only logged                                                   |
-| `CORS_ORIGINS`         | no       | empty   | comma-separated; not needed in production (same origin through `/api`)        |
-| `LOG_LEVEL_CONSOLE`    | yes      | —       | `debug` locally, `info` deployed (`http` briefly to check `TRUST_PROXY_HOPS`) |
-| `LOG_LEVEL_FILE`       | yes      | —       | `info`                                                                        |
-| `LOG_LEVEL_ERROR_FILE` | yes      | —       | `error`                                                                       |
-| `LOG_FILE_ENABLED`     | no       | `true`  | `false` on Vercel (read-only filesystem)                                      |
-| `LOG_SILENT`           | no       | `false` | tests and scripts only                                                        |
-| `SHUTDOWN_TIMEOUT_MS`  | no       | `10000` | graceful shutdown deadline                                                    |
+| Name                  | Required | Default                 | What                                                                                                      |
+| --------------------- | -------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`            | yes      | —                       | `development` or `production` (staging too: it bars the console providers); `test` in tests (silent logs) |
+| `PORT`                | no       | `3000`                  | local runs only; Vercel sets none                                                                         |
+| `BASE_URL`            | no       | `http://localhost:3000` | this API's URL, only logged                                                                               |
+| `CORS_ORIGINS`        | no       | empty                   | comma-separated; not needed in production (same origin through `/api`)                                    |
+| `LOG_LEVEL`           | no       | `info`                  | `debug` locally, `info` deployed (`http` briefly to check `TRUST_PROXY_HOPS`)                             |
+| `LOG_FILE`            | no       | `false`                 | `true` also writes `logs/YYYY-MM-DD.log` and `.error.log`; never on Vercel                                |
+| `SHUTDOWN_TIMEOUT_MS` | no       | `10000`                 | graceful shutdown deadline                                                                                |
 
 ### Database
 
@@ -106,10 +104,10 @@ chats and commits.
 
 ### Live sync ([live-sync.md](features/live-sync.md))
 
-| Name            | Required  | Default    | What                                                                                                                                                    |
-| --------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LIVE_PROVIDER` | no        | `disabled` | `disabled` (timed rounds only), `local` (a stream from this API: one process, dev and Docker `dev`; `setup-env` sets it in `.env.dev`), `ably` (Vercel) |
-| `ABLY_API_KEY`  | with ably | unset      | **secret**, the key of this environment's own Ably app (staging's never in production)                                                                  |
+| Name            | Required  | Default    | What                                                                                                                                                      |
+| --------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIVE_PROVIDER` | no        | `disabled` | `disabled` (timed rounds only), `local` (a stream from this API: one process, local and Docker `dev`; `setup-env` sets it in `.env.dev`), `ably` (Vercel) |
+| `ABLY_API_KEY`  | with ably | unset      | **secret**, the key of this environment's own Ably app (staging's never in production)                                                                    |
 
 Never `local` on Vercel: each function instance has its own listeners, and a stream would hold a
 function open.

@@ -7,7 +7,6 @@ import { books } from '@/core/database/schema/book'
 import { categories } from '@/core/database/schema/category'
 import { transactions } from '@/core/database/schema/transaction'
 import { wallets } from '@/core/database/schema/wallet'
-import { wrapUnexpected } from '@/core/error'
 import type { SyncRowInput, SyncSharedRows, SyncTableHandler } from '@/core/sync'
 import { TRANSACTION_MESSAGE } from './transaction.const'
 import { validateTransaction } from './transaction.schema'
@@ -16,9 +15,6 @@ import type { Transaction } from './transaction.entity'
 type TransactionRow = typeof transactions.$inferSelect
 
 const toTransaction = ({ userId: _userId, ...row }: TransactionRow): Transaction => row
-
-const run = async <T>(operation: string, work: () => Promise<T>, metadata?: object) =>
-  wrapUnexpected(work, { operation: `transactionSync.${operation}`, metadata: { ...metadata } })
 
 const findRow = async (executor: Executor, id: string) =>
   (await executor.select().from(transactions).where(eq(transactions.id, id))).at(0)
@@ -200,80 +196,66 @@ const isOccurrence = (row: SyncRowInput) => typeof row.recurringId === 'string'
 /** The transactions table's sync handler (docs/features/transaction.md rule 1). */
 export const transactionSyncHandler: SyncTableHandler = {
   table: 'transactions',
-  pull: async (executor, userId, since, limit) =>
-    run('pull', async () => {
-      const rows = await executor
-        .select()
-        .from(transactions)
-        .where(and(eq(transactions.userId, userId), gt(transactions.changeSeq, since)))
-        .orderBy(asc(transactions.changeSeq))
-        .limit(limit)
-      return rows.map(toTransaction)
-    }),
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(transactions)
+      .where(and(eq(transactions.userId, userId), gt(transactions.changeSeq, since)))
+      .orderBy(asc(transactions.changeSeq))
+      .limit(limit)
+    return rows.map(toTransaction)
+  },
   push: {
     // Recurring rule 9: two devices record one occurrence under the same id; the second create
     // keeps the server's row (maybe edited or skipped since).
     keepsStored: isOccurrence,
     shared: sharedTransactions,
     validate: validateTransaction,
-    find: async (executor, id) =>
-      run(
-        'find',
-        async () => {
-          const row = await findRow(executor, id)
-          return row ? { ownerId: row.userId, row: toTransaction(row) } : null
-        },
-        { id }
-      ),
-    resolve: async (executor, userId, row) =>
-      run('resolve', async () => resolveTransaction(executor, userId, row), { id: row.id }),
-    check: async (executor, userId, row) =>
-      run('check', async () => checkTransaction(executor, userId, row), { id: row.id }),
-    write: async (executor, userId, row) =>
-      run(
-        'write',
-        async () => {
-          const values = {
-            id: row.id,
-            userId,
-            bookId: String(row.bookId),
-            walletId: String(row.walletId),
-            categoryId: String(row.categoryId),
-            amount: Number(row.amount),
-            occurredOn: String(row.occurredOn),
-            note: typeof row.note === 'string' ? row.note : '',
-            excludeFromReport: row.excludeFromReport === true,
-            recurringId: typeof row.recurringId === 'string' ? row.recurringId : null,
-            debtId: typeof row.debtId === 'string' ? row.debtId : null,
-            eventId: typeof row.eventId === 'string' ? row.eventId : null,
-            addedBy: textOrNull(row.addedBy),
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-            changeSeq: row.changeSeq,
-            updatedBy: row.updatedBy,
-          }
-          const [written] = await executor
-            .insert(transactions)
-            .values(values)
-            .onConflictDoUpdate({ target: transactions.id, set: values })
-            .returning()
-          return toTransaction(written)
-        },
-        { id: row.id }
-      ),
-    purge: async (executor, before) =>
-      run('purge', async () => {
-        const old = lt(transactions.deletedAt, before)
-        const [{ maxSeq }] = await executor
-          .select({ maxSeq: max(transactions.changeSeq) })
-          .from(transactions)
-          .where(old)
-        const removed = await executor
-          .delete(transactions)
-          .where(old)
-          .returning({ id: transactions.id })
-        return { removed: removed.length, maxSeq: maxSeq ?? 0 }
-      }),
+    find: async (executor, id) => {
+      const row = await findRow(executor, id)
+      return row ? { ownerId: row.userId, row: toTransaction(row) } : null
+    },
+    resolve: async (executor, userId, row) => resolveTransaction(executor, userId, row),
+    check: async (executor, userId, row) => checkTransaction(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        walletId: String(row.walletId),
+        categoryId: String(row.categoryId),
+        amount: Number(row.amount),
+        occurredOn: String(row.occurredOn),
+        note: typeof row.note === 'string' ? row.note : '',
+        excludeFromReport: row.excludeFromReport === true,
+        recurringId: typeof row.recurringId === 'string' ? row.recurringId : null,
+        debtId: typeof row.debtId === 'string' ? row.debtId : null,
+        eventId: typeof row.eventId === 'string' ? row.eventId : null,
+        addedBy: textOrNull(row.addedBy),
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(transactions)
+        .values(values)
+        .onConflictDoUpdate({ target: transactions.id, set: values })
+        .returning()
+      return toTransaction(written)
+    },
+    purge: async (executor, before) => {
+      const old = lt(transactions.deletedAt, before)
+      const [{ maxSeq }] = await executor
+        .select({ maxSeq: max(transactions.changeSeq) })
+        .from(transactions)
+        .where(old)
+      const removed = await executor
+        .delete(transactions)
+        .where(old)
+        .returning({ id: transactions.id })
+      return { removed: removed.length, maxSeq: maxSeq ?? 0 }
+    },
   },
 }

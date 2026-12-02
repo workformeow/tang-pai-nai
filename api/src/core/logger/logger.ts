@@ -1,107 +1,61 @@
+import { join } from 'node:path'
+import { inspect } from 'node:util'
 import { createLogger, format, transports } from 'winston'
+import DailyRotateFile from 'winston-daily-rotate-file'
 import { env } from '@/core/config'
-import type { LogLevel } from '@/shared/constants'
-import { LOG_LEVELS } from '@/shared/constants'
-import { formatLogLevel, formatLogMessage, formatTimestamp, formatValue } from './format'
-import { getCallerSource } from './stack'
-import { createFileTransport } from './transport'
-import type { Source } from './stack'
+import { AppEnv } from '@/shared/types'
 
-// Handled explicitly or used as control flags; everything else is metadata.
-const RESERVED_LOG_KEYS = new Set(['level', 'message', 'timestamp', 'persist'])
+const { combine, timestamp, colorize, printf, json, errors } = format
 
-// Build from entries instead of `metadata[key] = value` to avoid computed key injection.
-const extractMetadata = (info: Record<string, unknown>): Record<string, unknown> =>
-  Object.fromEntries(
-    Object.entries(info).filter(
-      ([key, value]) => !RESERVED_LOG_KEYS.has(key) && value !== undefined
-    )
-  )
+// e.g. 'boom' → boom, { id: 'a' } → { id: 'a' } (colored), undefined → 'undefined'
+const toText = (value: unknown): string =>
+  typeof value === 'string' ? value : inspect(value, { colors: true, depth: 5 })
 
-const consoleLogFormat = format.printf((info) => {
-  const timestamp = formatTimestamp()
-  const level = formatLogLevel(info.level as LogLevel)
-  const message = formatLogMessage(info.message)
+const prodFormat = combine(timestamp(), json())
+const devFormat = combine(
+  colorize(),
+  timestamp({ format: 'HH:mm:ss' }),
+  printf(({ level, message, timestamp, stack, ...meta }) => {
+    // has meta → "\n{ id: 'abc' }", none → ""
+    const extra = Object.keys(meta).length > 0 ? `\n${toText(meta)}` : ''
+    const trace = stack ? `\n${toText(stack)}` : ''
 
-  const metadata = extractMetadata(info)
-  const metadataText = Object.keys(metadata).length > 0 ? `\n${formatValue(metadata, 0)}` : ''
-
-  return `${timestamp} ${level} ${message}${metadataText}`
-})
-
-// Drops entries flagged with `persist: false` so they stay console-only.
-const skipUnpersisted = format((info) => (info.persist === false ? false : info))
-
-const jsonFileFormat = format.combine(
-  skipUnpersisted(),
-  format.timestamp(),
-  format.printf((info) => {
-    const { timestamp, level, message } = info
-    const metadata = extractMetadata(info)
-
-    return JSON.stringify({
-      timestamp,
-      level: String(level).toUpperCase(),
-      message,
-      ...metadata,
-    })
+    // 10:30:00 warn: Wallet not found
+    // { id: 'abc' }
+    return `${timestamp as string} ${level}: ${toText(message)}${extra}${trace}`
   })
 )
 
-const baseLogger = createLogger({
-  levels: LOG_LEVELS,
-  transports: [
-    new transports.Console({
-      format: consoleLogFormat,
-      level: env.LOG_LEVEL_CONSOLE,
-      silent: env.LOG_SILENT,
-    }),
-    // Skipped entirely when silent or off so no logs/ directory or file is created (tests, Vercel).
-    ...(env.LOG_SILENT || !env.LOG_FILE_ENABLED
-      ? []
-      : [
-          createFileTransport(env.LOG_LEVEL_FILE, jsonFileFormat),
-          createFileTransport(env.LOG_LEVEL_ERROR_FILE, jsonFileFormat, true),
-        ]),
-  ],
+// logs/2026-12-02.log (LOG_LEVEL and up) and logs/2026-12-02.error.log (errors only).
+const LOG_ROOT = join(process.cwd(), 'logs')
+const createFileTransport = (level: string, filename: string, maxFiles: string) =>
+  new DailyRotateFile({
+    level,
+    filename: join(LOG_ROOT, filename),
+    datePattern: 'YYYY-MM-DD',
+    maxFiles,
+    format: prodFormat,
+  })
+
+// On Vercel (`NODE_ENV=production`) the console prints JSON, which Vercel collects.
+const consoleTransport = new transports.Console({
+  format: env.NODE_ENV === AppEnv.PRODUCTION ? prodFormat : devFormat,
 })
+// Off by default: Vercel's filesystem is read-only.
+const fileTransports = env.LOG_FILE
+  ? [
+      createFileTransport(env.LOG_LEVEL, '%DATE%.log', '14d'),
+      createFileTransport('error', '%DATE%.error.log', '30d'),
+    ]
+  : []
 
 /**
- * - `source`: a `Source` overrides the captured call site; `false` omits it.
- * - `persist`: `false` keeps the entry on the console only.
- * - any other key is treated as structured metadata.
+ * Winston with the npm levels: `logger.info(message, meta)`, or `logger.log(level, message, meta)`
+ * for a runtime level. `meta` is a flat object of extra fields, never secrets. Tests are silent.
  */
-export type LogMetadata = {
-  source?: Source | false
-  persist?: boolean
-} & Partial<Record<'level' | 'message' | 'timestamp', never>> & {
-    [key: string]: unknown
-  }
-
-const writeLog = (level: LogLevel, message: unknown, metadata: LogMetadata = {}): void => {
-  const { source: sourceOption, persist, ...rest } = metadata
-  const source = sourceOption === false ? undefined : (sourceOption ?? getCallerSource())
-
-  // Strip any reserved keys that slipped through untyped callers so metadata can't clobber the real log fields.
-  const safeRest = Object.fromEntries(
-    Object.entries(rest).filter(([key]) => !RESERVED_LOG_KEYS.has(key))
-  )
-
-  // Winston types `message` as string, but the runtime accepts any value.
-  baseLogger.log({ level, message: message as string, ...safeRest, source, persist })
-}
-
-export const logger = {
-  error: (message: unknown, metadata?: LogMetadata) => writeLog('error', message, metadata),
-  warn: (message: unknown, metadata?: LogMetadata) => writeLog('warn', message, metadata),
-  info: (message: unknown, metadata?: LogMetadata) => writeLog('info', message, metadata),
-  http: (message: unknown, metadata?: LogMetadata) => writeLog('http', message, metadata),
-  verbose: (message: unknown, metadata?: LogMetadata) => writeLog('verbose', message, metadata),
-  debug: (message: unknown, metadata?: LogMetadata) => writeLog('debug', message, metadata),
-}
-
-// Built once at load. `Map.get` resolves a runtime level without computed key access.
-const LOG_WRITERS = new Map(Object.entries(logger))
-
-// Resolves the writer for a runtime level, falling back to `error`.
-export const getLogWriter = (level: LogLevel) => LOG_WRITERS.get(level) ?? logger.error
+export const logger = createLogger({
+  level: env.LOG_LEVEL,
+  silent: env.NODE_ENV === AppEnv.TEST,
+  transports: [consoleTransport, ...fileTransports],
+  format: errors({ stack: true }),
+})

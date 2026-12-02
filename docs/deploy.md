@@ -28,12 +28,11 @@ Same for `tang-pai-nai-prod`. Apply the migrations from your PC, in `api/`, befo
 deploy and again whenever a merge adds a file to `api/drizzle/`:
 
 ```bash
-npm run db:migrate:staging   # staging: DATABASE_URL / DATABASE_AUTH_TOKEN from api/.env.staging
-DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run db:migrate   # production (bash)
+DATABASE_URL="libsql://…" DATABASE_AUTH_TOKEN="…" npm run db:migrate   # staging or production (bash)
 ```
 
-Production has no env file on the PC, so its URL and token are given inline from the password
-manager. A variable already set in the shell wins over the env file, so don't leave a
+Their URL and token are given inline from the password manager (or, for staging, from
+`api/.env` while it holds staging's values). A variable already set in the shell wins over the env file, so don't leave a
 `DATABASE_URL` exported when running the staging script.
 
 The currencies come with the migrations; there is nothing to seed. Deploys never migrate by
@@ -76,36 +75,35 @@ themselves (a pull request's preview must not change the staging database).
 - Settings → Deployment Protection: **off for this project**. The web's middleware calls it from
   the server side and can't pass Vercel's login; the API has its own auth.
 - Environment variables (Production and Preview, each with its own values). **Preview** =
-  import `api/.env.staging` (Settings → Environment Variables → Import .env, branch `develop`)
-  once it works with `docker compose --profile staging` ([env.md](env.md) → Environments).
+  import staging's values (Settings → Environment Variables → Import .env, branch `develop`)
+  once they work locally in `api/.env` ([env.md](env.md) → Environments).
   **Production**: type or import them from your password manager; they never sit in a file in
   the repo folder.
 
-| Name                                                            | Value                                                                |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `NODE_ENV`                                                      | `production` (staging too: it bars the console mail / SMS providers) |
-| `BASE_URL`                                                      | this API's URL (only logged)                                         |
-| `LOG_LEVEL_CONSOLE` / `LOG_LEVEL_FILE` / `LOG_LEVEL_ERROR_FILE` | `info` / `info` / `error`                                            |
-| `LOG_FILE_ENABLED`                                              | `false`                                                              |
-| `DATABASE_URL`, `DATABASE_AUTH_TOKEN`                           | from step 2                                                          |
-| `EMAIL_PROVIDER`, `SMTP_URL`, `EMAIL_FROM`                      | `smtp` and step 3                                                    |
-| `SMS_PROVIDER`                                                  | `disabled` (phone sign-in hidden) until an SMS provider is chosen    |
-| `WEB_ORIGIN`                                                    | the web's URL for that environment (see step 6)                      |
-| `TRUST_PROXY_HOPS`                                              | `1` to start; check it in step 7                                     |
-| `JWT_SECRET`, `OTP_PEPPER`, `CRON_SECRET`                       | each `openssl rand -base64 48`, new for every environment            |
-| `SIGNUP_ENABLED`                                                | `true` while the family signs up, then `false`                       |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | optional: leave unset and the Google button is hidden                |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                    | step 3b; both or neither (unset: no bot check)                       |
-| `LIVE_PROVIDER`, `ABLY_API_KEY`                                 | `ably` and step 3c (unset: no live sync); never `local` on Vercel    |
+| Name                                         | Value                                                                |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| `NODE_ENV`                                   | `production` (staging too: it bars the console mail / SMS providers) |
+| `BASE_URL`                                   | this API's URL (only logged)                                         |
+| `LOG_LEVEL`                                  | `info` (the default; `LOG_FILE` stays unset, off)                    |
+| `DATABASE_URL`, `DATABASE_AUTH_TOKEN`        | from step 2                                                          |
+| `EMAIL_PROVIDER`, `SMTP_URL`, `EMAIL_FROM`   | `smtp` and step 3                                                    |
+| `SMS_PROVIDER`                               | `disabled` (phone sign-in hidden) until an SMS provider is chosen    |
+| `WEB_ORIGIN`                                 | the web's URL for that environment (see step 6)                      |
+| `TRUST_PROXY_HOPS`                           | `1` to start; check it in step 7                                     |
+| `JWT_SECRET`, `OTP_PEPPER`, `CRON_SECRET`    | each `openssl rand -base64 48`, new for every environment            |
+| `SIGNUP_ENABLED`                             | `true` while the family signs up, then `false`                       |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | optional: leave unset and the Google button is hidden                |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | step 3b; both or neither (unset: no bot check)                       |
+| `LIVE_PROVIDER`, `ABLY_API_KEY`              | `ably` and step 3c (unset: no live sync); never `local` on Vercel    |
 
 Vercel Cron calls `GET /auth/cleanup` and `GET /sync/cleanup` every day (02:17 and 02:47 Thai
 time) with `CRON_SECRET`, on **production only**: preview deployments never run cron, and the
 dashboard's Schedules page stays empty until the first production deployment. On staging run
-both by hand now and then, either from `api/` against the staging Turso database (loads
-`api/.env.staging`):
+both by hand now and then, either from `api/` against the staging Turso database (with
+staging's values in `api/.env`):
 
 ```bash
-npm run cleanup:staging
+npm run auth:cleanup && npm run sync:cleanup
 ```
 
 or through the staging API:
@@ -136,10 +134,10 @@ from `WEB_ORIGIN`, so a pull request's own preview URL can't stay signed in: tes
    wallet, add a transaction, reload: the data comes back after the PIN. With Turnstile on,
    `https://<web>/api/auth/providers` shows `botCheckSiteKey`, and the sign-in shows no
    "bot check failed" line.
-3. Set the API's Preview `LOG_LEVEL_CONSOLE` to `http` and redeploy: each request line in the
+3. Set the API's Preview `LOG_LEVEL` to `http` and redeploy: each request line in the
    Vercel logs ends with the IP the API sees. It must be your phone's public IP, not a Vercel
    address; if it isn't, raise `TRUST_PROXY_HOPS` by one and redeploy (rate limits count per
-   IP). Then set `LOG_LEVEL_CONSOLE` back to `info`.
+   IP). Then set `LOG_LEVEL` back to `info`.
 4. Install the PWA on the phone (Add to Home Screen) and open it offline once.
 5. With Ably on: the sync sheet says "อัปเดตทันที: เชื่อมต่อแล้ว". Open the app on the phone and
    the computer, add a transaction on one: the other shows it within a few seconds.

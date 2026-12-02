@@ -100,25 +100,25 @@ export const createSharingService = ({
   const requireUser = async (userId: string): Promise<UserRef> => {
     const user = await sharingRepo.findUser(userId)
     if (!user) {
-      throw new NotFoundError('User', { userId }).withOperation('sharing.user')
+      throw new NotFoundError('User', { userId })
     }
     return user
   }
 
-  const requireOwner = async (userId: string, bookId: string, operation: string) => {
+  const requireOwner = async (userId: string, bookId: string) => {
     if (!(await sharingRepo.ownsBook(userId, bookId))) {
-      throw new NotFoundError('Book', { bookId }).withOperation(operation)
+      throw new NotFoundError('Book', { bookId })
     }
   }
 
   /** Rule 2: the ids, without duplicates, must be open live wallets of the book. */
-  const shareableWallets = async (bookId: string, ids: string[], operation: string) => {
+  const shareableWallets = async (bookId: string, ids: string[]) => {
     const wanted = unique(ids)
     const open = (await sharingRepo.openWallets(wanted)).filter((w) => w.bookId === bookId)
     if (open.length !== wanted.length) {
-      throw new BusinessRuleError(SHARING_MESSAGE.WALLETS_INVALID)
-        .withCode(ShareErrorCode.WALLETS_INVALID)
-        .withOperation(operation)
+      throw new BusinessRuleError(SHARING_MESSAGE.WALLETS_INVALID).withCode(
+        ShareErrorCode.WALLETS_INVALID
+      )
     }
     return open
   }
@@ -161,35 +161,30 @@ export const createSharingService = ({
 
   /** Rule 3: not yourself, not a member, no second pending invite, at most 10 people. */
   const checkInvitee = async (owner: UserRef, bookId: string, email: string) => {
-    const operation = 'sharing.invite'
     if (email === owner.email) {
-      throw new ConflictError(SHARING_MESSAGE.SELF)
-        .withCode(ShareErrorCode.SELF)
-        .withOperation(operation)
+      throw new ConflictError(SHARING_MESSAGE.SELF).withCode(ShareErrorCode.SELF)
     }
     const members = groupMembers(await sharingRepo.membersOf(bookId))
     if (members.some((member) => member.email === email)) {
-      throw new ConflictError(SHARING_MESSAGE.ALREADY_MEMBER)
-        .withCode(ShareErrorCode.ALREADY_MEMBER)
-        .withOperation(operation)
+      throw new ConflictError(SHARING_MESSAGE.ALREADY_MEMBER).withCode(
+        ShareErrorCode.ALREADY_MEMBER
+      )
     }
     const invites = await sharingRepo.invitesOf(bookId, now())
     if (invites.some((invite) => invite.email === email)) {
-      throw new ConflictError(SHARING_MESSAGE.INVITE_PENDING)
-        .withCode(ShareErrorCode.INVITE_PENDING)
-        .withOperation(operation)
+      throw new ConflictError(SHARING_MESSAGE.INVITE_PENDING).withCode(
+        ShareErrorCode.INVITE_PENDING
+      )
     }
     if (members.length + invites.length >= L.PEOPLE_PER_BOOK) {
-      throw new ConflictError(SHARING_MESSAGE.MEMBER_LIMIT)
-        .withCode(ShareErrorCode.MEMBER_LIMIT)
-        .withOperation(operation)
+      throw new ConflictError(SHARING_MESSAGE.MEMBER_LIMIT).withCode(ShareErrorCode.MEMBER_LIMIT)
     }
   }
 
   // ---------- Owner ----------
 
   const ofBook = async (userId: string, bookId: string): Promise<OwnerSharing> => {
-    await requireOwner(userId, bookId, 'sharing.ofBook')
+    await requireOwner(userId, bookId)
     const wallets = await sharingRepo.bookWallets(bookId)
     const open = new Set(wallets.filter((w) => !w.isArchived).map((w) => w.id))
     const members = groupMembers(await sharingRepo.membersOf(bookId)).map((member) => ({
@@ -214,9 +209,9 @@ export const createSharingService = ({
     input: InviteInput,
     lang: Lang
   ): Promise<ReturnType<typeof publicInvite>> => {
-    await requireOwner(userId, bookId, 'sharing.invite')
+    await requireOwner(userId, bookId)
     const owner = await requireUser(userId)
-    const wallets = await shareableWallets(bookId, input.walletIds, 'sharing.invite')
+    const wallets = await shareableWallets(bookId, input.walletIds)
     await sharingRepo.deleteExpiredInvites(now())
     await checkInvitee(owner, bookId, input.email)
     const at = now()
@@ -234,16 +229,16 @@ export const createSharingService = ({
     return publicInvite(await sharingRepo.createInvite(fresh))
   }
 
-  const ownInvite = async (userId: string, inviteId: string, operation: string) => {
+  const ownInvite = async (userId: string, inviteId: string) => {
     const found = await sharingRepo.findInvite(inviteId, now())
     if (!found || found.ownerId !== userId) {
-      throw new NotFoundError('Invite', { inviteId }).withOperation(operation)
+      throw new NotFoundError('Invite', { inviteId })
     }
     return found
   }
 
-  const resend = async (userId: string, inviteId: string, lang: Lang): Promise<void> => {
-    const found = await ownInvite(userId, inviteId, 'sharing.resend')
+  const resend = async (userId: string, inviteId: string, lang: Lang) => {
+    const found = await ownInvite(userId, inviteId)
     const waited = now() - found.lastSentAt
     if (waited < L.RESEND_COOLDOWN_MS) {
       throw tooMany(
@@ -259,8 +254,8 @@ export const createSharingService = ({
     await sharingRepo.markSent(found.id, now())
   }
 
-  const cancel = async (userId: string, inviteId: string): Promise<void> => {
-    const found = await ownInvite(userId, inviteId, 'sharing.cancel')
+  const cancel = async (userId: string, inviteId: string) => {
+    const found = await ownInvite(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
   }
 
@@ -269,13 +264,13 @@ export const createSharingService = ({
     bookId: string,
     memberId: string,
     change: { role: ShareRole; walletIds: string[] }
-  ): Promise<void> => {
-    await requireOwner(userId, bookId, 'sharing.updateMember')
+  ) => {
+    await requireOwner(userId, bookId)
     const rows = await sharingRepo.membersOf(bookId)
     if (!rows.some((row) => row.userId === memberId)) {
-      throw new NotFoundError('Member', { memberId }).withOperation('sharing.updateMember')
+      throw new NotFoundError('Member', { memberId })
     }
-    const wallets = await shareableWallets(bookId, change.walletIds, 'sharing.updateMember')
+    const wallets = await shareableWallets(bookId, change.walletIds)
     await sharingRepo.setMembership(
       bookId,
       memberId,
@@ -286,18 +281,18 @@ export const createSharingService = ({
   }
 
   const removeMember = async (userId: string, bookId: string, memberId: string) => {
-    await requireOwner(userId, bookId, 'sharing.removeMember')
+    await requireOwner(userId, bookId)
     await sharingRepo.setMembership(bookId, memberId, 'viewer', [], now())
   }
 
   // ---------- Member ----------
 
   /** Rule 6: an invite to my verified email that hasn't expired. */
-  const inviteToMe = async (userId: string, inviteId: string, operation: string) => {
+  const inviteToMe = async (userId: string, inviteId: string) => {
     const user = await requireUser(userId)
     const found = await sharingRepo.findInvite(inviteId, now())
     if (!found || !user.emailVerified || found.email !== user.email.toLowerCase()) {
-      throw new NotFoundError('Invite', { inviteId }).withOperation(operation)
+      throw new NotFoundError('Invite', { inviteId })
     }
     return found
   }
@@ -352,16 +347,14 @@ export const createSharingService = ({
     return [...groups.values()]
   }
 
-  const accept = async (userId: string, inviteId: string): Promise<void> => {
-    const found = await inviteToMe(userId, inviteId, 'sharing.accept')
+  const accept = async (userId: string, inviteId: string) => {
+    const found = await inviteToMe(userId, inviteId)
     const wallets = (await sharingRepo.openWallets(found.walletIds)).filter(
       (w) => w.bookId === found.bookId
     )
     if (wallets.length === 0) {
       await sharingRepo.deleteInvite(found.id)
-      throw new ConflictError(SHARING_MESSAGE.INVITE_EMPTY)
-        .withCode(ShareErrorCode.INVITE_EMPTY)
-        .withOperation('sharing.accept')
+      throw new ConflictError(SHARING_MESSAGE.INVITE_EMPTY).withCode(ShareErrorCode.INVITE_EMPTY)
     }
     await sharingRepo.transaction(async (repo) => {
       const kept = (await repo.membersOf(found.bookId))
@@ -373,12 +366,12 @@ export const createSharingService = ({
     })
   }
 
-  const decline = async (userId: string, inviteId: string): Promise<void> => {
-    const found = await inviteToMe(userId, inviteId, 'sharing.decline')
+  const decline = async (userId: string, inviteId: string) => {
+    const found = await inviteToMe(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
   }
 
-  const leave = async (userId: string, bookId: string): Promise<void> => {
+  const leave = async (userId: string, bookId: string) => {
     await sharingRepo.setMembership(bookId, userId, 'viewer', [], now())
   }
 
@@ -395,7 +388,7 @@ export const createSharingService = ({
     const first = shares.at(0)
     const book = first ? await sharingRepo.findBook(bookId) : null
     if (!first || !book) {
-      throw new NotFoundError('Book', { bookId }).withOperation('sharing.rows')
+      throw new NotFoundError('Book', { bookId })
     }
     const ids = shares.map((row) => row.wallet.id)
     const other = await sharingRepo.otherMoney(ids)

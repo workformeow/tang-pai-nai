@@ -1,5 +1,5 @@
 import { ForbiddenError } from '@/core/error'
-import { ERRORS } from '@/shared/constants'
+import { ERRORS } from '@/shared/consts'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 
 /** `code` of the refusal: the web shows "ใช้ไม่ได้ในโหมด Demo". */
@@ -12,18 +12,9 @@ export const DEMO_NOT_ALLOWED = 'DEMO_NOT_ALLOWED'
  */
 export const refuseDemo =
   (isDemo: (userId: string) => Promise<boolean>): RequestHandler =>
-  async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
-    try {
-      if (req.auth && (await isDemo(req.auth.userId))) {
-        next(
-          new ForbiddenError(ERRORS.DEMO_NOT_ALLOWED)
-            .withCode(DEMO_NOT_ALLOWED)
-            .withOperation('refuseDemo')
-        )
-        return
-      }
-      next()
-    } catch (error) {
-      next(error)
+  async (req: Request, _res: Response, next: NextFunction) => {
+    if (req.auth && (await isDemo(req.auth.userId))) {
+      throw new ForbiddenError(ERRORS.DEMO_NOT_ALLOWED).withCode(DEMO_NOT_ALLOWED)
     }
+    next()
   }

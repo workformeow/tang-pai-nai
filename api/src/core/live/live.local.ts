@@ -10,7 +10,7 @@ const BOOK = 'book:'
 export const createLocalLiveProvider = (): LiveProvider => {
   const listeners = new Set<LiveListener>()
 
-  const deliver = async (listener: LiveListener, message: LiveMessage): Promise<void> => {
+  const deliver = async (listener: LiveListener, message: LiveMessage) => {
     if (message.channel.startsWith(BOOK)) {
       if (await listener.mayListen(message.channel.slice(BOOK.length))) {
         listener.send(message)
