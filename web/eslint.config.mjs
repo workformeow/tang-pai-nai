@@ -109,7 +109,7 @@ const ownFeatureConfigs = featureNames.map((name) => ({
   },
 }))
 
-// Folder per component (AGENTS.md §2): a component in `layout/` or `sheets/` lives in
+// Folder per component (AGENTS.md §2): a component in `layout/`, `sheets/` or `form/` lives in
 // `<root>/<name>/<name>.ts`, a routed page in `pages/<name>/<name>.ts`, the shape
 // `ng g c <path>/<name>` writes. Files in a
 // page folder other than the page itself are its own child components, so only the page's own
@@ -307,7 +307,7 @@ export default defineConfig(
   // ── Layer direction (layerConfigs; features get theirs in ownFeatureConfigs) ──
   ...layerConfigs,
 
-  // ── Folder per component: layout/, sheets/, pages/ (componentFolderRule) ────
+  // ── Folder per component: layout/, sheets/, form/, pages/ (componentFolderRule)
   {
     files: ['src/app/layout/**/*.ts'],
     ignores: ['**/*.spec.ts'],
@@ -319,6 +319,12 @@ export default defineConfig(
     ignores: ['**/*.spec.ts'],
     plugins: { local: localPlugin },
     rules: { 'local/component-folder': ['error', { root: 'sheets' }] },
+  },
+  {
+    files: ['src/app/shared/components/form/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    plugins: { local: localPlugin },
+    rules: { 'local/component-folder': ['error', { root: 'form' }] },
   },
   {
     files: ['src/app/features/*/pages/**/*.ts'],

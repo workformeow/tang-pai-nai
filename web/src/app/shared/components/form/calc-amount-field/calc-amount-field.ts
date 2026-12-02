@@ -4,8 +4,8 @@ import type { FormControl } from '@angular/forms'
 import { map, startWith, switchMap } from 'rxjs'
 import { TranslocoService } from '@jsverse/transloco'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
+import { firstErrorMessage } from '@/shared/components/form/field-error'
 import { groupDigits } from '@/shared/utils'
-import { firstErrorMessage } from './field-error'
 
 /**
  * The transaction form's amount row (transaction.md → Web screens): the currency code and the

@@ -101,22 +101,25 @@ still opens and closes on the service's signal itself (`finish()` sets it to nul
 
 Where a component's files go:
 
-| Place                        | Shape                                                          |
-| ---------------------------- | -------------------------------------------------------------- |
-| `layout/`, `sheets/`         | **one folder per component**: `<root>/<name>/<name>.ts`        |
-| `features/<f>/pages/`        | one folder per page: `pages/<name>/<name>.ts` (+ its children) |
-| `features/<f>/components/`   | flat files in the folder                                       |
-| `shared/components/<group>/` | flat files in the group's folder                               |
+| Place                              | Shape                                                          |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `layout/`, `sheets/`               | **one folder per component**: `<root>/<name>/<name>.ts`        |
+| `shared/components/form/`          | **one folder per component**: `form/<name>/<name>.ts`          |
+| `features/<f>/pages/`              | one folder per page: `pages/<name>/<name>.ts` (+ its children) |
+| `features/<f>/components/`         | flat files in the folder                                       |
+| other `shared/components/<group>/` | flat files in the group's folder (one to three components)     |
 
-- In `layout/` and `sheets/`, a file only one component uses (its `<x>-form.type.ts`, a helper
-  such as `category-move-rows.ts`) lives in that component's folder. A helper several components
-  use stays at the root (`layout/book-routes.ts`).
-- Files there import each other by `@/layout/<name>/<name>` or `@/sheets/<name>/<name>` (`../` is
-  banned). Outside `layout/`, only the barrel `@/layout` is used.
+- In `layout/`, `sheets/` and `form/`, a file only one component uses (its `<x>-form.type.ts`, a
+  helper such as `category-move-rows.ts`) lives in that component's folder. A helper several
+  components use stays at the root (`layout/book-routes.ts`, `form/field-error.ts`,
+  `form/amount-keypad.ts`).
+- Files there import each other by `@/layout/<name>/<name>`, `@/sheets/<name>/<name>` or
+  `@/shared/components/form/<file>` (`../` is banned). Outside their folder, only the barrels
+  (`@/layout`, `@/shared/components/form`) are used.
 - Lint enforces the folder (`local/component-folder`): a component directly in `layout/`,
-  `sheets/` or `pages/`, or in a folder of another name, is an error. Create one with
-  `npx ng g c sheets/<name>` (or `layout/<name>`, `features/<f>/pages/<name>`), which makes the
-  folder.
+  `sheets/`, `form/` or `pages/`, or in a folder of another name, is an error. Create one with
+  `npx ng g c sheets/<name>` (or `layout/<name>`, `shared/components/form/<name>`,
+  `features/<f>/pages/<name>`), which makes the folder.
 
 ### Shared components
 
@@ -947,7 +950,7 @@ initialValue })`.
 
   Every field takes `[control]` (the typed control, so templates are type-checked) plus `label`,
   and optionally `hint` / `placeholder`. Labels are linked to the control automatically, so there's
-  no `id` input. Add a new `*-field` here (flat files `<name>-field.ts` + `.html`,
+  no `id` input. Add a new `*-field` here (`form/<name>-field/<name>-field.ts` + `.html`,
   `HlmFieldImports` + `fieldErrorMessage`) when a control type repeats, e.g. an amount field for
   money.
 

@@ -5,7 +5,7 @@ import type { FormControl } from '@angular/forms'
 import { BrnField } from '@spartan-ng/brain/field'
 import { HlmFieldImports } from '@spartan-ng/helm/field'
 import { HlmTextarea } from '@spartan-ng/helm/textarea'
-import { fieldErrorMessage } from './field-error'
+import { fieldErrorMessage } from '@/shared/components/form/field-error'
 
 @Component({
   selector: 'app-textarea-field',
