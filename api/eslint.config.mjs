@@ -152,13 +152,7 @@ export default defineConfig(
     NO_HTTP,
     NO_DB
   ),
-  // *.repository.*.ts: the drizzle/memory files still being merged into *.repository.ts
-  restrictImports(
-    ['src/features/**/*.repository.ts', 'src/features/**/*.repository.*.ts'],
-    NO_EXPRESS,
-    NO_HTTP_STATUS,
-    NO_HTTP
-  ),
+  restrictImports(['src/features/**/*.repository.ts'], NO_EXPRESS, NO_HTTP_STATUS, NO_HTTP),
   restrictImports(['src/features/**/*.{controller,routes,schema}.ts'], NO_DB),
 
   // env.ts loads env and logs before the logger exists

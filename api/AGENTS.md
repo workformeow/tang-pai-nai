@@ -64,8 +64,11 @@ The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line
 `drizzle-orm`; table types may be imported anywhere with `import type`.
 
 - **Repository is one file**, no port/adapter split (we don't swap databases).
-  `createXRepository(db)` takes the client or a transaction; its type is
+  `createXRepository(db)` returns its queries; its type is
   `ReturnType<typeof createXRepository>`. Wrap every call in `wrapUnexpected` (§7).
+- **A repository with `transaction()`** builds its queries in a private
+  `createXQueries(executor)` and adds `transaction(work)`, which hands `work` the queries bound
+  to the transaction (`XQueries`): a `ReturnType` can't name itself. See `sync.repository.ts`.
 
 - **Factories, not classes.** `create<Feature><Role>(deps)` returns `<feature><Role>`
   (`createCurrencyService({ currencyRepo })` → `currencyService`), called only in `index.ts` and
@@ -73,9 +76,6 @@ The "Must NOT import" column is lint-enforced by one `restrictImports(...)` line
 - **Not found is not an error in the repository**: reads/updates return `null`, deletes `false`.
   Only the service decides it's a `NotFoundError`.
 - Skip files you don't need; keep the names for those you add.
-- **Being refactored:** `*.repository.memory.ts` are starter leftovers to delete, and
-  `x.repository.ts` (port) + `x.repository.drizzle.ts` pairs are being merged into one
-  `x.repository.ts`. Don't copy the old shape.
 
 ## 3. Database (`core/database/`)
 
