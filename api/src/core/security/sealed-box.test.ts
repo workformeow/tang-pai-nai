@@ -18,7 +18,9 @@ describe('createSealedBox', () => {
     const box = createSealedBox(SECRET, 'flow')
     const sealed = await box.seal({ state: 'abc' }, 600)
     const parts = sealed.split('.')
-    parts[3] = `${parts[3].slice(0, -2)}AA`
+    // Always a different tail: one that already ends in AA (1 in 4096) would stay unchanged.
+    const tail = parts[3].slice(-2) === 'AA' ? 'BB' : 'AA'
+    parts[3] = `${parts[3].slice(0, -2)}${tail}`
 
     await expect(box.open(parts.join('.'))).resolves.toBeNull()
     await expect(box.open('not-a-jwe')).resolves.toBeNull()
