@@ -121,7 +121,7 @@ beforeEach(async () => {
     name: id,
     icon: 'lucideShapes',
     color: '#475569',
-    isArchived: false,
+    isHidden: false,
     sortOrder: 0,
     ...sync('alice'),
   })

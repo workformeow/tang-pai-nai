@@ -42,7 +42,7 @@ export interface DemoWallet {
   isCreditCard: boolean
   isArchived: boolean
   sortOrder: number
-  hiddenCategoryIds: string[]
+  unusedCategoryIds: string[]
 }
 
 export interface DemoCategory {
@@ -53,7 +53,7 @@ export interface DemoCategory {
   name: string
   icon: string
   color: string
-  isArchived: boolean
+  isHidden: boolean
   sortOrder: number
 }
 
@@ -825,7 +825,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
       isCreditCard: wallet.isCreditCard,
       isArchived: false,
       sortOrder: index,
-      hiddenCategoryIds: [],
+      unusedCategoryIds: [],
     })
   })
   const walletId = (key: WalletKey) => walletIds.get(key) ?? ''
@@ -851,7 +851,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
           name: text(item.name),
           icon: item.icon,
           color: item.color,
-          isArchived: false,
+          isHidden: false,
           sortOrder,
         })
         return id

@@ -18,7 +18,7 @@ export type Wallet = {
   isArchived: boolean
   sortOrder: number
   /** Category ids this wallet doesn't use (category rule 13). */
-  hiddenCategoryIds: string[]
+  unusedCategoryIds: string[]
   createdAt: number
   updatedAt: number
   deletedAt: number | null

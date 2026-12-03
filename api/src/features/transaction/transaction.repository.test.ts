@@ -94,7 +94,7 @@ const category = (
   name: id,
   icon: 'lucideShapes',
   color: '#475569',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   ...sync(userId),
   ...extra,
@@ -132,7 +132,7 @@ beforeEach(async () => {
     .values([
       category('food', 'alice', 'pa'),
       category('salary', 'alice', 'pa', { type: 'income' }),
-      category('oldcat', 'alice', 'pa', { isArchived: true }),
+      category('oldcat', 'alice', 'pa', { isHidden: true }),
       category('deadcat', 'alice', 'pa', { deletedAt: 900 }),
       category('othercat', 'alice', 'pa2'),
       category('bobcat', 'bob', 'pb'),

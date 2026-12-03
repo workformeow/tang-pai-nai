@@ -24,7 +24,8 @@ export const categories = sqliteTable(
     name: text().notNull(),
     icon: text().notNull(),
     color: text().notNull(),
-    isArchived: integer({ mode: 'boolean' }).notNull(),
+    /** Hidden in every wallet (category rule 7; `isArchived` before #27). */
+    isHidden: integer({ mode: 'boolean' }).notNull(),
     sortOrder: integer().notNull(),
     /**
      * The category this one was merged into (category rule 15); only a tombstone carries it. No FK:

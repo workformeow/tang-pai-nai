@@ -25,7 +25,7 @@ const category = (
   name: id,
   icon: 'lucideShapes',
   color: '#475569',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   mergedIntoId: null,
   deletedAt: null,
@@ -69,7 +69,7 @@ describe('findMergeTarget', () => {
   it('answers the live category a merged tombstone went into, archived included', async () => {
     await db
       .insert(categories)
-      .values([category('rice', { isArchived: true }), merged('water', 'rice')])
+      .values([category('rice', { isHidden: true }), merged('water', 'rice')])
     expect((await findMergeTarget(db, 'alice', 'water'))?.id).toBe('rice')
   })
 

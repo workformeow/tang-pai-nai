@@ -15,7 +15,8 @@ export type Category = {
   icon: string
   /** `#rrggbb`. */
   color: string
-  isArchived: boolean
+  /** Hidden in every wallet (rule 7); its children are hidden with it. */
+  isHidden: boolean
   sortOrder: number
   /** The category it was merged into (rule 15); null unless it's a merged tombstone. */
   mergedIntoId: string | null

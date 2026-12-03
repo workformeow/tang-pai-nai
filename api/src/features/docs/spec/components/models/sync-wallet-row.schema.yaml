@@ -6,9 +6,10 @@ description: >-
   currencyCode is active when the wallet is created or its currency changes, and can't change
   while the wallet has live transactions; name is unique
   (case-insensitive) among the book's live, non-archived wallets; a book holds at most 20
-  of those. A tombstone runs none of them. hiddenCategoryIds (category rule 13) is checked for
-  its shape only; a push without it means none hidden. isCreditCard (docs/features/credit-card.md)
-  requires excludeFromTotal (`VALIDATION`); a push without it means not a card.
+  of those. A tombstone runs none of them. unusedCategoryIds (category rule 13) is checked for
+  its shape only; a push without it means none unused (a device from before #27 may send it as
+  hiddenCategoryIds). isCreditCard (docs/features/credit-card.md) requires excludeFromTotal
+  (`VALIDATION`); a push without it means not a card.
 required:
   [
     id,
@@ -22,7 +23,7 @@ required:
     isCreditCard,
     isArchived,
     sortOrder,
-    hiddenCategoryIds,
+    unusedCategoryIds,
     createdAt,
     updatedAt,
     deletedAt,
@@ -71,7 +72,7 @@ properties:
     type: integer
     minimum: 0
     maximum: 1000000
-  hiddenCategoryIds:
+  unusedCategoryIds:
     type: array
     maxItems: 200
     items:
@@ -79,7 +80,7 @@ properties:
       format: uuid
     default: []
     description: >-
-      Categories this wallet doesn't use (category rule 13). A parent's id hides its children.
+      Categories this wallet doesn't use (category rule 13). A parent's id covers its children.
       Ids a device doesn't know (deleted, another book's) are ignored there.
   createdAt:
     type: integer
@@ -104,7 +105,7 @@ example:
   isCreditCard: true
   isArchived: false
   sortOrder: 0
-  hiddenCategoryIds: [0199b000-0000-7000-8000-000000000301]
+  unusedCategoryIds: [0199b000-0000-7000-8000-000000000301]
   createdAt: 1793462516289
   updatedAt: 1793462516289
   deletedAt: null
