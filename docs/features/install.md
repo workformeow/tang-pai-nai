@@ -34,7 +34,7 @@ comes back with the next pull either way, but what wasn't is lost.
 
 ## Web screens
 
-- **Account › การตั้งค่า › ติดตั้งลงหน้าจอ** (`/account/install`), between การแสดงผล and เครื่องนี้.
+- **Account › การตั้งค่า › ติดตั้งลงหน้าจอ** (`/account/install`), between การแสดงผล and อุปกรณ์นี้.
   The row's line says "ติดตั้งแล้ว" or "ยังไม่ได้ติดตั้ง".
 - The page: "ประโยชน์ของการติดตั้ง" (three short points: opens from its icon, works offline, saved
   data is kept), the "ติดตั้งแอป" button when rule 2 applies, then "วิธีติดตั้ง" ("หรือติดตั้งเอง

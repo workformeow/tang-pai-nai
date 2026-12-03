@@ -20,8 +20,8 @@ const t = (key: string, params: Record<string, unknown> = {}): string => {
 
 describe('doc examples (shared components)', () => {
   it('firstErrorMessage', () => {
-    expect(firstErrorMessage({ required: true }, t)).toBe('กรุณากรอกข้อมูลนี้')
-    expect(firstErrorMessage({ nameTaken: 'wallets.nameTaken' }, t)).toBe('สมุดนี้มีกระเป๋าเงินชื่อนี้แล้ว')
+    expect(firstErrorMessage({ required: true }, t)).toBe('กรอกข้อมูลนี้')
+    expect(firstErrorMessage({ nameTaken: 'wallets.nameTaken' }, t)).toBe('ชื่อซ้ำกับกระเป๋าอื่นในสมุดนี้')
     expect(firstErrorMessage({ maxlength: { requiredLength: 50, actualLength: 51 } }, t)).toBe(
       'ต้องไม่เกิน 50 ตัวอักษร'
     )

@@ -158,7 +158,7 @@ describe('RecurringPage', () => {
     expect(text()).toContain('โอนเงิน bank → save')
     expect(text()).toContain(th.recurring.askTag)
     expect(text()).toContain('ถึงกำหนด 5 พ.ย.')
-    expect(text()).toContain('กระเป๋า "old" ถูกเก็บถาวร')
+    expect(text()).toContain('กระเป๋า “old” ถูกเก็บถาวร')
     expect(text()).toMatch(/[−-]8,500\.00/)
     expect(text()).not.toContain('2 ครั้ง')
     ;(fixture.nativeElement as HTMLElement)

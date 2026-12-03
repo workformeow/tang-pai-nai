@@ -276,7 +276,7 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
 - **Account tab** (owner's choice A1 in #7): who is signed in on top, then titled groups of
   rows (ข้อมูลของฉัน, บัญชีและความปลอดภัย, การตั้งค่า), each row a link with a 40px muted icon
   square, its name, one muted line on what's there and a chevron; settings live on their own
-  pages (การแสดงผล, ติดตั้งลงหน้าจอ, เครื่องนี้), never inline. A page inside the tab shows ‹ in the header.
+  pages (การแสดงผล, ติดตั้งลงหน้าจอ, อุปกรณ์นี้), never inline. A page inside the tab shows ‹ in the header.
   การแสดงผล has no dropdowns: language (TH / EN) and mode (ตามระบบ / สว่าง / มืด) are segmented
   controls with a visible label (`showLabel`), the theme the grid of colour discs, so the two
   kinds of choice never look alike.
@@ -297,7 +297,7 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   and a muted subtitle (note) in the middle, amount on the right. Tap opens; there are no swipe-only
   actions.
 - **Empty states**: `app-empty-state` (icon in a muted circle, one heading, one line of help).
-  Where it makes sense, add one button that does the obvious next thing (e.g. "เพิ่มกระเป๋าเงิน").
+  Where it makes sense, add one button that does the obvious next thing (e.g. "เพิ่มกระเป๋า").
 - **Loading**: local reads are instant, so show no spinner for them. Network actions (sign-in, send
   code, sync) put a spinner in the button that started them and disable it. Use skeletons only for
   online-only lists (shared wallets as a member).
@@ -355,7 +355,7 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   from wallet and to wallet (each with its balance on the right, a small "จาก" / "ไปยัง" over
   the name) with a round ⇅ swap button on the line between them, then amount (keypad), note,
   date. Opened from the ⋮ menu and from a gold-tinted "โอนเงิน" on the Wallets tab
-  (`bg-brand/10 text-brand`, beside the outline "เพิ่มกระเป๋าเงิน": two secondary actions side by
+  (`bg-brand/10 text-brand`, beside the outline "เพิ่มกระเป๋า": two secondary actions side by
   side must not look the same).
 - **Recurring** (#12, owner's choices from a mock-up; recurring.md → Web screens):
   - **"ทำซ้ำ" row**: in the transaction form under "เพิ่มเติม" (the transfer form: a card of its
@@ -398,13 +398,13 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
     action as title, the person under it); a counted row of a debt carries a small hand after
     its category name; the summary card gets "หนี้ (ยืม/คืน)" like "โอน", the report summary a
     "หนี้ ±x" chip.
-- **Events / trips** (#14, event.md → Web screens, mock-up `event.html`):
+- **Events** (#14, event.md → Web screens, mock-up `event.html`):
   - **Events page** (⋮ menu and Account): "ยังไม่จบ (n)" rows (badge, name, a gold-tint
     "กำลังใช้" tag while today is in its dates, the dates as a range "7–12 พ.ย. 2026", expense
     and row count on the right), "จบแล้ว (n)" folded, "เพิ่มอีเวนต์" outline under the list.
   - **Event page**: the debt page's hero (expense large in the expense colour, "รับ / สุทธิ"
-    under it, facts, a pencil), "จบทริป" / "เปิดอีกครั้ง" (outline) and "เพิ่มรายการ" (gold
-    tint) in one row, "ตามหมวด" bars, then the rows by day as on the Transactions tab.
+    under it, facts, a pencil), "จบอีเวนต์" / "เปิดอีกครั้ง" (outline) and "เพิ่มรายการ" (gold
+    tint) in one row, "ตามหมวดหมู่" bars, then the rows by day as on the Transactions tab.
   - **Transaction form**: an "อีเวนต์" row under the date (label over the value, the value in
     the brand colour when set, × to clear); a tagged row on the Transactions tab carries a small
     gold-tint tag (plane + name) after its category name.
@@ -546,11 +546,21 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   everywhere (Account and the switch before sign-in): the codes read the same in either
   language, so someone stuck in the wrong one can still find theirs. The label is just the UI
   language's own word (ภาษา / Language), no brackets.
-- **Thai: short, friendly, and neutral in politeness.** No ครับ/ค่ะ (the user may be anyone in the
-  family) and no stiff official register. Prefer `บันทึกแล้ว` over `ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว`.
+- **Thai: formal but easy to understand** (owner, 2026-12). Standard written Thai in short
+  sentences: no colloquial words (ใช่ไหม, เลิกทำไม่ได้, เอา…ออก, ติ๊ก), no ครับ/ค่ะ (the user may be
+  anyone in the family), and no stiff official register either. Prefer `บันทึกแล้ว` over
+  `ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว`. Address the user as คุณ, never ท่าน. Quote names and
+  button labels with curly quotes “…” in both languages.
+- **Set phrases** (use the same wording each time):
+  - A confirm asks with "…หรือไม่": `ลบหมวดหมู่ “ค่าอาหาร” หรือไม่`, never "ใช่ไหม".
+  - Something that can't be undone: `การลบนี้ย้อนกลับไม่ได้ และ…จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วยหลัง sync`.
+  - Online only: `ต้องออนไลน์ก่อนจึงจะ…ได้`.
+  - A taken name: `ชื่อซ้ำกับหมวดหมู่อื่น` / `ชื่อซ้ำกับกระเป๋าอื่นในสมุดนี้`.
+  - Input: `กรอก…` (never ใส่ or กรุณา); taps: `แตะ` (`กดค้าง` for a long press), with the button's
+    name quoted: `แตะ “ส่งรหัสอีกครั้ง”`. Edit is `แก้ไข`, retry is `ลองใหม่อีกครั้ง`.
 - **English: plain and short, sentence case** ("Add wallet", not "Add Wallet"), no exclamation
   marks.
-- **Buttons are verbs**: บันทึก / Save, ยกเลิก / Cancel, ลบ / Delete, เพิ่มกระเป๋าเงิน / Add wallet,
+- **Buttons are verbs**: บันทึก / Save, ยกเลิก / Cancel, ลบ / Delete, เพิ่มกระเป๋า / Add wallet,
   โหลดใหม่ / Reload.
 - **Errors say what happened and what to do**: `ส่งรหัสไม่สำเร็จ ลองใหม่อีกครั้ง`, not just
   `เกิดข้อผิดพลาด`.
@@ -561,7 +571,7 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Transaction      | ธุรกรรม                            | Transaction               |                                              |
   | Book             | สมุด                               | Book                      | #6.1; a separate area of money (code: book)  |
   | Profile          | โปรไฟล์                            | Profile                   | The user: name, email (code: user)           |
-  | Wallet           | กระเป๋าเงิน                         | Wallet                    | Thai tab bar label shortens to กระเป๋า        |
+  | Wallet           | กระเป๋า                            | Wallet                    | Not กระเป๋าเงิน (only in icon names)           |
   | Category         | หมวดหมู่                            | Category                  |                                              |
   | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | #7; "Parent category" in English             |
   | Income / expense | รายรับ / รายจ่าย                    | Income / Expense          |                                              |
@@ -576,6 +586,9 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Sync             | sync                              | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
   | Undo             | เลิกทำ                             | Undo                      |                                              |
   | Theme / mode     | ธีม / โหมดสี                        | Theme / Mode              | Theme names themselves stay English          |
+  | Event            | อีเวนต์                             | Event                     | #14; not ทริป (a trip is one kind of event)   |
+  | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
+  | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
 
 ## 12. Before opening a PR with UI changes
 

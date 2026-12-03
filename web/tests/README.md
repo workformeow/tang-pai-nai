@@ -187,7 +187,7 @@ and **per IP**. Every test comes from 127.0.0.1, so 20 sign-ups in a run would h
   "sync ไม่สำเร็จ". It doesn't prove the row is on the server; a second device pulling it does
   (step 4). 2 tests, steady over `--repeat-each=3`.
 - **Step 3** (2026-11-26): `tests/first-wallet.spec.ts` on `withBook` (the first fixture that
-  pushes data) — เพิ่มกระเป๋าเงิน → ชื่อกระเป๋าเงิน, ยอดเงินเริ่มต้น 1500 → บันทึก → the toast,
+  pushes data) — เพิ่มกระเป๋า → ชื่อกระเป๋า, ยอดเงินเริ่มต้น 1500 → บันทึก → the toast,
   the Transactions tab with "ยอดรวม ฿1,500.00", "sync แล้ว", and the Wallets tab lists it. Right
   after a sheet closes, `ariaSnapshot()` still shows only the dialog: the page comes back into
   the accessibility tree when the close animation ends (not an app bug; `expect` waits through
@@ -203,8 +203,8 @@ and **per IP**. Every test comes from 127.0.0.1, so 20 sign-ups in a run would h
   `[autoFocus]` to `app-calc-amount-field button`; the test checks it on WebKit by typing on
   the keypad without tapping the amount row. 2 tests, steady over `--repeat-each=3`.
 - **Step 5** (2026-11-26): `tests/wrong-input.spec.ts`, one test per case — "not-an-email" →
-  "รูปแบบอีเมลไม่ถูกต้อง" and no code step; a wrong code → "รหัสไม่ถูกต้อง ลองอีกครั้ง", then the
-  right one signs in; 4 wrong → "รหัสไม่ถูกต้อง", the 5th → "ใส่รหัสผิดหลายครั้งเกินไป …"
+  "รูปแบบอีเมลไม่ถูกต้อง" and no code step; a wrong code → "รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง", then the
+  right one signs in; 4 wrong → "รหัสไม่ถูกต้อง", the 5th → "กรอกรหัสผิดหลายครั้งเกินไป …"
   (`MAX_CODE_ATTEMPTS`), and the right code after it is refused the same way. Each try waits
   for its `/api/auth/email/verify` answer (`enterCode`) and uses a different wrong code:
   without that, the message the try before left on screen passes the check while the next try
@@ -232,7 +232,7 @@ and **per IP**. Every test comes from 127.0.0.1, so 20 sign-ups in a run would h
 - **Step 8** (2026-11-26): `tests/sign-out.spec.ts` on `withWallet` (data on the device) — the
   vault (IndexedDB `tpn-vault`) is there first → Account tab → ออกจากระบบ → the sheet says the
   device's data goes → its ออกจากระบบ → `/auth/sign-in`, the vault gone; a reload and `/` stay
-  on sign-in (the server ended the session), with no "เครื่องนี้มีข้อมูลของ …" line (that one is
+  on sign-in (the server ended the session), with no "อุปกรณ์นี้มีข้อมูลของ …" line (that one is
   for an expired session, which keeps the data). The `tpn-book:` keys a wipe also removes are
   written only once a book or view is chosen, so `offline.service.spec.ts` covers them. Found:
   WebKit's `indexedDB.databases()` can still list a database just deleted, so the "gone" check

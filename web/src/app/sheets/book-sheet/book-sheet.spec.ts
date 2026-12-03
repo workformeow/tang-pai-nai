@@ -180,7 +180,7 @@ describe('BookSheet', () => {
     await open({ mode: 'edit', id: 'p2' })
     button(th.books.delete)?.click()
     await settle()
-    expect(body().textContent).toContain('ลบสมุด “Work” ใช่ไหม')
+    expect(body().textContent).toContain('ลบสมุด “Work” หรือไม่')
     button(th.sheet.back)?.click()
     await settle()
     expect(books.books()).toHaveLength(2)
@@ -216,7 +216,7 @@ describe('BookSheet', () => {
     await open({ mode: 'edit', id: 'p1' })
     button(th.books.delete)?.click()
     await settle()
-    expect(body().textContent).toContain('กระเป๋าเงิน 2 ใบ')
+    expect(body().textContent).toContain('กระเป๋า 2 ใบ')
     button(th.books.deleteConfirm)?.click()
     await settle()
     expect(db.selectValue('SELECT count(*) FROM wallets WHERE deleted_at IS NULL')).toBe(0)
@@ -252,7 +252,7 @@ describe('BookSheet', () => {
     await open({ mode: 'edit', id: 'p1' })
     button(th.books.delete)?.click()
     await settle()
-    expect(body().textContent).toContain('หมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย และเลิกทำไม่ได้')
+    expect(body().textContent).toContain('หมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย การลบนี้ย้อนกลับไม่ได้')
     putRow(db, 'wallets', {
       id: 'w1',
       bookId: 'p1',
@@ -272,7 +272,7 @@ describe('BookSheet', () => {
     })
     changes.update((n) => n + 1)
     await settle()
-    expect(body().textContent).toContain('กระเป๋าเงิน 1 ใบและหมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย')
+    expect(body().textContent).toContain('กระเป๋า 1 ใบและหมวดหมู่ 3 รายการ ในสมุดนี้จะถูกลบไปด้วย')
   })
 
   it('opens a fix with the refused values and their error showing', async () => {

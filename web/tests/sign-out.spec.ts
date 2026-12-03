@@ -44,6 +44,6 @@ test('signs out to the sign-in page and wipes the data on this device', async ({
     await expect(page).toHaveURL(/\/auth\/sign-in/)
     await expect(page.getByRole('textbox', { name: 'อีเมล' })).toBeVisible()
     // An expired session keeps the data and says whose it is (`auth.localData`); a sign-out doesn't.
-    await expect(page.getByText(/^เครื่องนี้มีข้อมูลของ/)).toBeHidden()
+    await expect(page.getByText(/^อุปกรณ์นี้มีข้อมูลของ/)).toBeHidden()
   })
 })

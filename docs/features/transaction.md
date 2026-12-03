@@ -171,7 +171,7 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
   §2 and §5):
   - header: the book switcher left (a glass capsule, icon and ▾; opens the switch sheet), the **wallet switcher** in the
     very centre (a pill; "ทุกกระเป๋า" or one wallet, opening a sheet with the total, the open
-    wallets with their balances, "เพิ่มกระเป๋าเงิน" (closes it and opens the wallet sheet on the
+    wallets with their balances, "เพิ่มกระเป๋า" (closes it and opens the wallet sheet on the
     same page; not in a shared book or past 20, owner 2026-11) and the archived ones folded),
     and right the **sync icon**
     (the pill in its icon form, on every tab since #9) and the **⋮** menu (since #9 a two-level
@@ -264,9 +264,9 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
   เก็บถาวรแทนได้") for a wallet or category with transactions; a category's type is read-only
   with a line once it has transactions.
 - **Wallets tab**: balances are real (rule 12).
-- **Book delete confirm**: counts transactions too ("กระเป๋าเงิน 1 ใบ หมวดหมู่ 27 รายการ
+- **Book delete confirm**: counts transactions too ("กระเป๋า 1 ใบ หมวดหมู่ 27 รายการ
   และธุรกรรม 5 รายการ ในสมุดนี้…", `Intl.ListFormat`).
-- **Sync sheet**: a refused transaction reads as its category, amount and note; "แก้" opens it.
+- **Sync sheet**: a refused transaction reads as its category, amount and note; "แก้ไข" opens it.
 - There is no separate detail screen: a row opens the form, whose header holds delete (undo in
   the toast).
 

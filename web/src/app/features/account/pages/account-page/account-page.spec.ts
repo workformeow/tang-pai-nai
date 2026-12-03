@@ -149,7 +149,7 @@ describe('AccountPage', () => {
     expect(text).toContain('TH · ตามระบบ · Midnight Gold')
     // Install (install.md): not installed yet.
     expect(text).toContain(th.account.installHintNo)
-    expect(text).toContain('เปิดในเบราว์เซอร์ · ไม่รองรับการเก็บถาวร')
+    expect(text).toContain('เปิดในเบราว์เซอร์ · เบราว์เซอร์นี้ไม่รองรับ')
   })
 
   /** Opens the sheet from the page's button. */

@@ -16,7 +16,7 @@ import { formatMoney } from '@/shared/utils'
 
 /**
  * The Transactions tab's wallet switcher (transaction.md → Web screens): "ทุกกระเป๋า" with the
- * total, the open wallets with their balances, "เพิ่มกระเป๋าเงิน", then the archived ones folded.
+ * total, the open wallets with their balances, "เพิ่มกระเป๋า", then the archived ones folded.
  * Adding closes this sheet and opens the wallet sheet over the same page (owner, 2026-11: no
  * page change, the view stays as it was).
  */
