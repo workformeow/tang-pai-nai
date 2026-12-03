@@ -1,7 +1,7 @@
 import { CdkDrag, CdkDragHandle, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop'
 import type { CdkDragDrop } from '@angular/cdk/drag-drop'
 import { NgTemplateOutlet } from '@angular/common'
-import { Component, computed, inject, signal } from '@angular/core'
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe } from '@jsverse/transloco'
@@ -124,6 +124,15 @@ export class CategoriesPage {
       if (fix) {
         this.categoryService.openFix(fix)
         void this.router.navigate([], { queryParams: {}, replaceUrl: true })
+      }
+    })
+    // A category made in the other type (a copy, #26) shows its tab; one made before this page
+    // opened doesn't move it.
+    const before = untracked(this.categoryService.created)
+    effect(() => {
+      const created = this.categoryService.created()
+      if (created && created !== before) {
+        untracked(() => this.type.set(created.type))
       }
     })
   }

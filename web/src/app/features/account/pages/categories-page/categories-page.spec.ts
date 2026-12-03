@@ -57,6 +57,7 @@ describe('CategoriesPage', () => {
     open: vi.fn(),
     openFix: vi.fn(),
     moveTo: vi.fn(),
+    created: signal<{ id: string; type: CategoryType } | null>(null),
   }
   const walletStub = { openWallets: signal<{ hiddenCategoryIds: string[] }[]>([]) }
   const books = {
@@ -95,6 +96,7 @@ describe('CategoriesPage', () => {
     categories.atLimit.set(false)
     categories.canWrite.set(true)
     categories.serverDown.set(false)
+    categories.created.set(null)
     walletStub.openWallets.set([])
     query = new BehaviorSubject(convertToParamMap({}))
     TestBed.configureTestingModule({
@@ -131,6 +133,16 @@ describe('CategoriesPage', () => {
     expect(rows()).toEqual(['Salary'])
     button(th.categories.add)?.click()
     expect(categories.open).toHaveBeenCalledWith({ mode: 'create', type: 'income', parentId: null })
+  })
+
+  it("shows a new category's type tab once the sheet saves one, not one saved before (#26)", async () => {
+    categories.created.set({ id: 'Salary', type: 'income' })
+    await settle()
+    expect(rows()).toEqual(['Salary'])
+    fixture.destroy()
+    fixture = TestBed.createComponent(CategoriesPage)
+    await settle()
+    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home'])
   })
 
   it('marks the categories no open wallet uses, a parent taking its children (rule 13)', async () => {

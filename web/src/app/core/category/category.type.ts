@@ -39,9 +39,12 @@ export interface CategoryValues {
   parentId: string | null
 }
 
-/** Which category sheet is open: create (in a type, maybe under a parent), edit, or "fix". */
+/**
+ * Which category sheet is open: create (in a type, maybe under a parent), edit, or "fix". A
+ * create with `copyOf` starts from that category's name, icon and colour ("สร้างหมวด…จากหมวดนี้").
+ */
 export type CategorySheetState =
-  | { mode: 'create'; type: CategoryType; parentId: string | null }
+  | { mode: 'create'; type: CategoryType; parentId: string | null; copyOf?: string }
   | { mode: 'edit'; id: string }
   | { mode: 'fix'; opId: string; id: string; bookId: string; values: CategoryValues }
 

@@ -427,13 +427,18 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
 - **Bottom sheet** (owner's choice in #6.2): **every sheet is the same near-full height**
   (`92dvh`, the page's header still showing above it), so its main action always sits in the same
   place. Inside, `app-sheet-frame`: a header bar with **close (X) on the left** (or **‹ back** in
-  a sheet's later view), the **title centred**, and the sheet's other actions as 44px **icon
-  buttons on the right** (e.g. archive, delete in red, manage), each with an `aria-label`
-  (a sheet with more than two sets `actions`, e.g. `4` for the category form's move /
-  archive / merge / delete, so the title centres in the space left); the
+  a sheet's later view), the **title centred**, and at most one or two other actions as 44px **icon
+  buttons on the right** (e.g. archive, delete in red, manage), each with an `aria-label`; the
   body scrolls; **one main button is pinned at the bottom** (no "ปิด" button: X closes). A view
   with nothing to confirm (the icon picker) has no bottom button. Load a sheet that isn't needed
   at start with `@defer` (see `sheets/sync-sheet`).
+- **Action rows** (#26, owner's choice E2, mock-up `category-copy.html`): when a form has more
+  than two things to do besides saving, they leave the header (which keeps only ✕) and become
+  labelled rows in a titled group at the end of the form ("จัดการหมวดหมู่"): an icon, the label,
+  one muted line on what it does, and a chevron. A row that can't apply is **hidden**; delete is
+  always the **last** row, red, and when it can't run it stays **faded with the reason** as its
+  line, instead of a separate note. Used by the category form; the wallet form and other sheets
+  follow (ROADMAP #27 and backlog).
 
 ## 7. Icons
 
@@ -581,14 +586,14 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | #10, a period's balances (not ต้นงวด)         |
   | Report           | รายงาน                            | Report                    |                                              |
   | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | #12; ถึงกำหนด / Due, ข้าม / Skip               |
+  | Event            | อีเวนต์                             | Event                     | #14; not ทริป (a trip is one kind of event)   |
+  | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
+  | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
   | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)       |
   | Online / offline | ออนไลน์ / ออฟไลน์                   | Online / Offline          |                                              |
   | Sync             | sync                              | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
   | Undo             | เลิกทำ                             | Undo                      |                                              |
   | Theme / mode     | ธีม / โหมดสี                        | Theme / Mode              | Theme names themselves stay English          |
-  | Event            | อีเวนต์                             | Event                     | #14; not ทริป (a trip is one kind of event)   |
-  | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
-  | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
 
 ## 12. Before opening a PR with UI changes
 

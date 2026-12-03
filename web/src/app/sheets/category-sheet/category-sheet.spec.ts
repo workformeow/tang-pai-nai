@@ -44,11 +44,16 @@ describe('CategorySheet', () => {
 
   const body = () => document.body
   const text = () => body().textContent
-  /** A button by its text, or by its aria-label for an icon button. */
+  /** A button by its text, its aria-label for an icon button, or an action row's label. */
   const button = (label: string) =>
     [...body().querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label
+      (b) =>
+        b.textContent.trim() === label ||
+        b.getAttribute('aria-label') === label ||
+        b.querySelector('.font-medium')?.textContent.trim() === label
     )
+  /** An action row's text (label and note), by its label. */
+  const actionText = (label: string) => button(label)?.textContent.replace(/\s+/g, ' ').trim()
   /** The input a (screen-reader) label names. */
   const input = (label: string) => {
     const id = [...body().querySelectorAll('label')].find(
@@ -299,11 +304,11 @@ describe('CategorySheet', () => {
     expect(text()).toContain(th.categories.typeLocked)
     expect(typeRadio(th.categories.income).disabled).toBe(true)
     expect(parentRow()?.disabled).toBe(true)
-    expect(text()).toContain('มีหมวดหมู่ย่อย 1 รายการ')
+    expect(actionText(th.categories.delete)).toContain('เพราะมีหมวดหมู่ย่อย 1 รายการ')
     expect(button(th.categories.delete)?.disabled).toBe(true)
   })
 
-  it('archives a parent and its children from the header, and undoes it from the toast', async () => {
+  it('archives a parent and its children from its row, and undoes it from the toast', async () => {
     category('Home')
     category('Rent', { parentId: 'Home' })
     categories.open({ mode: 'edit', id: 'Home' })
@@ -334,7 +339,7 @@ describe('CategorySheet', () => {
     categories.open({ mode: 'edit', id: 'Tea' })
     await settle()
     await click(th.categories.delete)
-    expect(text()).toContain('ลบหมวดหมู่ “Tea” ใช่ไหม')
+    expect(text()).toContain('ลบหมวดหมู่ “Tea” หรือไม่')
     await click(th.sheet.back)
     expect(categories.byId('Tea')).not.toBeNull()
     await click(th.categories.delete)
@@ -365,7 +370,7 @@ describe('CategorySheet', () => {
     const categoryOf = (id: string) =>
       db.selectValue('SELECT category_id FROM transactions WHERE id = ?', [id])
 
-    it("merges a used category after the confirm view, from its can't-delete line", async () => {
+    it('merges a used category after the confirm view, from its row', async () => {
       category('Food')
       category('Coffee', { parentId: 'Food' })
       category('Cafe', { parentId: 'Food', sortOrder: 1 })
@@ -373,13 +378,13 @@ describe('CategorySheet', () => {
       transaction('t2', 'Coffee')
       categories.open({ mode: 'edit', id: 'Coffee' })
       await settle()
-      expect(text()).toContain('หมวดหมู่นี้มีธุรกรรม 2 รายการ จึงลบไม่ได้')
+      expect(actionText(th.categories.delete)).toContain('หมวดหมู่นี้มีธุรกรรม 2 รายการ จึงลบไม่ได้')
       expect(button(th.categories.delete)?.disabled).toBe(true)
-      await click(th.categories.mergeLink)
+      await click(th.categories.mergeAction)
       expect(text()).toContain(th.categories.mergeOwnParent)
       row('Cafe')?.click()
       await settle()
-      expect(text()).toContain('ผสาน “Coffee” เข้ากับ “Cafe” ใช่ไหม')
+      expect(text()).toContain('ผสาน “Coffee” เข้ากับ “Cafe” หรือไม่')
       expect(text()).toContain('ย้ายธุรกรรม 2 รายการไปที่ “Cafe”')
       await click(th.sheet.back)
       expect(text()).toContain(th.categories.mergeOwnParent)
@@ -403,6 +408,7 @@ describe('CategorySheet', () => {
       try {
         category('Home')
         category('Shop', { sortOrder: 1 })
+        transaction('t1', 'Home')
         categories.open({ mode: 'edit', id: 'Home' })
         await settle()
         await click(th.categories.mergeAction)
@@ -421,7 +427,7 @@ describe('CategorySheet', () => {
       }
     })
 
-    it("chooses what a parent's sub-categories do, from the header", async () => {
+    it("chooses what a parent's sub-categories do, from its row", async () => {
       category('Home')
       category('Rent', { parentId: 'Home' })
       category('Bills', { parentId: 'Home', sortOrder: 1 })
@@ -450,7 +456,7 @@ describe('CategorySheet', () => {
       category('Salary', { type: 'income' })
       categories.open({ mode: 'edit', id: 'Only' })
       await settle()
-      expect(button(th.categories.mergeAction)?.disabled).toBe(true)
+      expect(button(th.categories.mergeAction)).toBeUndefined()
     })
   })
 
@@ -513,12 +519,12 @@ describe('CategorySheet', () => {
       expect(text()).toContain('Food › Drinks')
       ;(body().querySelector('button[role="switch"]') as HTMLButtonElement).click()
       await settle()
-      await click('ย้าย 2 รายการ')
-      expect(text()).toContain('ย้าย 2 รายการจาก "Coffee" ไป "Food › Drinks" ใช่ไหม')
-      expect(text()).toContain('และซ่อน "Coffee" ในกระเป๋า Cash')
+      await click('ย้ายธุรกรรม 2 รายการ')
+      expect(text()).toContain('ย้ายธุรกรรม 2 รายการจาก “Coffee” ไป “Food › Drinks” หรือไม่')
+      expect(text()).toContain('และซ่อน “Coffee” ในกระเป๋า Cash')
       await click(th.categories.moveConfirm)
       expect(categories.sheet()).toBeNull()
-      expect(toastTitles()).toEqual(['ย้าย 2 รายการแล้ว'])
+      expect(toastTitles()).toEqual(['ย้ายธุรกรรม 2 รายการแล้ว'])
       expect([categoryOf('t1'), categoryOf('t2'), categoryOf('t3')]).toEqual([
         'Drinks',
         'Drinks',
@@ -547,15 +553,94 @@ describe('CategorySheet', () => {
       await click(th.categories.moveChoose)
       row('Food')?.click()
       await settle()
-      await click('ย้าย 3 รายการ')
+      await click('ย้ายธุรกรรม 3 รายการ')
       await click(th.categories.moveConfirm)
       expect([categoryOf('t1'), categoryOf('t3')]).toEqual(['Food', 'Food'])
       expect(hiddenIn('Cash')).toEqual([])
 
       categories.open({ mode: 'edit', id: 'Drinks' })
       await settle()
-      expect(button(th.categories.moveAction)?.disabled).toBe(true)
-      expect(text()).not.toContain(th.categories.moveLink)
+      expect(button(th.categories.moveAction)).toBeUndefined()
+    })
+  })
+
+  describe('actions and copy to the other type (#26)', () => {
+    const labels = () =>
+      [...body().querySelectorAll('section[aria-labelledby="category-actions"] li button')].map(
+        (b) => b.querySelector('.font-medium')?.textContent.trim()
+      )
+
+    it('lists only the rows that apply, with delete last', async () => {
+      category('Tea')
+      categories.open({ mode: 'edit', id: 'Tea' })
+      await settle()
+      expect(labels()).toEqual([
+        th.categories.copyToIncome,
+        th.categories.archive,
+        th.categories.delete,
+      ])
+      expect(button(th.categories.delete)?.disabled).toBe(false)
+    })
+
+    it('offers no copy for an archived category', async () => {
+      category('Tea', { isArchived: true })
+      categories.open({ mode: 'edit', id: 'Tea' })
+      await settle()
+      expect(labels()).toEqual([th.categories.unarchive, th.categories.delete])
+    })
+
+    it("opens a create of the other type with the source's name, icon and colour", async () => {
+      category('Food')
+      category('Coffee', { parentId: 'Food', icon: 'lucideCoffee', color: '#a16207' })
+      category('Food income', { type: 'income', name: 'food' })
+      categories.open({ mode: 'edit', id: 'Coffee' })
+      await settle()
+      await click(th.categories.copyToIncome)
+      expect(categories.sheet()).toEqual({
+        mode: 'create',
+        type: 'income',
+        parentId: 'Food income',
+        copyOf: 'Coffee',
+      })
+      expect(text()).toContain(th.categories.createHeading)
+      expect(input(th.categories.name).value).toBe('Coffee')
+      expect(typeRadio(th.categories.income).checked).toBe(true)
+      expect(parentRow()?.textContent).toContain('food')
+      expect(body().querySelector('section[aria-labelledby="category-actions"]')).toBeNull()
+
+      await click(th.sheet.back)
+      expect(categories.sheet()).toEqual({ mode: 'edit', id: 'Coffee' })
+
+      await click(th.categories.copyToIncome)
+      await submit()
+      const copy = categories.childrenOf('Food income')[0]
+      expect(copy).toMatchObject({
+        type: 'income',
+        name: 'Coffee',
+        icon: 'lucideCoffee',
+        color: '#a16207',
+      })
+      expect(categories.created()).toEqual({ id: copy.id, type: 'income' })
+    })
+
+    it('copies to the top level when the other type has no parent of that name', async () => {
+      category('Food')
+      category('Coffee', { parentId: 'Food' })
+      categories.open({ mode: 'edit', id: 'Coffee' })
+      await settle()
+      await click(th.categories.copyToIncome)
+      expect(categories.sheet()).toMatchObject({ type: 'income', parentId: null })
+    })
+
+    it('shows the usual name error when the other type already has the name', async () => {
+      category('Tea')
+      category('Tea income', { type: 'income', name: 'Tea' })
+      categories.open({ mode: 'edit', id: 'Tea' })
+      await settle()
+      await click(th.categories.copyToIncome)
+      await submit()
+      expect(text()).toContain(th.categories.nameTaken)
+      expect(categories.categories()).toHaveLength(2)
     })
   })
 

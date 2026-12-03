@@ -101,15 +101,72 @@ merging.
 | 24  | Currency overview              | —   | ✅  | ภาพรวม: every currency of the Reports period side by side over every counted wallet (P1 rows: income · expense, net, wallets, end balance), from the Reports ⋮ (E1) with more than one currency; the Reports period, "ดูตาม" top right. Web only. [spec](docs/features/currency-overview.md) |
 | 25  | Demo                           | ✅  | ✅  | ทดลองใช้ Demo for job applications: a card under the sign-in forms → `/auth/demo` (intro, Turnstile, one button) → a demo user of its own with ~3 months of seeded data (migration 0023), pulled behind a checklist loader, straight to Transactions; no sharing; password / Google / phone / invites / delete shown disabled (`403 DEMO_NOT_ALLOWED`); 2,000 rows at most; จบ Demo deletes at once, the cron after 24 h; `DEMO_ENABLED` on staging and production. [spec](docs/features/demo.md) |
 | WR  | Web clean-code refactor        | —   | ✅  | one file per template / style / spec; `layout/` (shell) vs `sheets/` (app-wide sheets), lint-enforced; large sheets and pages split by readability, one shared amount keypad, `ActivityService`; e.g. lines on pure functions. No behaviour change but two fixes (below) |
+| 26  | Category actions + copy        | —   | ✅  | the category form's header icons became labelled rows ("จัดการหมวดหมู่"), and "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้" opens a prefilled new-category form; with it, app-wide Thai wording cleanup. Web only. [spec](docs/features/category.md) (rule 16) · [Done](#done-26-category-actions-and-copy-to-the-other-type-2026-12-03) |
+| 27  | Archive cleanup                | ?   | ⬜  | categories: one "ซ่อน" instead of archive + disabled; wallets: archive hides only, the total follows "ไม่นับในยอดรวม" alone. See [Next](#next-27-archive-cleanup) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
-Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done)**; then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
+Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
 its place in the queue, so numbers are never reused or shuffled. Each row gets its `docs/features/<feature>.md` before work starts. Rows 0–8 (with 4a) are the MVP.
 After #8 the app can replace Money Lover for daily use. Until #17, everything runs **locally only** (see locked
 decision "Local-first").
 
 ---
+
+## Next: #27 Archive cleanup
+
+Decided by the owner (2026-12) while planning #26; built on a branch of its own after it. Each
+thing gets one meaning, so two switches never do the same job.
+
+- **Categories: one "ซ่อน", no archive.** Archive and "ปิดใช้งาน" (hidden in every wallet,
+  rule 13) both mean "not used any more". Keep one, called **ซ่อน** in the UI: the action row
+  hides the category in every wallet (as the master switch does), with undo in the toast, and
+  "แสดง" brings it back. Archive leaves the UI. Open at the start of #27: what happens to
+  categories already archived (e.g. unarchive + hide in every wallet, on the device or by the
+  server), whether rules 2 / 7 / 11 (names and the 200 limit count non-archived ones) change,
+  and the wording of every "ปิดใช้งาน" key.
+- **Wallets: archive only hides.** As in Money Lover: an archived wallet leaves the lists and
+  pickers but its money still counts; the total follows "ไม่นับในยอดรวม"
+  (`excludeFromTotal`) alone (wallet rules 6–7 change). The archived section should show each
+  wallet's balance, so money that still counts is visible.
+- With it, the wallet form's header icons (archive, delete) become rows like #26's.
+
+---
+
+## Done: #26 Category actions and copy to the other type (2026-12-03)
+
+Web only, no API change. Owner, 2026-12: paying for friends' food (expense อาหาร 500) and
+getting 400 back needs an income category for the same thing; making it by hand means picking
+the icon and shade again. Mock-up: [category-copy.html](docs/features/mockups/category-copy.html)
+(owner's choice E2, A1, B2; round 3). Spec: category.md rule 16 and Web screens.
+
+- **Actions as rows** (E2): the edit form's header keeps only ✕; copy, move, merge, archive and
+  delete are labelled rows with a short line under each, in a "จัดการหมวดหมู่" group under
+  "ใช้ในกระเป๋า" (`CategorySheet.actions`). Rows that can't apply are left out; delete is the
+  last row, and when it can't run it is faded with the reason (has sub-categories, has
+  transactions), replacing the grey note and its "ผสาน" / "ย้าย" links. Archive stays a row
+  until #27. `app-sheet-frame` lost its `actions` input (the header is always 5.5rem a side).
+  The pattern is in DESIGN.md §6 ("Action rows").
+- **Copy to the other type** (A1): the first row, "สร้างหมวดหมู่รายรับจากหมวดหมู่นี้" (or
+  รายจ่าย), `CategoryService.openCopy`: a create state with `copyOf`, so the sheet opens the
+  plain "เพิ่มหมวดหมู่" form (‹ back to the source) with the same name, icon and colour, the
+  other type and every wallet on. No sub-categories. From a sub-category (B2) the parent is the
+  other type's top-level category named like the source's parent (`copyParent`), else none. A
+  clash gets the usual name error. Not for an archived category. After a save
+  `CategoryService.created` makes Account › หมวดหมู่ show the new type's tab.
+- **Thai wording cleanup** (owner, 2026-12, with #26): every string reviewed for formal but
+  easy Thai. "…หรือไม่" for confirms, "การลบนี้ย้อนกลับไม่ได้ และ…จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วยหลัง
+  sync" for deletes, “curly quotes”, คุณ (not ท่าน), sync (not ซิงก์), อุปกรณ์ (not เครื่อง, except
+  as a counter), กระเป๋า (not กระเป๋าเงิน), หมวดหมู่ (not หมวด, except CSV columns and
+  counters), อีเวนต์ (not ทริป), เบอร์มือถือ, รายการซ้ำ, "ต้องออนไลน์ก่อนจึงจะ…ได้", กรอก / แตะ /
+  แก้ไข / ลองใหม่อีกครั้ง, "ชื่อซ้ำกับ…" for taken names. English follows where the meaning
+  changed. The rules and new glossary rows are in DESIGN.md §11. Not touched: the boot splash in
+  `index.html` ("กรุณารอสักครู่", outside the i18n files) and history in this file.
+- **Tests**: `category-sheet.spec.ts` (rows shown per case with delete last, no copy when
+  archived, the copy prefill and parent, ‹ back, the saved copy and `created`, a clash, merge
+  and move from their rows, hidden rows), `category.service.spec.ts` (`openCopy` /
+  `copyParent`), `categories-page.spec.ts` (the tab follows `created`); every spec and e2e
+  test quoting changed text updated.
 
 ## Done: Shared book read every 5 minutes while live (2026-11-26)
 
@@ -2035,6 +2092,15 @@ Agreed with the user. Do not re-propose alternatives unless asked.
   per feature ("How we build a feature" step 3) and nothing tests the web against the real API.
   **🚧 Started 2026-11-26** on `test/web-e2e`: plan, decisions and progress per step in
   [web/tests/README.md](web/tests/README.md) (read it first when continuing).
+- **Copy sub-categories with "สร้างหมวดหมู่…จากหมวดหมู่นี้"** (after #26, owner 2026-12): an option
+  to bring the source's sub-categories too, off by default. Left out of #26 because it turns
+  one confirmed form into many new categories at once.
+- **Net view in Reports** (owner, 2026-12): Reports split income and expense today, so
+  อาหาร −500 (expense) and อาหาร +400 (friends paying back, income) show apart. An icon toggle
+  could switch the by-category view to net per category (−100), pairing categories of the two
+  types by name.
+- **Action rows in other sheets** (after #26/#27): book, event, debt and transaction sheets
+  still have header icons (mostly delete alone); move them to rows only if the owner asks.
 - **Copy categories into a new book**: not wanted (owner, 2026-11). A new book gets only the
   default set, in the language the app has when the book is made (category rule 8); books stay
   apart, so one book's own categories ("เกม Genshin") never follow into another. A new wallet

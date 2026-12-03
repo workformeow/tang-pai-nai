@@ -236,6 +236,30 @@ describe('CategoryService', () => {
     expect(service.nameTaken('Food', 'expense', null, null, 'p2')).toBe(false)
   })
 
+  it("opens a copy in the other type, under the other type's parent of the same name (#26)", () => {
+    pulled(category('Food'))
+    pulled(category('Coffee', { parentId: 'Food' }))
+    pulled(category('Tea'))
+    pulled(category('FoodIn', { type: 'income', name: 'FOOD' }))
+    pulled(category('OldIn', { type: 'income', name: 'Tea', isArchived: true }))
+    service.openCopy('Coffee')
+    expect(service.sheet()).toEqual({
+      mode: 'create',
+      type: 'income',
+      parentId: 'FoodIn',
+      copyOf: 'Coffee',
+    })
+    expect(service.copyParent(service.byId('Food')!, 'income')).toBeNull()
+    expect(service.copyParent(service.byId('Coffee')!, 'expense')).toBe('Food')
+    service.openCopy('FoodIn')
+    expect(service.sheet()).toEqual({
+      mode: 'create',
+      type: 'expense',
+      parentId: null,
+      copyOf: 'FoodIn',
+    })
+  })
+
   it('archives a parent with its open children, and brings them back with it (rule 7)', () => {
     pulled(category('Home'))
     pulled(category('Rent', { parentId: 'Home' }))
