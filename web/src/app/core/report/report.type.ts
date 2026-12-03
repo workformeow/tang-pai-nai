@@ -41,7 +41,8 @@ export interface CategoryShare {
   type: CategoryType
   amount: number
   count: number
-  isArchived: boolean
+  /** Hidden (category rule 7): the row says so. */
+  isHidden: boolean
   /** Live sub-categories with money in the period (a top-level row). */
   childCount: number
   /** "ไม่ระบุหมวดย่อย": rows saved on the parent itself (Q4). */

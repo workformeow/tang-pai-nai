@@ -20,7 +20,7 @@ describe('category move rows (docs/features/export.md rules 7–10)', () => {
       name: 'child',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
     setup.transaction('t1', { walletId: 'cash' })
@@ -81,7 +81,7 @@ describe('category move rows (docs/features/export.md rules 7–10)', () => {
     db.exec("UPDATE transactions SET category_id = 'gift' WHERE id = 't2'")
     expect(undo && undoCategoryMove(db, undo, 10)).toBe(1)
     expect([categoryOf('t2'), categoryOf('t3')]).toEqual(['gift', 'shop'])
-    expect(db.selectValue("SELECT hidden_category_ids FROM wallets WHERE id = 'bank'")).toBe('[]')
+    expect(db.selectValue("SELECT unused_category_ids FROM wallets WHERE id = 'bank'")).toBe('[]')
 
     const again = moveCategoryRows(db, 'shop', 'interest', null, false, 11)
     db.exec("UPDATE categories SET deleted_at = 12 WHERE id = 'shop'")

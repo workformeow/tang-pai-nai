@@ -24,21 +24,28 @@ describe('validateWallet', () => {
         ...valid,
         name: 'เงินสด',
         isCreditCard: false,
-        hiddenCategoryIds: [],
+        unusedCategoryIds: [],
         deletedAt: null,
       },
     })
   })
 
-  it('keeps hiddenCategoryIds as sent, any ids of the right shape (category rule 13)', () => {
+  it('keeps unusedCategoryIds as sent, any ids of the right shape (category rule 13)', () => {
     const ids = ['0199a000-0000-7000-8000-000000000201', '0199a000-0000-7000-8000-000000000202']
-    const result = validateWallet({ ...valid, hiddenCategoryIds: ids })
-    expect(result.ok && result.row['hiddenCategoryIds']).toEqual(ids)
+    const result = validateWallet({ ...valid, unusedCategoryIds: ids })
+    expect(result.ok && result.row['unusedCategoryIds']).toEqual(ids)
     const many = Array.from(
       { length: 200 },
       (_, i) => `0199a000-0000-7000-8000-${String(i).padStart(12, '0')}`
     )
-    expect(validateWallet({ ...valid, hiddenCategoryIds: many }).ok).toBe(true)
+    expect(validateWallet({ ...valid, unusedCategoryIds: many }).ok).toBe(true)
+  })
+
+  it('reads hiddenCategoryIds from a device before #27 as unusedCategoryIds', () => {
+    const ids = ['0199a000-0000-7000-8000-000000000201']
+    const result = validateWallet({ ...valid, hiddenCategoryIds: ids })
+    expect(result.ok && result.row['unusedCategoryIds']).toEqual(ids)
+    expect(result.ok && 'hiddenCategoryIds' in result.row).toBe(false)
   })
 
   it('ignores server columns a device sends', () => {
@@ -50,7 +57,6 @@ describe('validateWallet', () => {
       'currencyCode',
       'deletedAt',
       'excludeFromTotal',
-      'hiddenCategoryIds',
       'icon',
       'id',
       'initialBalance',
@@ -58,6 +64,7 @@ describe('validateWallet', () => {
       'isCreditCard',
       'name',
       'sortOrder',
+      'unusedCategoryIds',
       'updatedAt',
     ])
   })
@@ -96,18 +103,18 @@ describe('validateWallet', () => {
       { isCreditCard: true, excludeFromTotal: false },
       'A credit card must be excluded from the total',
     ],
-    ['hidden ids that are not UUIDs', { hiddenCategoryIds: ['abc'] }, 'Invalid hiddenCategoryIds'],
-    ['hidden ids that are not an array', { hiddenCategoryIds: 'x' }, 'Invalid hiddenCategoryIds'],
-    ['null hidden ids', { hiddenCategoryIds: null }, 'Invalid hiddenCategoryIds'],
+    ['unused ids that are not UUIDs', { unusedCategoryIds: ['abc'] }, 'Invalid unusedCategoryIds'],
+    ['unused ids that are not an array', { unusedCategoryIds: 'x' }, 'Invalid unusedCategoryIds'],
+    ['null unused ids', { unusedCategoryIds: null }, 'Invalid unusedCategoryIds'],
     [
-      'more than 200 hidden ids',
+      'more than 200 unused ids',
       {
-        hiddenCategoryIds: Array.from(
+        unusedCategoryIds: Array.from(
           { length: 201 },
           (_, i) => `0199a000-0000-7000-8000-${String(i).padStart(12, '0')}`
         ),
       },
-      'Invalid hiddenCategoryIds',
+      'Invalid unusedCategoryIds',
     ],
   ])('refuses %s', (_name, change, message) => {
     const result = validateWallet({ ...valid, ...change })

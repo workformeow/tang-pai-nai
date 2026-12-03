@@ -44,10 +44,18 @@ describe('WalletSheet', () => {
 
   const body = () => document.body
   const text = () => body().textContent
-  /** A button by its text, or by its aria-label for an icon button. */
+  /** A button by its text, its aria-label for an icon button, or an action row's label. */
   const button = (label: string) =>
     [...body().querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label
+      (b) =>
+        b.textContent.trim() === label ||
+        b.getAttribute('aria-label') === label ||
+        b.querySelector('.font-medium')?.textContent.trim() === label
+    )
+  /** The rows of "จัดการกระเป๋า": label, then the note after a space when there is one. */
+  const actions = () =>
+    [...body().querySelectorAll('section[aria-labelledby="wallet-actions"] li button')].map((b) =>
+      [...b.querySelectorAll('.font-medium, .text-xs')].map((s) => s.textContent.trim()).join(' ')
     )
   /** The input a (screen-reader) label names. */
   const input = (label: string) => {
@@ -110,7 +118,7 @@ describe('WalletSheet', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,
@@ -266,10 +274,10 @@ describe('WalletSheet', () => {
     category('Tea', { parentId: 'Food', sortOrder: 1 })
     category('Taxi')
     category('Salary', { type: 'income' })
-    wallet('w1', { hiddenCategoryIds: ['Tea', 'unknown'] })
+    wallet('w1', { unusedCategoryIds: ['Tea', 'unknown'] })
     wallets.open({ mode: 'edit', id: 'w1' })
     await settle()
-    expect(row(th.wallets.categoriesUsed)?.textContent).toContain('ซ่อน 1')
+    expect(row(th.wallets.categoriesUsed)?.textContent).toContain('ไม่ใช้ 1')
     row(th.wallets.categoriesUsed)?.click()
     await settle()
     expect(text()).toContain(th.categories.expense)
@@ -278,7 +286,7 @@ describe('WalletSheet', () => {
     await settle()
     expect(toggle('Coffee').disabled).toBe(true)
     expect(toggle('Coffee').getAttribute('aria-checked')).toBe('false')
-    expect(toggle('Coffee').textContent).toContain(th.categories.disabledWithParent)
+    expect(toggle('Coffee').textContent).toContain(th.categories.unusedWithParent)
     ;[...body().querySelectorAll('button[role="tab"]')]
       .find((b) => b.textContent.trim() === th.categories.income)
       ?.dispatchEvent(new Event('click'))
@@ -286,10 +294,10 @@ describe('WalletSheet', () => {
     toggle('Salary').click()
     await settle()
     await click(th.sheet.back)
-    expect(row(th.wallets.categoriesUsed)?.textContent).toContain('ซ่อน 4')
+    expect(row(th.wallets.categoriesUsed)?.textContent).toContain('ไม่ใช้ 4')
     await submit()
-    expect(wallets.byId('w1')?.hiddenCategoryIds).toEqual(['Tea', 'unknown', 'Food', 'Salary'])
-    expect(listOps(db, 'pending')[0].row['hiddenCategoryIds']).toEqual([
+    expect(wallets.byId('w1')?.unusedCategoryIds).toEqual(['Tea', 'unknown', 'Food', 'Salary'])
+    expect(listOps(db, 'pending')[0].row['unusedCategoryIds']).toEqual([
       'Tea',
       'unknown',
       'Food',
@@ -302,7 +310,7 @@ describe('WalletSheet', () => {
     category('Coffee', { parentId: 'Food' })
     category('Taxi', { sortOrder: 1 })
     category('Salary', { type: 'income' })
-    wallet('w1', { hiddenCategoryIds: ['Coffee'] })
+    wallet('w1', { unusedCategoryIds: ['Coffee'] })
     wallets.open({ mode: 'edit', id: 'w1' })
     await settle()
     row(th.wallets.categoriesUsed)?.click()
@@ -319,11 +327,11 @@ describe('WalletSheet', () => {
     master().click()
     await settle()
     expect(toggle('Coffee').disabled).toBe(true)
-    expect(master().textContent).toContain(th.categories.disabled)
+    expect(master().textContent).toContain(th.wallets.categoriesUsedNone)
     await click(th.sheet.back)
     await submit()
     // The income tab is untouched.
-    expect(wallets.byId('w1')?.hiddenCategoryIds).toEqual(['Food', 'Taxi'])
+    expect(wallets.byId('w1')?.unusedCategoryIds).toEqual(['Food', 'Taxi'])
   })
 
   it('starts a new wallet with all categories in use, and keeps the choice made', async () => {
@@ -338,7 +346,7 @@ describe('WalletSheet', () => {
     await click(th.sheet.back)
     await type(th.wallets.name, 'บัตร')
     await submit()
-    expect(wallets.wallets()[0].hiddenCategoryIds).toEqual(['Taxi'])
+    expect(wallets.wallets()[0].unusedCategoryIds).toEqual(['Taxi'])
   })
 
   it('starts a new wallet with the default icon, colour and an empty balance (rule 8)', async () => {
@@ -457,6 +465,12 @@ describe('WalletSheet', () => {
       await settle()
       expect(chip()).toBeUndefined()
       expect(text()).toContain(th.wallets.currencyLocked)
+      // Rule 6: it can't be deleted either; the row says why and offers archiving.
+      expect(actions()).toEqual([
+        `${th.wallets.archive} ${th.wallets.archiveNote}`,
+        `${th.wallets.delete} ${th.wallets.deleteUsed}`,
+      ])
+      expect(button(th.wallets.delete)?.disabled).toBe(true)
     })
   })
 
@@ -471,7 +485,22 @@ describe('WalletSheet', () => {
     expect(listOps(db, 'pending')).toMatchObject([{ rowId: 'w1', baseSeq: 5 }])
   })
 
-  it('archives from the header at once, and undoes it from the toast (rule 6)', async () => {
+  it('lists archive and delete as rows of "จัดการกระเป๋า", none when creating', async () => {
+    wallet('w1', { name: 'Card', isArchived: true })
+    wallets.open({ mode: 'edit', id: 'w1' })
+    await settle()
+    expect(text()).toContain(th.wallets.actionsHeading)
+    expect(actions()).toEqual([
+      `${th.wallets.unarchive} ${th.wallets.unarchiveNote}`,
+      th.wallets.delete,
+    ])
+    expect(button(th.wallets.delete)?.disabled).toBe(false)
+    wallets.open({ mode: 'create' })
+    await settle()
+    expect(actions()).toEqual([])
+  })
+
+  it('archives from its row at once, and undoes it from the toast (rule 6)', async () => {
     wallet('w1', { name: 'Card' })
     wallets.open({ mode: 'edit', id: 'w1' })
     await settle()

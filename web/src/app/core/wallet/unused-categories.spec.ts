@@ -1,9 +1,9 @@
 import { putRow } from '@/core/offline'
 import type { LocalDatabase } from '@/core/offline'
 import { openTestDatabase } from '@/core/offline/testing-db'
-import { cleanHidden, findWallet, isHiddenIn } from './hidden-categories'
+import { cleanUnused, findWallet, isUnusedIn } from './unused-categories'
 
-describe('hidden categories (category rule 13)', () => {
+describe('unused categories (category rule 13)', () => {
   let db: LocalDatabase
   const category = (id: string, extra: object = {}) =>
     putRow(db, 'categories', {
@@ -14,7 +14,7 @@ describe('hidden categories (category rule 13)', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,
@@ -28,31 +28,31 @@ describe('hidden categories (category rule 13)', () => {
   })
   afterEach(() => db.close())
 
-  it('hides a category listed itself or through its parent', () => {
-    expect(isHiddenIn(['a'], { id: 'a', parentId: null })).toBe(true)
-    expect(isHiddenIn(['a'], { id: 'a1', parentId: 'a' })).toBe(true)
-    expect(isHiddenIn(['a1'], { id: 'a', parentId: null })).toBe(false)
-    expect(isHiddenIn([], { id: 'b', parentId: 'a' })).toBe(false)
+  it('takes a category as unused when listed itself or through its parent', () => {
+    expect(isUnusedIn(['a'], { id: 'a', parentId: null })).toBe(true)
+    expect(isUnusedIn(['a'], { id: 'a1', parentId: 'a' })).toBe(true)
+    expect(isUnusedIn(['a1'], { id: 'a', parentId: null })).toBe(false)
+    expect(isUnusedIn([], { id: 'b', parentId: 'a' })).toBe(false)
   })
 
-  it('drops duplicates and known tombstones, keeps archived and unknown ids', () => {
+  it('drops duplicates and known tombstones, keeps hidden and unknown ids', () => {
     category('live')
-    category('archived', { isArchived: true })
+    category('hidden', { isHidden: true })
     category('gone', { deletedAt: 5 })
-    expect(cleanHidden(db, ['live', 'gone', 'archived', 'unknown', 'live'])).toEqual([
+    expect(cleanUnused(db, ['live', 'gone', 'hidden', 'unknown', 'live'])).toEqual([
       'live',
-      'archived',
+      'hidden',
       'unknown',
     ])
-    expect(cleanHidden(db, [])).toEqual([])
+    expect(cleanUnused(db, [])).toEqual([])
   })
 
-  it('keeps at most 200, dropping archived ones first', () => {
-    category('archived', { isArchived: true })
-    const ids = ['archived', ...Array.from({ length: 205 }, (_, i) => `c${i}`)]
-    const kept = cleanHidden(db, ids)
+  it('keeps at most 200, dropping hidden ones first', () => {
+    category('hidden', { isHidden: true })
+    const ids = ['hidden', ...Array.from({ length: 205 }, (_, i) => `c${i}`)]
+    const kept = cleanUnused(db, ids)
     expect(kept).toHaveLength(200)
-    expect(kept).not.toContain('archived')
+    expect(kept).not.toContain('hidden')
     expect(kept[0]).toBe('c0')
   })
 
@@ -68,16 +68,16 @@ describe('hidden categories (category rule 13)', () => {
       excludeFromTotal: false,
       isArchived: false,
       sortOrder: 0,
-      hiddenCategoryIds: ['a', 'b'],
+      unusedCategoryIds: ['a', 'b'],
       createdAt: 1,
       updatedAt: 1,
       deletedAt: null,
       changeSeq: 1,
       updatedBy: 'u1',
     })
-    expect(findWallet(db, 'w1')?.hiddenCategoryIds).toEqual(['a', 'b'])
-    db.exec(`UPDATE wallets SET hidden_category_ids = '{"x":1}'`)
-    expect(findWallet(db, 'w1')?.hiddenCategoryIds).toEqual([])
+    expect(findWallet(db, 'w1')?.unusedCategoryIds).toEqual(['a', 'b'])
+    db.exec(`UPDATE wallets SET unused_category_ids = '{"x":1}'`)
+    expect(findWallet(db, 'w1')?.unusedCategoryIds).toEqual([])
     expect(findWallet(db, 'nope')).toBeNull()
   })
 })

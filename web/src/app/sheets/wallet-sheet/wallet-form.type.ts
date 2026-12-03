@@ -13,7 +13,7 @@ export interface WalletFormControls {
   icon: FormControl<string>
   color: FormControl<string>
   /** Category rule 13: the ids switched off in the categories view. */
-  hiddenCategoryIds: FormControl<string[]>
+  unusedCategoryIds: FormControl<string[]>
 }
 export type WalletFormGroup = FormGroup<WalletFormControls>
 export type WalletFormValue = ReturnType<WalletFormGroup['getRawValue']>

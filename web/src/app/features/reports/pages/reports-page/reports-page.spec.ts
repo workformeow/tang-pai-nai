@@ -72,7 +72,7 @@ describe('ReportsPage', () => {
     expect(rows[0].textContent).toContain('1,300.00')
     expect(rows[0].textContent).toContain('89.7%')
     expect(rows[0].textContent).toContain('1 หมวดหมู่ย่อย')
-    expect(rows[1].textContent).toContain(th.reports.archived)
+    expect(rows[1].textContent).toContain(th.reports.hidden)
     tile(th.categories.income)?.click()
     await settle()
     expect(

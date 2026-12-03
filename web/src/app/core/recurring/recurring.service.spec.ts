@@ -73,7 +73,7 @@ describe('RecurringService', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       ...extra,
     })
@@ -280,6 +280,23 @@ describe('RecurringService', () => {
       state: 'stopped',
       stoppedBy: { kind: 'wallet', name: 'old' },
     })
+  })
+
+  it('stops a rule whose category is hidden, on its own or through its parent (rule 12, #27)', () => {
+    category('home', 'expense', { isHidden: true })
+    category('water', 'expense', { parentId: 'home' })
+    category('gas', 'expense', { isHidden: true })
+    rule('viaParent', { categoryId: 'water' })
+    rule('own', { categoryId: 'gas' })
+    pass()
+    expect(rows('transactions', 'viaParent')).toEqual([])
+    expect(rows('transactions', 'own')).toEqual([])
+    const stoppedBy = (id: string) => service.items().find((item) => item.rule.id === id)
+    expect(stoppedBy('viaParent')).toMatchObject({
+      state: 'stopped',
+      stoppedBy: { kind: 'category', name: 'water' },
+    })
+    expect(stoppedBy('own')).toMatchObject({ stoppedBy: { kind: 'category', name: 'gas' } })
   })
 
   it('opens no write for a due ask-first rule, so the pass never runs itself again', () => {

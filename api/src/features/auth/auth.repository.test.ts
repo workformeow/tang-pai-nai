@@ -565,7 +565,7 @@ describe('deleting an account (privacy rules 8, 10)', () => {
       name: 'Food',
       icon: 'lucideUtensils',
       color: '#000',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       ...sync,
     })

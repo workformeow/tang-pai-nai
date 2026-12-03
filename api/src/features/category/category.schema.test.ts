@@ -9,7 +9,7 @@ const valid = {
   name: '  กาแฟ ',
   icon: 'lucideCoffee',
   color: '#a16207',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   createdAt: 1000,
   updatedAt: 1000,
@@ -34,7 +34,7 @@ describe('validateCategory', () => {
       'deletedAt',
       'icon',
       'id',
-      'isArchived',
+      'isHidden',
       'mergedIntoId',
       'name',
       'parentId',
@@ -42,6 +42,13 @@ describe('validateCategory', () => {
       'type',
       'updatedAt',
     ])
+  })
+
+  it('reads isArchived from a device before #27 as isHidden', () => {
+    const { isHidden: _hidden, ...old } = valid
+    const result = validateCategory({ ...old, isArchived: true })
+    expect(result.ok && result.row['isHidden']).toBe(true)
+    expect(result.ok && 'isArchived' in result.row).toBe(false)
   })
 
   it('accepts the limits: a 40-character name, income, a tpn icon, a tombstone', () => {
@@ -66,7 +73,7 @@ describe('validateCategory', () => {
     ['an icon of another library', { icon: 'faCoffee' }, 'Invalid icon format'],
     ['an icon name over 40 characters', { icon: `tpn${'A'.repeat(38)}` }, 'Invalid icon format'],
     ['an uppercase colour', { color: '#A16207' }, 'Invalid color format'],
-    ['a missing archive flag', { isArchived: undefined }, 'Is archived must be of type boolean'],
+    ['a missing hidden flag', { isHidden: undefined }, 'Is hidden must be of type boolean'],
     ['a negative sort order', { sortOrder: -1 }, 'Invalid sortOrder format'],
   ])('refuses %s', (_name, change, message) => {
     const result = validateCategory({ ...valid, ...change })

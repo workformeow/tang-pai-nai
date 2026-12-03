@@ -34,10 +34,11 @@ export const wallets = sqliteTable(
     isArchived: integer({ mode: 'boolean' }).notNull(),
     sortOrder: integer().notNull(),
     /**
-     * Categories this wallet doesn't use (category rule 13, 7.2): a JSON array of category ids,
+     * Categories this wallet doesn't use (category rule 13, 7.2; `hiddenCategoryIds` before
+     * #27): a JSON array of category ids,
      * at most 200. Only the shape is checked; ids the device doesn't know are ignored there.
      */
-    hiddenCategoryIds: text({ mode: 'json' })
+    unusedCategoryIds: text({ mode: 'json' })
       .$type<string[]>()
       .notNull()
       .default(sql`'[]'`),

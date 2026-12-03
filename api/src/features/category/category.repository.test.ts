@@ -1,4 +1,6 @@
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Database } from '@/core/database'
 import { users } from '@/core/database/schema/auth'
@@ -13,9 +15,10 @@ import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import { CATEGORY_MESSAGE } from './category.const'
 import { categorySyncHandler } from './category.repository'
+import type { Client } from '@libsql/client'
 
 let dir: string
-let close: () => void
+let client: Client
 let db: Database
 
 const push = categorySyncHandler.push as SyncPushHandler
@@ -33,7 +36,7 @@ const category = (
   name,
   icon: 'lucideShapes',
   color: '#475569',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   mergedIntoId: null,
   createdAt: 1000,
@@ -74,12 +77,88 @@ beforeEach(async () => {
       book('pb', 'bob'),
     ])
   db = created.db
-  close = () => created.client.close()
+  client = created.client
 })
 
 afterEach(() => {
-  close()
+  client.close()
   removeTempDir(dir)
+})
+
+describe('0024_archive_cleanup', () => {
+  // The migration's data steps (after the two column renames), run again on prepared rows.
+  const statements = readFileSync(join('drizzle', '0024_archive_cleanup.sql'), 'utf8').split(
+    '--> statement-breakpoint'
+  )
+  const cleanUp = async () => {
+    for (const statement of statements.slice(2)) {
+      await client.execute(statement)
+    }
+  }
+
+  it('renames hidden siblings that share a name, open first, then the oldest', async () => {
+    const long = 'ก'.repeat(40)
+    await db.insert(categories).values(
+      [
+        category('food', 'Food', 1, { createdAt: 5 }),
+        category('old1', 'food', 2, { isHidden: true, createdAt: 1 }),
+        category('old2', 'FOOD', 3, { isHidden: true, createdAt: 2 }),
+        category('sub', 'Food', 4, { parentId: 'food' }), // another parent: kept
+        category('inc', 'Food', 5, { type: 'income' }), // another type: kept
+        category('gone', 'Food', 6, { deletedAt: 9 }), // a tombstone: kept
+        category('long1', long, 7, { isHidden: true, createdAt: 1 }),
+        category('long2', long, 8, { isHidden: true, createdAt: 2 }),
+      ].map((row) => ({ ...row, userId: 'alice' }) as typeof categories.$inferInsert)
+    )
+    const before = await client.execute('SELECT last_seq FROM sync_state WHERE id = 1')
+    const last = Number(before.rows[0]?.['last_seq'])
+    await cleanUp()
+    const rows = await db.select().from(categories).orderBy(asc(categories.id))
+    const names = Object.fromEntries(rows.map((row) => [row.id, row.name]))
+    expect(names).toMatchObject({
+      food: 'Food',
+      old1: 'food (เดิม)',
+      old2: 'FOOD (เดิม 2)',
+      sub: 'Food',
+      inc: 'Food',
+      gone: 'Food',
+      long1: long,
+      long2: `${'ก'.repeat(33)} (เดิม)`,
+    })
+    const seqs = rows.filter((row) => row.changeSeq > last).map((row) => row.id)
+    expect(seqs.sort()).toEqual(['long2', 'old1', 'old2'])
+    const after = await client.execute('SELECT last_seq FROM sync_state WHERE id = 1')
+    expect(Number(after.rows[0]?.['last_seq'])).toBe(last + 3)
+  })
+
+  it('shows the children hidden with their hidden parent, which hides them through it', async () => {
+    await db.insert(categories).values(
+      [
+        category('home', 'Home', 1, { isHidden: true }),
+        category('rent', 'Rent', 2, { parentId: 'home', isHidden: true }),
+        category('water', 'Water', 3, { parentId: 'home' }),
+        category('gone', 'Gone', 4, { parentId: 'home', isHidden: true, deletedAt: 9 }),
+        category('food', 'Food', 5),
+        category('tea', 'Tea', 6, { parentId: 'food', isHidden: true }), // own choice: kept
+      ].map((row) => ({ ...row, userId: 'alice' }) as typeof categories.$inferInsert)
+    )
+    const before = await client.execute('SELECT last_seq FROM sync_state WHERE id = 1')
+    const last = Number(before.rows[0]?.['last_seq'])
+    await cleanUp()
+    const rows = await db.select().from(categories).orderBy(asc(categories.id))
+    const hidden = Object.fromEntries(rows.map((row) => [row.id, row.isHidden]))
+    expect(hidden).toEqual({
+      home: true,
+      rent: false,
+      water: false,
+      gone: true,
+      food: false,
+      tea: true,
+    })
+    expect(rows.find((row) => row.id === 'rent')?.changeSeq).toBe(last + 1)
+    const after = await client.execute('SELECT last_seq FROM sync_state WHERE id = 1')
+    expect(Number(after.rows[0]?.['last_seq'])).toBe(last + 1)
+  })
 })
 
 describe('categorySyncHandler', () => {
@@ -88,10 +167,10 @@ describe('categorySyncHandler', () => {
       category('c1', 'Food', 15)
     )
     await push.write(db, 'alice', category('c2', 'Coffee', 16, { parentId: 'c1' }))
-    await push.write(db, 'alice', category('c2', 'Tea', 17, { parentId: 'c1', isArchived: true }))
+    await push.write(db, 'alice', category('c2', 'Tea', 17, { parentId: 'c1', isHidden: true }))
     expect(await push.find(db, 'c2')).toEqual({
       ownerId: 'alice',
-      row: category('c2', 'Tea', 17, { parentId: 'c1', isArchived: true }),
+      row: category('c2', 'Tea', 17, { parentId: 'c1', isHidden: true }),
     })
     expect(await push.find(db, 'nope')).toBeNull()
   })
@@ -118,12 +197,12 @@ describe('categorySyncHandler', () => {
     )
   })
 
-  it('needs a live, top-level parent of the same book and type, open for an open child', async () => {
+  it('needs a live, top-level parent of the same book and type, hidden or not', async () => {
     await push.write(db, 'alice', category('food', 'Food', 15))
     await push.write(db, 'alice', category('coffee', 'Coffee', 16, { parentId: 'food' }))
     await push.write(db, 'alice', category('salary', 'Salary', 17, { type: 'income' }))
     await push.write(db, 'alice', category('other', 'Other', 18, { bookId: 'pa2' }))
-    await push.write(db, 'alice', category('old', 'Old', 19, { isArchived: true }))
+    await push.write(db, 'alice', category('old', 'Old', 19, { isHidden: true }))
     await push.write(db, 'alice', category('dead', 'Dead', 20, { deletedAt: 900 }))
     await push.write(db, 'bob', category('bobs', 'Bob', 21, { bookId: 'pb' }))
     const under = async (parentId: string, extra: Partial<SyncRowWrite> = {}) =>
@@ -135,8 +214,8 @@ describe('categorySyncHandler', () => {
     expect(await under('dead')).toBe(CATEGORY_MESSAGE.PARENT_GONE)
     expect(await under('bobs')).toBe(CATEGORY_MESSAGE.PARENT_GONE)
     expect(await under('nope')).toBe(CATEGORY_MESSAGE.PARENT_GONE)
-    expect(await under('old')).toBe(CATEGORY_MESSAGE.PARENT_ARCHIVED)
-    expect(await under('old', { isArchived: true })).toBeNull() // archived with its parent
+    // A child under a hidden parent is hidden with it, its own flag aside (#27).
+    expect(await under('old')).toBeNull()
   })
 
   it('keeps a parent with live children top-level and of its type', async () => {
@@ -168,10 +247,10 @@ describe('categorySyncHandler', () => {
     ).toBeNull()
   })
 
-  it('refuses a name used by an open sibling, in any case, and nowhere else', async () => {
+  it('refuses a name used by a sibling, hidden or not, in any case, and nowhere else', async () => {
     await push.write(db, 'alice', category('food', 'Food', 15))
     await push.write(db, 'alice', category('other1', 'Other', 16, { parentId: 'food' }))
-    await push.write(db, 'alice', category('old', 'Old', 17, { isArchived: true }))
+    await push.write(db, 'alice', category('old', 'Old', 17, { isHidden: true }))
     const name = async (text: string, extra: Partial<SyncRowWrite> = {}) =>
       push.check(db, 'alice', category('c9', text, 0, extra))
     expect(await name('FOOD')).toBe(CATEGORY_MESSAGE.NAME_TAKEN)
@@ -179,26 +258,23 @@ describe('categorySyncHandler', () => {
     expect(await name('Other')).toBeNull() // top level, not under Food
     expect(await name('Food', { type: 'income' })).toBeNull()
     expect(await name('Food', { bookId: 'pa2' })).toBeNull()
-    expect(await name('Old')).toBeNull() // archived
-    expect(await name('Food', { isArchived: true })).toBeNull()
+    // A hidden category keeps its name (#27), and hiding one frees none.
+    expect(await name('old')).toBe(CATEGORY_MESSAGE.NAME_TAKEN)
+    expect(await name('Food', { isHidden: true })).toBe(CATEGORY_MESSAGE.NAME_TAKEN)
     expect(await push.check(db, 'alice', category('food', 'Food', 0))).toBeNull() // itself
-    // Bringing an archived one back into a clash is refused.
-    await push.write(db, 'alice', category('old2', 'Food', 18, { isArchived: true }))
-    expect(await push.check(db, 'alice', category('old2', 'Food', 0))).toBe(
-      CATEGORY_MESSAGE.NAME_TAKEN
-    )
+    expect(await push.check(db, 'alice', category('old', 'Old', 0, { isHidden: false }))).toBeNull()
   })
 
-  it('refuses a 201st open category but lets archived ones in', async () => {
+  it('refuses a 201st category, hidden ones counted', async () => {
     for (let i = 1; i <= 200; i++) {
       await push.write(db, 'alice', category(`c${i}`, `C${i}`, 100 + i))
     }
     expect(await push.check(db, 'alice', category('c201', 'C201', 0))).toBe(
       CATEGORY_MESSAGE.TOO_MANY
     )
-    expect(
-      await push.check(db, 'alice', category('c201', 'C201', 0, { isArchived: true }))
-    ).toBeNull()
+    expect(await push.check(db, 'alice', category('c201', 'C201', 0, { isHidden: true }))).toBe(
+      CATEGORY_MESSAGE.TOO_MANY
+    )
     expect(await push.check(db, 'alice', category('c200', 'Renamed', 0))).toBeNull()
     expect(await push.check(db, 'alice', category('c201', 'C201', 0, { bookId: 'pa2' }))).toBeNull()
   })

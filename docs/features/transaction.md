@@ -64,11 +64,12 @@ never stored (ROADMAP → Money & data).
      book;
    - `walletId` is the owner's live wallet of that book;
    - `categoryId` is the owner's live category of that book.
-2. **Archived wallet or category** (decided at the start of #8): archived means "not in use", so
-   the pickers offer only open wallets and open, non-hidden categories when adding or **changing
-   to** one; an edit may keep the archived wallet or category the row already has. The server
-   doesn't refuse an archived one, so an expense added offline isn't bounced because another
-   device archived its wallet meanwhile; it shows in the archived wallet's history.
+2. **Archived wallet or hidden category** (decided at the start of #8; categories are hidden,
+   not archived, since #27): both mean "not in use", so the pickers offer only open wallets and
+   shown categories the wallet uses when adding or **changing to** one; an edit may keep the
+   archived wallet or hidden category the row already has. The server doesn't refuse either, so
+   an expense added offline isn't bounced because another device archived its wallet meanwhile;
+   it shows in the archived wallet's history.
 3. `amount` is an integer from 1 to 10¹⁵ in minor units. The form takes major units on its
    number keypad (digits, `.`, `000`, quick amounts; no operators, owner 2026-11) and reads
    them as an exact number of the currency's `minorUnit` (`parseMajor`, no floats).

@@ -28,7 +28,7 @@ const countOthers = async (executor: Executor, id: string, where: SQL | undefine
   return total
 }
 
-/** The parent rules (category rules 3, 7); the broken rule's message or null. */
+/** The parent rules (category rule 3); the broken rule's message or null. */
 const checkParent = async (
   executor: Executor,
   userId: string,
@@ -42,9 +42,6 @@ const checkParent = async (
   }
   if (parent.bookId !== bookId || parent.type !== row.type || parent.parentId !== null) {
     return CATEGORY_MESSAGE.PARENT_INVALID
-  }
-  if (parent.isArchived && row.isArchived !== true) {
-    return CATEGORY_MESSAGE.PARENT_ARCHIVED
   }
   return null
 }
@@ -80,16 +77,16 @@ const isLiveBook = async (executor: Executor, userId: string, bookId: string) =>
   return rows.length > 0
 }
 
-/** Rules 2 and 11 for a non-archived row: a free name among siblings, at most 200 open. */
-const checkOpen = async (
+/** Rules 2 and 11: a free name among siblings, at most 200 live (hidden ones too, #27). */
+const checkNameAndLimit = async (
   executor: Executor,
   row: SyncRowInput,
   bookId: string,
   parentId: string | null
 ): Promise<string | null> => {
-  const open = and(eq(categories.bookId, bookId), eq(categories.isArchived, false))
+  const inBook = eq(categories.bookId, bookId)
   const sameName = and(
-    open,
+    inBook,
     eq(categories.type, String(row.type) as Category['type']),
     parentId === null ? isNull(categories.parentId) : eq(categories.parentId, parentId),
     sql`lower(${categories.name}) = lower(${String(row.name)})`
@@ -97,7 +94,7 @@ const checkOpen = async (
   if ((await countOthers(executor, row.id, sameName)) > 0) {
     return CATEGORY_MESSAGE.NAME_TAKEN
   }
-  if ((await countOthers(executor, row.id, open)) >= CATEGORY_LIMITS.PER_BOOK) {
+  if ((await countOthers(executor, row.id, inBook)) >= CATEGORY_LIMITS.PER_BOOK) {
     return CATEGORY_MESSAGE.TOO_MANY
   }
   return null
@@ -122,7 +119,7 @@ const checkShape = async (
   return null
 }
 
-/** Rules a device can't check offline (category rules 1–4, 7, 11); the message or null. */
+/** Rules a device can't check offline (category rules 1–4, 11); the message or null. */
 const checkCategory = async (
   executor: Executor,
   userId: string,
@@ -151,8 +148,8 @@ const checkCategory = async (
   if (shapeError) {
     return shapeError
   }
-  // Rules 2 and 11: archived categories neither hold a name nor count toward the 200.
-  return row.isArchived === true ? null : checkOpen(executor, row, bookId, parentId)
+  // Rules 2 and 11: a hidden category holds its name and counts toward the 200 (#27).
+  return checkNameAndLimit(executor, row, bookId, parentId)
 }
 
 /** Moves the live transactions of `fromIds` to `targetId`, each with its own `changeSeq`. */
@@ -326,7 +323,7 @@ export const categorySyncHandler: SyncTableHandler = {
         name: String(row.name),
         icon: String(row.icon),
         color: String(row.color),
-        isArchived: row.isArchived === true,
+        isHidden: row.isHidden === true,
         sortOrder: Number(row.sortOrder),
         mergedIntoId:
           row.deletedAt !== null && typeof row.mergedIntoId === 'string' ? row.mergedIntoId : null,

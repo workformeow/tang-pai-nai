@@ -144,10 +144,11 @@ and one list, one sheet and one sweep serve both.
 
 **Wallets and categories** (Q7)
 
-12. **Archived** wallet (either side) or category: the rule **stops by itself** while it is
-    archived (no occurrence is recorded; `nextOn` moves on, nothing is caught up), shown under
-    "หยุดไว้" with the reason in red. It records again from today once unarchived or once the
-    rule points at an open one.
+12. **Archived** wallet (either side) or **hidden** category (its own flag or its parent's,
+    category rule 7): the rule **stops by itself** meanwhile (no occurrence is recorded;
+    `nextOn` moves on, nothing is caught up), shown under "หยุดไว้" with the reason in red
+    ("หมวดหมู่ “x” ถูกซ่อนอยู่"). It records again from today once unarchived or shown, or once
+    the rule points at an open one.
 13. **Merged category** (category rule 15): rules on it follow it to the target, like its
     transactions: the device in the merge write, the server in the merged tombstone's
     `followUp` and in `resolve` for a rule pushed late.
@@ -234,7 +235,7 @@ Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถ
 - **Debt** ([debt.md](debt.md) rules 13–14, #13): a third `kind`, `debt`, records a debt's
   repayments as debt entries; a transaction rule may carry `debtId` (a repaid debt's
   instalments). A closed debt stops its rules (shown as stopped), a deleted one takes them.
-- **Wallet / Category**: rules point at them; archive, merge, delete and the currency / type
+- **Wallet / Category**: rules point at them; archive / hide, merge, delete and the currency / type
   locks (rules 12–15).
 - **Book**: `BOOK_CHILD_TABLES` (rule 16).
 - **Reports**: read recorded rows only (projected ones never count).

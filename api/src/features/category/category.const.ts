@@ -2,7 +2,7 @@ export const CATEGORY_LIMITS = {
   NAME_MAX: 40,
   ICON_MAX: 40,
   SORT_ORDER_MAX: 1_000_000,
-  /** Non-archived categories per book (category rule 11). */
+  /** Live categories per book, hidden ones too (category rule 11). */
   PER_BOOK: 200,
 } as const
 
@@ -19,7 +19,6 @@ export const CATEGORY_MESSAGE = {
   BOOK_FIXED: 'A category cannot move to another book',
   PARENT_GONE: 'The parent category does not exist or was deleted',
   PARENT_INVALID: 'The parent must be a top-level category of the same book and type',
-  PARENT_ARCHIVED: 'The parent category is archived',
   HAS_CHILDREN: 'A category with sub-categories cannot have a parent',
   TYPE_FIXED: 'A category with sub-categories cannot change its type',
   TYPE_USED: 'A category with transactions cannot change its type',

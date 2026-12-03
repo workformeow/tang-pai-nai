@@ -48,13 +48,13 @@ describe('sync tables', () => {
       changeSeq: 1,
       updatedBy: 'u1',
     }
-    putRow(db, 'wallets', { ...wallet, hiddenCategoryIds: ['c1', 'c2'] })
-    expect(db.selectValue('SELECT hidden_category_ids FROM wallets')).toBe('["c1","c2"]')
-    expect(getRow(db, 'wallets', 'w1')?.['hiddenCategoryIds']).toEqual(['c1', 'c2'])
+    putRow(db, 'wallets', { ...wallet, unusedCategoryIds: ['c1', 'c2'] })
+    expect(db.selectValue('SELECT unused_category_ids FROM wallets')).toBe('["c1","c2"]')
+    expect(getRow(db, 'wallets', 'w1')?.['unusedCategoryIds']).toEqual(['c1', 'c2'])
     putRow(db, 'wallets', wallet)
-    expect(getRow(db, 'wallets', 'w1')?.['hiddenCategoryIds']).toEqual([])
-    db.exec(`UPDATE wallets SET hidden_category_ids = 'not json'`)
-    expect(getRow(db, 'wallets', 'w1')?.['hiddenCategoryIds']).toBeNull()
+    expect(getRow(db, 'wallets', 'w1')?.['unusedCategoryIds']).toEqual([])
+    db.exec(`UPDATE wallets SET unused_category_ids = 'not json'`)
+    expect(getRow(db, 'wallets', 'w1')?.['unusedCategoryIds']).toBeNull()
   })
 
   it('replaces a row with the same key and deletes by key', () => {

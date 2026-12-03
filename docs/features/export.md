@@ -25,7 +25,7 @@ expense; browsing is done by period there and by category in Reports):
 ## Data model
 
 Nothing new: no table, no column, no API change. The export reads the local database; a move
-writes `transactions` rows (and a wallet's `hiddenCategoryIds`) through the outbox.
+writes `transactions` rows (and a wallet's `unusedCategoryIds`) through the outbox.
 
 ## Business rules
 
@@ -37,7 +37,8 @@ writes `transactions` rows (and a wallet's `hiddenCategoryIds`) through the outb
    custom range of two days), **wallets** (ทุกกระเป๋า = every wallet of the book, archived and
    excluded-from-total ones too, or some), **categories** (ทุกหมวด, or some: income and expense
    tabs; a parent ticks its children, a parent with only some children ticked shows half
-   ticked; archived categories are listed, merged ones are not), and **รวมการโอนเงินและยืม-คืน**
+   ticked; hidden categories are listed, marked "ซ่อนอยู่", and archived wallets "เก็บถาวร";
+   merged ones are not), and **รวมการโอนเงินและยืม-คืน**
    (on by default). Choosing some categories turns that switch off and disables it: transfers
    and debt entries have no category.
 3. The button says how many rows the file will hold ("ส่งออก n รายการ"), counted on each change;
@@ -65,9 +66,9 @@ writes `transactions` rows (and a wallet's `hiddenCategoryIds`) through the outb
    with none) and a link under "ลบไม่ได้" next to the merge link. It moves the category's **own**
    live transactions (not its children's); recurring rules and debts keep their category.
 8. Choices: **from wallet** (ทุกกระเป๋า, or one wallet that holds some of them, each with its
-   count) and **to category**: an open category of the same type and book, not itself, picked
-   in the merge picker's tree. One wallet chosen shows **ซ่อน "<name>" ในกระเป๋านี้** (off by
-   default; adds the category's id to that wallet's `hiddenCategoryIds`, category rule 13).
+   count) and **to category**: a shown category of the same type and book, not itself, picked
+   in the merge picker's tree. One wallet chosen shows **ไม่ใช้ "<name>" ในกระเป๋านี้อีก** (off
+   by default; adds the category's id to that wallet's `unusedCategoryIds`, category rule 13).
 9. "ย้าย n รายการ" asks once (from → to, the count, the hide), then moves every row in **one local
    write**: each row is an upsert with only `categoryId` changed (its pending op is rewritten,
    outbox rule). The sheet closes and a toast offers **เลิกทำ**: rows still on the target go back

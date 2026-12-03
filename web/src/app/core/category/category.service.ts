@@ -11,7 +11,7 @@ import {
 } from '@/core/offline'
 import type { LocalDatabase } from '@/core/offline'
 import {
-  cleanHidden,
+  cleanUnused,
   DEBT_TABLE,
   RECURRING_TABLE,
   toWallet,
@@ -20,7 +20,7 @@ import {
   WALLET_TABLE,
 } from '@/core/wallet'
 import {
-  dropMergedHidden,
+  dropMergedUnused,
   followMerges,
   hasMergeLeftovers,
   mergeSteps,
@@ -34,7 +34,6 @@ import type {
   CategoryNode,
   CategorySheetState,
   CategoryType,
-  CategoryUnarchiveRefusal,
   CategoryValues,
 } from './category.type'
 
@@ -89,7 +88,7 @@ export class CategoryService {
     const bookId = text('bookId')
     const parentId = text('parentId')
     // A refused category of a book that is gone is saved into the current one, and a parent
-    // that is gone or archived here is dropped (rules 1, 3).
+    // that is gone or hidden here is dropped (rules 1, 3).
     const live = this.bookService.byId(bookId)
     const parent = parentId ? this.byId(parentId) : null
     this.open({
@@ -102,22 +101,21 @@ export class CategoryService {
         icon: text('icon'),
         color: text('color'),
         type: row['type'] === 'income' ? 'income' : 'expense',
-        parentId: live && parent && !parent.isArchived ? parentId : null,
+        parentId: live && parent && !parent.isHidden ? parentId : null,
       },
     })
   }
 
   // ── The current book's categories (rules 10–11) ────────────────────────────
 
-  /** The current book's live categories in order (rule 10), archived ones included. */
+  /** The current book's live categories in order (rule 10), hidden ones included. */
   categories = computed(() => {
     const bookId = this.bookService.current()?.id
     return bookId ? this.ofBook(bookId) : []
   })
 
-  /** Open categories (rule 11 counts them). */
-  openCategories = computed(() => this.categories().filter((category) => !category.isArchived))
-  atLimit = computed(() => this.openCategories().length >= CATEGORY_LIMITS.PER_BOOK)
+  /** Rule 11 counts every live category, hidden ones too. */
+  atLimit = computed(() => this.categories().length >= CATEGORY_LIMITS.PER_BOOK)
 
   /** Categories with an op still waiting to sync ("รอ sync"). */
   pendingIds = computed(
@@ -160,9 +158,17 @@ export class CategoryService {
     })
   }
 
-  /** The open (or archived) tree of one type: parents with their children, in order. */
-  tree(type: CategoryType, archived = false): CategoryNode[] {
-    return this.toTree(this.categories(), type, archived)
+  /**
+   * The shown tree of one type (pickers): parents with their children, in order, without hidden
+   * ones or children of a hidden parent (rule 7).
+   */
+  tree(type: CategoryType): CategoryNode[] {
+    return this.toTree(this.categories(), type, false)
+  }
+
+  /** Every category of one type, hidden ones too (Account › หมวดหมู่ marks them). */
+  fullTree(type: CategoryType): CategoryNode[] {
+    return this.toTree(this.categories(), type, true)
   }
 
   /** `tree()` of any book on this device (a wallet being fixed may be another book's). */
@@ -172,28 +178,29 @@ export class CategoryService {
     return this.toTree(categories, type, false)
   }
 
-  /** Archived children of open parents: shown in the archived group on their own. */
-  archivedChildren(type: CategoryType): Category[] {
-    const byId = new Map(this.categories().map((category) => [category.id, category]))
+  /** How many live categories of each type, hidden ones too (the tab labels). */
+  count(type: CategoryType): number {
+    return this.categories().filter((category) => category.type === type).length
+  }
+
+  /** Shown top-level categories of `type`: the parents a category can go under (rule 3). */
+  parents(type: CategoryType, exceptId: string | null = null): Category[] {
     return this.categories().filter(
       (category) =>
         category.type === type &&
-        category.isArchived &&
-        category.parentId !== null &&
-        byId.get(category.parentId)?.isArchived === false
+        category.parentId === null &&
+        !category.isHidden &&
+        category.id !== exceptId
     )
   }
 
-  /** How many open categories of each type (the tab labels). */
-  openCount(type: CategoryType): number {
-    return this.openCategories().filter((category) => category.type === type).length
-  }
-
-  /** Open top-level categories of `type`: the parents a category can go under (rule 3). */
-  parents(type: CategoryType, exceptId: string | null = null): Category[] {
-    return this.openCategories().filter(
-      (category) => category.type === type && category.parentId === null && category.id !== exceptId
-    )
+  /** Rule 7: hidden on its own, or with its hidden parent ('parent'); null when shown. */
+  hiddenBy(category: Category): 'self' | 'parent' | null {
+    if (category.isHidden) {
+      return 'self'
+    }
+    const parent = category.parentId ? this.byId(category.parentId) : null
+    return parent?.isHidden === true ? 'parent' : null
   }
 
   /**
@@ -208,7 +215,7 @@ export class CategoryService {
     return this.parents(type).find((parent) => parent.name.toLowerCase() === parentName)?.id ?? null
   }
 
-  /** Live children of a category, archived ones included. */
+  /** Live children of a category, hidden ones included. */
   childrenOf(id: string): Category[] {
     return this.categories().filter((category) => category.parentId === id)
   }
@@ -224,28 +231,29 @@ export class CategoryService {
     return category?.deletedAt === null ? category : null
   }
 
-  /** Rule 2 as far as this device knows: among the open siblings. */
-  nameTaken(
+  /** Rule 2 as far as this device knows: the sibling holding the name, hidden or not, or null. */
+  nameHolder(
     name: string,
     type: CategoryType,
     parentId: string | null,
     exceptId: string | null,
     bookId = this.currentBookId()
-  ): boolean {
+  ): Category | null {
     const wanted = name.trim().toLowerCase()
-    return this.ofBook(bookId).some(
-      (category) =>
-        !category.isArchived &&
-        category.id !== exceptId &&
-        category.type === type &&
-        category.parentId === parentId &&
-        category.name.toLowerCase() === wanted
+    return (
+      this.ofBook(bookId).find(
+        (category) =>
+          category.id !== exceptId &&
+          category.type === type &&
+          category.parentId === parentId &&
+          category.name.toLowerCase() === wanted
+      ) ?? null
     )
   }
 
   /**
    * Rules 4 and 6: whether the category has live transactions, or a live debt's instalments go
-   * to it (debt rule 9): type fixed, archive only.
+   * to it (debt rule 9): type fixed, hide or merge only.
    */
   hasTransactions(id: string | null): boolean {
     if (id === null) {
@@ -296,12 +304,12 @@ export class CategoryService {
     )
   }
 
-  /** The book's open wallets that list the category's own id (rule 13). */
-  hiddenIn(categoryId: string, bookId: string): string[] {
+  /** The book's open wallets that don't use the category: list its own id (rule 13). */
+  unusedIn(categoryId: string, bookId: string): string[] {
     return this.read(
       (db) =>
         this.openWallets(db, bookId)
-          .filter((wallet) => wallet.hiddenCategoryIds.includes(categoryId))
+          .filter((wallet) => wallet.unusedCategoryIds.includes(categoryId))
           .map((wallet) => wallet.id),
       []
     )
@@ -312,7 +320,7 @@ export class CategoryService {
   /**
    * Creates (`id` null) or updates a category in `bookId` (the current book by default); a
    * fix also drops the rejected op. A category that changes siblings goes last among the new ones.
-   * `hiddenIn` (the form's "ใช้ในกระเป๋า", rule 13): the book's open wallets that list this
+   * `unusedIn` (the form's "ใช้ในกระเป๋า", rule 13): the book's open wallets that list this
    * category's own id; the ones that change are written in the same write. Null leaves them.
    */
   save(
@@ -320,7 +328,7 @@ export class CategoryService {
     values: CategoryValues,
     fixOpId: string | null = null,
     bookId = this.currentBookId(),
-    hiddenIn: readonly string[] | null = null
+    unusedIn: readonly string[] | null = null
   ): string {
     const now = Date.now()
     const rowId = id ?? uuidv7(now)
@@ -340,7 +348,7 @@ export class CategoryService {
         name: values.name.trim(),
         icon: values.icon,
         color: values.color,
-        isArchived: live?.isArchived ?? false,
+        isHidden: live?.isHidden ?? false,
         sortOrder: sameSiblings
           ? live.sortOrder
           : this.nextSortOrder(db, owner, values.type, values.parentId),
@@ -352,8 +360,8 @@ export class CategoryService {
       if (values.parentId !== null) {
         moveOpLast(db, CATEGORY_TABLE, rowId)
       }
-      if (hiddenIn) {
-        this.writeHiddenIn(db, owner, rowId, hiddenIn, now)
+      if (unusedIn) {
+        this.writeUnusedIn(db, owner, rowId, unusedIn, now)
       }
       if (fixOpId) {
         deleteOp(db, fixOpId)
@@ -363,48 +371,19 @@ export class CategoryService {
   }
 
   /**
-   * Rule 7: archive (a parent takes its open children along), or bring back (a parent brings its
-   * children whose names are free). Coming back needs a free name, a place among the 200 and an
-   * open parent; the refusal says which.
+   * Rule 7: hide the category in every wallet, or show it again. Only its own row changes: its
+   * children follow it while it is hidden, and each wallet's own choices (rule 13) stay as they
+   * were. A hidden category keeps its name and place (rules 2, 11), so nothing can refuse it.
    */
-  setArchived(id: string, archived: boolean): CategoryUnarchiveRefusal | null {
+  setHidden(id: string, hidden: boolean): void {
     const category = this.byId(id)
-    if (!category || category.isArchived === archived) {
-      return null
-    }
-    const children = this.childrenOf(id).filter((child) => child.isArchived !== archived)
-    if (!archived) {
-      const refusal = this.unarchiveRefusal(category)
-      if (refusal) {
-        return refusal
-      }
+    if (!category || category.isHidden === hidden) {
+      return
     }
     const now = Date.now()
     this.offlineService.write((db) => {
-      queueWrite(db, CATEGORY_TABLE, 'upsert', {
-        ...category,
-        isArchived: archived,
-        updatedAt: now,
-      })
-      let open = this.openCategories().length + 1
-      for (const child of children) {
-        const back = !archived
-        if (
-          back &&
-          (open >= CATEGORY_LIMITS.PER_BOOK ||
-            this.nameTaken(child.name, child.type, child.parentId, child.id, child.bookId))
-        ) {
-          continue
-        }
-        queueWrite(db, CATEGORY_TABLE, 'upsert', { ...child, isArchived: archived, updatedAt: now })
-        if (back) {
-          // After the parent's own unarchive (rule 7).
-          moveOpLast(db, CATEGORY_TABLE, child.id)
-          open++
-        }
-      }
+      queueWrite(db, CATEGORY_TABLE, 'upsert', { ...category, isHidden: hidden, updatedAt: now })
     })
-    return null
   }
 
   /** Rule 6: a tombstone, after the sheet's confirm view; only without live children or transactions. */
@@ -423,24 +402,21 @@ export class CategoryService {
     })
   }
 
-  /** Rule 10: moves an open category to `to` among its open siblings; rewrites `sortOrder`. */
+  /** Rule 10: moves a category to `to` among its siblings, hidden ones too; rewrites `sortOrder`. */
   moveTo(id: string, to: number): void {
     const category = this.byId(id)
     if (!category) {
       return
     }
-    const siblings = this.categories().filter(
+    const ordered = this.categories().filter(
       (other) => other.type === category.type && other.parentId === category.parentId
     )
-    const open = siblings.filter((other) => !other.isArchived)
-    const from = open.findIndex((other) => other.id === id)
-    if (from < 0 || to < 0 || to >= open.length || from === to) {
+    const from = ordered.findIndex((other) => other.id === id)
+    if (from < 0 || to < 0 || to >= ordered.length || from === to) {
       return
     }
-    const [moved] = open.splice(from, 1)
-    open.splice(to, 0, moved)
-    // Archived siblings keep their places after the open ones.
-    const ordered = [...open, ...siblings.filter((other) => other.isArchived)]
+    const [moved] = ordered.splice(from, 1)
+    ordered.splice(to, 0, moved)
     const now = Date.now()
     this.offlineService.write((db) => {
       ordered.forEach((other, index) => {
@@ -454,7 +430,7 @@ export class CategoryService {
   // ── Merging (rule 15; the steps are in category-merge.ts) ──────────────────
 
   /**
-   * Rule 15: the categories `id` may merge into, as a tree: every open category of its book
+   * Rule 15: the categories `id` may merge into, as a tree: every shown category of its book
    * and type, except itself and its own children. A sub-category's own parent comes first.
    */
   mergeTargets(id: string): CategoryNode[] {
@@ -528,7 +504,7 @@ export class CategoryService {
         moveOpLast(db, CATEGORY_TABLE, child.id)
       }
       const gone = [...steps.merges.map((merge) => merge.child.id), sourceId]
-      dropMergedHidden(db, steps.source.bookId, gone, now)
+      dropMergedUnused(db, steps.source.bookId, gone, now)
       for (const { child, into } of [...steps.merges, { child: steps.source, into: targetId }]) {
         moveTransactions(db, child.id, into, now)
         queueWrite(db, CATEGORY_TABLE, 'upsert', {
@@ -546,39 +522,42 @@ export class CategoryService {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
-  /** `categories` of one type as parents with their children, open or archived. */
-  private toTree(categories: Category[], type: CategoryType, archived: boolean): CategoryNode[] {
-    const all = categories.filter((category) => category.type === type)
+  /**
+   * `categories` of one type as parents with their children; without hidden ones (and the
+   * children of a hidden parent) unless `withHidden`.
+   */
+  private toTree(categories: Category[], type: CategoryType, withHidden: boolean): CategoryNode[] {
+    const all = categories.filter(
+      (category) => category.type === type && (withHidden || !category.isHidden)
+    )
     return all
-      .filter((category) => category.parentId === null && category.isArchived === archived)
+      .filter((category) => category.parentId === null)
       .map((category) => ({
         category,
-        children: all.filter(
-          (child) => child.parentId === category.id && child.isArchived === archived
-        ),
+        children: all.filter((child) => child.parentId === category.id),
       }))
   }
 
-  /** Rule 13: the wallets that list `categoryId` become exactly `hiddenIn`, in this write. */
-  private writeHiddenIn(
+  /** Rule 13: the wallets that list `categoryId` become exactly `unusedIn`, in this write. */
+  private writeUnusedIn(
     db: LocalDatabase,
     bookId: string,
     categoryId: string,
-    hiddenIn: readonly string[],
+    unusedIn: readonly string[],
     now: number
   ): void {
     for (const wallet of this.openWallets(db, bookId)) {
-      const listed = wallet.hiddenCategoryIds.includes(categoryId)
-      const wanted = hiddenIn.includes(wallet.id)
+      const listed = wallet.unusedCategoryIds.includes(categoryId)
+      const wanted = unusedIn.includes(wallet.id)
       if (listed === wanted) {
         continue
       }
       const ids = wanted
-        ? [...wallet.hiddenCategoryIds, categoryId]
-        : wallet.hiddenCategoryIds.filter((other) => other !== categoryId)
+        ? [...wallet.unusedCategoryIds, categoryId]
+        : wallet.unusedCategoryIds.filter((other) => other !== categoryId)
       queueWrite(db, WALLET_TABLE, 'upsert', {
         ...wallet,
-        hiddenCategoryIds: cleanHidden(db, ids),
+        unusedCategoryIds: cleanUnused(db, ids),
         updatedAt: now,
       })
     }
@@ -593,22 +572,6 @@ export class CategoryService {
         [bookId]
       )
       .map((row) => toWallet(fromSql(WALLET_TABLE, row)))
-  }
-
-  /** Rule 7: why `category` may not come back from the archive, or null. */
-  private unarchiveRefusal(category: Category): CategoryUnarchiveRefusal | null {
-    if (category.parentId !== null && this.byId(category.parentId)?.isArchived !== false) {
-      return 'parentArchived'
-    }
-    if (
-      this.nameTaken(category.name, category.type, category.parentId, category.id, category.bookId)
-    ) {
-      return 'nameTaken'
-    }
-    if (this.openCategories().length >= CATEGORY_LIMITS.PER_BOOK) {
-      return 'limit'
-    }
-    return null
   }
 
   private currentBookId(): string {

@@ -274,7 +274,7 @@ describe('DebtService', () => {
       name: 'shop2',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 1,
     })
     categories.merge('shop', 'shop2', 'move')

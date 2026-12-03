@@ -173,8 +173,8 @@ export const walletSyncHandler: SyncTableHandler = {
         isArchived: row.isArchived === true,
         sortOrder: Number(row.sortOrder),
         // `validate` made it an array of UUIDs.
-        hiddenCategoryIds: Array.isArray(row.hiddenCategoryIds)
-          ? row.hiddenCategoryIds.map(String)
+        unusedCategoryIds: Array.isArray(row.unusedCategoryIds)
+          ? row.unusedCategoryIds.map(String)
           : [],
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,

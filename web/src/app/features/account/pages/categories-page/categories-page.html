@@ -43,7 +43,7 @@
               | transloco
                 : {
                     label: 'categories.' + tab | transloco,
-                    count: categoryService.openCount(tab),
+                    count: categoryService.count(tab),
                   }
           }}
         </button>
@@ -151,54 +151,17 @@
         <p class="text-sm text-muted-foreground">{{ 'categories.limit' | transloco }}</p>
       }
     }
-
-    @if (archived().length > 0 && !ordering()) {
-      <section class="flex flex-col gap-3">
-        <button
-          type="button"
-          class="-ml-2 flex h-11 items-center gap-1 self-start rounded-md px-2 text-sm font-medium text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          aria-controls="categories-archived"
-          [attr.aria-expanded]="showArchived()"
-          (click)="showArchived.set(!showArchived())"
-        >
-          <ng-icon
-            [name]="showArchived() ? 'lucideChevronDown' : 'lucideChevronRight'"
-            size="20"
-            aria-hidden="true"
-          />
-          {{ 'categories.archivedHeading' | transloco: { count: archived().length } }}
-        </button>
-        @if (showArchived()) {
-          <ul
-            id="categories-archived"
-            class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
-          >
-            @for (item of archived(); track item.category.id) {
-              <li>
-                <ng-container
-                  *ngTemplateOutlet="
-                    row;
-                    context: { $implicit: item.category, child: item.child, archived: true }
-                  "
-                />
-              </li>
-            }
-          </ul>
-        }
-      </section>
-    }
   }
 </div>
 
-<ng-template #row let-category let-child="child" let-archived="archived">
-  @let off = archived ? undefined : disabled().get(category.id);
+<ng-template #row let-category let-child="child">
+  @let off = hidden().get(category.id);
   <div
     class="flex items-center gap-3 py-2 pr-2"
     [class.min-h-14]="!child"
     [class.min-h-12]="child"
     [class.pl-4]="!child"
-    [class.pl-7]="child && !archived"
-    [class.pl-11]="child && archived"
+    [class.pl-7]="child"
   >
     @if (ordering()) {
       <app-icon-badge
@@ -242,14 +205,8 @@
           @if (off) {
             <span class="text-sm text-muted-foreground">
               {{
-                (off === 'parent' ? 'categories.disabledWithParent' : 'categories.disabled')
-                  | transloco
+                (off === 'parent' ? 'categories.hiddenWithParent' : 'categories.hidden') | transloco
               }}
-            </span>
-          }
-          @if (archived && !child && parentName(category); as parent) {
-            <span class="text-sm text-muted-foreground">
-              {{ 'categories.subOf' | transloco: { name: parent } }}
             </span>
           }
           @if (categoryService.pendingIds().has(category.id)) {

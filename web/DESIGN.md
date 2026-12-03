@@ -261,8 +261,8 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
 - **Delete**: act at once, then offer **undo** in a toast (spartan `sonner`). Confirm first only
   when undo is impossible (wiping local data, removing a shared member, deleting a book or a
   wallet, which go as tombstones other devices act on). The confirm is a view in the same sheet
-  (‹ back, a line on what goes with it, a destructive button). **Archive** acts at once and offers
-  undo in its toast.
+  (‹ back, a line on what goes with it, a destructive button). **Archive** (a wallet) and
+  **hide** (a category) act at once and offer undo in their toast.
 - **Toasts** sit at the **top** of the screen (owner's choice in 8.2, so they never cover the
   keypad or a sheet's main button), above an open sheet, last about 4s, say one short thing, and
   have at most one action (เลิกทำ), which works over a sheet without closing it.
@@ -289,8 +289,8 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   the transaction form's picker, Account › หมวดหมู่ and the wallet's "หมวดหมู่ที่ใช้".
 - **Switch list** (`app-toggle-list-field`, #7.2): a card of rows (40px badge, name, a switch
   on the right; children 32px and indented), the whole row is the switch (`role="switch"`). A
-  row that follows something else (a child of a hidden parent) shows off, dimmed and disabled,
-  with one muted line saying why ("ซ่อนตามหมวดหมู่หลัก"). It sits in a sheet's later view, opened
+  row that follows something else (a child of a parent that is off) shows off, dimmed and
+  disabled, with one muted line saying why ("ไม่ใช้ตามหมวดหมู่หลัก"). It sits in a sheet's later view, opened
   from a form row drawn like "หมวดหมู่หลัก" (label left, value right, ›), and saves with the
   form. Used for the wallet's "หมวดหมู่ที่ใช้" and the category's "ใช้ในกระเป๋า".
 - **List rows**: at least 56px tall. A 40px icon circle on the left (category/wallet colour), title
@@ -437,8 +437,16 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   labelled rows in a titled group at the end of the form ("จัดการหมวดหมู่"): an icon, the label,
   one muted line on what it does, and a chevron. A row that can't apply is **hidden**; delete is
   always the **last** row, red, and when it can't run it stays **faded with the reason** as its
-  line, instead of a separate note. Used by the category form; the wallet form and other sheets
-  follow (ROADMAP #27 and backlog).
+  line, instead of a separate note. One component, `app-action-rows`
+  (`shared/components/sheet`): the sheet builds the rows and acts on `run`. Used by the
+  category form ("จัดการหมวดหมู่") and, since #27, the wallet form ("จัดการกระเป๋า": archive,
+  delete); other sheets follow (backlog). A row
+  that acts at once (hide, archive) keeps the form open and toasts with undo.
+- **Hidden in place** (#27, owner's choice L1): a list that shows hidden items too (Account ›
+  หมวดหมู่) keeps each one in its own place, its badge faded, its name muted and a muted line
+  ("ซ่อนอยู่", "ซ่อนตามหมวดหมู่หลัก"), rather than moving them to a folded group. A folded
+  group's header may carry what it still adds (the Wallets tab's "เก็บถาวร (n)" with "นับใน
+  ยอดรวม ฿x", W2).
 
 ## 7. Icons
 
@@ -578,6 +586,9 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Profile          | โปรไฟล์                            | Profile                   | The user: name, email (code: user)           |
   | Wallet           | กระเป๋า                            | Wallet                    | Not กระเป๋าเงิน (only in icon names)           |
   | Category         | หมวดหมู่                            | Category                  |                                              |
+  | Hide / show      | ซ่อน / แสดง                        | Hide / Show               | #27; a category, off in every wallet         |
+  | Not used         | ไม่ใช้                              | Off / Not used            | #27; a category off in one wallet only       |
+  | Archive          | เก็บถาวร / เลิกเก็บถาวร              | Archive / Unarchive       | A wallet only; still counted in the total    |
   | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | #7; "Parent category" in English             |
   | Income / expense | รายรับ / รายจ่าย                    | Income / Expense          |                                              |
   | Balance          | คงเหลือ (summary), ยอดเงิน (wallet) | Balance                   |                                              |

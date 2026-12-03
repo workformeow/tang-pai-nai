@@ -132,7 +132,7 @@ describe('0022_currency_picker', () => {
       isCreditCard: false,
       isArchived: false,
       sortOrder: 0,
-      hiddenCategoryIds: [],
+      unusedCategoryIds: [],
       createdAt: 1,
       updatedAt: 1,
       deletedAt: null,

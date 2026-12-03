@@ -11,7 +11,7 @@ import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import type { Category, CategoryNode, CategoryType } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import { TransactionService } from '@/core/transaction'
-import { isHiddenIn, WalletService } from '@/core/wallet'
+import { isUnusedIn, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { SegmentedField } from '@/shared/components/form'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
@@ -70,13 +70,13 @@ export class TransactionCategoryPick implements OnInit {
   /** Category rule 13: the tab's open categories the wallet doesn't hide. */
   tree = computed<CategoryNode[]>(() => {
     const type = this.pickTypeValue() as CategoryType
-    const hidden = this.wallet()?.hiddenCategoryIds ?? []
+    const hidden = this.wallet()?.unusedCategoryIds ?? []
     return this.categoryService
       .treeOf(this.bookId(), type)
-      .filter((node) => !isHiddenIn(hidden, node.category))
+      .filter((node) => !isUnusedIn(hidden, node.category))
       .map((node) => ({
         category: node.category,
-        children: node.children.filter((child) => !isHiddenIn(hidden, child)),
+        children: node.children.filter((child) => !isUnusedIn(hidden, child)),
       }))
   })
   /** "ใช้บ่อย" (8.2): up to 4 of the most used categories the tree offers. */

@@ -45,7 +45,7 @@ import {
 import type { RepeatValues } from '@/core/recurring'
 import { QuickAmountsService, TRANSACTION_LIMITS, TransactionService } from '@/core/transaction'
 import type { EventOption, TransactionSheetState, TransactionValues } from '@/core/transaction'
-import { isHiddenIn, WalletService } from '@/core/wallet'
+import { isUnusedIn, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { DateRow } from '@/shared/components/date-row'
 import {
@@ -629,7 +629,8 @@ export class TransactionSheet {
         copied?.amount ?? 0,
         this.walletService.minorUnit(copiedWallet?.currencyCode ?? '')
       ),
-      categoryId: copiedCategory && !copiedCategory.isArchived ? copiedCategory.id : '',
+      categoryId:
+        copiedCategory && !this.categoryService.hiddenBy(copiedCategory) ? copiedCategory.id : '',
       note: copied?.note ?? '',
       occurredOn: state.occurrence?.on ?? state.occurredOn ?? this.transactionService.today(),
       excludeFromReport: copied?.excludeFromReport ?? false,
@@ -758,9 +759,9 @@ export class TransactionSheet {
     const wallet = walletId ? this.walletService.byId(walletId) : null
     if (
       category &&
-      (category.type !== type || isHiddenIn(wallet?.hiddenCategoryIds ?? [], category))
+      (category.type !== type || isUnusedIn(wallet?.unusedCategoryIds ?? [], category))
     ) {
-      // Rule 2: an edit keeps an archived category, but not one that changed type or is hidden.
+      // Rule 2: an edit keeps a hidden category, but not one that changed type or is unused here.
       this.form.controls.categoryId.setValue('')
     }
   }

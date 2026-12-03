@@ -94,6 +94,17 @@ export class WalletsPage {
     }))
   })
 
+  /** What archived wallets add to the total, per currency, joined; null while nothing (#27). */
+  archivedCounted = computed(() => {
+    const locale = this.languageService.locale()
+    const lines = this.walletService.archivedTotals()
+    return lines.length > 0
+      ? lines
+          .map((line) => formatMoney(line.amount, line.currencyCode, line.minorUnit, locale))
+          .join(' · ')
+      : null
+  })
+
   /** Credit-card rule 6 (Q1): the total less what the cards owe, while they owe something. */
   afterCards = computed(() => {
     const locale = this.languageService.locale()

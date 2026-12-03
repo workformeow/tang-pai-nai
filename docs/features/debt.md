@@ -115,9 +115,9 @@ and `countAs` tell them apart, all locked once used.
    transaction's wallet has the debt's currency. A late push whose debt is a tombstone is
    **kept with `debtId` cleared** (the `resolve` hook), never refused: the money was real.
 9. **A wallet with entries counts as "has transactions"** (wallet rules 4 and 6): currency fixed,
-   archive only. **A category used by a live debt** keeps its type and can't be deleted (archive
+   archive only. **A category used by a live debt** keeps its type and can't be deleted (hide
    or merge instead); a merge moves `debts.categoryId` with its transactions (category rule 15,
-   device and server `followUp`). An archived category still takes instalments of a debt
+   device and server `followUp`). A hidden category still takes instalments of a debt
    already using it (transaction rule 2).
 10. **Sweeps** (transaction rule 10): a device that pulls a wallet tombstone tombstones its live
     entries; a pulled debt tombstone tombstones its entries; a pulled category tombstone (not

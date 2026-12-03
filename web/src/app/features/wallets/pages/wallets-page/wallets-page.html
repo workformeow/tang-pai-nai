@@ -310,7 +310,14 @@
           size="20"
           aria-hidden="true"
         />
-        {{ 'wallets.archivedHeading' | transloco: { count: archived.length } }}
+        <span class="flex-1">{{
+          'wallets.archivedHeading' | transloco: { count: archived.length }
+        }}</span>
+        @if (!showArchived() && archivedCounted(); as counted) {
+          <span class="shrink-0 tabular-nums">{{
+            'wallets.archivedCounted' | transloco: { amount: counted }
+          }}</span>
+        }
       </button>
       @if (showArchived()) {
         <ul
@@ -346,7 +353,7 @@
           {{ wallet.currencyCode }}
         </span>
       }
-      @if (wallet.excludeFromTotal && !wallet.isArchived) {
+      @if (wallet.excludeFromTotal) {
         <span class="text-sm text-muted-foreground">
           {{ 'wallets.excluded' | transloco }}
         </span>
@@ -360,7 +367,6 @@
     <span
       class="shrink-0 text-right text-base tabular-nums"
       [class.text-expense]="walletService.balance(wallet) < 0"
-      [class.text-muted-foreground]="wallet.isArchived"
     >
       {{ balanceText(wallet) }}
     </span>

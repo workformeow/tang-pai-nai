@@ -106,7 +106,7 @@ const seed = async (db: Database) => {
     name,
     icon: 'lucideUtensils',
     color: '#c2410c',
-    isArchived: false,
+    isHidden: false,
     sortOrder: 0,
     ...sync(1),
   })

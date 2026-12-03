@@ -83,7 +83,7 @@ describe('WalletService', () => {
     initialBalance: -1825075,
     excludeFromTotal: false,
     isCreditCard: false,
-    hiddenCategoryIds: [],
+    unusedCategoryIds: [],
   }
 
   beforeEach(async () => {
@@ -147,29 +147,33 @@ describe('WalletService', () => {
     expect(service.hasWallet()).toBe(false)
   })
 
-  it('totals open wallets that count, one line per currency (rule 7)', () => {
+  it('totals the wallets that count, archived ones too, one line per currency (rule 7, #27)', () => {
     db.exec(`UPDATE currencies SET is_active = 1 WHERE code = 'JPY'`)
     pulled(wallet('cash', { initialBalance: 150050 }))
     pulled(wallet('card', { initialBalance: -1825075 }))
     pulled(wallet('gold', { initialBalance: 999, excludeFromTotal: true }))
     pulled(wallet('old', { initialBalance: 999, isArchived: true }))
+    pulled(wallet('shut', { initialBalance: 5, isArchived: true, excludeFromTotal: true }))
     pulled(wallet('yen', { initialBalance: 15000, currencyCode: 'JPY' }))
     expect(service.totals()).toEqual([
-      { currencyCode: 'THB', minorUnit: 2, amount: -1675025 },
+      { currencyCode: 'THB', minorUnit: 2, amount: -1674026 },
       { currencyCode: 'JPY', minorUnit: 0, amount: 15000 },
     ])
+    // The archived part of it, for the Wallets tab's archived heading.
+    expect(service.archivedTotals()).toEqual([{ currencyCode: 'THB', minorUnit: 2, amount: 999 }])
   })
 
   it("orders per-currency lines by the book's wallets, then sortOrder (currency rule 6)", () => {
     db.exec(`UPDATE currencies SET is_active = 1 WHERE code = 'JPY'`)
     pulled(wallet('yen', { initialBalance: 15000, currencyCode: 'JPY', sortOrder: 0 }))
     pulled(wallet('old', { currencyCode: 'USD', isArchived: true, sortOrder: 1 }))
+    pulled(wallet('off', { currencyCode: 'EUR', excludeFromTotal: true, sortOrder: 3 }))
     pulled(wallet('cash', { initialBalance: 150050, sortOrder: 2 }))
     // An archived wallet still places its currency; THB comes after the wallets' ones.
-    expect(service.currencyOrder()).toEqual(['JPY', 'USD', 'THB'])
-    expect(service.totals().map((line) => line.currencyCode)).toEqual(['JPY', 'THB'])
+    expect(service.currencyOrder()).toEqual(['JPY', 'USD', 'THB', 'EUR'])
+    expect(service.totals().map((line) => line.currencyCode)).toEqual(['JPY', 'USD', 'THB'])
+    expect(service.bookCurrencies('p1')).toEqual(['JPY', 'THB', 'EUR'])
     expect(service.compareCurrency('THB', 'ZZZ')).toBeLessThan(0)
-    expect(service.bookCurrencies('p1')).toEqual(['JPY', 'THB'])
   })
 
   it('lists open cards and what they owe, never below 0 (credit-card rules 3, 6)', () => {
@@ -233,7 +237,7 @@ describe('WalletService', () => {
     expect(ops()[0]).toMatchObject({ baseSeq: 10 })
   })
 
-  it('saves hiddenCategoryIds cleaned, and the outbox row carries the array (category rule 13)', () => {
+  it('saves unusedCategoryIds cleaned, and the outbox row carries the array (category rule 13)', () => {
     putRow(db, 'categories', {
       id: 'gone',
       bookId: 'p1',
@@ -242,7 +246,7 @@ describe('WalletService', () => {
       name: 'Gone',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,
@@ -250,12 +254,12 @@ describe('WalletService', () => {
       changeSeq: 1,
       updatedBy: 'u1',
     })
-    const id = service.save(null, { ...values, hiddenCategoryIds: ['c1', 'gone', 'c1', 'c2'] })
-    expect(service.byId(id)?.hiddenCategoryIds).toEqual(['c1', 'c2'])
-    expect(ops()[0].row['hiddenCategoryIds']).toEqual(['c1', 'c2'])
+    const id = service.save(null, { ...values, unusedCategoryIds: ['c1', 'gone', 'c1', 'c2'] })
+    expect(service.byId(id)?.unusedCategoryIds).toEqual(['c1', 'c2'])
+    expect(ops()[0].row['unusedCategoryIds']).toEqual(['c1', 'c2'])
     // A pulled row from before 7.2 has none.
     pulled(wallet('old'))
-    expect(service.byId('old')?.hiddenCategoryIds).toEqual([])
+    expect(service.byId('old')?.unusedCategoryIds).toEqual([])
   })
 
   it("lists any book's open wallets (the category form's wallets)", () => {
@@ -297,7 +301,7 @@ describe('WalletService', () => {
         initialBalance: 0,
         excludeFromTotal: false,
         isCreditCard: false,
-        hiddenCategoryIds: [],
+        unusedCategoryIds: [],
       },
     })
     service.openFix('nope')
@@ -370,7 +374,7 @@ describe('WalletService', () => {
       name: 'Food',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,
@@ -386,7 +390,7 @@ describe('WalletService', () => {
       name: 'Pay',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,

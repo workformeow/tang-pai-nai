@@ -47,7 +47,7 @@ export class ReportShareList {
         share.childCount > 0
           ? this.transloco.translate('reports.childCount', { count: share.childCount })
           : null,
-        share.isArchived ? this.transloco.translate('reports.archived') : null,
+        share.isHidden ? this.transloco.translate('reports.hidden') : null,
       ].filter((note) => note !== null)
       return {
         key: share.direct ? `${share.id}:direct` : share.id,

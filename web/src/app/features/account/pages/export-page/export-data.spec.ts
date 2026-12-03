@@ -42,7 +42,7 @@ describe('export data (docs/features/export.md rules 2–6)', () => {
       name: 'อาหาร',
       icon: 'lucideUtensils',
       color: '#c2410c',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
     setup.pulled('events', {
@@ -136,5 +136,26 @@ describe('export data (docs/features/export.md rules 2–6)', () => {
     expect(tree[1].children.map((child) => `${child.id}:${child.count}`)).toEqual(['food:1'])
     expect(tree[1].count).toBe(1)
     expect(dataSpan(db, 'p1')).toEqual({ from: '2026-10-01', to: '2026-10-05' })
+  })
+
+  it('marks hidden categories, listing them last (rule 2, #27)', () => {
+    setup.pulled('categories', {
+      id: 'old',
+      bookId: 'p1',
+      type: 'expense',
+      parentId: null,
+      name: 'เก่า',
+      icon: 'lucideShapes',
+      color: '#475569',
+      isHidden: true,
+      sortOrder: 0,
+    })
+    const tree = categoryChoices(db, 'p1', 'expense')
+    expect(tree.map((row) => `${row.id}:${row.mark}`)).toEqual([
+      'interest:null',
+      'shop:null',
+      'old:export.hidden',
+    ])
+    expect(walletChoices(db, 'p1').every((row) => row.mark === null)).toBe(true)
   })
 })

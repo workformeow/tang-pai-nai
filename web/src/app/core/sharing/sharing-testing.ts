@@ -63,7 +63,7 @@ export const setUpSharing = async (routes: Routes = []) => {
       excludeFromTotal: false,
       isArchived,
       sortOrder,
-      hiddenCategoryIds: [],
+      unusedCategoryIds: [],
     })
   }
   const network = { isOnline: signal(true), serverReachable: signal(true) }

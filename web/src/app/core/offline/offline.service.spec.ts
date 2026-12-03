@@ -452,7 +452,7 @@ describe('OfflineService › a shared book in use (sharing rule 15)', () => {
   it('fills the TEMP tables without an op, and ends with a lock', async () => {
     service.enterShared()
     service.fillShared((db) =>
-      db.exec(`INSERT INTO categories (id, book_id, type, name, icon, color, is_archived,
+      db.exec(`INSERT INTO categories (id, book_id, type, name, icon, color, is_hidden,
           sort_order, created_at, updated_at) VALUES ('zc', 'pz', 'expense', 'Food', 'x', '#000',
           0, 0, 1, 1)`)
     )

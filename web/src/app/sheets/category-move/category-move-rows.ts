@@ -1,7 +1,7 @@
 import { CATEGORY_TABLE } from '@/core/category'
 import { fromSql, queueWrite } from '@/core/offline'
 import type { LocalDatabase, SqlValue, SyncRow } from '@/core/offline'
-import { cleanHidden, findWallet, TRANSACTION_TABLE, WALLET_TABLE } from '@/core/wallet'
+import { cleanUnused, findWallet, TRANSACTION_TABLE, WALLET_TABLE } from '@/core/wallet'
 
 /** A wallet that holds some of a category's transactions, with how many (export.md rule 8). */
 export interface MoveSource {
@@ -68,7 +68,7 @@ const setHidden = (db: LocalDatabase, walletId: string, ids: string[], now: numb
   }
   queueWrite(db, WALLET_TABLE, 'upsert', {
     ...wallet,
-    hiddenCategoryIds: cleanHidden(db, ids),
+    unusedCategoryIds: cleanUnused(db, ids),
     updatedAt: now,
   })
 }
@@ -100,9 +100,9 @@ export const moveCategoryRows = (
   const ids = moveRows(db, rows, toId, now)
   let hidden: MoveUndo['hidden'] = null
   const wallet = walletId && hide ? findWallet(db, walletId) : null
-  if (wallet && !wallet.hiddenCategoryIds.includes(fromId)) {
-    hidden = { walletId: wallet.id, before: wallet.hiddenCategoryIds }
-    setHidden(db, wallet.id, [...wallet.hiddenCategoryIds, fromId], now)
+  if (wallet && !wallet.unusedCategoryIds.includes(fromId)) {
+    hidden = { walletId: wallet.id, before: wallet.unusedCategoryIds }
+    setHidden(db, wallet.id, [...wallet.unusedCategoryIds, fromId], now)
   }
   return { fromId, toId, ids, hidden }
 }
@@ -136,8 +136,8 @@ export const undoCategoryMove = (db: LocalDatabase, undo: MoveUndo, now: number)
         db,
         wallet.id,
         added
-          ? wallet.hiddenCategoryIds.filter((id) => id !== undo.fromId)
-          : wallet.hiddenCategoryIds,
+          ? wallet.unusedCategoryIds.filter((id) => id !== undo.fromId)
+          : wallet.unusedCategoryIds,
         now
       )
     }

@@ -7,26 +7,26 @@ import type { Wallet } from './wallet.type'
 const CATEGORIES = 'categories'
 
 /**
- * Category rule 13: a category is hidden in a wallet when its own id is listed, or its parent's
- * (hiding a parent hides its children, also ones added later).
- * e.g. `isHiddenIn(['food'], { id: 'drinks', parentId: 'food' })` → `true`,
- * `isHiddenIn(['food'], { id: 'rent', parentId: null })` → `false`
+ * Category rule 13: a wallet doesn't use a category when its own id is listed, or its parent's
+ * (a parent's id covers its children, also ones added later).
+ * e.g. `isUnusedIn(['food'], { id: 'drinks', parentId: 'food' })` → `true`,
+ * `isUnusedIn(['food'], { id: 'rent', parentId: null })` → `false`
  */
-export const isHiddenIn = (
-  hidden: readonly string[],
+export const isUnusedIn = (
+  unused: readonly string[],
   category: { id: string; parentId: string | null }
 ): boolean =>
-  hidden.includes(category.id) || (category.parentId !== null && hidden.includes(category.parentId))
+  unused.includes(category.id) || (category.parentId !== null && unused.includes(category.parentId))
 
 /** A stored wallet row as a `Wallet` (the JSON column may hold anything a bad write left). */
 export const toWallet = (row: SyncRow): Wallet => {
-  const hidden = row['hiddenCategoryIds']
+  const unused = row['unusedCategoryIds']
   return {
     ...(row as unknown as Wallet),
     // A shared row from before the credit-card feature has no flag.
     isCreditCard: row['isCreditCard'] === true,
-    hiddenCategoryIds: Array.isArray(hidden)
-      ? hidden.filter((id): id is string => typeof id === 'string')
+    unusedCategoryIds: Array.isArray(unused)
+      ? unused.filter((id): id is string => typeof id === 'string')
       : [],
   }
 }
@@ -39,9 +39,9 @@ export const findWallet = (db: LocalDatabase, id: string): Wallet | null => {
 
 /**
  * Category rule 13 before a wallet is written: no duplicates, no ids this device knows are
- * tombstones (unknown and archived ones stay), at most 200 (archived ones go first if ever over).
+ * tombstones (unknown and hidden ones stay), at most 200 (hidden ones go first if ever over).
  */
-export const cleanHidden = (db: LocalDatabase, ids: readonly string[]): string[] => {
+export const cleanUnused = (db: LocalDatabase, ids: readonly string[]): string[] => {
   const unique = [...new Set(ids)]
   if (unique.length === 0) {
     return []
@@ -50,18 +50,18 @@ export const cleanHidden = (db: LocalDatabase, ids: readonly string[]): string[]
   const known = new Map(
     db
       .selectObjects(
-        `SELECT id, deleted_at, is_archived FROM ${CATEGORIES} WHERE id IN (${marks})`,
+        `SELECT id, deleted_at, is_hidden FROM ${CATEGORIES} WHERE id IN (${marks})`,
         unique
       )
       .map((row) => [
         String(row['id']),
-        { deleted: row['deleted_at'] !== null, archived: row['is_archived'] === 1 },
+        { deleted: row['deleted_at'] !== null, hidden: row['is_hidden'] === 1 },
       ])
   )
   const kept = unique.filter((id) => known.get(id)?.deleted !== true)
-  if (kept.length <= WALLET_LIMITS.HIDDEN_CATEGORIES_MAX) {
+  if (kept.length <= WALLET_LIMITS.UNUSED_CATEGORIES_MAX) {
     return kept
   }
-  const open = kept.filter((id) => known.get(id)?.archived !== true)
-  return open.slice(0, WALLET_LIMITS.HIDDEN_CATEGORIES_MAX)
+  const shown = kept.filter((id) => known.get(id)?.hidden !== true)
+  return shown.slice(0, WALLET_LIMITS.UNUSED_CATEGORIES_MAX)
 }

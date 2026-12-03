@@ -134,13 +134,13 @@ describe('WalletsPage', () => {
     db.close()
   })
 
-  it('shows the total of what counts, then the wallets with their balances (rules 6, 7)', async () => {
+  it('shows the total of what counts, archived wallets too, then the wallets (rules 6, 7, #27)', async () => {
     wallet('Cash', { initialBalance: 150050, sortOrder: 0 })
     wallet('Card', { initialBalance: -1825075, sortOrder: 1 })
     wallet('Gold', { initialBalance: 4500000, sortOrder: 2, excludeFromTotal: true })
     wallet('Old', { initialBalance: 999, sortOrder: 3, isArchived: true })
     await settle()
-    expect(text()).toContain(`${th.wallets.total} -฿16,750.25`)
+    expect(text()).toContain(`${th.wallets.total} -฿16,740.26`)
     expect(rows()).toEqual(['Cash', 'Card', 'Gold'])
     expect(text()).toContain('Card -฿18,250.75')
     expect(text()).toContain(`Gold ${th.wallets.excluded} ฿45,000.00`)
@@ -223,17 +223,21 @@ describe('WalletsPage', () => {
     expect(text()).toContain(`${th.wallets.total} ฿0.00`)
   })
 
-  it('folds the archived wallets away until the group is opened', async () => {
+  it('folds the archived wallets away, saying what they add to the total (#27)', async () => {
     wallet('Cash')
-    wallet('Old', { isArchived: true })
+    wallet('Old', { initialBalance: 383000, isArchived: true })
+    wallet('Off', { initialBalance: 100, isArchived: true, excludeFromTotal: true })
     await settle()
-    const toggle = button(/เก็บถาวร \(1\)/)
+    const toggle = button(/เก็บถาวร \(2\)/)
     expect(toggle?.getAttribute('aria-expanded')).toBe('false')
+    expect(toggle?.textContent).toContain('นับในยอดรวม ฿3,830.00')
     expect(text()).not.toContain('Old ฿')
     toggle?.click()
     await settle()
     expect(toggle?.getAttribute('aria-expanded')).toBe('true')
-    expect(text()).toContain('Old ฿0.00')
+    expect(toggle?.textContent).not.toContain('นับในยอดรวม')
+    expect(text()).toContain('Old ฿3,830.00')
+    expect(text()).toContain(`Off ${th.wallets.excluded} ฿1.00`)
   })
 
   it("shows a shared book's balances only, and a wallet opens its transactions", async () => {
