@@ -437,8 +437,10 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   labelled rows in a titled group at the end of the form ("จัดการหมวดหมู่"): an icon, the label,
   one muted line on what it does, and a chevron. A row that can't apply is **hidden**; delete is
   always the **last** row, red, and when it can't run it stays **faded with the reason** as its
-  line, instead of a separate note. Used by the category form ("จัดการหมวดหมู่") and, since
-  #27, the wallet form ("จัดการกระเป๋า": archive, delete); other sheets follow (backlog). A row
+  line, instead of a separate note. One component, `app-action-rows`
+  (`shared/components/sheet`): the sheet builds the rows and acts on `run`. Used by the
+  category form ("จัดการหมวดหมู่") and, since #27, the wallet form ("จัดการกระเป๋า": archive,
+  delete); other sheets follow (backlog). A row
   that acts at once (hide, archive) keeps the form open and toasts with undo.
 - **Hidden in place** (#27, owner's choice L1): a list that shows hidden items too (Account ›
   หมวดหมู่) keeps each one in its own place, its badge faded, its name muted and a muted line

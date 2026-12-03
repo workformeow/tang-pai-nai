@@ -40,7 +40,8 @@ import {
   WALLET_DEFAULT_ICON,
 } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
+import { ActionRows, keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
+import type { ActionRow } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
 import type { SelectOption } from '@/shared/types'
 import { CategoryMerge } from '@/sheets/category-merge/category-merge'
@@ -50,16 +51,6 @@ import type { CategoryFormGroup } from './category-form.type'
 type View = 'form' | 'icons' | 'parent' | 'wallets' | 'merge' | 'move' | 'confirmDelete'
 
 type ActionId = 'copy' | 'move' | 'merge' | 'hide' | 'delete'
-
-/** A row of "จัดการหมวดหมู่": what it does in words, and why it can't when it can't. */
-interface CategoryAction {
-  id: ActionId
-  icon: string
-  label: string
-  note: string | null
-  disabled: boolean
-  destructive: boolean
-}
 
 /**
  * The category form (docs/features/category.md → Web screens), a compact sheet (DESIGN.md §6):
@@ -74,6 +65,7 @@ interface CategoryAction {
 @Component({
   selector: 'app-category-sheet',
   imports: [
+    ActionRows,
     FORM_IMPORTS,
     ReactiveFormsModule,
     TranslocoPipe,
@@ -169,7 +161,7 @@ export class CategorySheet {
     return id ? this.categoryService.mergeTargets(id).length > 0 : false
   })
   /** "จัดการหมวดหมู่" of the category being edited; rows that can't apply are left out. */
-  actions = computed<CategoryAction[]>(() => {
+  actions = computed<ActionRow<ActionId>[]>(() => {
     const category = this.editing()
     if (!category) {
       return []
@@ -187,8 +179,8 @@ export class CategorySheet {
       label: string,
       note: string | null,
       disabled = readOnly
-    ): CategoryAction => ({ id, icon, label, note, disabled, destructive: id === 'delete' })
-    const actions: CategoryAction[] = []
+    ): ActionRow<ActionId> => ({ id, icon, label, note, disabled, destructive: id === 'delete' })
+    const actions: ActionRow<ActionId>[] = []
     if (!category.isHidden) {
       const to = category.type === 'income' ? 'categories.copyToExpense' : 'categories.copyToIncome'
       actions.push(row('copy', 'lucideCopyPlus', t(to), t('categories.copyNote')))

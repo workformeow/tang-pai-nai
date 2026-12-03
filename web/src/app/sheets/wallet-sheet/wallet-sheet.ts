@@ -37,7 +37,8 @@ import {
   WALLET_DEFAULT_ICON,
   WALLET_ICON_GROUPS,
 } from '@/shared/components/icon-badge'
-import { keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
+import { ActionRows, keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
+import type { ActionRow } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
 import { parseMajor, toMajorText } from '@/shared/utils'
 import { CurrencyPick } from '@/sheets/currency-pick/currency-pick'
@@ -46,16 +47,6 @@ import type { WalletFormGroup } from './wallet-form.type'
 type View = 'form' | 'icons' | 'currency' | 'categories' | 'confirmDelete'
 
 type ActionId = 'archive' | 'delete'
-
-/** A row of "จัดการกระเป๋า" (DESIGN.md §6 "Action rows"): what it does, why it can't. */
-interface WalletAction {
-  id: ActionId
-  icon: string
-  label: string
-  note: string | null
-  disabled: boolean
-  destructive: boolean
-}
 
 const CATEGORY_TABS: readonly CategoryType[] = ['expense', 'income']
 
@@ -75,6 +66,7 @@ const REFUSAL_KEYS: Record<UnarchiveRefusal, string> = {
 @Component({
   selector: 'app-wallet-sheet',
   imports: [
+    ActionRows,
     FORM_IMPORTS,
     ReactiveFormsModule,
     TranslocoPipe,
@@ -154,7 +146,7 @@ export class WalletSheet {
   /** Rule 4: shown read-only once the wallet has transactions (#8). */
   currencyLocked = computed(() => !this.walletService.canChangeCurrency(this.editing()?.id ?? null))
   /** "จัดการกระเป๋า" of the wallet being edited: archive (or bring back), then delete. */
-  actions = computed<WalletAction[]>(() => {
+  actions = computed<ActionRow<ActionId>[]>(() => {
     const wallet = this.editing()
     if (!wallet) {
       return []

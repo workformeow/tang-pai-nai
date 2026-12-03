@@ -1,0 +1,32 @@
+<section class="flex flex-col gap-2" [attr.aria-labelledby]="headingId()">
+  <h3 class="text-sm text-muted-foreground" [id]="headingId()">{{ heading() }}</h3>
+  <ul class="-mx-4 flex flex-col divide-y divide-border border-y border-border">
+    @for (action of actions(); track action.id) {
+      <li>
+        <button
+          type="button"
+          class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+          [class.text-destructive]="action.destructive && !action.disabled"
+          [disabled]="action.disabled"
+          (click)="run.emit(action.id)"
+        >
+          <ng-icon [name]="action.icon" size="20" aria-hidden="true" />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="font-medium">{{ action.label }}</span>
+            @if (action.note) {
+              <span class="text-xs text-muted-foreground">{{ action.note }}</span>
+            }
+          </span>
+          @if (!action.disabled) {
+            <ng-icon
+              name="lucideChevronRight"
+              size="20"
+              class="text-muted-foreground"
+              aria-hidden="true"
+            />
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</section>

@@ -113,14 +113,14 @@ decision "Local-first").
 
 ---
 
-## Next: shared action rows, then end-to-end tests
+## Next: end-to-end tests
 
-- **Action rows as one component** (owner, 2026-12-03, a refactor in its own commit after #27):
-  the category form's "จัดการหมวดหมู่" and the wallet form's "จัดการกระเป๋า" repeat the same
-  markup (icon, label, note, chevron, delete faded with its reason). Move it to one shared
-  component in `shared/components/` (rows in through `input()`, the chosen id out through
-  `output()`), behaviour unchanged.
-- Then Playwright end-to-end tests (Backlog) once the wanted features are done.
+Playwright end-to-end tests (Backlog) once the wanted features are done.
+
+- **Done after #27** (owner, 2026-12-03, a refactor in its own commit): the category and wallet
+  forms' action rows are one shared component, `app-action-rows`
+  (`shared/components/sheet/action-rows.ts`, `ActionRow<T>`: rows in, the chosen id out),
+  behaviour unchanged; `action-rows.spec.ts`.
 
 ---
 
