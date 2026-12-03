@@ -102,36 +102,75 @@ merging.
 | 25  | Demo                           | ✅  | ✅  | ทดลองใช้ Demo for job applications: a card under the sign-in forms → `/auth/demo` (intro, Turnstile, one button) → a demo user of its own with ~3 months of seeded data (migration 0023), pulled behind a checklist loader, straight to Transactions; no sharing; password / Google / phone / invites / delete shown disabled (`403 DEMO_NOT_ALLOWED`); 2,000 rows at most; จบ Demo deletes at once, the cron after 24 h; `DEMO_ENABLED` on staging and production. [spec](docs/features/demo.md) |
 | WR  | Web clean-code refactor        | —   | ✅  | one file per template / style / spec; `layout/` (shell) vs `sheets/` (app-wide sheets), lint-enforced; large sheets and pages split by readability, one shared amount keypad, `ActivityService`; e.g. lines on pure functions. No behaviour change but two fixes (below) |
 | 26  | Category actions + copy        | —   | ✅  | the category form's header icons became labelled rows ("จัดการหมวดหมู่"), and "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้" opens a prefilled new-category form; with it, app-wide Thai wording cleanup. Web only. [spec](docs/features/category.md) (rule 16) · [Done](#done-26-category-actions-and-copy-to-the-other-type-2026-12-03) |
-| 27  | Archive cleanup                | ?   | ⬜  | categories: one "ซ่อน" instead of archive + disabled; wallets: archive hides only, the total follows "ไม่นับในยอดรวม" alone. See [Next](#next-27-archive-cleanup) |
+| 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`) instead of archive + disabled, a hidden one keeps its name and counts toward 200, the list marks them in place; per-wallet "ไม่ใช้" (`unusedCategoryIds`); wallets: archive hides only, the total follows "ไม่รวมในยอดรวม" alone, archive / delete as action rows. Migration 0024, device step 17. [spec](docs/features/category.md) (rules 2, 7, 11, 13) · [wallet](docs/features/wallet.md) (rules 6–7) · [Done](#done-27-archive-cleanup-2026-12-03) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
-Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
+Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27 (done)** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
 its place in the queue, so numbers are never reused or shuffled. Each row gets its `docs/features/<feature>.md` before work starts. Rows 0–8 (with 4a) are the MVP.
 After #8 the app can replace Money Lover for daily use. Until #17, everything runs **locally only** (see locked
 decision "Local-first").
 
 ---
 
-## Next: #27 Archive cleanup
+## Next: shared action rows, then end-to-end tests
 
-Decided by the owner (2026-12) while planning #26; built on a branch of its own after it. Each
-thing gets one meaning, so two switches never do the same job.
-
-- **Categories: one "ซ่อน", no archive.** Archive and "ปิดใช้งาน" (hidden in every wallet,
-  rule 13) both mean "not used any more". Keep one, called **ซ่อน** in the UI: the action row
-  hides the category in every wallet (as the master switch does), with undo in the toast, and
-  "แสดง" brings it back. Archive leaves the UI. Open at the start of #27: what happens to
-  categories already archived (e.g. unarchive + hide in every wallet, on the device or by the
-  server), whether rules 2 / 7 / 11 (names and the 200 limit count non-archived ones) change,
-  and the wording of every "ปิดใช้งาน" key.
-- **Wallets: archive only hides.** As in Money Lover: an archived wallet leaves the lists and
-  pickers but its money still counts; the total follows "ไม่นับในยอดรวม"
-  (`excludeFromTotal`) alone (wallet rules 6–7 change). The archived section should show each
-  wallet's balance, so money that still counts is visible.
-- With it, the wallet form's header icons (archive, delete) become rows like #26's.
+- **Action rows as one component** (owner, 2026-12-03, a refactor in its own commit after #27):
+  the category form's "จัดการหมวดหมู่" and the wallet form's "จัดการกระเป๋า" repeat the same
+  markup (icon, label, note, chevron, delete faded with its reason). Move it to one shared
+  component in `shared/components/` (rows in through `input()`, the chosen id out through
+  `output()`), behaviour unchanged.
+- Then Playwright end-to-end tests (Backlog) once the wanted features are done.
 
 ---
+
+## Done: #27 Archive cleanup (2026-12-03)
+
+API and web. Owner, 2026-12: archive, "ปิดใช้งาน" and "hidden per wallet" were three words for
+two things. Mock-up: [archive-cleanup.html](docs/features/mockups/archive-cleanup.html)
+(owner's choices L1 and W2). Spec: category.md rules 2, 7, 11, 13, 15, 16 and Web screens;
+wallet.md rules 6–7 and Web screens; offline-sync.md (device step 17); DESIGN.md §6 and §11.
+
+- **Categories: one "ซ่อน"** (category rule 7): a status column on the row, renamed
+  `isArchived` → `isHidden`, so it syncs like any other column. Hidden = off in every wallet,
+  still in history and reports; "แสดง" brings it back. The action row acts at once, keeps the
+  form open and toasts with undo (`CategoryService.setHidden`, one row written). A hidden parent
+  hides its children through it ("ซ่อนตามหมวดหมู่หลัก"), so the old "archive the children too"
+  and "a child can't come back under an archived parent" are gone (`PARENT_ARCHIVED` removed).
+  Recurring rules of a hidden category, or of a child of a hidden parent, stop.
+- **Names and the limit** (rules 2, 11, owner): a hidden category keeps its name; a new one with
+  the same name is refused ("ชื่อซ้ำกับหมวดหมู่ที่ซ่อนอยู่") with a link "แสดง “x”" that shows the
+  hidden one and opens it (`nameHolder`, `showHolder`). Hidden ones count toward the 200.
+  Hidden categories can be merge sources, not targets.
+- **Per wallet: "ไม่ใช้"** (rule 13): `wallets.hiddenCategoryIds` → `unusedCategoryIds`,
+  `core/wallet/hidden-categories.ts` → `unused-categories.ts` (`isUnusedIn`, `cleanUnused`).
+  The derived "ปิดใช้งาน" (off in every open wallet) is gone; a category used in no wallet
+  says "ไม่ได้ใช้ในกระเป๋าใด" in its form.
+- **Account › หมวดหมู่** (L1): "หมวดหมู่ทั้งหมด", hidden ones in their place, faded, "ซ่อนอยู่" /
+  "ซ่อนตามหมวดหมู่หลัก"; the folded "เก็บถาวร" group is gone; tab counts include hidden ones
+  (`fullTree`, `count`, `hiddenBy`). Reports and the export picker say "ซ่อนอยู่".
+- **Wallets: archive only hides** (wallet rules 6–7): the total follows `excludeFromTotal`
+  alone, archived wallets included (`WalletService.totals`, `archivedTotals`). The folded
+  "เก็บถาวร (n)" header shows "นับในยอดรวม ฿x" (W2) and its rows show balances. Archived wallets
+  still stop their recurring rules (owner) and stay invisible to members of a shared book
+  (sharing rule 8, unchanged).
+- **Wallet form**: the header's archive and delete icons became "จัดการกระเป๋า" action rows
+  (`WalletSheet.actions`), delete faded with "ลบไม่ได้: กระเป๋านี้มีธุรกรรมแล้ว เก็บถาวรแทนได้".
+- **Migration** `0024_archive_cleanup`: renames both columns; siblings that shared a name
+  (an archived one held none) are renamed " (เดิม)", " (เดิม 2)", … (the open one, then the
+  oldest, keeps it); a child archived with its archived parent is un-flagged. Each changed row
+  takes the next `changeSeq` so devices pull it. The row schemas still accept `isArchived` and
+  `hiddenCategoryIds` from devices not yet updated. **Device step 17** renames the local
+  columns and rewrites the old names in outbox rows and sync notices.
+- **Tests**: API `category.repository.test.ts` (hidden parents allowed, hidden names taken,
+  hidden counted in the limit, both data steps of 0024), the schema tests (legacy fields).
+  Web: `category.service.spec.ts` (full tree, `hiddenBy`, `nameHolder`, `setHidden`, the
+  limit, moving among hidden siblings, hidden merge targets and sources),
+  `categories-page.spec.ts` (marks in place), `category-sheet.spec.ts` (hide / show and undo,
+  a name a hidden one holds and its link), `wallet-sheet.spec.ts` (action rows, delete's
+  reason), `wallet.service.spec.ts` / `wallets-page.spec.ts` (totals with archived wallets,
+  the W2 header), `local-database.spec.ts` (step 17), `recurring.service.spec.ts`,
+  `export-data.spec.ts`, reports; every fixture renamed.
 
 ## Done: #26 Category actions and copy to the other type (2026-12-03)
 
@@ -211,6 +250,9 @@ and the currency chips over the Transactions summary read as a filter of the lis
   `transactions-page.spec.ts` (the table, no chips), the header, unit menu and strip specs.
 
 ## Done: Disabled categories (2026-11-23)
+
+> Replaced in #27: "ปิดใช้งาน" is gone; a category is hidden in every wallet with "ซ่อน", and the
+> per-wallet switch says "ไม่ใช้". The master switches stay.
 
 Web only, no API change. Owner: turn a category off in every wallet at once, and see in
 Account › หมวดหมู่ which ones no wallet uses. Mock-up:

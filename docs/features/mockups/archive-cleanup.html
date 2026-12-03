@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive cleanup (#27) mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70); --input: oklch(0.91 0.014 265);
+  --destructive: oklch(0.55 0.22 27); --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.55 0.15 150); --mix: 9%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+    --primary: oklch(0.82 0.15 82); --input: oklch(0.35 0.04 265); --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --income: oklch(0.75 0.15 150); --mix: 15%;
+  }
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --input: oklch(0.35 0.04 265); --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --income: oklch(0.75 0.15 150); --mix: 15%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page, section > h2, section > p.lead { max-width: 1280px; margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
+header.page { padding-top: 24px; padding-bottom: 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p, p.lead { margin: 0; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
+section { margin-top: 28px; }
+section > h2 { font-size: 17px; margin-top: 0; margin-bottom: 4px; }
+.toggle { margin-top: 10px; display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
+figure { margin: 0; width: 300px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 72px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.phone { height: 760px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; }
+.sheet { margin-top: 40px; flex: 1; background: var(--card); border-radius: 18px 18px 0 0;
+  display: flex; flex-direction: column; box-shadow: 0 -2px 12px rgb(0 0 0 / 0.08); min-height: 0; }
+.bar { display: flex; align-items: center; height: 52px; padding: 0 4px; border-bottom: 1px solid var(--border); flex: none; }
+.bar .t { flex: 1; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .ib { width: 36px; height: 44px; display: grid; place-items: center; flex: none; }
+.bar .ib svg { width: 18px; height: 18px; }
+.bar .ib.del { color: var(--destructive); }
+.bar .acts { display: flex; }
+.body { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+.pagebar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 600; font-size: 17px; flex: none; }
+.badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.badge.lg { width: 48px; height: 48px; }
+.badge.s { width: 32px; height: 32px; }
+.badge svg { width: 20px; height: 20px; }
+.badge.s svg { width: 16px; height: 16px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+ul { list-style: none; margin: 0; padding: 0; }
+.r { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-top: 1px solid var(--border); }
+.card > li:first-child > .r, .card > .r:first-child { border-top: 0; }
+.r.c { min-height: 48px; padding-left: 12px; border-top: 0; }
+.lab { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lab small { font-size: 12px; color: var(--muted-fg); }
+.tree { margin: 0 10px 8px 22px; border-radius: 12px; background: color-mix(in oklch, var(--c) var(--mix), transparent);
+  border-left: 3px solid color-mix(in oklch, var(--c) 60%, transparent); }
+.name { display: flex; gap: 12px; align-items: center; }
+.name .in { flex: 1; border-bottom: 1px solid var(--input); padding: 8px 0; font-size: 17px; }
+.name .in.err { border-color: var(--destructive); }
+.flabel { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; }
+.seg { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; }
+.seg span { flex: 1; text-align: center; padding: 6px; border-radius: 8px; font-size: 14px; color: var(--muted-fg); }
+.seg span.on { background: var(--card); color: var(--foreground); font-weight: 600; }
+.rows { margin: 0 -16px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.line { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--border); }
+.line:first-child { border-top: 0; }
+.line .k { color: var(--muted-fg); }
+.line .v { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line > svg { color: var(--muted-fg); }
+.line.act { color: var(--brand); font-weight: 600; }
+.line.act .v { text-align: left; }
+.note { border-radius: 12px; background: var(--muted); padding: 10px 14px; font-size: 14px; line-height: 1.5; display: flex; gap: 10px; }
+.note svg { width: 18px; height: 18px; margin-top: 2px; color: var(--muted-fg); }
+.note b { font-weight: 600; }
+.err-t { font-size: 13px; color: var(--destructive); margin-top: 6px; }
+.link { display: inline-block; margin-top: 4px; font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; font-size: 14px; min-height: 32px; }
+.hint { font-size: 13px; color: var(--muted-fg); margin-top: 6px; }
+.foot { padding: 12px 16px 18px; flex: none; }
+.btn { width: 100%; height: 44px; border-radius: 10px; border: 0; font: inherit; font-weight: 600; background: var(--primary); color: var(--primary-fg); }
+.btn.out { background: var(--card); border: 1px solid var(--border); color: var(--foreground); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hi { outline: 2px dashed var(--brand); outline-offset: 2px; border-radius: 10px; }
+.hd { display: flex; align-items: center; justify-content: space-between; min-height: 28px; font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.bookbtn { display: flex; align-items: center; gap: 12px; padding: 8px 14px; min-height: 56px; }
+.bookbtn small { display: block; color: var(--muted-fg); font-size: 13px; }
+.new { background: color-mix(in oklch, var(--primary) 18%, transparent); }
+.toast { margin: 0 14px 10px; background: var(--foreground); color: var(--background); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.pick .r { cursor: default; }
+.pick .r.sel { background: color-mix(in oklch, var(--primary) 14%, transparent); }
+.pick .chk { color: var(--brand); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><line x1="15" x2="15" y1="12" y2="18"/><line x1="12" x2="18" y1="15" y2="15"/><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2"/><path d="m8 16 3-3-3-3"/><path d="M2 13h9"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h2"/><path d="M20 8v11a2 2 0 0 1-2 2h-2"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24"><path d="m8 6 4-4 4 4"/><path d="M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22"/><path d="m20 22-5-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol>
+</svg>
+<style>
+.faded { opacity: .55; }
+.body > * { flex: none; }
+.tag { font-size: 12px; color: var(--muted-fg); }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt.neg { color: var(--destructive); }
+.total { padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.total small { color: var(--muted-fg); font-size: 13px; }
+.total b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.sw { width: 40px; height: 24px; border-radius: 12px; background: var(--muted); position: relative; flex: none; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+.sw.on { background: var(--primary); }
+.sw.on::after { left: 19px; }
+.bal { font-size: 28px; font-weight: 600; flex: 1; font-variant-numeric: tabular-nums; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.pm { width: 36px; height: 36px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; font-weight: 600; }
+.tabbar { height: 56px; border-top: 1px solid var(--border); display: flex; flex: none; }
+.tabbar span { flex: 1; display: grid; place-items: center; font-size: 12px; color: var(--muted-fg); }
+.tabbar span.on { color: var(--brand); font-weight: 600; }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></symbol>
+</svg>
+
+<header class="page">
+  <h1>#27 Archive cleanup: ซ่อนหมวดหมู่ และเก็บถาวรกระเป๋า (mock-up รอบ 1)</h1>
+  <p>สิ่งที่ owner ตัดสินแล้ว (2026-12): หมวดหมู่เหลือ <b>"ซ่อน"</b> อย่างเดียว (แทนทั้งเก็บถาวรและ "ปิดใช้งาน"), กระเป๋าที่<b>เก็บถาวร = แค่ซ่อน</b> ยอดรวมขึ้นกับ "ไม่รวมในยอดรวม" อย่างเดียว,
+     และไอคอนบนหัวฟอร์มกระเป๋าเปลี่ยนเป็นแถวแบบ #26. หน้านี้ให้เลือกสองเรื่อง: <b>L</b> (หมวดหมู่ที่ซ่อนอยู่แสดงตรงไหนในหน้า หมวดหมู่) และ <b>W</b> (ส่วนเก็บถาวรในแท็บกระเป๋า).
+     เส้นประสีทอง = ส่วนที่เปลี่ยน</p>
+  <div class="toggle" role="group" aria-label="Theme">
+    <button type="button" aria-pressed="true">ตามระบบ</button>
+    <button type="button" data-t="light" aria-pressed="false">สว่าง</button>
+    <button type="button" data-t="dark" aria-pressed="false">มืด</button>
+  </div>
+</header>
+
+<section>
+  <h2>1. ฟอร์มแก้ไขหมวดหมู่: "เก็บถาวร" กลายเป็น "ซ่อนหมวดหมู่"</h2>
+  <p class="lead">ซ่อน = ปิดหมวดหมู่นี้ในทุกกระเป๋า (เหมือนปิดสวิตช์ "ใช้ทุกกระเป๋า") ทำทันทีและเลิกทำได้จาก toast. หมวดหมู่หลักที่ซ่อน หมวดหมู่ย่อยก็ซ่อนตาม.
+     ที่ซ่อนอยู่แล้วจะเป็นแถว "แสดงหมวดหมู่" ซึ่งเปิดกลับมาในทุกกระเป๋า. ประวัติและรายงานยังเห็นเหมือนเดิม.</p>
+  <div class="grid" id="S1"></div>
+</section>
+
+<section>
+  <h2>2. Account › หมวดหมู่: หมวดหมู่ที่ซ่อนอยู่ (เลือก L1 หรือ L2)</h2>
+  <p class="lead">ส่วน "เก็บถาวร" ท้ายหน้าหายไป เพราะไม่มีการเก็บถาวรแล้ว.</p>
+  <div class="grid" id="S2"></div>
+</section>
+
+<section>
+  <h2>3. ฟอร์มแก้ไขกระเป๋า: ไอคอนบนหัวกลายเป็นแถว "จัดการกระเป๋า"</h2>
+  <p class="lead">เหมือน #26: หัวเหลือแค่ ✕, ลบอยู่ล่างสุด ถ้าลบไม่ได้ก็บอกเหตุผลในแถว. เก็บถาวรทำทันทีและเลิกทำได้จาก toast. แถวนี้แสดงเฉพาะเจ้าของกระเป๋า (เหมือนตอนนี้).</p>
+  <div class="grid" id="S3"></div>
+</section>
+
+<section>
+  <h2>4. แท็บกระเป๋า: กระเป๋าที่เก็บถาวรยังนับในยอดรวม (เลือก W1 หรือ W2)</h2>
+  <p class="lead">ตัวอย่าง: เงินสด 1,200 / ธนาคาร 25,000 / กระปุก (เก็บถาวร) 3,500 / บัญชีเก่า (เก็บถาวร, ไม่รวมในยอดรวม) 800. ยอดรวม = 1,200 + 25,000 + 3,500 = <b>29,700</b> (เดิม 26,200).</p>
+  <div class="grid" id="S4"></div>
+</section>
+
+<script>
+const FOOD = { n: 'อาหาร', i: 'food', c: '#ea580c' }
+const COFFEE = { n: 'กาแฟ', i: 'coffee', c: '#ea580c' }
+const GIFT = { n: 'ของขวัญ', i: 'gift', c: '#db2777' }
+const I = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`
+const badge = (icon, color, cls = '') => `<span class="badge ${cls}" style="background:${color}">${I(icon)}</span>`
+const phone = (cap, inner) => `<figure><figcaption>${cap}</figcaption><div class="phone">${inner}</div></figure>`
+const sheet = (title, body, { foot = 'บันทึก', lead = 'x', toast = '' } = {}) =>
+  `<div class="sheet"><div class="bar"><span class="ib">${I(lead)}</span><span class="t">${title}</span><span class="ib"></span></div>
+   <div class="body">${body}</div>${toast ? `<div class="toast hi">${toast}</div>` : ''}${foot ? `<div class="foot"><button class="btn" type="button">${foot}</button></div>` : ''}</div>`
+const nameField = (cat) =>
+  `<div><div class="flabel">ชื่อหมวดหมู่</div><div class="name">${badge(cat.i, cat.c, 'lg')}<span class="in">${cat.n}</span></div></div>`
+const typeField = (income) =>
+  `<div><div class="flabel">ประเภท</div><div class="seg"><span class="${income ? '' : 'on'}">รายจ่าย</span><span class="${income ? 'on' : ''}">รายรับ</span></div></div>`
+const rows = (parent, used = 'ทุกกระเป๋า', hiUsed = false) =>
+  `<div class="rows"><div class="line"><span class="k">หมวดหมู่หลัก</span><span class="v">${parent}</span>${I('right')}</div>
+   <div class="line ${hiUsed ? 'hi' : ''}"><span class="k">ใช้ในกระเป๋า</span><span class="v">${used}</span>${I('right')}</div></div>`
+const act = (icon, label, { sub = '', why = '', red = false, hi = false } = {}) =>
+  `<div class="line ${hi ? 'hi' : ''}" style="${why ? 'opacity:.6;' : ''}${red && !why ? 'color:var(--destructive);' : ''}min-height:${sub || why ? 60 : 48}px">${I(icon)}
+    <span class="lab" style="padding:6px 0"><span style="font-weight:500">${label}</span>${sub ? `<small>${sub}</small>` : ''}${why ? `<small>${why}</small>` : ''}</span>${why ? '' : I('right')}</div>`
+const manage = (title, inner) => `<div><div class="flabel">${title}</div><div class="rows" style="margin-top:0">${inner}</div></div>`
+const COPY = (to) => act('copy', `สร้างหมวดหมู่${to}จากหมวดหมู่นี้`, { sub: 'กรอกชื่อ ไอคอน และสีไว้ให้ ตรวจแล้วแตะบันทึก' })
+const MOVE = (n) => act('folder', 'ย้ายรายการไปหมวดหมู่อื่น', { sub: `${n} รายการ เลือกเฉพาะบางกระเป๋าได้` })
+const MERGE = act('merge', 'ผสานเข้าหมวดหมู่อื่น', { sub: 'ย้ายรายการทั้งหมดไปหมวดหมู่นั้น แล้วลบหมวดหมู่นี้' })
+const HIDE = act('eyeoff', 'ซ่อนหมวดหมู่', { sub: 'ไม่ให้เลือกในทุกกระเป๋า แต่ยังอยู่ในประวัติและรายงาน', hi: true })
+const SHOW = act('eye', 'แสดงหมวดหมู่', { sub: 'ให้เลือกได้อีกครั้งในทุกกระเป๋า', hi: true })
+const DEL5 = act('trash', 'ลบหมวดหมู่', { why: 'ลบไม่ได้: มีรายการ 5 รายการ ผสานหรือซ่อนแทน', red: true })
+
+document.getElementById('S1').innerHTML = [
+  phone('<b>1a ใช้อยู่</b> (กาแฟ, 5 รายการ): แถว "เก็บถาวร" เดิมกลายเป็น "ซ่อนหมวดหมู่". เหตุผลในแถวลบชี้ไปที่ "ซ่อน" แทน "เก็บถาวร"',
+    sheet('แก้ไขหมวดหมู่', nameField(COFFEE) + rows('อาหาร')
+      + manage('จัดการหมวดหมู่', COPY('รายรับ') + MOVE(5) + MERGE + HIDE + DEL5))),
+  phone('<b>1b แตะ "ซ่อนหมวดหมู่" แล้ว</b>: ฟอร์มยังเปิดอยู่ "ใช้ในกระเป๋า" เป็น "ซ่อนอยู่" แถวกลายเป็น "แสดงหมวดหมู่" และ toast มีเลิกทำ',
+    sheet('แก้ไขหมวดหมู่', nameField(COFFEE) + rows('อาหาร', 'ซ่อนอยู่', true)
+      + manage('จัดการหมวดหมู่', MOVE(5) + MERGE + SHOW + DEL5), { toast: 'ซ่อน “กาแฟ” แล้ว <b style="float:right;color:var(--primary)">เลิกทำ</b>' })),
+  phone('<b>1c หมวดหมู่หลักที่มีหมวดหมู่ย่อย</b> (อาหาร): บรรทัดใต้แถวบอกว่าหมวดหมู่ย่อยถูกซ่อนตามด้วย',
+    sheet('แก้ไขหมวดหมู่', nameField(FOOD) + rows('ไม่มี (หมวดหมู่หลัก)')
+      + manage('จัดการหมวดหมู่', COPY('รายรับ') + MOVE(12) + MERGE
+        + act('eyeoff', 'ซ่อนหมวดหมู่', { sub: 'ซ่อนพร้อมหมวดหมู่ย่อย 2 รายการในทุกกระเป๋า', hi: true })
+        + act('trash', 'ลบหมวดหมู่', { why: 'ลบไม่ได้: มีหมวดหมู่ย่อย 2 รายการ ลบหรือย้ายหมวดหมู่ย่อยก่อน', red: true })))),
+].join('')
+
+const listPage = (variant) => {
+  const row = (cat, { hidden = '', child = false } = {}) =>
+    `<li><div class="r ${child ? 'c' : ''} ${hidden ? 'hi' : ''}"><span class="${hidden ? 'faded' : ''}" style="display:contents">${badge(cat.i, cat.c, child ? 's' : '')}</span>
+      <span class="lab"><span class="${hidden ? 'faded' : ''}">${cat.n}</span>${hidden ? `<small>${hidden}</small>` : ''}</span></div></li>`
+  const GROC = { n: 'ของใช้', i: 'shapes', c: '#64748b' }
+  const LOTTO = { n: 'ลอตเตอรี่', i: 'gift', c: '#7c3aed' }
+  const top = `<div class="pagebar">${I('left')} หมวดหมู่</div><div class="body" style="padding-top:4px;gap:12px">
+    <div class="seg"><span class="on">รายจ่าย (13)</span><span>รายรับ (7)</span></div>
+    <div class="hd"><span>หมวดหมู่ที่ใช้อยู่</span><span>จัดลำดับ</span></div>`
+  if (variant === 1) {
+    return top + `<ul class="card">${row(FOOD)}<li><ul class="tree" style="--c:${FOOD.c}">${row({ ...COFFEE }, { child: true, hidden: 'ซ่อนอยู่' })}</ul></li>
+      ${row(LOTTO, { hidden: 'ซ่อนอยู่' })}${row(GROC)}</ul></div>`
+  }
+  return top + `<ul class="card">${row(FOOD)}${row(GROC)}</ul>
+    <div class="hd hi" style="justify-content:flex-start;gap:6px">${I('down')} ซ่อนอยู่ (2)</div>
+    <ul class="card">${row(LOTTO)}${row({ ...COFFEE, n: 'กาแฟ <span class="tag">· ใน อาหาร</span>' })}</ul></div>`
+}
+document.getElementById('S2').innerHTML = [
+  phone('<b>L1 อยู่ที่เดิม จางลง</b> พร้อม "ซ่อนอยู่" (แบบ "ปิดใช้งาน" ตอนนี้ แค่เปลี่ยนคำ). หมวดหมู่ย่อยของหมวดหมู่หลักที่ซ่อนเขียนว่า "ซ่อนตามหมวดหมู่หลัก". เห็นโครงหมวดหมู่ครบ',
+    listPage(1)),
+  phone('<b>L2 แยกไปส่วน "ซ่อนอยู่ (n)" ท้ายหน้า</b> พับ/กางได้ (แบบส่วนเก็บถาวรเดิม). รายการที่ใช้อยู่สั้นลง แต่หมวดหมู่ย่อยที่ซ่อนจะแยกจากหมวดหมู่หลัก',
+    listPage(2)),
+].join('')
+
+const walletForm = ({ archived = false, txns = 34, toast = '' } = {}) => sheet('แก้ไขกระเป๋า',
+  `<div class="name">${badge('piggy', '#db2777', 'lg')}<span class="in">กระปุก</span></div>
+   <div class="name"><span class="pm">+</span><span class="bal">3,500</span><span class="chip">🇹🇭 THB ›</span></div>
+   <div class="rows"><div class="line"><span class="lab">ไม่รวมในยอดรวม</span><span class="sw"></span></div>
+     <div class="line"><span class="k">หมวดหมู่ที่ใช้</span><span class="v">ทุกหมวดหมู่</span>${I('right')}</div></div>`
+  + `<div class="hi">${manage('จัดการกระเป๋า',
+      (archived
+        ? act('restore', 'เลิกเก็บถาวร', { sub: 'กลับมาอยู่ในรายการกระเป๋าและให้เลือกได้อีกครั้ง' })
+        : act('archive', 'เก็บถาวร', { sub: 'ซ่อนจากรายการและการเลือก ยอดเงินยังนับในยอดรวมตามเดิม' }))
+      + (txns ? act('trash', 'ลบกระเป๋า', { why: `ลบไม่ได้: มีรายการ ${txns} รายการ เก็บถาวรแทน`, red: true }) : act('trash', 'ลบกระเป๋า', { red: true })))}</div>`,
+  { toast })
+document.getElementById('S3').innerHTML = [
+  phone('<b>3a กระเป๋าที่มีรายการ</b>: เก็บถาวรได้ ลบไม่ได้ (บอกเหตุผล). บรรทัดใต้ "เก็บถาวร" บอกว่ายอดเงินยังนับอยู่ (ถ้าไม่อยากให้นับ ใช้สวิตช์ "ไม่รวมในยอดรวม")',
+    walletForm()),
+  phone('<b>3b กระเป๋าที่ยังไม่มีรายการ</b>: ลบได้ (แถวสีแดง แตะแล้วไปหน้ายืนยันเดิม)',
+    walletForm({ txns: 0 })),
+  phone('<b>3c แตะ "เก็บถาวร" แล้ว</b>: ฟอร์มปิด กลับไปแท็บกระเป๋าพร้อม toast "เก็บ “กระปุก” ถาวรแล้ว · เลิกทำ" (เหมือนตอนนี้). เปิดจากส่วนเก็บถาวรจะเห็น "เลิกเก็บถาวร"',
+    walletForm({ archived: true })),
+].join('')
+
+const W = (n, icon, color, amt, { sub = '' } = {}) =>
+  `<li><div class="r">${badge(icon, color)}<span class="lab"><span>${n}</span>${sub ? `<small>${sub}</small>` : ''}</span><span class="amt">${amt}</span></div></li>`
+const walletsTab = (variant) => `<div class="pagebar" style="justify-content:space-between">กระเป๋า <span style="font-size:14px;color:var(--brand)">จัดลำดับ</span></div>
+  <div class="body" style="padding-top:4px;gap:12px">
+    <div class="card total hi"><small>ยอดรวม</small><b>฿29,700</b></div>
+    <ul class="card">${W('เงินสด', 'cash', '#16a34a', '1,200')}${W('ธนาคาร', 'bank', '#2563eb', '25,000')}</ul>
+    ${variant === 1
+      ? `<div class="hd" style="justify-content:flex-start;gap:6px">${I('down')} เก็บถาวร (2)</div>
+         <ul class="card hi">${W('กระปุก', 'piggy', '#db2777', '3,500')}${W('บัญชีเก่า', 'wallet', '#64748b', '800', { sub: 'ไม่รวมในยอดรวม' })}</ul>`
+      : `<div class="hd hi" style="justify-content:flex-start;gap:6px">${I('right')} <span style="flex:1">เก็บถาวร (2)</span><span class="amt">นับในยอดรวม ฿3,500</span></div>`}
+  </div><div class="tabbar"><span>รายการ</span><span>รายงาน</span><span class="on">กระเป๋า</span><span>ตั้งค่า</span></div>`
+document.getElementById('S4').innerHTML = [
+  phone('<b>W1 กางแล้วเห็นยอดของแต่ละใบ</b>: ส่วนเก็บถาวรพับ/กางได้เหมือนเดิม แต่แต่ละแถวมียอดเงินแบบกระเป๋าที่ใช้อยู่ และบอก "ไม่รวมในยอดรวม" ถ้าไม่นับ',
+    walletsTab(1)),
+  phone('<b>W2 W1 + ยอดบนหัวข้อ</b>: ตอนพับอยู่ หัวข้อบอกว่ากระเป๋าที่เก็บถาวรมีเงินที่นับในยอดรวมเท่าไร จึงไม่งงว่ายอดรวมมาจากไหน (กางแล้วเหมือน W1)',
+    walletsTab(2)),
+].join('')
+
+document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.t
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme
+  document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+}))
+</script>
+</body>
+</html>

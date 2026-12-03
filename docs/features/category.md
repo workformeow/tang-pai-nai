@@ -3,9 +3,9 @@
 > Status: **Built** in #7: 7.1 (categories, the default set, Account › หมวดหมู่) and 7.2
 > (hiding per wallet, rule 13, from the wallet form and the category form). Revised at the start
 > of #7 (one set per book, the default set written with the book, a wallet can hide
-> categories). API: `api/src/features/category/` (sync handler only), `wallets.hiddenCategoryIds`
+> categories). API: `api/src/features/category/` (sync handler only), `wallets.unusedCategoryIds`
 > in `features/wallet`. Web: `core/category` (`CategoryService`),
-> `core/book/default-categories.ts`, `core/wallet/hidden-categories.ts`,
+> `core/book/default-categories.ts`, `core/wallet/unused-categories.ts`,
 > `sheets/category-sheet`, `sheets/wallet-sheet`, `features/account/pages/categories-page`.
 > #8.1 made rules 4 and 6's "has transactions" real (type: device + server check) and built the
 > transaction form's picker; sub-categories show in their parent's tinted panel (DESIGN.md §6).
@@ -14,6 +14,11 @@
 > `CategoryService.merge` and the sheet's `merge` / `confirmMerge` views on the web.
 > **#26 (action rows and copy to the other type, rule 16): built**, web only:
 > `CategoryService.openCopy` / `copyParent`, the sheet's `actions` rows.
+> **#27 (archive cleanup): built.** One "ซ่อน" (hide) replaces archive and the derived
+> "ปิดใช้งาน": `isArchived` became `isHidden` and `hiddenCategoryIds` became
+> `unusedCategoryIds` ("ไม่ใช้"), migration `0024_archive_cleanup` and device step 17
+> (rules 2, 7, 11, 13). Mock-up: [mockups/archive-cleanup.html](mockups/archive-cleanup.html)
+> (owner's choice L1).
 
 ## Purpose
 
@@ -37,14 +42,15 @@ their categories.
 - **categories** (synced, like `wallets`): `id` (UUIDv7 from the device), `userId` (the owner),
   `bookId` (FK books, cascade), `type` (`income` | `expense`), `parentId?` (FK categories,
   cascade; null for a top-level category), `name`, `icon` (rule 9), `color` (`#rrggbb`),
-  `isArchived` (default `false`), `sortOrder`, plus the sync columns (`createdAt`, `updatedAt`,
+  `isHidden` (default `false`; `isArchived` before #27, rule 7), `sortOrder`, plus the sync columns (`createdAt`, `updatedAt`,
   `deletedAt?`, `changeSeq`, `updatedBy`; see [offline-sync.md](offline-sync.md)). Indexes
   (`userId`, `changeSeq`), (`changeSeq`), (`bookId`), (`parentId`).
 - The device keeps `categories` (snake_case, a new local schema step + `SYNC_TABLES` entry) and
   lists it in `BOOK_CHILD_TABLES` (`core/book`).
-- **Hidden per wallet** (7.2, decided at the start of #7): a column on wallets,
-  `wallets.hiddenCategoryIds` (a JSON array of category ids, default `[]`), not a table of its own:
-  it travels with the wallet row and needs no handler (rule 13).
+- **Not used per wallet** (7.2, decided at the start of #7): a column on wallets,
+  `wallets.unusedCategoryIds` (a JSON array of category ids, default `[]`; `hiddenCategoryIds`
+  before #27), not a table of its own: it travels with the wallet row and needs no handler
+  (rule 13).
 - **Merged into** (7.3, rule 15): `mergedIntoId?` (text, the category the row was merged into;
   no FK, so purging either row never cascades into the other). Only a tombstone carries it: a
   live row's is always null. Device: `merged_into_id`, an `ALTER TABLE` step.
@@ -59,13 +65,17 @@ shows when the book is created (rule 8).
    travel through `/sync/push` and `/sync/pull`. **Book**: `bookId` must be one of the
    owner's live books when the category is created or edited (server check, `CONFLICT`), and a
    category never moves to another book.
-2. `name` is 1–40 characters after trimming, unique among its **non-archived siblings** (same
-   book, `type` and `parentId`; case-insensitive; server check, `CONFLICT`). The same name may
-   sit under another parent ("อื่น ๆ" under several). An archived category holds no name, so
-   unarchiving it into a clash is refused, as for wallets.
+2. `name` is 1–40 characters after trimming, unique among its **live siblings, hidden ones
+   too** (same book, `type` and `parentId`; case-insensitive; server check, `CONFLICT`). The
+   same name may sit under another parent ("อื่น ๆ" under several). A **hidden category keeps
+   its name** (#27, owner): adding "อาหาร" while a hidden "อาหาร" exists is refused, and the
+   form says so ("ชื่อซ้ำกับหมวดหมู่ที่ซ่อนอยู่") with a link "แสดง “อาหาร”" that shows the
+   hidden one and opens it. So showing a category again can never clash. Siblings that shared
+   a name before #27 (an archived one held none) were renamed by migration 0024: the open one,
+   then the oldest, keeps it; the others get " (เดิม)", " (เดิม 2)", …
 3. **One level only**: a category with a `parentId` can't be a parent. The parent must be a live,
-   non-archived, top-level category of the same book and `type` (server check, `CONFLICT`). A
-   category with live children can't take a parent (server check).
+   top-level category of the same book and `type` (server check, `CONFLICT`); the form offers
+   only shown ones. A category with live children can't take a parent (server check).
 4. A child's `type` always equals its parent's. A top-level category's `type` may change only
    while it has no live children (server check), and only while it has no live transactions
    (server check, `CONFLICT`, since #8.1).
@@ -74,14 +84,21 @@ shows when the book is created (rule 8).
 6. **Delete** is a tombstone after a confirm view, only for a category with **no live children**
    (the device enforces this: the server runs no check on a delete, offline-sync rule 10; the form
    says "ลบหมวดหมู่ย่อยก่อน" instead). A category with live transactions can't be deleted, only
-   archived or **merged** (#8.1; the form says so and, from 7.3, offers the merge, rule 15). A
+   hidden or **merged** (#8.1; the form says so and, from 7.3, offers the merge, rule 15). A
    pulled category tombstone takes its live transactions (transaction rule 10), unless it was
    merged: then they follow it (rule 15). A device that pulls a parent's tombstone **tombstones its live children** it holds
    (a child another device added that the deleting device didn't know), like wallet rule 11.
-7. **Archive** acts at once with undo in the toast. Archived categories are hidden from pickers but
-   still shown in history and reports. Archiving a parent archives its children in the same write;
-   unarchiving a parent unarchives its children. A child can't be unarchived while its parent is
-   archived (server check: a non-archived child needs a non-archived parent, `CONFLICT`).
+7. **Hide** (ซ่อน; "archive" before #27) acts at once with undo in the toast, and the form stays
+   open. A hidden category is **off in every wallet**: out of the pickers (transaction form,
+   parent, merge target, debt), still shown in history and reports ("ซ่อนอยู่"), in Account ›
+   หมวดหมู่ in its place (faded), and in the export picker. "แสดง" (show) brings it back. Only
+   its own row changes: **a hidden parent hides its children through it** ("ซ่อนตาม
+   หมวดหมู่หลัก"), so showing it brings back the children it hid, while a child hidden on its
+   own stays hidden. Each wallet's own choices (rule 13) are kept. The server runs no check on
+   it (a hidden parent may have shown children). A recurring rule of a hidden category, or of a
+   child of a hidden parent, stops (recurring rule 12). Before #27 archiving a parent archived
+   its children too; migration 0024 cleared the flag of children archived with their archived
+   parent, so they still hide through it.
 8. **Default set** (decided at the start of #6): written **by the device that creates the
    book, in the same local write** as the book, never seeded by the server, so two devices
    never seed one book twice. Names in the app's language at that moment (decided at the start
@@ -122,8 +139,9 @@ shows when the book is created (rule 8).
     `type`, `parentId`). A new category goes last among its siblings. Reordering uses the order
     mode and grip handle of books (DESIGN.md §8): parents move with their children, a child
     moves only within its parent.
-11. A book holds at most **200 non-archived categories** (server check, `CONFLICT`; the web
-    hides "add" at 200). Archiving frees a place.
+11. A book holds at most **200 live categories, hidden ones included** (server check,
+    `CONFLICT`; the web hides "add" at 200 and says to delete or merge the ones not used). Hiding
+    frees no place (#27: a hidden category keeps its name, rule 2).
 12. **Book delete** tombstones its categories in the same local write (book rule 8, through
     `BOOK_CHILD_TABLES`), and a device that pulls a book's tombstone tombstones that
     book's live categories it holds (wallet rule 11's sweep). The confirm says how many
@@ -133,29 +151,30 @@ shows when the book is created (rule 8).
     the book ("และหมวดหมู่ n รายการ"); fixing it re-queues the book and its child rows in one
     write, discarding it discards them all (decided at the start of #7; applies to every
     `BOOK_CHILD_TABLES` table).
-13. **Hidden per wallet** (7.2): a wallet lists the categories it doesn't use in
-    `hiddenCategoryIds`; the transaction form's picker (#8) leaves them out for that wallet. Ids
+13. **Not used per wallet** (ไม่ใช้, 7.2; "hidden per wallet" before #27): a wallet lists the
+    categories it doesn't use in `unusedCategoryIds`; the transaction form's picker (#8) leaves
+    them out for that wallet. It is not hiding (rule 7): a category used in no wallet is still
+    shown, and the form says "ไม่ได้ใช้ในกระเป๋าใด". Ids
     the device doesn't know (deleted, another book's) are ignored, so the server checks only
     the shape (an array of UUIDs, at most 200; a push without the field means `[]`). Settled at
     the start of 7.2 (owner):
-    - **Hiding a parent stores the parent's id only** and hides its children too, including
-      children added later. While the parent is hidden its children's switches show off and
-      can't be changed; a child's own id stays in the list as it was, so showing the parent
-      again brings back what was hidden before.
-    - An **archived** category's id stays in the list (unarchiving it keeps it hidden). Ids of
-      categories the device knows are tombstones are dropped when the wallet is saved, and
-      duplicates are dropped too.
+    - **Turning a parent off stores the parent's id only** and turns its children off too,
+      including children added later. While the parent is off its children's switches show off
+      and can't be changed ("ไม่ใช้ตามหมวดหมู่หลัก"); a child's own id stays in the list as it
+      was, so turning the parent on again brings back what was off before.
+    - A **hidden** category's id stays in the list (showing it keeps the wallet's choice); the
+      switch lists show only shown categories. Ids of categories the device knows are
+      tombstones are dropped when the wallet is saved, and duplicates are dropped too; over 200,
+      hidden ones go first.
     - A wallet **may hide every category of a type** (a credit card with no income); #8's picker
       then says so and points to the wallet's "หมวดหมู่ที่ใช้".
     - The row is in the wallet form when **creating and editing**.
     - **The category form chooses its wallets too** (decided while building 7.2, owner's idea):
       saving a category writes the book's open wallets whose list changes (its own id added
       or removed) in the same local write.
-    - **Disabled** (ปิดใช้งาน, owner 2026-11-23, web only): a category is disabled when every
-      open wallet of its book hides it (its own id or its parent's). A sub-category used in
-      even one wallet is not. A disabled parent's children are disabled with it ("ปิดตาม
-      หมวดหมู่หลัก"). A book with no open wallet has none. Nothing is stored: it is read from
-      `hiddenCategoryIds`.
+    - **No derived "disabled"** (#27): until #27 a category off in every open wallet showed as
+      "ปิดใช้งาน". That state is gone; hiding (rule 7) is the one way to take a category out of
+      every wallet.
     - **One switch for all** (same change): both switch lists start with a master switch in a
       card of its own, on while every row that isn't locked is on. Switching it on turns
       every row on (children too); switching it off turns the top-level rows off, so the
@@ -166,7 +185,7 @@ shows when the book is created (rule 8).
     Two devices editing the same wallet follow the usual later-edit-wins for the whole row.
 
 14. Categories are written offline like everything else. Only a device whose browser storage refused the local database (offline-sync rule 1) creates, edits,
-    archives, deletes and merges them only while online, as for books.
+    hides, deletes and merges them only while online, as for books.
 15. **Merge** (7.3): move a category's transactions to another category, then delete it. It is
     the way to retire a category that has transactions (rule 6) without moving them one by one.
     - **Into any category of the same book and `type`** (owner, at the start of 7.3, as in
@@ -174,20 +193,19 @@ shows when the book is created (rule 8).
       "อาหาร"), top-level or sub-category, **except itself and its own children** (they go
       with it). Income merges only with income, expense only with expense: a transaction's
       income / expense comes from its category's type, so another type would turn them over.
-      The target is live and **non-archived**; the source may be archived (retiring an old
-      archived one is the common case).
+      The target is live and **shown**, and not a child of a hidden parent; the source may be
+      hidden (retiring an old hidden one is the common case).
     - **A top-level source with live children**: the user picks what happens to them:
       - **Move the sub-categories** (default): each child goes under the target, or under the
         target's parent when the target is a sub-category (one level only, rule 3), last
         among the children there, in its current order, keeping its own transactions,
-        archive state and hidden-per-wallet state. An open child whose name clashes with an
-        open child there (rule 2) is **merged into that child** instead, and a child named
-        like the target itself (a sub-category target) merges into the target. Archived
-        children hold no name, so they always move.
+        hidden state and per-wallet state. A child whose name clashes with a child there
+        (rule 2, hidden ones too) is **merged into that child** instead, and a child named
+        like the target itself (a sub-category target) merges into the target.
       - **Merge everything**: every child is merged into the target too, so all the
         transactions land on the target itself.
     - **One local write, no undo**: the transactions move, the children move or are
-      tombstoned, the merged ids leave every wallet's `hiddenCategoryIds` (rule 13; the target
+      tombstoned, the merged ids leave every wallet's `unusedCategoryIds` (rule 13; the target
       keeps its own state), and the source is tombstoned with `mergedIntoId` = the target (a
       merged child points at the category it went into). The form asks first in a confirm view
       ("ย้ายธุรกรรม n รายการไปที่ X", "การผสานนี้ย้อนกลับไม่ได้"), like a book or wallet delete
@@ -230,18 +248,18 @@ shows when the book is created (rule 8).
       treats it as a delete. A live row's `mergedIntoId` is stored as null.
     - **Outbox order**: the children's moves (with `moveOpLast`, rule 3's parent first), then
       the wallets, then the tombstones (children merged into the target first, the source last).
-    - Merging never adds an open category, so rule 11's limit doesn't apply. A rename of a
+    - Merging never adds a category, so rule 11's limit doesn't apply. A rename of a
       child to dodge a clash isn't offered: the clash merges.
 16. **Copy to the other type** (#26, owner's choices A1 / B2, mock-up
-    [mockups/category-copy.html](mockups/category-copy.html)): an open category can start a new
+    [mockups/category-copy.html](mockups/category-copy.html)): a shown category can start a new
     one of the other type ("สร้างหมวดหมู่รายรับจากหมวดหมู่นี้" / "…รายจ่าย…"). It **saves
     nothing**: it opens a plain create form with the same name, icon and colour, the other type,
     and every wallet on; the user checks it and saves, and the usual rules apply (a taken name
     gets the normal error, rule 2; the limit, rule 11).
-    - **Parent** of a copied sub-category: the other type's open top-level category with the
+    - **Parent** of a copied sub-category: the other type's shown top-level category with the
       same name as the source's parent (any case), otherwise none (top level).
-    - **Sub-categories are not copied** (copying them too is in the backlog). An archived
-      category offers no copy.
+    - **Sub-categories are not copied** (copying them too is in the backlog). A hidden category
+      offers no copy.
     - After the save, Account › หมวดหมู่ shows the new category's type tab.
 
 ## Endpoints
@@ -262,12 +280,13 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
 
 - **Account › หมวดหมู่** `/account/categories` (decided at the start of #7), a row under
   "สมุด": the current book's categories. At the top, the current book (icon + name),
-  tapping it opens the book switch sheet. Tabs รายจ่าย / รายรับ, then the list: parents (40px
-  badge, name, "รอ sync" on a pending row; a disabled one (rule 13) with its badge faded, its
-  name muted and "ปิดใช้งาน", or "ปิดตามหมวดหมู่หลัก" for a child of a disabled parent) with
-  their children indented under them, "เพิ่ม
-  หมวดหมู่" (hidden at 200 with a line saying why), then a folded "เก็บถาวร (n)" group. Tap a row
-  to edit it. "จัดลำดับ" switches to the order mode (rule 10).
+  tapping it opens the book switch sheet. Tabs รายจ่าย / รายรับ with every category counted
+  (hidden ones too), then "หมวดหมู่ทั้งหมด" and the list: parents (40px badge, name, "รอ sync"
+  on a pending row) with their children indented under them. A hidden one (rule 7) **stays in
+  its place** (#27, owner's choice L1): its badge faded, its name muted and "ซ่อนอยู่", or
+  "ซ่อนตามหมวดหมู่หลัก" for a child of a hidden parent. Then "เพิ่มหมวดหมู่" (gone at 200 with
+  a line saying why). Tap a row to edit it. "จัดลำดับ" switches to the order mode (rule 10),
+  hidden ones moving with the rest.
 - **Category form** (a compact sheet, DESIGN.md §6): row 1 the icon on its colour and the name;
   row 2 the type (รายจ่าย / รายรับ, segmented; read-only for a child, or for a parent with
   children); row 3 "หมวดหมู่หลัก" (none or a parent, opening a picker view in the same sheet with
@@ -276,33 +295,36 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   (‹ back in a copy, to the category it came from). In edit mode a "จัดการหมวดหมู่" group of
   **action rows** (#26, DESIGN.md §6) closes the form, each an icon, a label and one muted line;
   a row that can't apply is hidden:
-  1. **Copy** (rule 16), "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้"; not for an archived one.
+  1. **Copy** (rule 16), "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้"; not for a hidden one.
   2. **Move transactions** (export.md rules 7–10), while it is in use (it has transactions),
      with "ธุรกรรม n รายการ เลือกเฉพาะบางกระเป๋าได้".
   3. **Merge** (rule 15), "ผสานเข้าหมวดหมู่อื่น", while there is a target and it has
      transactions or children.
-  4. **Archive** / **unarchive** (undo in the toast; coming back may be refused, rules 2 and 7).
+  4. **Hide** "ซ่อนหมวดหมู่" ("ไม่ให้เลือกในทุกกระเป๋า แต่ยังอยู่ในประวัติและรายงาน", or
+     "ซ่อนพร้อมหมวดหมู่ย่อย n รายการในทุกกระเป๋า" for a parent) / **show** "แสดงหมวดหมู่" (rule 7).
+     The form stays open, undo in the toast.
   5. **Delete**, always last and red (a confirm view). When it can't run it stays, faded, with
      the reason as its line: "ลบหมวดหมู่นี้ไม่ได้เพราะมีหมวดหมู่ย่อย n รายการ …" or "หมวดหมู่นี้มี
-     ธุรกรรม n รายการ จึงลบไม่ได้ เก็บถาวรหรือผสานเข้าหมวดหมู่อื่นแทนได้".
+     ธุรกรรม n รายการ จึงลบไม่ได้ ซ่อนหรือผสานเข้าหมวดหมู่อื่นแทนได้".
 
   Every row is disabled while the device can't write (rule 14). "Fix" of a rejected op opens it
   (`FIX_ROUTES` → `/account/categories?fix=<opId>`). Closing never asks: unsaved input goes with the sheet.
-- **Category picker** (#8.1): in the transaction form, the chosen wallet's non-hidden,
-  non-archived categories of the chosen type, children in their parent's tinted panel (the same
+- **Category picker** (#8.1): in the transaction form, the chosen wallet's used, shown
+  categories of the chosen type, children in their parent's tinted panel (the same
   panel in Account › หมวดหมู่ and the wallet's "หมวดหมู่ที่ใช้", owner's choice "3+4").
 - **Wallet form** (7.2): a "หมวดหมู่ที่ใช้" row under "ไม่รวมในยอดรวม" (create and edit), drawn
-  like "หมวดหมู่หลัก": the label left, "ทั้งหมด" or "ซ่อน n" right (n = the book's open
-  categories hidden here, children of a hidden parent included), a ›. It opens a view in the
+  like "หมวดหมู่หลัก": the label left, "ทั้งหมด" or "ไม่ใช้ n" right (n = the book's shown
+  categories off here, children of an unused parent included), a ›. It opens a view in the
   same sheet (‹ back, no bottom button, no explanation line): tabs รายจ่าย / รายรับ, then the
-  master switch "ใช้ทุกหมวดหมู่รายจ่าย" / "ใช้ทุกหมวดหมู่รายรับ" ("ใช้ n จาก m หมวดหมู่", or "ปิดใช้งาน"
-  at 0; the tab shown only), then the wallet's book's open categories, parents with their
-  children indented, a switch each (on = used; a child of a hidden parent shows off, locked,
-  "ปิดตามหมวดหมู่หลัก"). The choice is part of the form, saved with its one button.
+  master switch "ใช้ทุกหมวดหมู่รายจ่าย" / "ใช้ทุกหมวดหมู่รายรับ" ("ใช้ n จาก m หมวดหมู่", or
+  "ไม่ใช้หมวดหมู่ใดเลย" at 0; the tab shown only), then the wallet's book's shown categories,
+  parents with their children indented, a switch each (on = used; a child of an unused parent
+  shows off, locked, "ไม่ใช้ตามหมวดหมู่หลัก"). The choice is part of the form, saved with its
+  one button.
 - **Merge** (7.3, rule 15; mock-up: [mockups/category-merge.html](mockups/category-merge.html)): the
   "ผสานเข้าหมวดหมู่อื่น" action row (`lucideMerge`, #26). Views in the same sheet:
-  - `merge` ("ผสานเข้ากับ", ‹ back, no bottom button): the type's open top-level categories
-    with their open children in the tinted tree (DESIGN.md §6); every row can be tapped except
+  - `merge` ("ผสานเข้ากับ", ‹ back, no bottom button): the type's shown top-level categories
+    with their shown children in the tinted tree (DESIGN.md §6); every row can be tapped except
     the source and its own children (left out). A sub-category's own parent sits first with
     "หมวดหมู่หลักของตัวเอง". Tapping a row goes to the confirm view.
   - `confirmMerge` (‹ back, a destructive "ผสาน" button): "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร”
@@ -312,16 +334,17 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
     รายการรวมเข้า “X” ด้วย"; "“กาแฟ” จะถูกลบ การผสานนี้ย้อนกลับไม่ได้ และจะมีผลกับอุปกรณ์อื่นของคุณด้วยหลัง sync". After the write the sheet closes
     and the toast says "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร” แล้ว" (no undo).
 - **Category form** (7.2): row 4 "ใช้ในกระเป๋า" (shown while the book has an open wallet):
-  "ทุกกระเป๋า", "n จาก m กระเป๋า" or "ปิดใช้งาน" (0), opening a view with the master switch
-  "ใช้ทุกกระเป๋า" ("ใช้ n จาก m กระเป๋า" or "ปิดใช้งาน"), then the book's open wallets with a
-  switch each (a wallet that hides the chosen parent shows off, locked, "ปิดตามหมวดหมู่หลัก").
-  Saved with the category.
+  "ทุกกระเป๋า", "n จาก m กระเป๋า", "ไม่ได้ใช้ในกระเป๋าใด" (0) or "ซ่อนอยู่" (a hidden one,
+  rule 7), opening a view with the master switch "ใช้ทุกกระเป๋า" ("ใช้ n จาก m กระเป๋า" or
+  "ไม่ได้ใช้ในกระเป๋าใด"), then the book's open wallets with a switch each (a wallet that
+  doesn't use the chosen parent shows off, locked, "ไม่ใช้ตามหมวดหมู่หลัก"). Saved with the
+  category.
 
 ## Interactions
 
 - **Book**: `categories.bookId`; the default set comes with a new book (rule 8); deleting
   a book takes its categories (rule 12).
-- **Wallet**: `wallets.hiddenCategoryIds` (7.2, rule 13).
+- **Wallet**: `wallets.unusedCategoryIds` (7.2, rule 13).
 - **Transaction (#8)** requires `categoryId`; the category's `type` decides whether the amount
   counts as income or expense. Reports and budgets group by category; a parent's total includes
   its children.
@@ -342,6 +365,13 @@ wallets' lists and the target keeps its own hidden state; a confirm view, no und
 wallet's transactions to another category (and hiding the old one there) is not a merge: it
 is #15's move ([export.md](export.md) rules 7–10).
 
+Settled at the start of #27 (owner, mock-up [mockups/archive-cleanup.html](mockups/archive-cleanup.html)):
+one "ซ่อน" for a category, stored as a status on its row (`isHidden`) so it syncs like any
+column; it is off in every wallet, and "not used here" stays per wallet under its own name
+(ไม่ใช้). A hidden category keeps its name (a new one with the same name is refused) and counts
+toward the 200. The list keeps hidden ones in place (L1). The columns were renamed rather than
+kept under the old names, so the code reads the same as the UI.
+
 Settled at the start of 7.2 (owner): rule 13's details (a parent's id only, archived ids kept,
 a type may be hidden entirely, the row in create and edit), and the book delete confirm
 counts categories too (rule 12). Settled while building 7.2 (owner, from mock-ups): no
@@ -357,4 +387,4 @@ language at creation; manage screen at Account › หมวดหมู่ with
 hiding per wallet is a `wallets` column; a refused book create groups its child rows under one
 sync-sheet item. Proposed with the revision (change on request): archived categories hold no
 name (rule 2), 200 per book (rule 11), a pulled parent tombstone takes its children (rule 6),
-unarchiving a parent brings its children back (rule 7).
+unarchiving a parent brings its children back (rule 7). #27 changed rules 2, 7 and 11.

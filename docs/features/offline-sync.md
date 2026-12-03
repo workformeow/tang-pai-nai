@@ -133,6 +133,15 @@ status: pending | rejected, error? }`. It keeps **one pending op per row**: a ne
   - **sync_meta**: `cursor` (the last `changeSeq` pulled), `deviceId`, `userId`.
 - Balances, reports and month summaries are **computed locally** from transactions, never stored
   (ROADMAP → Money & data).
+- **Schema steps** (`MIGRATIONS` in `local-database.ts`, applied by `PRAGMA user_version`) are
+  appended, never edited. A step that **renames a synced column** also rewrites the JSON the
+  device holds under the old name, so nothing pushes or shows a field the server no longer
+  names: **step 17** (#27, [category.md](category.md) rules 7 and 13) renames
+  `categories.is_archived` → `is_hidden` and `wallets.hidden_category_ids` →
+  `unused_category_ids`, and rewrites `isArchived` → `isHidden` and `hiddenCategoryIds` →
+  `unusedCategoryIds` in the pending and rejected `outbox` rows and in `sync_notices.previous`.
+  The server still accepts the old names from a device that hasn't updated yet (the row schemas
+  map them before validating).
 
 ## Business rules
 

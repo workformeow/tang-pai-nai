@@ -4,6 +4,9 @@
 > `api/src/features/wallet/` (sync handler only; tables `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets` (Wallets tab),
 > `layout/` (wallet sheet, first-wallet step). Rules 4's and 6's "has transactions" and the
 > real balance came with #8.1 (device + server check for the currency); members (#16).
+> #27 (archive cleanup): archiving only hides a wallet, its money still counts in the total
+> (rules 6–7); `hiddenCategoryIds` became `unusedCategoryIds`; the form's archive and delete
+> became action rows.
 
 ## Purpose
 
@@ -32,8 +35,8 @@ per currency, like Money Lover.
   `initialBalance` (integer, minor units, may be negative), `icon` (rule 8), `color`
   (`#rrggbb`), `excludeFromTotal` (default `false`), `isCreditCard` (default `false`, #18:
   [credit-card.md](credit-card.md)), `isArchived` (default `false`),
-  `sortOrder`, `hiddenCategoryIds` (7.2: a JSON array of category ids the wallet doesn't use,
-  at most 200, default `[]`; category rule 13), plus the sync columns (`createdAt`,
+  `sortOrder`, `unusedCategoryIds` (7.2: a JSON array of category ids the wallet doesn't use,
+  at most 200, default `[]`; category rule 13; `hiddenCategoryIds` before #27), plus the sync columns (`createdAt`,
   `updatedAt`, `deletedAt?`, `changeSeq`, `updatedBy`). Indexes (`userId`, `changeSeq`),
   (`changeSeq`), (`bookId`).
 - **wallet_members**: `walletId` (FK), `userId` (FK), `role` (`editor` | `viewer`), `addedAt`.
@@ -71,12 +74,16 @@ transaction rule 12; built in #8.1, transfers in #9).
    start of 6.2).
 6. **Archive and delete** (built in 6.2, decided before it): a wallet with transactions can't be
    deleted, only archived (the device
-   enforces this, because the server runs no check on a delete: offline-sync rule 10). Archived
-   wallets are hidden from pickers and the total but keep their history in reports. A wallet
+   enforces this, because the server runs no check on a delete: offline-sync rule 10).
+   **Archiving only hides** (#27, owner): an archived wallet is out of the list and the pickers
+   but its money **still counts in the total** (rule 7), and its history stays in reports. Its
+   recurring rules stop (recurring rule 12), and members of a shared book don't see it
+   (sharing rule 8). A wallet
    with no transactions is deleted as a tombstone, after a confirm sheet. Only the owner can
    archive or delete (rule 13 of offline-sync, from #16).
-7. **Total** ("ยอดรวม") sums the current book's non-archived wallets with
-   `excludeFromTotal = false`, **grouped by currency**.
+7. **Total** ("ยอดรวม") sums the current book's wallets with `excludeFromTotal = false`,
+   archived ones too (#27: only "ไม่รวมในยอดรวม" takes a wallet out of it), **grouped by
+   currency**.
 8. **Icons** (decided at the start of #6, refined before 6.2: no letter badges): `icon` is
    either a curated **lucide** export name (`lucideWallet`, …) or a name from our own **`tpn`
    SVG set** (`tpn` + PascalCase, e.g. `tpnBankColumns`), drawn where lucide has no clear
@@ -119,7 +126,11 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   order, #23), 12px above the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list (40px icon
   badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ sync"
   under it, balance on the right, negative in the expense
-  colour), "เพิ่มกระเป๋า" (a line saying why at 20), then a folded "เก็บถาวร (n)" group.
+  colour), "เพิ่มกระเป๋า" (a line saying why at 20), then a folded "เก็บถาวร (n)" group
+  (#27, owner's choice W2): while folded its header shows what the archived wallets add to the
+  total on the right ("นับในยอดรวม ฿x", per currency joined with " · ", nothing when none
+  counts); open, its rows show their balances like the others, "ไม่รวมในยอดรวม" on an
+  excluded one.
   Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
   switcher, #8).
   "จัดลำดับ" = the drag-handle order mode (open wallets only).
@@ -132,9 +143,13 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   categories with a switch each (category.md → Web screens, rule 13). No labels above fields and no hints. Tapping the icon opens the
   "ไอคอนและสี" view: colour swatches, then the catalogue grouped by meaning (ที่เก็บเงิน, บัตร,
   เงินสดและของมีค่า, ดิจิทัล, อื่น ๆ; lucide and `tpn` mixed); picking an icon goes back. Save
-  is the one button at the bottom. In edit mode the header holds **archive** (acts at once; the
-  toast offers "เลิกทำ"; coming back may be refused, rule 3, said under the header) and
-  **delete** (a confirm view). "Fix" of a rejected op opens it on the Wallets tab
+  is the one button at the bottom. In edit mode a "จัดการกระเป๋า" group of **action rows**
+  (#27, like the category form's, DESIGN.md §6) sits under the fields: **archive**
+  "เก็บถาวร" ("ซ่อนจากรายการและการเลือก ยอดเงินยังนับในยอดรวมตามเดิม") or "เลิกเก็บถาวร"
+  ("กลับมาอยู่ในรายการกระเป๋าและให้เลือกได้อีกครั้ง"), acting at once with "เลิกทำ" in the
+  toast (coming back may be refused, rule 3, said under the header); then **delete**, last and
+  red (a confirm view), faded with "ลบไม่ได้: กระเป๋านี้มีธุรกรรมแล้ว เก็บถาวรแทนได้" while the
+  wallet has transactions (rule 6). The header holds only ✕. "Fix" of a rejected op opens it on the Wallets tab
   (`FIX_ROUTES`).
 - **First wallet step** (rule 12): "เพิ่มกระเป๋าใบแรก", one line on what a wallet is, and
   "เพิ่มกระเป๋า".
@@ -142,8 +157,8 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
 ## Interactions
 
 - **Book**: `wallets.bookId`; deleting a book takes its wallets (rule 11).
-- **Category (#7)**: one set per book; a wallet can hide categories it doesn't use, as a
-  `hiddenCategoryIds` column on `wallets` (decided at the start of #7; built in 7.2, category
+- **Category (#7)**: one set per book; a wallet can turn off categories it doesn't use (ไม่ใช้), as a
+  `unusedCategoryIds` column on `wallets` (decided at the start of #7; built in 7.2, category
   rule 13); the category form can also choose its wallets, writing their lists.
 - **Transaction (#8)**: requires `walletId` and inherits the wallet's currency; rule 4's
   "has transactions" and rule 6 are real since #8.1, and a pulled wallet tombstone takes its
@@ -173,8 +188,8 @@ Settled before 6.2 (owner, in the 6.1 session):
 - **Decided while building 6.2** (owner, from mock-ups): every sheet is the same near-full
   height with a header bar (close / back left, title centred, icon actions right) and one main
   button pinned at the bottom; the wallet and book forms are compact (icon + name on one row,
-  the icon opening an icon-and-colour view); archive and delete are header icons, and archiving
-  offers undo in its toast. Recorded in DESIGN.md §6.
+  the icon opening an icon-and-colour view); archive and delete are header icons (action rows
+  since #27), and archiving offers undo in its toast. Recorded in DESIGN.md §6.
 - **Settled at the start of 6.2** (owner): at most 20 non-archived wallets per book (rule 3);
   a +/− button for a negative starting balance (rule 5); a device that pulls a book's
   tombstone also tombstones that book's wallets it holds (rule 11).
