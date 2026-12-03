@@ -15,69 +15,10 @@
           <form [formGroup]="form" class="flex min-h-0 flex-1 flex-col" (ngSubmit)="save()">
             <app-sheet-frame
               [title]="heading() | transloco"
-              [leadingLabel]="'sheet.close' | transloco"
-              [actions]="editing() !== null ? 4 : 2"
-              (leading)="finish()"
+              [leadingIcon]="copyOf() ? 'back' : 'close'"
+              [leadingLabel]="(copyOf() ? 'sheet.back' : 'sheet.close') | transloco"
+              (leading)="leading()"
             >
-              @if (editing(); as category) {
-                <div sheetActions class="flex">
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9"
-                    [disabled]="!categoryService.canWrite() || !used()"
-                    [attr.aria-label]="'categories.moveAction' | transloco"
-                    (click)="view.set('move')"
-                  >
-                    <ng-icon name="lucideFolderInput" size="18" aria-hidden="true" />
-                  </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9"
-                    [disabled]="!categoryService.canWrite()"
-                    [attr.aria-label]="
-                      (category.isArchived ? 'categories.unarchive' : 'categories.archive')
-                        | transloco
-                    "
-                    (click)="toggleArchive()"
-                  >
-                    <ng-icon
-                      [name]="category.isArchived ? 'lucideArchiveRestore' : 'lucideArchive'"
-                      size="18"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9"
-                    [disabled]="!categoryService.canWrite() || !canMerge()"
-                    [attr.aria-label]="'categories.mergeAction' | transloco"
-                    (click)="view.set('merge')"
-                  >
-                    <ng-icon name="lucideMerge" size="18" aria-hidden="true" />
-                  </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9 text-destructive"
-                    [disabled]="!categoryService.canWrite() || childCount() > 0 || used()"
-                    [attr.aria-label]="'categories.delete' | transloco"
-                    (click)="view.set('confirmDelete')"
-                  >
-                    <ng-icon name="lucideTrash2" size="18" aria-hidden="true" />
-                  </button>
-                </div>
-              }
               <div class="flex flex-col gap-5">
                 @if (!categoryService.canWrite()) {
                   <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -158,32 +99,41 @@
                     </button>
                   }
                 </div>
-                @if (childCount() > 0) {
-                  <p class="rounded-xl bg-muted px-4 py-3 text-sm">
-                    {{ 'categories.deleteHasChildren' | transloco: { count: childCount() } }}
-                  </p>
-                } @else if (used()) {
-                  <p class="rounded-xl bg-muted px-4 py-3 text-sm">
-                    {{ 'categories.deleteUsed' | transloco: { count: usedCount() } }}
-                    @if (canMerge() && categoryService.canWrite()) {
-                      <button
-                        type="button"
-                        class="block min-h-11 font-semibold text-brand underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        (click)="view.set('merge')"
-                      >
-                        {{ 'categories.mergeLink' | transloco }}
-                      </button>
-                    }
-                    @if (categoryService.canWrite()) {
-                      <button
-                        type="button"
-                        class="block min-h-11 font-semibold text-brand underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        (click)="view.set('move')"
-                      >
-                        {{ 'categories.moveLink' | transloco }}
-                      </button>
-                    }
-                  </p>
+                @if (actions().length > 0) {
+                  <section class="flex flex-col gap-2" aria-labelledby="category-actions">
+                    <h3 id="category-actions" class="text-sm text-muted-foreground">
+                      {{ 'categories.actionsHeading' | transloco }}
+                    </h3>
+                    <ul class="-mx-4 flex flex-col divide-y divide-border border-y border-border">
+                      @for (action of actions(); track action.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                            [class.text-destructive]="action.destructive && !action.disabled"
+                            [disabled]="action.disabled"
+                            (click)="run(action.id)"
+                          >
+                            <ng-icon [name]="action.icon" size="20" aria-hidden="true" />
+                            <span class="flex min-w-0 flex-1 flex-col">
+                              <span class="font-medium">{{ action.label }}</span>
+                              @if (action.note) {
+                                <span class="text-xs text-muted-foreground">{{ action.note }}</span>
+                              }
+                            </span>
+                            @if (!action.disabled) {
+                              <ng-icon
+                                name="lucideChevronRight"
+                                size="20"
+                                class="text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            }
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  </section>
                 }
               </div>
               <div sheetFooter class="pt-3">

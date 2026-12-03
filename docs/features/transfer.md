@@ -127,7 +127,7 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   A fourth line **"โอน"** shows the view's signed transfer net (in − out of the wallets in
   view) when it isn't zero, so the change in the balance is explained: a chosen wallet, or on
   "ทุกกระเป๋า" a transfer to or from a wallet excluded from the total.
-- **Wallets tab**: balances include transfers (rule 6). Beside "เพิ่มกระเป๋าเงิน" (outline) a
+- **Wallets tab**: balances include transfers (rule 6). Beside "เพิ่มกระเป๋า" (outline) a
   **"โอนเงิน"** button tinted gold (`bg-brand/10 text-brand`; maia's `secondary` looked the
   same as its outline, owner's request: the two must not read alike), shown while the book
   has two or more open wallets.
@@ -146,7 +146,7 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
 Settled at the start of #9 (owner, from two rounds of HTML mock-ups): Q1 a `transfers` table
 of its own, shown as transactions; Q2 the same currency only (each wallet has one); Q3 no fee
 field, a fee is its own expense in a category; Q4 a sheet of its own, opened from a two-level ⋮
-menu (choice B) and from the Wallets tab (a button that doesn't look like "เพิ่มกระเป๋าเงิน");
+menu (choice B) and from the Wallets tab (a button that doesn't look like "เพิ่มกระเป๋า");
 Q5 two rows, outgoing first, red − / green + with "โอนไปยัง" / "ได้รับจาก" (replaces DESIGN.md
 §5's neutral transfers); Q6 editing or deleting either row changes the whole transfer; Q7 the
 to wallet remembered per from wallet; the summary's "โอน" line; book delete counts

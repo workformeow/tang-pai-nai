@@ -103,7 +103,7 @@ transaction rule 12; built in #8.1, transfers in #9).
     delete of a row already deleted is `applied` and changes nothing, so devices doing it twice
     is harmless).
 12. **First wallet step**: while the current book has no live wallet, the Transactions tab
-    shows "เพิ่มกระเป๋าเงินใบแรก" with a button that opens the wallet form (replacing the 6.1
+    shows "เพิ่มกระเป๋าใบแรก" with a button that opens the wallet form (replacing the 6.1
     placeholder), the Wallets tab shows the same, and ➕ leads there.
 
 ## Endpoints
@@ -119,7 +119,7 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   order, #23), 12px above the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list (40px icon
   badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ sync"
   under it, balance on the right, negative in the expense
-  colour), "เพิ่มกระเป๋าเงิน" (a line saying why at 20), then a folded "เก็บถาวร (n)" group.
+  colour), "เพิ่มกระเป๋า" (a line saying why at 20), then a folded "เก็บถาวร (n)" group.
   Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
   switcher, #8).
   "จัดลำดับ" = the drag-handle order mode (open wallets only).
@@ -136,8 +136,8 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   toast offers "เลิกทำ"; coming back may be refused, rule 3, said under the header) and
   **delete** (a confirm view). "Fix" of a rejected op opens it on the Wallets tab
   (`FIX_ROUTES`).
-- **First wallet step** (rule 12): "เพิ่มกระเป๋าเงินใบแรก", one line on what a wallet is, and
-  "เพิ่มกระเป๋าเงิน".
+- **First wallet step** (rule 12): "เพิ่มกระเป๋าใบแรก", one line on what a wallet is, and
+  "เพิ่มกระเป๋า".
 
 ## Interactions
 

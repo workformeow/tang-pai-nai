@@ -234,7 +234,7 @@ describe('TransactionSheet', () => {
     await open({ mode: 'create', walletId: 'Cash' })
     await click('หมวดหมู่ ', true)
     await click('Food')
-    await click('กระเป๋าเงิน ', true)
+    await click('กระเป๋า ', true)
     await click('Card')
     expect(text()).toContain(th.transactions.pickCategory)
   })

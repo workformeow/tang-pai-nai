@@ -257,7 +257,7 @@ describe('WalletsPage', () => {
     })
     await settle()
     expect(text()).toContain('กระเป๋าที่แชร์ให้ฉัน (1)')
-    expect(button(/เพิ่มกระเป๋าเงิน/)).toBeUndefined()
+    expect(button(/เพิ่มกระเป๋า/)).toBeUndefined()
     expect(text()).not.toContain(th.debts.walletsHeading)
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true)
     button('แก้ไข Cash ยอดเงิน ฿0.00')?.click()
@@ -272,7 +272,7 @@ describe('WalletsPage', () => {
     await settle()
     button('แก้ไข Cash ยอดเงิน ฿0.00')?.click()
     expect(wallets.sheet()).toEqual({ mode: 'edit', id: 'Cash' })
-    button(/เพิ่มกระเป๋าเงิน/)?.click()
+    button(/เพิ่มกระเป๋า/)?.click()
     expect(wallets.sheet()).toEqual({ mode: 'create' })
   })
 
@@ -285,7 +285,7 @@ describe('WalletsPage', () => {
     await settle()
     const transfer = button(th.transfers.open)
     expect(transfer?.className).toContain('bg-brand/10')
-    expect(button(/เพิ่มกระเป๋าเงิน/)?.className).not.toContain('bg-brand/10')
+    expect(button(/เพิ่มกระเป๋า/)?.className).not.toContain('bg-brand/10')
     transfer?.click()
     expect(TestBed.inject(TransferService).sheet()).toEqual({ mode: 'create' })
   })
@@ -295,7 +295,7 @@ describe('WalletsPage', () => {
       wallet(`w${i}`, { sortOrder: i })
     }
     await settle()
-    expect(button(/เพิ่มกระเป๋าเงิน/)).toBeUndefined()
+    expect(button(/เพิ่มกระเป๋า/)).toBeUndefined()
     expect(text()).toContain(th.wallets.limit)
   })
 

@@ -24,11 +24,5 @@ export class SheetFrame {
   /** X closes the sheet; ‹ goes back to the sheet's previous view. */
   leadingIcon = input<'close' | 'back'>('close')
   leadingLabel = input.required<string>()
-  /**
-   * How many header icons sit on the right (up to two by default; the category form has four:
-   * move, archive, merge, delete): the right side takes their width and the title centres in
-   * what is left, instead of running under them.
-   */
-  actions = input<2 | 3 | 4>(2)
   leading = output()
 }

@@ -58,8 +58,24 @@ export class CategoryService {
   /** The open category sheet (sheets/category-sheet), if any. */
   sheet = signal<CategorySheetState | null>(null)
 
+  /** The last category the sheet created, so the list can show its type's tab. */
+  created = signal<{ id: string; type: CategoryType } | null>(null)
+
   open(state: CategorySheetState): void {
     this.sheet.set(state)
+  }
+
+  /**
+   * "สร้างหมวด…จากหมวดนี้": the new-category form of the other type, filled from the category
+   * (the sheet copies its name, icon and colour). Nothing is saved until the form is.
+   */
+  openCopy(id: string): void {
+    const source = this.byId(id)
+    if (!source) {
+      return
+    }
+    const type = source.type === 'income' ? 'expense' : 'income'
+    this.open({ mode: 'create', type, parentId: this.copyParent(source, type), copyOf: id })
   }
 
   /** "Fix" from the sync sheet: the refused values of a rejected category op. */
@@ -178,6 +194,18 @@ export class CategoryService {
     return this.openCategories().filter(
       (category) => category.type === type && category.parentId === null && category.id !== exceptId
     )
+  }
+
+  /**
+   * Where a copy of a sub-category goes in `type`: the open top-level category named like the
+   * source's parent (case ignored, as rule 2), else the top level. A top-level source stays one.
+   */
+  copyParent(source: Category, type: CategoryType): string | null {
+    const parentName = source.parentId ? this.byId(source.parentId)?.name.toLowerCase() : null
+    if (!parentName) {
+      return null
+    }
+    return this.parents(type).find((parent) => parent.name.toLowerCase() === parentName)?.id ?? null
   }
 
   /** Live children of a category, archived ones included. */

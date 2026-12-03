@@ -9,6 +9,7 @@ import {
   lucideArchiveRestore,
   lucideCheck,
   lucideChevronRight,
+  lucideCopyPlus,
   lucideFolderInput,
   lucideMerge,
   lucideTrash2,
@@ -53,6 +54,18 @@ import type { CategoryFormGroup } from './category-form.type'
 
 type View = 'form' | 'icons' | 'parent' | 'wallets' | 'merge' | 'move' | 'confirmDelete'
 
+type ActionId = 'copy' | 'move' | 'merge' | 'archive' | 'delete'
+
+/** A row of "จัดการหมวดหมู่": what it does in words, and why it can't when it can't. */
+interface CategoryAction {
+  id: ActionId
+  icon: string
+  label: string
+  note: string | null
+  disabled: boolean
+  destructive: boolean
+}
+
 const REFUSAL_KEYS: Record<CategoryUnarchiveRefusal, string> = {
   nameTaken: 'categories.unarchiveNameTaken',
   limit: 'categories.unarchiveLimit',
@@ -62,9 +75,10 @@ const REFUSAL_KEYS: Record<CategoryUnarchiveRefusal, string> = {
 /**
  * The category form (docs/features/category.md → Web screens), a compact sheet (DESIGN.md §6):
  * icon + name, the type, the parent category (a picker view) and "ใช้ในกระเป๋า"; the icon opens
- * an icon-and-colour view. Create, edit, "fix" a rejected op; in edit mode the header holds move
- * ("ย้ายรายการ", `CategoryMove`), archive, merge (`CategoryMerge`, rule 15) and delete (after a
- * confirm view, only without sub-categories or transactions). Opened through
+ * an icon-and-colour view. Create, edit, "fix" a rejected op. In edit mode "จัดการหมวดหมู่" lists
+ * the actions as labelled rows: copy to the other type (a create form filled from this one, ‹
+ * back to it), move ("ย้ายรายการ", `CategoryMove`), merge (`CategoryMerge`, rule 15), archive,
+ * and delete last (after a confirm view; faded with the reason when it can't). Opened through
  * `CategoryService.open()`; the shell loads it on first use.
  */
 @Component({
@@ -93,6 +107,7 @@ const REFUSAL_KEYS: Record<CategoryUnarchiveRefusal, string> = {
       lucideArchiveRestore,
       lucideCheck,
       lucideChevronRight,
+      lucideCopyPlus,
       lucideFolderInput,
       lucideMerge,
       lucideTrash2,
@@ -118,8 +133,16 @@ export class CategorySheet {
   state = keepWhileClosing(this.categoryService.sheet)
   open = signal(false)
   view = signal<View>('form')
-  /** How deep the view is: a deeper one slides in from the right, going back from the left. */
-  depth = computed(() => (this.view() === 'form' ? 0 : 1))
+  /** The category a create was copied from (‹ goes back to it), else null. */
+  copyOf = computed(() => {
+    const state = this.state()
+    return state?.mode === 'create' ? (state.copyOf ?? null) : null
+  })
+  /**
+   * How deep the view is: a deeper one slides in from the right, going back from the left. A
+   * copy's form sits one step past the category it came from.
+   */
+  depth = computed(() => (this.copyOf() ? 1 : 0) + (this.view() === 'form' ? 0 : 1))
   /** Why the category can't come back from the archive (a translation key). */
   refusal = signal<string | null>(null)
 
@@ -156,6 +179,61 @@ export class CategorySheet {
   canMerge = computed(() => {
     const id = this.editing()?.id
     return id ? this.categoryService.mergeTargets(id).length > 0 : false
+  })
+  /** "จัดการหมวดหมู่" of the category being edited; rows that can't apply are left out. */
+  actions = computed<CategoryAction[]>(() => {
+    const category = this.editing()
+    if (!category) {
+      return []
+    }
+    this.languageService.language()
+    const t = (key: string, params?: Record<string, unknown>) =>
+      this.transloco.translate(key, params)
+    const readOnly = !this.categoryService.canWrite()
+    const used = this.used()
+    const children = this.childCount()
+    const transactions = this.usedCount()
+    const row = (
+      id: ActionId,
+      icon: string,
+      label: string,
+      note: string | null,
+      disabled = readOnly
+    ): CategoryAction => ({ id, icon, label, note, disabled, destructive: id === 'delete' })
+    const actions: CategoryAction[] = []
+    if (!category.isArchived) {
+      const to = category.type === 'income' ? 'categories.copyToExpense' : 'categories.copyToIncome'
+      actions.push(row('copy', 'lucideCopyPlus', t(to), t('categories.copyNote')))
+    }
+    if (used) {
+      const note = transactions > 0 ? t('categories.moveNote', { count: transactions }) : null
+      actions.push(row('move', 'lucideFolderInput', t('categories.moveAction'), note))
+    }
+    if (this.canMerge() && (used || children > 0)) {
+      actions.push(
+        row('merge', 'lucideMerge', t('categories.mergeAction'), t('categories.mergeNote'))
+      )
+    }
+    actions.push(
+      category.isArchived
+        ? row(
+            'archive',
+            'lucideArchiveRestore',
+            t('categories.unarchive'),
+            t('categories.unarchiveNote')
+          )
+        : row('archive', 'lucideArchive', t('categories.archive'), t('categories.archiveNote'))
+    )
+    const blocked =
+      children > 0
+        ? t('categories.deleteHasChildren', { count: children })
+        : used
+          ? t('categories.deleteUsed', { count: transactions })
+          : null
+    actions.push(
+      row('delete', 'lucideTrash2', t('categories.delete'), blocked, readOnly || blocked !== null)
+    )
+    return actions
   })
   heading = computed(() => {
     switch (this.state()?.mode) {
@@ -305,6 +383,36 @@ export class CategorySheet {
 
   // ── Template actions ──────────────────────────────────────────────────────
 
+  /** A row of "จัดการหมวดหมู่". */
+  run(action: ActionId): void {
+    const id = this.editingId()
+    switch (action) {
+      case 'copy':
+        if (id) {
+          this.categoryService.openCopy(id)
+        }
+        return
+      case 'archive':
+        this.toggleArchive()
+        return
+      case 'delete':
+        this.view.set('confirmDelete')
+        return
+      default:
+        this.view.set(action)
+    }
+  }
+
+  /** ✕ closes; ‹ on a copy goes back to the category it came from (unsaved input goes). */
+  leading(): void {
+    const copyOf = this.copyOf()
+    if (copyOf && this.categoryService.byId(copyOf)) {
+      this.categoryService.open({ mode: 'edit', id: copyOf })
+    } else {
+      this.finish()
+    }
+  }
+
   pickParent(id: string): void {
     this.form.controls.parentId.setValue(id)
     this.form.controls.parentId.markAsDirty()
@@ -327,7 +435,16 @@ export class CategorySheet {
     if (state.mode === 'fix') {
       this.categoryService.save(state.id, values, state.opId, state.bookId, value.hiddenIn)
     } else {
-      this.categoryService.save(this.editingId(), values, null, undefined, value.hiddenIn)
+      const id = this.categoryService.save(
+        this.editingId(),
+        values,
+        null,
+        undefined,
+        value.hiddenIn
+      )
+      if (state.mode === 'create') {
+        this.categoryService.created.set({ id, type: values.type })
+      }
     }
     toast.success(
       this.transloco.translate(state.mode === 'create' ? 'categories.created' : 'categories.saved')
@@ -396,10 +513,12 @@ export class CategorySheet {
     this.view.set('form')
     this.refusal.set(null)
     if (state.mode === 'create') {
+      // A copy takes the source's name, icon and colour; the type and parent come in the state.
+      const source = state.copyOf ? this.categoryService.byId(state.copyOf) : null
       this.form.reset({
-        name: '',
-        icon: CATEGORY_DEFAULT_ICON,
-        color: USER_COLORS[USER_COLORS.length - 1],
+        name: source?.name ?? '',
+        icon: source?.icon ?? CATEGORY_DEFAULT_ICON,
+        color: source ? userColor(source.color) : USER_COLORS[USER_COLORS.length - 1],
         type: state.type,
         parentId: state.parentId ?? '',
         hiddenIn: [],

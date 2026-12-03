@@ -213,7 +213,7 @@ describe('SyncSheet', () => {
     sync.rejected.set([rejectedOp, ...kids])
     children.set({ 'op-1': kids })
     await open()
-    expect(text()).toContain('พร้อมหมวดหมู่ 2 รายการ และกระเป๋าเงิน 1 ใบที่บันทึกไม่สำเร็จด้วย')
+    expect(text()).toContain('พร้อมหมวดหมู่ 2 รายการ และกระเป๋า 1 ใบที่บันทึกไม่สำเร็จด้วย')
     expect(text()).not.toContain('c1')
     expect(
       [...document.body.querySelectorAll('button')].filter(

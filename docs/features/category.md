@@ -12,6 +12,8 @@
 > **7.3 (merge, rule 15): built** (PR #26, tests in the follow-up): `core/database/category-merge.ts`
 > and the sync hooks `resolve` / `followUp` on the API; `core/category/category-merge.ts`,
 > `CategoryService.merge` and the sheet's `merge` / `confirmMerge` views on the web.
+> **#26 (action rows and copy to the other type, rule 16): built**, web only:
+> `CategoryService.openCopy` / `copyParent`, the sheet's `actions` rows.
 
 ## Purpose
 
@@ -188,7 +190,7 @@ shows when the book is created (rule 8).
       tombstoned, the merged ids leave every wallet's `hiddenCategoryIds` (rule 13; the target
       keeps its own state), and the source is tombstoned with `mergedIntoId` = the target (a
       merged child points at the category it went into). The form asks first in a confirm view
-      ("ย้ายธุรกรรม n รายการไปที่ X", "เลิกทำไม่ได้"), like a book or wallet delete
+      ("ย้ายธุรกรรม n รายการไปที่ X", "การผสานนี้ย้อนกลับไม่ได้"), like a book or wallet delete
       (DESIGN.md §6).
     - **Who moves the transactions** (owner, at the start of 7.3): the **server**, and a merge
       **doesn't need the network**: the device merges locally and queues one op. A
@@ -230,6 +232,17 @@ shows when the book is created (rule 8).
       the wallets, then the tombstones (children merged into the target first, the source last).
     - Merging never adds an open category, so rule 11's limit doesn't apply. A rename of a
       child to dodge a clash isn't offered: the clash merges.
+16. **Copy to the other type** (#26, owner's choices A1 / B2, mock-up
+    [mockups/category-copy.html](mockups/category-copy.html)): an open category can start a new
+    one of the other type ("สร้างหมวดหมู่รายรับจากหมวดหมู่นี้" / "…รายจ่าย…"). It **saves
+    nothing**: it opens a plain create form with the same name, icon and colour, the other type,
+    and every wallet on; the user checks it and saves, and the usual rules apply (a taken name
+    gets the normal error, rule 2; the limit, rule 11).
+    - **Parent** of a copied sub-category: the other type's open top-level category with the
+      same name as the source's parent (any case), otherwise none (top level).
+    - **Sub-categories are not copied** (copying them too is in the backlog). An archived
+      category offers no copy.
+    - After the save, Account › หมวดหมู่ shows the new category's type tab.
 
 ## Endpoints
 
@@ -259,9 +272,21 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   row 2 the type (รายจ่าย / รายรับ, segmented; read-only for a child, or for a parent with
   children); row 3 "หมวดหมู่หลัก" (none or a parent, opening a picker view in the same sheet with
   the type's top-level categories). The icon opens the "ไอคอนและสี" view (swatches, then the
-  catalogue grouped by meaning). Save is the one button at the bottom. In edit mode the header
-  holds **archive** (undo in the toast; coming back may be refused, rules 2 and 7), **merge**
-  (7.3, rule 15) and **delete** (a confirm view; disabled with a line when it has children). "Fix" of a rejected op opens it
+  catalogue grouped by meaning). Save is the one button at the bottom. The header holds only ✕
+  (‹ back in a copy, to the category it came from). In edit mode a "จัดการหมวดหมู่" group of
+  **action rows** (#26, DESIGN.md §6) closes the form, each an icon, a label and one muted line;
+  a row that can't apply is hidden:
+  1. **Copy** (rule 16), "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้"; not for an archived one.
+  2. **Move transactions** (export.md rules 7–10), while it is in use (it has transactions),
+     with "ธุรกรรม n รายการ เลือกเฉพาะบางกระเป๋าได้".
+  3. **Merge** (rule 15), "ผสานเข้าหมวดหมู่อื่น", while there is a target and it has
+     transactions or children.
+  4. **Archive** / **unarchive** (undo in the toast; coming back may be refused, rules 2 and 7).
+  5. **Delete**, always last and red (a confirm view). When it can't run it stays, faded, with
+     the reason as its line: "ลบหมวดหมู่นี้ไม่ได้เพราะมีหมวดหมู่ย่อย n รายการ …" or "หมวดหมู่นี้มี
+     ธุรกรรม n รายการ จึงลบไม่ได้ เก็บถาวรหรือผสานเข้าหมวดหมู่อื่นแทนได้".
+
+  Every row is disabled while the device can't write (rule 14). "Fix" of a rejected op opens it
   (`FIX_ROUTES` → `/account/categories?fix=<opId>`). Closing never asks: unsaved input goes with the sheet.
 - **Category picker** (#8.1): in the transaction form, the chosen wallet's non-hidden,
   non-archived categories of the chosen type, children in their parent's tinted panel (the same
@@ -270,24 +295,21 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   like "หมวดหมู่หลัก": the label left, "ทั้งหมด" or "ซ่อน n" right (n = the book's open
   categories hidden here, children of a hidden parent included), a ›. It opens a view in the
   same sheet (‹ back, no bottom button, no explanation line): tabs รายจ่าย / รายรับ, then the
-  master switch "ใช้ทุกหมวดรายจ่าย" / "ใช้ทุกหมวดรายรับ" ("ใช้ n จาก m หมวดหมู่", or "ปิดใช้งาน"
+  master switch "ใช้ทุกหมวดหมู่รายจ่าย" / "ใช้ทุกหมวดหมู่รายรับ" ("ใช้ n จาก m หมวดหมู่", or "ปิดใช้งาน"
   at 0; the tab shown only), then the wallet's book's open categories, parents with their
   children indented, a switch each (on = used; a child of a hidden parent shows off, locked,
   "ปิดตามหมวดหมู่หลัก"). The choice is part of the form, saved with its one button.
-- **Merge** (7.3, rule 15; mock-up: [mockups/category-merge.html](mockups/category-merge.html)): a header icon
-  (`lucideMerge`, "ผสานหมวดหมู่") between archive and delete, in edit mode only, disabled when
-  there is no possible target. The delete-disabled line of a category with transactions
-  becomes "หมวดหมู่นี้มีธุรกรรม n รายการ จึงลบไม่ได้ ผสานเข้าหมวดหมู่อื่นแทนได้" with a
-  "ผสาน" link that opens the same view. Views in the same sheet:
+- **Merge** (7.3, rule 15; mock-up: [mockups/category-merge.html](mockups/category-merge.html)): the
+  "ผสานเข้าหมวดหมู่อื่น" action row (`lucideMerge`, #26). Views in the same sheet:
   - `merge` ("ผสานเข้ากับ", ‹ back, no bottom button): the type's open top-level categories
     with their open children in the tinted tree (DESIGN.md §6); every row can be tapped except
     the source and its own children (left out). A sub-category's own parent sits first with
     "หมวดหมู่หลักของตัวเอง". Tapping a row goes to the confirm view.
   - `confirmMerge` (‹ back, a destructive "ผสาน" button): "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร”
-    ใช่ไหม", then one line per effect: "ย้ายธุรกรรม n รายการไปที่ “ร้านอาหาร”"; for a
+    หรือไม่", then one line per effect: "ย้ายธุรกรรม n รายการไปที่ “ร้านอาหาร”"; for a
     top-level source with children the segmented choice "ย้ายหมวดหมู่ย่อย" / "รวมทั้งหมด" with
     "หมวดหมู่ย่อย m รายการย้ายไปไว้ใต้ “X” (k รายการรวมกับชื่อเดียวกัน)" or "หมวดหมู่ย่อย m
-    รายการรวมเข้า “X” ด้วย"; "“กาแฟ” จะถูกลบ เลิกทำไม่ได้". After the write the sheet closes
+    รายการรวมเข้า “X” ด้วย"; "“กาแฟ” จะถูกลบ การผสานนี้ย้อนกลับไม่ได้ และจะมีผลกับอุปกรณ์อื่นของคุณด้วยหลัง sync". After the write the sheet closes
     and the toast says "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร” แล้ว" (no undo).
 - **Category form** (7.2): row 4 "ใช้ในกระเป๋า" (shown while the book has an open wallet):
   "ทุกกระเป๋า", "n จาก m กระเป๋า" or "ปิดใช้งาน" (0), opening a view with the master switch

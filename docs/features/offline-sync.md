@@ -347,7 +347,7 @@ opens.
   nothing rejected, no notice) closes the sheet, with no toast: the list and the pill show the
   result (owner, 2026-11).
 - **Sign-out** (4a.2, rule 7): Account's "ออกจากระบบ" opens a bottom sheet first (owner,
-  2026-11): "ข้อมูลในอุปกรณ์นี้จะถูกลบเพื่อความเป็นส่วนตัว ข้อมูลที่ซิงก์แล้วยังคงอยู่ในบัญชีของท่าน",
+  2026-11): "ข้อมูลในอุปกรณ์นี้จะถูกลบเพื่อความเป็นส่วนตัว ข้อมูลที่ sync แล้วยังอยู่ในบัญชีของคุณ",
   a destructive ออกจากระบบ and ยกเลิก. Confirming pushes; if ops are still pending or rejected
   afterwards, the same sheet says how many will be lost.
 - **Sync test page** `/account/sync-test` (4a.2, dev only): removed in #6.2 with `sync_probes`;

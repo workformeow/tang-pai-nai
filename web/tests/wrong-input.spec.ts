@@ -47,7 +47,7 @@ test('says a wrong code is wrong, and the right one still works', async ({ page,
   const code = await askForCode(page, email)
 
   await enterCode(page, wrongCode(code, 1))
-  await expect(page.getByText('รหัสไม่ถูกต้อง ลองอีกครั้ง')).toBeVisible()
+  await expect(page.getByText('รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง')).toBeVisible()
   await expect(page).toHaveURL(/\/auth\//)
 
   await enterCode(page, code)
@@ -59,12 +59,12 @@ test('locks the code after 5 wrong tries, even for the right one', async ({ page
 
   for (let attempt = 1; attempt <= 4; attempt++) {
     await enterCode(page, wrongCode(code, attempt))
-    await expect(page.getByText('รหัสไม่ถูกต้อง ลองอีกครั้ง'), `wrong try ${attempt}`).toBeVisible()
+    await expect(page.getByText('รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง'), `wrong try ${attempt}`).toBeVisible()
   }
   await enterCode(page, wrongCode(code, 5))
-  await expect(page.getByText('ใส่รหัสผิดหลายครั้งเกินไป กดส่งรหัสอีกครั้ง')).toBeVisible()
+  await expect(page.getByText('กรอกรหัสผิดหลายครั้งเกินไป แตะ “ส่งรหัสอีกครั้ง”')).toBeVisible()
 
   await enterCode(page, code)
-  await expect(page.getByText('ใส่รหัสผิดหลายครั้งเกินไป กดส่งรหัสอีกครั้ง')).toBeVisible()
+  await expect(page.getByText('กรอกรหัสผิดหลายครั้งเกินไป แตะ “ส่งรหัสอีกครั้ง”')).toBeVisible()
   await expect(page).toHaveURL(/\/auth\//)
 })

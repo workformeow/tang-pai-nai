@@ -81,7 +81,7 @@ describe('ExportPage (docs/features/export.md rules 1–4)', () => {
   it('counts only the chosen categories and turns transfers off (rule 2)', async () => {
     radio('export-categories', 1).click()
     await settle()
-    expect(text()).toContain('เลือกหมวด')
+    expect(text()).toContain('เลือกหมวดหมู่')
     const income = [...body().querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) =>
       tab.textContent.includes('รายรับ')
     )
@@ -91,7 +91,7 @@ describe('ExportPage (docs/features/export.md rules 1–4)', () => {
     button(/^\s*เสร็จ\s*$/)?.click()
     await settle()
     expect(text()).toContain('1 หมวด · รายรับ')
-    expect(text()).toContain('เลือกบางหมวดแล้ว การโอนและยืม-คืนไม่มีหมวด')
+    expect(text()).toContain('เลือกบางหมวดหมู่แล้ว การโอนและยืม-คืนไม่มีหมวดหมู่')
     expect(button(/ส่งออก 1 รายการ/)).toBeDefined()
   })
 

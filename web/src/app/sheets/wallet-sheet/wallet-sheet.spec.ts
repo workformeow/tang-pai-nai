@@ -505,7 +505,7 @@ describe('WalletSheet', () => {
     wallets.open({ mode: 'edit', id: 'w1' })
     await settle()
     await click(th.wallets.delete)
-    expect(text()).toContain('ลบกระเป๋าเงิน “Card” ใช่ไหม')
+    expect(text()).toContain('ลบกระเป๋า “Card” หรือไม่')
     await click(th.sheet.back)
     expect(wallets.byId('w1')).not.toBeNull()
     await click(th.wallets.delete)
