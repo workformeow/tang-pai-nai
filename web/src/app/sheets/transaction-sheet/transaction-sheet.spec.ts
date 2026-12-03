@@ -103,7 +103,7 @@ describe('TransactionSheet', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       ...extra,
     })
@@ -156,7 +156,7 @@ describe('TransactionSheet', () => {
     wallet('Card', { sortOrder: 1 })
     category('Food')
     category('Coffee', { parentId: 'Food' })
-    category('Old', { isArchived: true })
+    category('Old', { isHidden: true })
     category('Salary', { type: 'income' })
     fixture = TestBed.createComponent(TransactionSheet)
     await settle()
@@ -220,7 +220,7 @@ describe('TransactionSheet', () => {
   })
 
   it("offers the wallet's open, non-hidden categories of the type, and says when none is left", async () => {
-    wallet('Card', { sortOrder: 1, hiddenCategoryIds: ['Food', 'Salary'] })
+    wallet('Card', { sortOrder: 1, unusedCategoryIds: ['Food', 'Salary'] })
     await open({ mode: 'create', walletId: 'Card' })
     await click('หมวดหมู่ ', true)
     expect(text()).not.toContain('Old')
@@ -230,7 +230,7 @@ describe('TransactionSheet', () => {
   })
 
   it('drops a category the newly chosen wallet hides', async () => {
-    wallet('Card', { sortOrder: 1, hiddenCategoryIds: ['Food'] })
+    wallet('Card', { sortOrder: 1, unusedCategoryIds: ['Food'] })
     await open({ mode: 'create', walletId: 'Cash' })
     await click('หมวดหมู่ ', true)
     await click('Food')
@@ -475,7 +475,7 @@ describe('TransactionSheet', () => {
     expect(text()).not.toContain(th.transactions.frequent)
     await click(th.sheet.back)
     coffeeRow('t1')
-    coffeeRow('t2', { categoryId: 'Old' }) // archived: not offered
+    coffeeRow('t2', { categoryId: 'Old' }) // hidden: not offered
     await click('หมวดหมู่ ', true)
     const frequent = body().querySelector(`ul[aria-label="${th.transactions.frequent}"]`)
     expect(frequent?.textContent).toContain('Coffee')

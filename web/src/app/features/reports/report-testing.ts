@@ -131,7 +131,7 @@ export const setUpReports = async (providers: Provider[] = []) => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       ...extra,
     })
@@ -140,7 +140,7 @@ export const setUpReports = async (providers: Provider[] = []) => {
   wallet('save', { sortOrder: 2, excludeFromTotal: true })
   category('food', 'expense')
   category('coffee', 'expense', { parentId: 'food' })
-  category('fun', 'expense', { isArchived: true })
+  category('fun', 'expense', { isHidden: true })
   category('salary', 'income')
   transaction('2026-09-30', 'food', 40000)
   transaction('2026-10-01', 'salary', 5000000)

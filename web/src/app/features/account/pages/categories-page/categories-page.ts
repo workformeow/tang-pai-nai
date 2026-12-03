@@ -17,7 +17,6 @@ import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import type { Category, CategoryType } from '@/core/category'
-import { isHiddenIn, WalletService } from '@/core/wallet'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
@@ -25,7 +24,7 @@ import type { UserIcon } from '@/shared/components/icon-badge'
 /**
  * Account › หมวดหมู่ (docs/features/category.md → Web screens): the current book's categories
  * (the book shown on top opens the switch sheet), รายจ่าย / รายรับ tabs, parents with their
- * sub-categories, an order mode (rule 10) and the archived ones folded away.
+ * sub-categories, hidden ones in place and faded (rule 7, #27's L1), and an order mode (rule 10).
  */
 @Component({
   selector: 'app-categories-page',
@@ -57,7 +56,6 @@ export class CategoriesPage {
   private router = inject(Router)
   bookService = inject(BookService)
   categoryService = inject(CategoryService)
-  private walletService = inject(WalletService)
 
   tabs: readonly CategoryType[] = ['expense', 'income']
   defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
@@ -65,53 +63,29 @@ export class CategoriesPage {
   treeColor = userColor
   type = signal<CategoryType>('expense')
   ordering = signal(false)
-  showArchived = signal(false)
 
-  tree = computed(() => this.categoryService.tree(this.type()))
+  /** Every category of the tab, hidden ones too. */
+  tree = computed(() => this.categoryService.fullTree(this.type()))
   /**
-   * The tab's open categories no open wallet uses (category rule 13): `own` when hidden in every
-   * wallet, `parent` for a child of such a parent. Empty while the book has no open wallet.
+   * The tab's hidden categories (rule 7): `self` when hidden on its own, `parent` for a child of
+   * a hidden parent.
    */
-  disabled = computed(() => {
-    const wallets = this.walletService.openWallets()
-    const disabled = new Map<string, 'own' | 'parent'>()
-    if (wallets.length === 0) {
-      return disabled
-    }
-    const offEverywhere = (category: Category) =>
-      wallets.every((wallet) => isHiddenIn(wallet.hiddenCategoryIds, category))
+  hidden = computed(() => {
+    const hidden = new Map<string, 'self' | 'parent'>()
     for (const node of this.tree()) {
-      const parentOff = offEverywhere(node.category)
-      if (parentOff) {
-        disabled.set(node.category.id, 'own')
+      const parentHidden = node.category.isHidden
+      if (parentHidden) {
+        hidden.set(node.category.id, 'self')
       }
       for (const child of node.children) {
-        if (parentOff) {
-          disabled.set(child.id, 'parent')
-        } else if (offEverywhere(child)) {
-          disabled.set(child.id, 'own')
+        if (child.isHidden) {
+          hidden.set(child.id, 'self')
+        } else if (parentHidden) {
+          hidden.set(child.id, 'parent')
         }
       }
     }
-    return disabled
-  })
-  /**
-   * Archived parents, each followed by its archived children (indented), then archived children
-   * of open parents (with "under <parent>").
-   */
-  archived = computed(() => {
-    const type = this.type()
-    return [
-      ...this.categoryService
-        .tree(type, true)
-        .flatMap((node) => [
-          { category: node.category, child: false },
-          ...node.children.map((category) => ({ category, child: true })),
-        ]),
-      ...this.categoryService
-        .archivedChildren(type)
-        .map((category) => ({ category, child: false })),
-    ]
+    return hidden
   })
 
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
@@ -139,10 +113,6 @@ export class CategoriesPage {
 
   selectType(type: CategoryType): void {
     this.type.set(type)
-  }
-
-  parentName(category: Category): string | null {
-    return category.parentId ? (this.categoryService.byId(category.parentId)?.name ?? null) : null
   }
 
   dropParent(event: CdkDragDrop<unknown>): void {

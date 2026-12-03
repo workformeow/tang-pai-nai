@@ -55,10 +55,10 @@
                   (change)="toggle(row)"
                 />
                 <app-icon-badge [icon]="row.icon" [color]="row.color" [fallback]="fallback()" />
-                <span class="min-w-0 flex-1 truncate" [class.text-muted-foreground]="row.archived">
+                <span class="min-w-0 flex-1 truncate" [class.text-muted-foreground]="row.mark">
                   {{ row.name }}
-                  @if (row.archived) {
-                    <span class="text-xs"> · {{ 'export.archived' | transloco }}</span>
+                  @if (row.mark) {
+                    <span class="text-xs"> · {{ row.mark | transloco }}</span>
                   }
                 </span>
                 <span class="text-sm text-muted-foreground tabular-nums">{{
@@ -75,13 +75,10 @@
                     [checked]="draft().has(child.id)"
                     (change)="toggleOne(child.id)"
                   />
-                  <span
-                    class="min-w-0 flex-1 truncate"
-                    [class.text-muted-foreground]="child.archived"
-                  >
+                  <span class="min-w-0 flex-1 truncate" [class.text-muted-foreground]="child.mark">
                     {{ child.name }}
-                    @if (child.archived) {
-                      <span class="text-xs"> · {{ 'export.archived' | transloco }}</span>
+                    @if (child.mark) {
+                      <span class="text-xs"> · {{ child.mark | transloco }}</span>
                     }
                   </span>
                   <span class="text-sm text-muted-foreground tabular-nums">{{

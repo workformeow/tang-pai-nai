@@ -58,7 +58,7 @@ describe('CategoryService', () => {
     name: id,
     icon: 'lucideShapes',
     color: '#475569',
-    isArchived: false,
+    isHidden: false,
     sortOrder: 0,
     createdAt: 1000,
     updatedAt: 1000,
@@ -72,10 +72,10 @@ describe('CategoryService', () => {
     putRow(db, 'categories', value)
     changes.update((n) => n + 1)
   }
-  const tree = (type: 'expense' | 'income' = 'expense', archived = false) =>
-    service
-      .tree(type, archived)
-      .map((node) => [node.category.name, node.children.map((child) => child.name)])
+  const names = (nodes: ReturnType<CategoryService['tree']>) =>
+    nodes.map((node) => [node.category.name, node.children.map((child) => child.name)])
+  const tree = (type: 'expense' | 'income' = 'expense') => names(service.tree(type))
+  const fullTree = (type: 'expense' | 'income' = 'expense') => names(service.fullTree(type))
   const ops = () => listOps(db, 'pending')
   const values: CategoryValues = {
     name: ' Tea ',
@@ -114,12 +114,14 @@ describe('CategoryService', () => {
 
   afterEach(() => db.close())
 
-  it("builds the current book's tree per type, in order, archived apart (rule 10)", () => {
+  it("builds the current book's tree per type, in order, hidden ones in the full tree only (rule 10)", () => {
     pulled(category('Food', { sortOrder: 1 }))
     pulled(category('Home', { sortOrder: 0 }))
     pulled(category('Tea', { parentId: 'Food', sortOrder: 1 }))
     pulled(category('Coffee', { parentId: 'Food', sortOrder: 0 }))
-    pulled(category('Old', { parentId: 'Food', isArchived: true }))
+    pulled(category('Old', { parentId: 'Food', sortOrder: 2, isHidden: true }))
+    pulled(category('Shut', { isHidden: true, sortOrder: 2 }))
+    pulled(category('Inside', { parentId: 'Shut' }))
     pulled(category('Salary', { type: 'income' }))
     pulled(category('Gone', { deletedAt: 5 }))
     pulled(category('Elsewhere', { bookId: 'p2' }))
@@ -128,9 +130,20 @@ describe('CategoryService', () => {
       ['Food', ['Coffee', 'Tea']],
     ])
     expect(tree('income')).toEqual([['Salary', []]])
-    expect(service.archivedChildren('expense').map((c) => c.name)).toEqual(['Old'])
-    expect(service.openCount('expense')).toBe(4)
+    expect(fullTree()).toEqual([
+      ['Home', []],
+      ['Food', ['Coffee', 'Tea', 'Old']],
+      ['Shut', ['Inside']],
+    ])
+    expect(service.count('expense')).toBe(7)
     expect(service.parents('expense', 'Home').map((c) => c.name)).toEqual(['Food'])
+    const by = (id: string) => service.hiddenBy(service.byId(id)!)
+    expect([by('Food'), by('Old'), by('Shut'), by('Inside')]).toEqual([
+      null,
+      'self',
+      'self',
+      'parent',
+    ])
   })
 
   it('creates a category last among its siblings and queues it', () => {
@@ -142,7 +155,7 @@ describe('CategoryService', () => {
       bookId: 'p1',
       parentId: 'Food',
       sortOrder: 5,
-      isArchived: false,
+      isHidden: false,
     })
     expect(ops()).toMatchObject([{ table: 'categories', rowId: id, op: 'upsert', baseSeq: null }])
   })
@@ -160,7 +173,7 @@ describe('CategoryService', () => {
         excludeFromTotal: false,
         isArchived: false,
         sortOrder: 0,
-        hiddenCategoryIds: [],
+        unusedCategoryIds: [],
         createdAt: 1,
         updatedAt: 1,
         deletedAt: null,
@@ -169,26 +182,26 @@ describe('CategoryService', () => {
         ...extra,
       })
     wallet('cash')
-    wallet('bank', { hiddenCategoryIds: ['Food', 'x'] })
+    wallet('bank', { unusedCategoryIds: ['Food', 'x'] })
     wallet('card')
     wallet('old', { isArchived: true })
     wallet('other', { bookId: 'p2' })
     pulled(category('Food'))
-    expect(service.hiddenIn('Food', 'p1')).toEqual(['bank'])
+    expect(service.unusedIn('Food', 'p1')).toEqual(['bank'])
 
     service.save('Food', { ...values, name: 'Food' }, null, undefined, ['cash'])
     const walletOps = ops().filter((op) => op.table === 'wallets')
     expect(walletOps.map((op) => op.rowId).sort()).toEqual(['bank', 'cash'])
-    expect(service.hiddenIn('Food', 'p1')).toEqual(['cash'])
+    expect(service.unusedIn('Food', 'p1')).toEqual(['cash'])
     const stored = (id: string) =>
-      db.selectValue(`SELECT hidden_category_ids FROM wallets WHERE id = ?`, [id])
+      db.selectValue(`SELECT unused_category_ids FROM wallets WHERE id = ?`, [id])
     expect(stored('bank')).toBe('["x"]')
     expect(stored('cash')).toBe('["Food"]')
 
-    // A new category hidden in one wallet; null leaves the wallets alone.
+    // A new category not used in two wallets; null leaves the wallets alone.
     const id = service.save(null, values, null, undefined, ['card', 'cash'])
-    expect(service.hiddenIn(id, 'p1').sort()).toEqual(['card', 'cash'])
-    const all = () => db.selectObjects('SELECT id, hidden_category_ids, updated_at FROM wallets')
+    expect(service.unusedIn(id, 'p1').sort()).toEqual(['card', 'cash'])
+    const all = () => db.selectObjects('SELECT id, unused_category_ids, updated_at FROM wallets')
     const before = all()
     service.save(id, values)
     expect(all()).toEqual(before)
@@ -223,17 +236,19 @@ describe('CategoryService', () => {
     expect(ops().map((op) => op.rowId)).toEqual([drinks, tea])
   })
 
-  it('knows a taken name among open siblings only, in any case (rule 2)', () => {
+  it('finds the sibling holding a name, hidden ones too, in any case (rule 2)', () => {
     pulled(category('Food'))
     pulled(category('Other', { parentId: 'Food' }))
-    pulled(category('Old', { isArchived: true }))
-    expect(service.nameTaken(' food ', 'expense', null, null)).toBe(true)
-    expect(service.nameTaken('Food', 'expense', null, 'Food')).toBe(false)
-    expect(service.nameTaken('Food', 'income', null, null)).toBe(false)
-    expect(service.nameTaken('Other', 'expense', null, null)).toBe(false)
-    expect(service.nameTaken('other', 'expense', 'Food', null)).toBe(true)
-    expect(service.nameTaken('Old', 'expense', null, null)).toBe(false)
-    expect(service.nameTaken('Food', 'expense', null, null, 'p2')).toBe(false)
+    pulled(category('Old', { isHidden: true }))
+    const holder = (...args: Parameters<CategoryService['nameHolder']>) =>
+      service.nameHolder(...args)?.id ?? null
+    expect(holder(' food ', 'expense', null, null)).toBe('Food')
+    expect(holder('Food', 'expense', null, 'Food')).toBeNull()
+    expect(holder('Food', 'income', null, null)).toBeNull()
+    expect(holder('Other', 'expense', null, null)).toBeNull()
+    expect(holder('other', 'expense', 'Food', null)).toBe('Other')
+    expect(holder('OLD', 'expense', null, null)).toBe('Old')
+    expect(holder('Food', 'expense', null, null, 'p2')).toBeNull()
   })
 
   it("opens a copy in the other type, under the other type's parent of the same name (#26)", () => {
@@ -241,7 +256,7 @@ describe('CategoryService', () => {
     pulled(category('Coffee', { parentId: 'Food' }))
     pulled(category('Tea'))
     pulled(category('FoodIn', { type: 'income', name: 'FOOD' }))
-    pulled(category('OldIn', { type: 'income', name: 'Tea', isArchived: true }))
+    pulled(category('OldIn', { type: 'income', name: 'Tea', isHidden: true }))
     service.openCopy('Coffee')
     expect(service.sheet()).toEqual({
       mode: 'create',
@@ -260,38 +275,29 @@ describe('CategoryService', () => {
     })
   })
 
-  it('archives a parent with its open children, and brings them back with it (rule 7)', () => {
+  it('hides a parent, its children through it, writing its own row only (rule 7)', () => {
     pulled(category('Home'))
     pulled(category('Rent', { parentId: 'Home' }))
-    pulled(category('Water', { parentId: 'Home' }))
-    expect(service.setArchived('Home', true)).toBeNull()
+    pulled(category('Water', { parentId: 'Home', isHidden: true }))
+    service.setHidden('Home', true)
     expect(tree()).toEqual([])
-    expect(tree('expense', true)).toEqual([['Home', ['Rent', 'Water']]])
-    // A child can't come back while its parent is archived.
-    expect(service.setArchived('Rent', false)).toBe('parentArchived')
-    // Another open "Water" took the name meanwhile: that child stays archived.
-    pulled(category('Water2', { name: 'Water', parentId: null }))
-    pulled(category('Water3', { name: 'Water', parentId: 'Home', isArchived: true }))
-    expect(service.setArchived('Home', false)).toBeNull()
-    expect(tree()).toEqual([
-      ['Home', ['Rent', 'Water']],
-      ['Water', []],
-    ])
-    expect(service.byId('Water3')?.isArchived).toBe(true)
-    // The parent's op goes before its children's, so the server sees an open parent first.
-    expect(ops().map((op) => op.rowId)).toEqual(['Home', 'Rent', 'Water'])
+    expect(fullTree()).toEqual([['Home', ['Rent', 'Water']]])
+    expect(ops().map((op) => op.rowId)).toEqual(['Home'])
+    service.setHidden('Home', true) // already hidden: nothing to write
+    expect(ops()).toHaveLength(1)
+    // Showing it brings back the children it hid, not the one hidden on its own.
+    service.setHidden('Home', false)
+    expect(tree()).toEqual([['Home', ['Rent']]])
+    expect(service.byId('Water')?.isHidden).toBe(true)
   })
 
-  it('refuses to bring back a category into a taken name or past 200 open', () => {
-    pulled(category('Food'))
-    pulled(category('Food2', { name: 'Food', isArchived: true }))
-    expect(service.setArchived('Food2', false)).toBe('nameTaken')
+  it('counts hidden categories toward the 200 (rule 11)', () => {
     for (let i = 0; i < 199; i++) {
       pulled(category(`c${i}`))
     }
-    pulled(category('Late', { isArchived: true }))
+    expect(service.atLimit()).toBe(false)
+    pulled(category('Late', { isHidden: true }))
     expect(service.atLimit()).toBe(true)
-    expect(service.setArchived('Late', false)).toBe('limit')
   })
 
   it('deletes a category without children as a tombstone, never one with children', () => {
@@ -338,17 +344,19 @@ describe('CategoryService', () => {
     expect(service.byId('Tea')).toBeNull()
   })
 
-  it('moves a category among its open siblings only, rewriting sortOrder where it changed', () => {
+  it('moves a category among its siblings, hidden ones too, rewriting sortOrder where it changed', () => {
     pulled(category('A', { sortOrder: 0 }))
     pulled(category('B', { sortOrder: 1 }))
     pulled(category('C', { sortOrder: 2 }))
-    pulled(category('X', { sortOrder: 3, isArchived: true }))
+    pulled(category('X', { sortOrder: 3, isHidden: true }))
     pulled(category('A1', { parentId: 'A', sortOrder: 0 }))
     service.moveTo('C', 0)
     expect(tree().map(([name]) => name)).toEqual(['C', 'A', 'B'])
     expect(ops().map((op) => op.rowId)).toEqual(['C', 'A', 'B']) // X keeps its place
+    service.moveTo('X', 0)
+    expect(fullTree().map(([name]) => name)).toEqual(['X', 'C', 'A', 'B'])
     service.moveTo('A1', 1) // its only sibling: nothing to do
-    expect(ops()).toHaveLength(3)
+    expect(ops()).toHaveLength(4)
   })
 
   it('tombstones the live children of a parent deleted on another device (rule 6)', () => {
@@ -364,7 +372,7 @@ describe('CategoryService', () => {
 
   it("opens a fix with the refused values, dropping a parent that isn't open here", () => {
     pulled(category('Food'))
-    pulled(category('Old', { isArchived: true }))
+    pulled(category('Old', { isHidden: true }))
     offline.write((tx) =>
       queueWrite(tx, 'categories', 'upsert', { ...category('Tea'), parentId: 'Food' })
     )
@@ -403,7 +411,7 @@ describe('CategoryService', () => {
   }
 
   describe('merge (rule 15)', () => {
-    const walletRow = (id: string, hiddenCategoryIds: string[]) =>
+    const walletRow = (id: string, unusedCategoryIds: string[]) =>
       putRow(db, 'wallets', {
         id,
         bookId: 'p1',
@@ -415,7 +423,7 @@ describe('CategoryService', () => {
         excludeFromTotal: false,
         isArchived: false,
         sortOrder: 0,
-        hiddenCategoryIds,
+        unusedCategoryIds,
         createdAt: 1,
         updatedAt: 1,
         deletedAt: null,
@@ -432,11 +440,11 @@ describe('CategoryService', () => {
       pulled(category('Home', { sortOrder: 1 }))
       pulled(category('Rent', { parentId: 'Home', sortOrder: 0 }))
       pulled(category('Bills', { parentId: 'Home', sortOrder: 1 }))
-      pulled(category('Old', { parentId: 'Home', sortOrder: 2, isArchived: true }))
+      pulled(category('Old', { parentId: 'Home', sortOrder: 2, isHidden: true }))
       pulled(category('Shop', { sortOrder: 2 }))
       pulled(category('Bills2', { parentId: 'Shop', name: 'bills' }))
       pulled(category('Salary', { type: 'income' }))
-      pulled(category('Shut', { isArchived: true, sortOrder: 3 }))
+      pulled(category('Shut', { isHidden: true, sortOrder: 3 }))
     })
 
     it('moves its recurring rules with it, and takes them when deleted (recurring rules 13–15)', () => {
@@ -527,7 +535,7 @@ describe('CategoryService', () => {
         ['transactions', 't3'],
         ['categories', 'Water'],
       ])
-      expect(ops()[0].row['hiddenCategoryIds']).toEqual(['Rice'])
+      expect(ops()[0].row['unusedCategoryIds']).toEqual(['Rice'])
       expect(ops()[1].row['categoryId']).toBe('Rice')
       expect(ops()[2]).toMatchObject({ op: 'upsert', row: { mergedIntoId: 'Rice' } })
       expect(ops()[2].row['deletedAt']).not.toBeNull()
@@ -565,13 +573,22 @@ describe('CategoryService', () => {
       expect(ops().map((op) => op.rowId)).toEqual(['Rent', 'Bills', 'Old', 'Home'])
     })
 
-    it('refuses an archived, other-type, own, child or unknown target', () => {
-      for (const target of ['Shut', 'Salary', 'Home', 'Rent', 'nope']) {
+    it('refuses a hidden, other-type, own, child or unknown target', () => {
+      pulled(category('ShutChild', { parentId: 'Shut' }))
+      for (const target of ['Shut', 'ShutChild', 'Old', 'Salary', 'Home', 'Rent', 'nope']) {
         expect(service.merge('Home', target, 'move')).toBe(false)
         expect(service.mergePlan('Home', target, 'move')).toBeNull()
       }
       expect(ops()).toHaveLength(0)
       expect(service.transactionCount('Home')).toBe(0)
+      expect(service.mergeTargets('Rice').map((node) => node.category.id)).not.toContain('Shut')
+    })
+
+    it('merges a hidden category as a source', () => {
+      txRow('t1', { categoryId: 'Shut' })
+      expect(service.merge('Shut', 'Food', 'move')).toBe(true)
+      expect(row('transactions', 't1')['category_id']).toBe('Food')
+      expect(service.byId('Shut')).toBeNull()
     })
 
     it('makes rows of a merged tombstone pulled from another device follow it (rule 15)', () => {

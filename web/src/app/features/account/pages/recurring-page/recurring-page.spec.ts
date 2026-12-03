@@ -131,7 +131,7 @@ describe('RecurringPage', () => {
       name: 'Rent',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
   })

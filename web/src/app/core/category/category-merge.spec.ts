@@ -11,7 +11,7 @@ const category = (id: string, extra: Record<string, unknown> = {}) => ({
   name: id,
   icon: 'lucideShapes',
   color: '#475569',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   createdAt: 1,
   updatedAt: 1,
@@ -53,7 +53,7 @@ describe('category-merge', () => {
   describe('mergeTargetOf', () => {
     it('follows merges to a live category of the same book and type, up to five', () => {
       for (const value of [
-        category('end', { isArchived: true }),
+        category('end', { isHidden: true }),
         merged('m1', 'm2'),
         merged('m2', 'm3'),
         merged('m3', 'm4'),

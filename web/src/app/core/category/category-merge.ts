@@ -175,8 +175,8 @@ const liveChildren = (db: LocalDatabase, parentId: string): Category[] =>
 
 /**
  * Rule 15's checks and plan for merging `sourceId` into `targetId`: null when it can't (gone,
- * archived target, itself or its own child, another book or type). With `mode` "move", an open
- * child whose name is taken under the new parent merges into that one instead (rule 2).
+ * hidden target, itself or its own child, another book or type). With `mode` "move", a child
+ * whose name is taken under the new parent merges into that one instead (rule 2, hidden or not).
  */
 export const mergeSteps = (
   db: LocalDatabase,
@@ -191,7 +191,8 @@ export const mergeSteps = (
     !target ||
     source.deletedAt !== null ||
     target.deletedAt !== null ||
-    target.isArchived ||
+    target.isHidden ||
+    (target.parentId !== null && findCategory(db, target.parentId)?.isHidden !== false) ||
     source.id === target.id ||
     target.parentId === source.id ||
     source.bookId !== target.bookId ||
@@ -210,28 +211,24 @@ export const mergeSteps = (
     }
   }
   const taken = new Map(
-    liveChildren(db, parentId)
-      .filter((child) => !child.isArchived)
-      .map((child) => [child.name.toLowerCase(), child.id])
+    liveChildren(db, parentId).map((child) => [child.name.toLowerCase(), child.id])
   )
   const moves: Category[] = []
   const merges: { child: Category; into: string }[] = []
   for (const child of children) {
-    const clash = child.isArchived ? undefined : taken.get(child.name.toLowerCase())
+    const clash = taken.get(child.name.toLowerCase())
     if (clash) {
       merges.push({ child, into: clash })
     } else {
       moves.push(child)
-      if (!child.isArchived) {
-        taken.set(child.name.toLowerCase(), child.id)
-      }
+      taken.set(child.name.toLowerCase(), child.id)
     }
   }
   return { source, parentId, moves, merges }
 }
 
-/** Rule 15: merged ids leave every live wallet's `hiddenCategoryIds` of the book. */
-export const dropMergedHidden = (
+/** Rule 15: merged ids leave every live wallet's `unusedCategoryIds` of the book. */
+export const dropMergedUnused = (
   db: LocalDatabase,
   bookId: string,
   ids: readonly string[],
@@ -243,9 +240,9 @@ export const dropMergedHidden = (
     ])
     .map((row) => toWallet(fromSql(WALLET_TABLE, row)))
   for (const wallet of wallets) {
-    const kept = wallet.hiddenCategoryIds.filter((id) => !ids.includes(id))
-    if (kept.length !== wallet.hiddenCategoryIds.length) {
-      queueWrite(db, WALLET_TABLE, 'upsert', { ...wallet, hiddenCategoryIds: kept, updatedAt: now })
+    const kept = wallet.unusedCategoryIds.filter((id) => !ids.includes(id))
+    if (kept.length !== wallet.unusedCategoryIds.length) {
+      queueWrite(db, WALLET_TABLE, 'upsert', { ...wallet, unusedCategoryIds: kept, updatedAt: now })
     }
   }
 }

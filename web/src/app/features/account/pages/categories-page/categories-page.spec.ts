@@ -9,7 +9,6 @@ import { BookService } from '@/core/book'
 import { CategoryService } from '@/core/category'
 import type { Category, CategoryNode, CategoryType } from '@/core/category'
 import th from '@/core/i18n/th.json'
-import { WalletService } from '@/core/wallet'
 import { CategoriesPage } from './categories-page'
 
 const category = (id: string, extra: Partial<Category> = {}): Category => ({
@@ -20,7 +19,7 @@ const category = (id: string, extra: Partial<Category> = {}): Category => ({
   name: id,
   icon: 'lucideShapes',
   color: '#475569',
-  isArchived: false,
+  isHidden: false,
   sortOrder: 0,
   createdAt: 1,
   updatedAt: 1,
@@ -34,21 +33,12 @@ describe('CategoriesPage', () => {
   let query: BehaviorSubject<ParamMap>
   let navigate: ReturnType<typeof vi.spyOn>
   const all = signal<Category[]>([])
-  const nodes = (type: CategoryType, archived: boolean): CategoryNode[] =>
-    all()
-      .filter((c) => c.type === type && c.parentId === null && c.isArchived === archived)
-      .map((c) => ({
-        category: c,
-        children: all().filter((k) => k.parentId === c.id && k.isArchived === archived),
-      }))
   const categories = {
-    tree: (type: CategoryType, archived = false) => nodes(type, archived),
-    archivedChildren: (type: CategoryType) =>
-      all().filter(
-        (c) =>
-          c.type === type && c.isArchived && all().some((p) => p.id === c.parentId && !p.isArchived)
-      ),
-    openCount: (type: CategoryType) => all().filter((c) => c.type === type && !c.isArchived).length,
+    fullTree: (type: CategoryType): CategoryNode[] =>
+      all()
+        .filter((c) => c.type === type && c.parentId === null)
+        .map((c) => ({ category: c, children: all().filter((k) => k.parentId === c.id) })),
+    count: (type: CategoryType) => all().filter((c) => c.type === type).length,
     byId: (id: string) => all().find((c) => c.id === id) ?? null,
     pendingIds: signal(new Set<string>()),
     canWrite: signal(true),
@@ -59,7 +49,6 @@ describe('CategoriesPage', () => {
     moveTo: vi.fn(),
     created: signal<{ id: string; type: CategoryType } | null>(null),
   }
-  const walletStub = { openWallets: signal<{ hiddenCategoryIds: string[] }[]>([]) }
   const books = {
     current: signal({ id: 'p1', name: 'ส่วนตัว', icon: 'lucideUser', color: '#2563eb' }),
     switchSheet: signal(false),
@@ -87,9 +76,9 @@ describe('CategoriesPage', () => {
       category('Coffee', { parentId: 'Food' }),
       category('Tea', { parentId: 'Food', sortOrder: 1 }),
       category('Home', { sortOrder: 1 }),
-      category('Rent', { parentId: 'Home', isArchived: true }),
-      category('Old', { sortOrder: 2, isArchived: true }),
-      category('OldKid', { parentId: 'Old', isArchived: true }),
+      category('Rent', { parentId: 'Home', isHidden: true }),
+      category('Old', { sortOrder: 2, isHidden: true }),
+      category('OldKid', { parentId: 'Old' }),
       category('Salary', { type: 'income' }),
     ])
     categories.pendingIds.set(new Set(['Tea']))
@@ -97,7 +86,6 @@ describe('CategoriesPage', () => {
     categories.canWrite.set(true)
     categories.serverDown.set(false)
     categories.created.set(null)
-    walletStub.openWallets.set([])
     query = new BehaviorSubject(convertToParamMap({}))
     TestBed.configureTestingModule({
       imports: [
@@ -111,7 +99,6 @@ describe('CategoriesPage', () => {
         provideRouter([]),
         { provide: CategoryService, useValue: categories },
         { provide: BookService, useValue: books },
-        { provide: WalletService, useValue: walletStub },
         { provide: ActivatedRoute, useValue: { queryParamMap: query } },
       ],
     })
@@ -120,10 +107,11 @@ describe('CategoriesPage', () => {
     await settle()
   })
 
-  it("lists the expense tree first, with each tab's open count and pending rows marked", () => {
+  it("lists the expense tree first, hidden ones too, with each tab's count and pending rows marked", () => {
     const tabs = [...page().querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim())
-    expect(tabs).toEqual(['รายจ่าย (4)', 'รายรับ (1)'])
-    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home'])
+    expect(tabs).toEqual(['รายจ่าย (7)', 'รายรับ (1)'])
+    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home', 'Rent', 'Old', 'OldKid'])
+    expect(page().textContent).toContain(th.categories.listHeading)
     expect(page().textContent).toContain(th.categories.pending)
   })
 
@@ -142,39 +130,21 @@ describe('CategoriesPage', () => {
     fixture.destroy()
     fixture = TestBed.createComponent(CategoriesPage)
     await settle()
-    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home'])
+    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home', 'Rent', 'Old', 'OldKid'])
   })
 
-  it('marks the categories no open wallet uses, a parent taking its children (rule 13)', async () => {
+  it('marks hidden categories in place, a hidden parent taking its children (rule 7)', () => {
     const line = (name: string) => button(`แก้ไข ${name}`)?.textContent ?? ''
-    // No open wallet: nothing is marked.
-    expect(page().textContent).not.toContain(th.categories.disabled)
-    walletStub.openWallets.set([{ hiddenCategoryIds: ['Food'] }, { hiddenCategoryIds: ['Food'] }])
-    await settle()
-    expect(line('Food')).toContain(th.categories.disabled)
-    expect(line('Coffee')).toContain(th.categories.disabledWithParent)
-    expect(line('Tea')).toContain(th.categories.disabledWithParent)
-    expect(line('Home')).not.toContain(th.categories.disabled)
-    // A child is off in every wallet, by its own id in one and its parent's in the other.
-    walletStub.openWallets.set([{ hiddenCategoryIds: ['Tea'] }, { hiddenCategoryIds: ['Food'] }])
-    await settle()
-    expect(line('Tea')).toContain(th.categories.disabled)
-    expect(line('Food')).not.toContain(th.categories.disabled)
-    expect(line('Coffee')).not.toContain(th.categories.disabledWithParent)
+    expect(line('Rent')).toContain(th.categories.hidden)
+    expect(line('Old')).toContain(th.categories.hidden)
+    expect(line('OldKid')).toContain(th.categories.hiddenWithParent)
+    expect(line('Home')).not.toContain(th.categories.hidden)
+    expect(line('Food')).not.toContain(th.categories.hidden)
   })
 
   it('opens a category in the sheet when its row is tapped', () => {
     button('แก้ไข Coffee')?.click()
     expect(categories.open).toHaveBeenCalledWith({ mode: 'edit', id: 'Coffee' })
-  })
-
-  it('folds the archived ones: archived parents with their children, then lone archived children', async () => {
-    expect(page().textContent).toContain('เก็บถาวร (3)')
-    button('เก็บถาวร (3)')?.click()
-    await settle()
-    expect(rows()).toEqual(['Food', 'Coffee', 'Tea', 'Home', 'Old', 'OldKid', 'Rent'])
-    expect(page().textContent).toContain('ใต้ Home')
-    expect(page().textContent).not.toContain('ใต้ Old')
   })
 
   it('opens the book switch sheet from the book on top', () => {
@@ -207,7 +177,7 @@ describe('CategoriesPage', () => {
     expect(page().textContent).not.toContain(th.categories.needsOnline)
   })
 
-  it('says why "add" is gone at 200 open categories', async () => {
+  it('says why "add" is gone at 200 categories', async () => {
     categories.atLimit.set(true)
     await settle()
     expect(button(th.categories.add)).toBeUndefined()

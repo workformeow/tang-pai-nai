@@ -5,11 +5,11 @@ import type { ValidatorFn } from '@angular/forms'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
-  lucideArchive,
-  lucideArchiveRestore,
   lucideCheck,
   lucideChevronRight,
   lucideCopyPlus,
+  lucideEye,
+  lucideEyeOff,
   lucideFolderInput,
   lucideMerge,
   lucideTrash2,
@@ -19,12 +19,7 @@ import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmDrawerImports } from '@spartan-ng/helm/drawer'
 import { BookService } from '@/core/book'
 import { CATEGORY_DEFAULT_ICON, CATEGORY_LIMITS, CategoryService } from '@/core/category'
-import type {
-  CategorySheetState,
-  CategoryType,
-  CategoryUnarchiveRefusal,
-  CategoryValues,
-} from '@/core/category'
+import type { Category, CategorySheetState, CategoryType, CategoryValues } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import { WalletService } from '@/core/wallet'
 import {
@@ -54,7 +49,7 @@ import type { CategoryFormGroup } from './category-form.type'
 
 type View = 'form' | 'icons' | 'parent' | 'wallets' | 'merge' | 'move' | 'confirmDelete'
 
-type ActionId = 'copy' | 'move' | 'merge' | 'archive' | 'delete'
+type ActionId = 'copy' | 'move' | 'merge' | 'hide' | 'delete'
 
 /** A row of "จัดการหมวดหมู่": what it does in words, and why it can't when it can't. */
 interface CategoryAction {
@@ -66,19 +61,14 @@ interface CategoryAction {
   destructive: boolean
 }
 
-const REFUSAL_KEYS: Record<CategoryUnarchiveRefusal, string> = {
-  nameTaken: 'categories.unarchiveNameTaken',
-  limit: 'categories.unarchiveLimit',
-  parentArchived: 'categories.unarchiveParentArchived',
-}
-
 /**
  * The category form (docs/features/category.md → Web screens), a compact sheet (DESIGN.md §6):
  * icon + name, the type, the parent category (a picker view) and "ใช้ในกระเป๋า"; the icon opens
  * an icon-and-colour view. Create, edit, "fix" a rejected op. In edit mode "จัดการหมวดหมู่" lists
  * the actions as labelled rows: copy to the other type (a create form filled from this one, ‹
- * back to it), move ("ย้ายรายการ", `CategoryMove`), merge (`CategoryMerge`, rule 15), archive,
- * and delete last (after a confirm view; faded with the reason when it can't). Opened through
+ * back to it), move ("ย้ายรายการ", `CategoryMove`), merge (`CategoryMerge`, rule 15), hide or
+ * show (rule 7), and delete last (after a confirm view; faded with the reason when it can't). A
+ * name held by a hidden category offers to show that one instead (rule 2). Opened through
  * `CategoryService.open()`; the shell loads it on first use.
  */
 @Component({
@@ -103,11 +93,11 @@ const REFUSAL_KEYS: Record<CategoryUnarchiveRefusal, string> = {
   ],
   providers: [
     provideIcons({
-      lucideArchive,
-      lucideArchiveRestore,
       lucideCheck,
       lucideChevronRight,
       lucideCopyPlus,
+      lucideEye,
+      lucideEyeOff,
       lucideFolderInput,
       lucideMerge,
       lucideTrash2,
@@ -143,8 +133,6 @@ export class CategorySheet {
    * copy's form sits one step past the category it came from.
    */
   depth = computed(() => (this.copyOf() ? 1 : 0) + (this.view() === 'form' ? 0 : 1))
-  /** Why the category can't come back from the archive (a translation key). */
-  refusal = signal<string | null>(null)
 
   // ── Mode: what is being created or edited ─────────────────────────────────
 
@@ -172,7 +160,7 @@ export class CategorySheet {
     const id = this.editingId()
     return id ? this.categoryService.childrenOf(id).length : 0
   })
-  /** Rules 4 and 6 (#8): with transactions it keeps its type and can only be archived. */
+  /** Rules 4 and 6 (#8): with transactions it keeps its type and can't be deleted. */
   used = computed(() => this.categoryService.hasTransactions(this.editingId()))
   usedCount = computed(() => this.categoryService.transactionCount(this.editingId()))
   /** Rule 15: there is a category to merge into. */
@@ -201,7 +189,7 @@ export class CategorySheet {
       disabled = readOnly
     ): CategoryAction => ({ id, icon, label, note, disabled, destructive: id === 'delete' })
     const actions: CategoryAction[] = []
-    if (!category.isArchived) {
+    if (!category.isHidden) {
       const to = category.type === 'income' ? 'categories.copyToExpense' : 'categories.copyToIncome'
       actions.push(row('copy', 'lucideCopyPlus', t(to), t('categories.copyNote')))
     }
@@ -214,15 +202,14 @@ export class CategorySheet {
         row('merge', 'lucideMerge', t('categories.mergeAction'), t('categories.mergeNote'))
       )
     }
+    const hideNote =
+      category.parentId === null && children > 0
+        ? t('categories.hideNoteWithChildren', { count: children })
+        : t('categories.hideNote')
     actions.push(
-      category.isArchived
-        ? row(
-            'archive',
-            'lucideArchiveRestore',
-            t('categories.unarchive'),
-            t('categories.unarchiveNote')
-          )
-        : row('archive', 'lucideArchive', t('categories.archive'), t('categories.archiveNote'))
+      category.isHidden
+        ? row('hide', 'lucideEye', t('categories.show'), t('categories.showNote'))
+        : row('hide', 'lucideEyeOff', t('categories.hide'), hideNote)
     )
     const blocked =
       children > 0
@@ -248,20 +235,17 @@ export class CategorySheet {
 
   // ── The form ──────────────────────────────────────────────────────────────
 
-  // An archived category holds no name (rule 2); coming back is checked by `setArchived`.
+  // Rule 2: a hidden category holds its name too; the message says so (#27).
   private nameFree: ValidatorFn = (control) => {
     const parent = control.parent?.getRawValue() as { type?: string; parentId?: string } | undefined
-    return typeof control.value === 'string' &&
-      this.editing()?.isArchived !== true &&
-      this.categoryService.nameTaken(
-        control.value,
-        (parent?.type ?? 'expense') as CategoryType,
-        parent?.parentId || null,
-        this.editingId(),
-        this.bookId() ?? undefined
-      )
-      ? { nameTaken: 'categories.nameTaken' }
-      : null
+    const holder =
+      typeof control.value === 'string'
+        ? this.holderOf(control.value, parent?.type ?? 'expense', parent?.parentId ?? '')
+        : null
+    if (!holder) {
+      return null
+    }
+    return { nameTaken: holder.isHidden ? 'categories.nameTakenHidden' : 'categories.nameTaken' }
   }
 
   form: CategoryFormGroup = this.nnfb.group({
@@ -278,17 +262,25 @@ export class CategorySheet {
     color: [USER_COLORS[0] as string],
     type: ['expense'],
     parentId: [''],
-    hiddenIn: this.nnfb.control<string[]>([]),
+    unusedIn: this.nnfb.control<string[]>([]),
   })
 
   /**
    * The form fields the computed rows read, raw (the type control can be disabled). Set from the
    * form's own valueChanges and by `start()`.
    */
-  private formValue = signal<{ type: string; parentId: string; hiddenIn: readonly string[] }>({
-    type: 'expense',
-    parentId: '',
-    hiddenIn: [],
+  private formValue = signal<{
+    name: string
+    type: string
+    parentId: string
+    unusedIn: readonly string[]
+  }>({ name: '', type: 'expense', parentId: '', unusedIn: [] })
+
+  /** The hidden category holding the typed name (rule 2): the form offers to show it instead. */
+  hiddenHolder = computed(() => {
+    const { name, type, parentId } = this.formValue()
+    const holder = this.holderOf(name, type, parentId)
+    return holder?.isHidden ? holder : null
   })
 
   // ── Type and parent ───────────────────────────────────────────────────────
@@ -310,7 +302,7 @@ export class CategorySheet {
     }
     return this.formValue().parentId ? 'categories.typeFollowsParent' : null
   })
-  /** The type's top-level open categories, without this one (rule 3). */
+  /** The type's top-level shown categories, without this one (rule 3). */
   parentOptions = computed(() =>
     this.categoryService.parents(this.formValue().type as CategoryType, this.editingId())
   )
@@ -322,8 +314,8 @@ export class CategorySheet {
   // ── "ใช้ในกระเป๋า" (rule 13) ─────────────────────────────────────────────────
 
   /**
-   * The book's open wallets with a switch each; a wallet that hides the chosen parent shows this
-   * one off, locked.
+   * The book's open wallets with a switch each; a wallet that doesn't use the chosen parent shows
+   * this one off, locked.
    */
   walletItems = computed<ToggleListItem[]>(() => {
     const bookId = this.bookId() ?? this.bookService.current()?.id
@@ -332,20 +324,20 @@ export class CategorySheet {
     }
     const parentId = this.formValue().parentId
     this.languageService.language()
-    const note = this.transloco.translate('categories.disabledWithParent')
+    const note = this.transloco.translate('categories.unusedWithParent')
     return this.walletService.openOf(bookId).map((wallet) => ({
       id: wallet.id,
       label: wallet.name,
       icon: wallet.icon,
       color: userColor(wallet.color),
       fallback: WALLET_DEFAULT_ICON,
-      lockedNote: parentId && wallet.hiddenCategoryIds.includes(parentId) ? note : null,
+      lockedNote: parentId && wallet.unusedCategoryIds.includes(parentId) ? note : null,
     }))
   })
   /** "ทุกกระเป๋า" or "3 จาก 5 กระเป๋า". */
   usedIn = computed(() => {
     const items = this.walletItems()
-    const off = this.formValue().hiddenIn
+    const off = this.formValue().unusedIn
     return {
       used: items.filter((item) => !item.lockedNote && !off.includes(item.id)).length,
       total: items.length,
@@ -354,9 +346,8 @@ export class CategorySheet {
 
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.refusal.set(null)
-      const { type, parentId, hiddenIn } = this.form.getRawValue()
-      this.formValue.set({ type, parentId, hiddenIn })
+      const { name, type, parentId, unusedIn } = this.form.getRawValue()
+      this.formValue.set({ name, type, parentId, unusedIn })
     })
     // A parent belongs to one type: another type starts at the top level (rule 4).
     this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => {
@@ -392,8 +383,8 @@ export class CategorySheet {
           this.categoryService.openCopy(id)
         }
         return
-      case 'archive':
-        this.toggleArchive()
+      case 'hide':
+        this.toggleHidden()
         return
       case 'delete':
         this.view.set('confirmDelete')
@@ -433,14 +424,14 @@ export class CategorySheet {
       parentId: value.parentId || null,
     }
     if (state.mode === 'fix') {
-      this.categoryService.save(state.id, values, state.opId, state.bookId, value.hiddenIn)
+      this.categoryService.save(state.id, values, state.opId, state.bookId, value.unusedIn)
     } else {
       const id = this.categoryService.save(
         this.editingId(),
         values,
         null,
         undefined,
-        value.hiddenIn
+        value.unusedIn
       )
       if (state.mode === 'create') {
         this.categoryService.created.set({ id, type: values.type })
@@ -453,42 +444,35 @@ export class CategorySheet {
   }
 
   /**
-   * Rule 7: archive (or bring back) at once, with "undo" in the toast; coming back may be refused.
-   * Unsaved edits keep the sheet open.
+   * Rule 7: hide in every wallet (or show again) at once, with "undo" in the toast. The form stays
+   * open, its "ใช้ในกระเป๋า" saying "ซ่อนอยู่" (mock-up 1b).
    */
-  toggleArchive(): void {
+  toggleHidden(): void {
     const category = this.editing()
     if (!category) {
       return
     }
-    const archived = !category.isArchived
-    const children = this.categoryService
-      .childrenOf(category.id)
-      .filter((child) => child.isArchived !== archived).length
-    const refusal = this.categoryService.setArchived(category.id, archived)
-    if (refusal) {
-      this.refusal.set(REFUSAL_KEYS[refusal])
-      return
-    }
-    const key = !archived
-      ? 'categories.unarchived'
+    const hidden = !category.isHidden
+    const children = category.parentId === null ? this.childCount() : 0
+    this.categoryService.setHidden(category.id, hidden)
+    const key = !hidden
+      ? 'categories.shownToast'
       : children > 0
-        ? 'categories.archivedWithChildren'
-        : 'categories.archived'
+        ? 'categories.hiddenWithChildrenToast'
+        : 'categories.hiddenToast'
     toast(this.transloco.translate(key, { name: category.name, count: children }), {
       action: {
         label: this.transloco.translate('categories.undo'),
-        onClick: () => {
-          const undone = this.categoryService.setArchived(category.id, !archived)
-          if (undone) {
-            toast.error(this.transloco.translate(REFUSAL_KEYS[undone]))
-          }
-        },
+        onClick: () => this.categoryService.setHidden(category.id, !hidden),
       },
     })
-    if (!this.form.dirty) {
-      this.finish()
-    }
+  }
+
+  /** Rule 2: the typed name is a hidden category's; show that one and open it instead. */
+  showHolder(holder: Category): void {
+    this.categoryService.setHidden(holder.id, false)
+    toast(this.transloco.translate('categories.shownToast', { name: holder.name }))
+    this.categoryService.open({ mode: 'edit', id: holder.id })
   }
 
   remove(): void {
@@ -511,7 +495,6 @@ export class CategorySheet {
 
   private start(state: CategorySheetState): void {
     this.view.set('form')
-    this.refusal.set(null)
     if (state.mode === 'create') {
       // A copy takes the source's name, icon and colour; the type and parent come in the state.
       const source = state.copyOf ? this.categoryService.byId(state.copyOf) : null
@@ -521,12 +504,12 @@ export class CategorySheet {
         color: source ? userColor(source.color) : USER_COLORS[USER_COLORS.length - 1],
         type: state.type,
         parentId: state.parentId ?? '',
-        hiddenIn: [],
+        unusedIn: [],
       })
     } else if (state.mode === 'fix') {
       this.form.reset({
         ...this.toForm(state.values),
-        hiddenIn: this.categoryService.hiddenIn(state.id, state.bookId),
+        unusedIn: this.categoryService.unusedIn(state.id, state.bookId),
       })
       this.form.markAllAsTouched()
       this.form.markAsDirty()
@@ -538,11 +521,11 @@ export class CategorySheet {
       }
       this.form.reset({
         ...this.toForm(category),
-        hiddenIn: this.categoryService.hiddenIn(category.id, category.bookId),
+        unusedIn: this.categoryService.unusedIn(category.id, category.bookId),
       })
     }
-    const { type, parentId, hiddenIn } = this.form.getRawValue()
-    this.formValue.set({ type, parentId, hiddenIn })
+    const { name, type, parentId, unusedIn } = this.form.getRawValue()
+    this.formValue.set({ name, type, parentId, unusedIn })
     this.syncTypeLock()
   }
 
@@ -557,6 +540,20 @@ export class CategorySheet {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /** The other category holding `name` among the siblings the form points at (rule 2), or null. */
+  private holderOf(name: string, type: string, parentId: string): Category | null {
+    if (!name.trim()) {
+      return null
+    }
+    return this.categoryService.nameHolder(
+      name,
+      type as CategoryType,
+      parentId || null,
+      this.editingId(),
+      this.bookId() ?? undefined
+    )
+  }
 
   /** A child's type is its parent's, and a parent with children keeps its type (rule 4). */
   private syncTypeLock(): void {

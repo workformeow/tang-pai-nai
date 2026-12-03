@@ -203,7 +203,7 @@ export class ReportService {
     const rows = this.read(
       (db) =>
         db.selectObjects(
-          `SELECT s.id, s.total, s.n, s.children, k.name, k.icon, k.color, k.is_archived
+          `SELECT s.id, s.total, s.n, s.children, k.name, k.icon, k.color, k.is_hidden
            FROM (
              SELECT ${key} AS id, sum(t.amount) AS total, count(*) AS n,
                count(DISTINCT CASE WHEN c.parent_id IS NOT NULL THEN c.id END) AS children
@@ -230,7 +230,7 @@ export class ReportService {
         type,
         amount: Number(row['total']),
         count: Number(row['n']),
-        isArchived: row['is_archived'] === 1,
+        isHidden: row['is_hidden'] === 1,
         childCount: parentId ? 0 : Number(row['children']),
         direct: id === parentId,
       }

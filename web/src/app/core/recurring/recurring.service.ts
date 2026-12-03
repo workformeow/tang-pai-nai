@@ -535,7 +535,7 @@ export class RecurringService {
     }
   }
 
-  /** Rule 12: the archived wallet or category a rule points at, if any. */
+  /** Rule 12: the archived wallet or hidden category a rule points at, if any. */
   private stoppedBy(
     db: LocalDatabase,
     rule: RecurringRule
@@ -562,12 +562,16 @@ export class RecurringService {
       }
     }
     if (rule.categoryId) {
+      // Hidden on its own or with its parent (category rule 7).
       const category = db
-        .selectObjects(`SELECT name, is_archived FROM ${CATEGORY_TABLE} WHERE id = ?`, [
-          rule.categoryId,
-        ])
+        .selectObjects(
+          `SELECT c.name, max(c.is_hidden, coalesce(p.is_hidden, 0)) AS hidden
+             FROM ${CATEGORY_TABLE} c LEFT JOIN ${CATEGORY_TABLE} p ON p.id = c.parent_id
+            WHERE c.id = ?`,
+          [rule.categoryId]
+        )
         .at(0)
-      if (category?.['is_archived'] === 1) {
+      if (category?.['hidden'] === 1) {
         return { kind: 'category', name: String(category['name']) }
       }
     }

@@ -66,7 +66,7 @@ describe('ReportService', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       ...extra,
     })
@@ -147,7 +147,7 @@ describe('ReportService', () => {
     wallet('save', { sortOrder: 2, excludeFromTotal: true })
     category('food', 'expense')
     category('coffee', 'expense', { parentId: 'food', color: '#a16207' })
-    category('fun', 'expense', { isArchived: true })
+    category('fun', 'expense', { isHidden: true })
     category('salary', 'income')
     // October, the month before today's.
     transaction('2026-09-30', 'food', 400)
@@ -195,7 +195,7 @@ describe('ReportService', () => {
     expect(service.summaries()[0]).toMatchObject({ expense: 1001, perDay: 501 })
   })
 
-  it('folds sub-categories into their top-level category, largest first, archived ones too (rules 4–6)', () => {
+  it('folds sub-categories into their top-level category, largest first, hidden ones too (rules 4–6)', () => {
     expect(service.breakdown()).toEqual([
       {
         id: 'food',
@@ -205,11 +205,11 @@ describe('ReportService', () => {
         type: 'expense',
         amount: 1300,
         count: 2,
-        isArchived: false,
+        isHidden: false,
         childCount: 1,
         direct: false,
       },
-      expect.objectContaining({ id: 'fun', amount: 150, isArchived: true }),
+      expect.objectContaining({ id: 'fun', amount: 150, isHidden: true }),
     ])
     service.type.set('income')
     expect(service.breakdown().map((share) => [share.id, share.amount])).toEqual([

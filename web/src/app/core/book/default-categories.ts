@@ -112,7 +112,7 @@ export const defaultCategoryRows = (
         name: item[language],
         icon: item.icon,
         color: item.color,
-        isArchived: false,
+        isHidden: false,
         sortOrder: order,
         createdAt: now,
         updatedAt: now,

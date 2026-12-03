@@ -113,7 +113,7 @@ export const setUpDebts = async (today = '2026-11-09', routes: Routes = []) => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
   }

@@ -17,7 +17,7 @@ export interface Wallet {
   isArchived: boolean
   sortOrder: number
   /** Categories this wallet doesn't use (category rule 13); a parent's id hides its children. */
-  hiddenCategoryIds: string[]
+  unusedCategoryIds: string[]
   createdAt: number
   updatedAt: number
   deletedAt: number | null
@@ -37,7 +37,7 @@ export interface WalletValues {
   /** Credit-card rule 1: true needs `excludeFromTotal` too. */
   isCreditCard: boolean
   /** Category rule 13. */
-  hiddenCategoryIds: string[]
+  unusedCategoryIds: string[]
 }
 
 /** Which wallet sheet is open: create, edit one, or "fix" a rejected op's refused values. */
@@ -72,8 +72,8 @@ export const WALLET_LIMITS = {
   NAME_MAX: 50,
   /** Non-archived wallets per book (wallet rule 3). */
   PER_BOOK: 20,
-  /** Ids in `hiddenCategoryIds` (category rule 13). */
-  HIDDEN_CATEGORIES_MAX: 200,
+  /** Ids in `unusedCategoryIds` (category rule 13). */
+  UNUSED_CATEGORIES_MAX: 200,
   /** ±10¹⁵ minor units (wallet rule 5). */
   BALANCE_MAX: 1_000_000_000_000_000,
 } as const

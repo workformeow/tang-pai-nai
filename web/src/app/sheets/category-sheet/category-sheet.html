@@ -30,20 +30,27 @@
                     }}
                   </p>
                 }
-                @if (refusal()) {
-                  <p role="alert" class="text-sm text-destructive">
-                    {{ refusal() | transloco }}
-                  </p>
-                }
-                <app-name-icon-field
-                  [control]="f.name"
-                  [label]="'categories.name' | transloco"
-                  [icon]="f.icon.value"
-                  [color]="f.color.value"
-                  [fallback]="defaultIcon"
-                  [iconLabel]="'categories.changeIcon' | transloco"
-                  (iconClick)="view.set('icons')"
-                />
+                <div class="flex flex-col gap-1">
+                  <app-name-icon-field
+                    [control]="f.name"
+                    [label]="'categories.name' | transloco"
+                    [icon]="f.icon.value"
+                    [color]="f.color.value"
+                    [fallback]="defaultIcon"
+                    [iconLabel]="'categories.changeIcon' | transloco"
+                    (iconClick)="view.set('icons')"
+                  />
+                  @if (f.name.touched && hiddenHolder(); as holder) {
+                    <button
+                      type="button"
+                      class="min-h-11 self-start text-sm font-semibold text-brand underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                      [disabled]="!categoryService.canWrite()"
+                      (click)="showHolder(holder)"
+                    >
+                      {{ 'categories.showHolder' | transloco: { name: holder.name } }}
+                    </button>
+                  }
+                </div>
                 <div class="flex flex-col gap-1">
                   <app-segmented-field
                     [control]="f.type"
@@ -82,10 +89,12 @@
                         'categories.usedIn' | transloco
                       }}</span>
                       <span class="min-w-0 flex-1 truncate text-right">
-                        @if (usedIn().used === usedIn().total) {
+                        @if (editing()?.isHidden) {
+                          {{ 'categories.hidden' | transloco }}
+                        } @else if (usedIn().used === usedIn().total) {
                           {{ 'categories.usedInAll' | transloco }}
                         } @else if (usedIn().used === 0) {
-                          {{ 'categories.disabled' | transloco }}
+                          {{ 'categories.usedInNone' | transloco }}
                         } @else {
                           {{ 'categories.usedInSome' | transloco: usedIn() }}
                         }
@@ -179,12 +188,12 @@
             (leading)="view.set('form')"
           >
             <app-toggle-list-field
-              [control]="f.hiddenIn"
+              [control]="f.unusedIn"
               [label]="'categories.usedInHeading' | transloco"
               [items]="walletItems()"
               [allLabel]="'categories.usedInEvery' | transloco"
               [allNote]="
-                (usedIn().used === 0 ? 'categories.disabled' : 'categories.usedInCount')
+                (usedIn().used === 0 ? 'categories.usedInNone' : 'categories.usedInCount')
                   | transloco: usedIn()
               "
             />

@@ -527,7 +527,7 @@ describe('BookService', () => {
         type: 'expense',
         icon: 'lucideShapes',
         color: '#475569',
-        isArchived: false,
+        isHidden: false,
       }
       insert('o2', 'categories', 'c1', { ...category, parentId: null, name: 'Food', sortOrder: 0 })
       insert('o3', 'categories', 'c2', { ...category, parentId: 'c1', name: 'Tea', sortOrder: 0 })

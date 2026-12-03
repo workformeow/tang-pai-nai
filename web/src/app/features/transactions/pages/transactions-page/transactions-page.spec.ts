@@ -107,7 +107,7 @@ describe('TransactionsPage', () => {
       name: 'Food',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
     put('categories', {
@@ -118,7 +118,7 @@ describe('TransactionsPage', () => {
       name: 'Pay',
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
     })
     TestBed.configureTestingModule({

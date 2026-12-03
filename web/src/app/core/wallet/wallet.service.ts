@@ -3,7 +3,7 @@ import { BookService } from '@/core/book'
 import { deleteOp, fromSql, OfflineService, queueWrite, SyncService, uuidv7 } from '@/core/offline'
 import type { LocalDatabase, SqlValue } from '@/core/offline'
 import { DEBT_ENTRY_SIGN_SQL, DEBT_ENTRY_TABLE, DEBT_TABLE } from './debt-tables'
-import { cleanHidden, findWallet, toWallet } from './hidden-categories'
+import { cleanUnused, findWallet, toWallet } from './unused-categories'
 import {
   DEFAULT_CURRENCY,
   RECURRING_TABLE,
@@ -50,7 +50,7 @@ export class WalletService {
       []
     )
   })
-  /** Wallets in use: the list, pickers, the total and the 20 (rules 3, 6). */
+  /** Wallets in use: the list, pickers and the 20 (rules 3, 6). */
   openWallets = computed(() => this.wallets().filter((wallet) => !wallet.isArchived))
   archived = computed(() => this.wallets().filter((wallet) => wallet.isArchived))
   /** Rule 12: the first-wallet step shows while this is false. */
@@ -119,22 +119,14 @@ export class WalletService {
     return [...new Set(this.openOf(bookId).map((wallet) => wallet.currencyCode))]
   }
 
-  /** Rule 7: open wallets not excluded, one line per currency (currency rule 6). */
-  totals = computed<CurrencyTotal[]>(() => {
-    const sums = new Map<string, number>()
-    for (const wallet of this.openWallets()) {
-      if (!wallet.excludeFromTotal) {
-        sums.set(wallet.currencyCode, (sums.get(wallet.currencyCode) ?? 0) + this.balance(wallet))
-      }
-    }
-    return [...sums.entries()]
-      .sort(([a], [b]) => this.compareCurrency(a, b))
-      .map(([currencyCode, amount]) => ({
-        currencyCode,
-        minorUnit: this.minorUnit(currencyCode),
-        amount,
-      }))
-  })
+  /**
+   * Rule 7: the wallets not excluded, archived ones too (an archived wallet is only hidden, #27),
+   * one line per currency (currency rule 6).
+   */
+  totals = computed<CurrencyTotal[]>(() => this.sumByCurrency(this.wallets()))
+
+  /** The part of `totals()` in archived wallets (the Wallets tab's archived heading, #27). */
+  archivedTotals = computed<CurrencyTotal[]>(() => this.sumByCurrency(this.archived()))
 
   /** Open credit cards, in order (credit-card rule 6). */
   cards = computed(() => this.openWallets().filter((wallet) => wallet.isCreditCard))
@@ -297,8 +289,8 @@ export class WalletService {
         initialBalance: typeof row['initialBalance'] === 'number' ? row['initialBalance'] : 0,
         excludeFromTotal: row['excludeFromTotal'] === true,
         isCreditCard: row['isCreditCard'] === true,
-        hiddenCategoryIds: Array.isArray(row['hiddenCategoryIds'])
-          ? row['hiddenCategoryIds'].filter((item): item is string => typeof item === 'string')
+        unusedCategoryIds: Array.isArray(row['unusedCategoryIds'])
+          ? row['unusedCategoryIds'].filter((item): item is string => typeof item === 'string')
           : [],
       },
     })
@@ -350,7 +342,7 @@ export class WalletService {
         // Credit-card rule 1: a card is always out of the total.
         excludeFromTotal: values.excludeFromTotal || values.isCreditCard,
         isCreditCard: values.isCreditCard,
-        hiddenCategoryIds: cleanHidden(db, values.hiddenCategoryIds),
+        unusedCategoryIds: cleanUnused(db, values.unusedCategoryIds),
         isArchived: live?.isArchived ?? false,
         sortOrder: live?.sortOrder ?? this.nextSortOrder(db, bookId),
         createdAt: current?.createdAt ?? now,
@@ -423,6 +415,23 @@ export class WalletService {
         }
       })
     })
+  }
+
+  /** Balances of the wallets not excluded from the total, one line per currency. */
+  private sumByCurrency(wallets: Wallet[]): CurrencyTotal[] {
+    const sums = new Map<string, number>()
+    for (const wallet of wallets) {
+      if (!wallet.excludeFromTotal) {
+        sums.set(wallet.currencyCode, (sums.get(wallet.currencyCode) ?? 0) + this.balance(wallet))
+      }
+    }
+    return [...sums.entries()]
+      .sort(([a], [b]) => this.compareCurrency(a, b))
+      .map(([currencyCode, amount]) => ({
+        currencyCode,
+        minorUnit: this.minorUnit(currencyCode),
+        amount,
+      }))
   }
 
   private currentBookId(): string {

@@ -3,7 +3,7 @@ import { Component, computed, inject, input, output } from '@angular/core'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideCheck } from '@ng-icons/lucide'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
-import type { Category, CategoryType } from '@/core/category'
+import type { CategoryType } from '@/core/category'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 
@@ -26,13 +26,6 @@ export class DebtCategoryPick {
   chosen = input<string | null>(null)
   picked = output<string>()
 
-  tree = computed(() =>
-    this.categoryService
-      .treeOf(this.bookId(), this.type())
-      .filter((node) => !node.category.isArchived)
-      .map((node) => ({
-        category: node.category,
-        children: node.children.filter((child: Category) => !child.isArchived),
-      }))
-  )
+  /** Shown categories only (category rule 7). */
+  tree = computed(() => this.categoryService.treeOf(this.bookId(), this.type()))
 }

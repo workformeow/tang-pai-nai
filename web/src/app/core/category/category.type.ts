@@ -13,7 +13,8 @@ export interface Category {
   icon: string
   /** `#rrggbb`. */
   color: string
-  isArchived: boolean
+  /** Hidden in every wallet (rule 7); its children are hidden with it. */
+  isHidden: boolean
   sortOrder: number
   /** The category a merged tombstone went into (rule 15); null otherwise. */
   mergedIntoId?: string | null
@@ -65,14 +66,11 @@ export interface CategoryMergePlan {
   parentId: string
 }
 
-/** Why a category can't come back from the archive (rules 2, 7, 11). */
-export type CategoryUnarchiveRefusal = 'nameTaken' | 'limit' | 'parentArchived'
-
 export const CATEGORY_TABLE = 'categories'
 
 export const CATEGORY_LIMITS = {
   NAME_MAX: 40,
-  /** Non-archived categories per book (rule 11). */
+  /** Live categories per book, hidden ones too (rule 11). */
   PER_BOOK: 200,
 } as const
 

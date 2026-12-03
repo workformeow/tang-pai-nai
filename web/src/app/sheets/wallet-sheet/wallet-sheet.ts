@@ -45,6 +45,18 @@ import type { WalletFormGroup } from './wallet-form.type'
 
 type View = 'form' | 'icons' | 'currency' | 'categories' | 'confirmDelete'
 
+type ActionId = 'archive' | 'delete'
+
+/** A row of "จัดการกระเป๋า" (DESIGN.md §6 "Action rows"): what it does, why it can't. */
+interface WalletAction {
+  id: ActionId
+  icon: string
+  label: string
+  note: string | null
+  disabled: boolean
+  destructive: boolean
+}
+
 const CATEGORY_TABS: readonly CategoryType[] = ['expense', 'income']
 
 const REFUSAL_KEYS: Record<UnarchiveRefusal, string> = {
@@ -55,9 +67,10 @@ const REFUSAL_KEYS: Record<UnarchiveRefusal, string> = {
 /**
  * The wallet form (docs/features/wallet.md → Web screens), a compact sheet (DESIGN.md §6): icon +
  * name, starting balance + currency, "exclude from total"; the icon opens an icon-and-colour view.
- * Create, edit, "fix" a rejected op; in edit mode the header holds archive and delete (after a
- * confirm view). Opened from anywhere through `WalletService.open()`; the shell loads it on first
- * use.
+ * Create, edit, "fix" a rejected op; in edit mode "จัดการกระเป๋า" lists archive (or bring back)
+ * and delete (after a confirm view; faded with the reason when it can't) as labelled rows, like
+ * the category form's (#27). Opened from anywhere through `WalletService.open()`; the shell loads
+ * it on first use.
  */
 @Component({
   selector: 'app-wallet-sheet',
@@ -140,6 +153,45 @@ export class WalletSheet {
   })
   /** Rule 4: shown read-only once the wallet has transactions (#8). */
   currencyLocked = computed(() => !this.walletService.canChangeCurrency(this.editing()?.id ?? null))
+  /** "จัดการกระเป๋า" of the wallet being edited: archive (or bring back), then delete. */
+  actions = computed<WalletAction[]>(() => {
+    const wallet = this.editing()
+    if (!wallet) {
+      return []
+    }
+    this.languageService.language()
+    const t = (key: string) => this.transloco.translate(key)
+    const readOnly = !this.walletService.canWrite()
+    // Rule 6: a wallet with transactions (or recurring rules) is archived, not deleted.
+    const blocked = this.currencyLocked() ? t('wallets.deleteUsed') : null
+    return [
+      wallet.isArchived
+        ? {
+            id: 'archive',
+            icon: 'lucideArchiveRestore',
+            label: t('wallets.unarchive'),
+            note: t('wallets.unarchiveNote'),
+            disabled: readOnly,
+            destructive: false,
+          }
+        : {
+            id: 'archive',
+            icon: 'lucideArchive',
+            label: t('wallets.archive'),
+            note: t('wallets.archiveNote'),
+            disabled: readOnly,
+            destructive: false,
+          },
+      {
+        id: 'delete',
+        icon: 'lucideTrash2',
+        label: t('wallets.delete'),
+        note: blocked,
+        disabled: readOnly || blocked !== null,
+        destructive: true,
+      },
+    ]
+  })
 
   // ── The form ───────────────────────────────────────────────────────────────
 
@@ -189,7 +241,7 @@ export class WalletSheet {
     excludeFromTotal: [false],
     icon: [WALLET_DEFAULT_ICON as string],
     color: [USER_COLORS[0] as string],
-    hiddenCategoryIds: this.nnfb.control<string[]>([]),
+    unusedCategoryIds: this.nnfb.control<string[]>([]),
   })
 
   /** The credit-card switch, for the template's hint (credit-card rule 1). */
@@ -216,36 +268,36 @@ export class WalletSheet {
   /** The book whose categories the wallet picks from (category rule 13). */
   private categoryBookId = computed(() => this.bookId() ?? this.bookService.current()?.id ?? null)
   /** The ids switched off in the categories view (signal copy of the control). */
-  private hidden = signal<readonly string[]>([])
-  /** "ซ่อน n": the book's open categories hidden here, children of a hidden parent too. */
-  hiddenCount = computed(() => {
+  private unused = signal<readonly string[]>([])
+  /** "ไม่ใช้ n": the book's shown categories off here, children of an unused parent too. */
+  unusedCount = computed(() => {
     const bookId = this.categoryBookId()
-    const hidden = this.hidden()
-    if (!bookId || hidden.length === 0) {
+    const unused = this.unused()
+    if (!bookId || unused.length === 0) {
       return 0
     }
     return CATEGORY_TABS.flatMap((type) => this.categoryService.treeOf(bookId, type)).flatMap(
       (node) =>
-        hidden.includes(node.category.id)
+        unused.includes(node.category.id)
           ? [node.category, ...node.children]
-          : node.children.filter((child) => hidden.includes(child.id))
+          : node.children.filter((child) => unused.includes(child.id))
     ).length
   })
-  /** The tab's categories, each with a switch; a child of a hidden parent is off, locked. */
+  /** The tab's shown categories, each with a switch; a child of an unused parent is off, locked. */
   categoryItems = computed<ToggleListItem[]>(() => {
     const bookId = this.categoryBookId()
     if (!bookId) {
       return []
     }
-    const hidden = this.hidden()
-    const note = this.transloco.translate('categories.disabledWithParent')
+    const unused = this.unused()
+    const note = this.transloco.translate('categories.unusedWithParent')
     this.languageService.language()
     return this.categoryService
       .treeOf(bookId, this.categoryTab())
       .flatMap((node) => [
         this.categoryItem(node.category, false, null),
         ...node.children.map((child) =>
-          this.categoryItem(child, true, hidden.includes(node.category.id) ? note : null)
+          this.categoryItem(child, true, unused.includes(node.category.id) ? note : null)
         ),
       ])
   })
@@ -253,9 +305,9 @@ export class WalletSheet {
   /** The master switch's line: "ใช้ 9 จาก 12 หมวดหมู่" (the tab's rows; a locked child is off). */
   categoriesUsed = computed(() => {
     const items = this.categoryItems()
-    const hidden = this.hidden()
+    const unused = this.unused()
     return {
-      used: items.filter((item) => !item.lockedNote && !hidden.includes(item.id)).length,
+      used: items.filter((item) => !item.lockedNote && !unused.includes(item.id)).length,
       total: items.length,
     }
   })
@@ -263,7 +315,7 @@ export class WalletSheet {
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.refusal.set(null)
-      this.hidden.set(this.form.controls.hiddenCategoryIds.value)
+      this.unused.set(this.form.controls.unusedCategoryIds.value)
     })
     // Credit-card rule 1: a card is out of the total, so that switch is on and locked.
     this.form.controls.isCreditCard.valueChanges
@@ -310,7 +362,7 @@ export class WalletSheet {
       initialBalance: value.negative && magnitude !== 0 ? -magnitude : magnitude,
       excludeFromTotal: value.excludeFromTotal,
       isCreditCard: value.isCreditCard,
-      hiddenCategoryIds: value.hiddenCategoryIds,
+      unusedCategoryIds: value.unusedCategoryIds,
     }
     if (state.mode === 'fix') {
       this.walletService.save(state.id, values, state.opId, state.bookId)
@@ -321,6 +373,15 @@ export class WalletSheet {
       this.transloco.translate(state.mode === 'create' ? 'wallets.created' : 'wallets.saved')
     )
     this.finish()
+  }
+
+  /** A row of "จัดการกระเป๋า". */
+  run(action: ActionId): void {
+    if (action === 'archive') {
+      this.toggleArchive()
+    } else {
+      this.view.set('confirmDelete')
+    }
   }
 
   /**
@@ -391,7 +452,7 @@ export class WalletSheet {
         excludeFromTotal: false,
         icon: WALLET_DEFAULT_ICON,
         color: USER_COLORS[0],
-        hiddenCategoryIds: [],
+        unusedCategoryIds: [],
       })
       return
     }
@@ -424,7 +485,7 @@ export class WalletSheet {
       excludeFromTotal: values.excludeFromTotal,
       icon: values.icon,
       color: userColor(values.color),
-      hiddenCategoryIds: values.hiddenCategoryIds,
+      unusedCategoryIds: values.unusedCategoryIds,
     }
   }
 

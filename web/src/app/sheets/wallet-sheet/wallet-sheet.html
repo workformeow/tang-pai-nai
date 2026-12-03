@@ -13,40 +13,6 @@
               [leadingLabel]="'sheet.close' | transloco"
               (leading)="finish()"
             >
-              @if (editing(); as wallet) {
-                <div sheetActions class="flex">
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9"
-                    [disabled]="!walletService.canWrite()"
-                    [attr.aria-label]="
-                      (wallet.isArchived ? 'wallets.unarchive' : 'wallets.archive') | transloco
-                    "
-                    (click)="toggleArchive()"
-                  >
-                    <ng-icon
-                      [name]="wallet.isArchived ? 'lucideArchiveRestore' : 'lucideArchive'"
-                      size="18"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon"
-                    type="button"
-                    class="tpn-hit size-9 text-destructive"
-                    [disabled]="!walletService.canWrite() || currencyLocked()"
-                    [attr.aria-label]="'wallets.delete' | transloco"
-                    (click)="view.set('confirmDelete')"
-                  >
-                    <ng-icon name="lucideTrash2" size="18" aria-hidden="true" />
-                  </button>
-                </div>
-              }
               <div class="flex flex-col gap-5">
                 @if (!walletService.canWrite()) {
                   <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -132,10 +98,10 @@
                       'wallets.categoriesUsed' | transloco
                     }}</span>
                     <span class="min-w-0 flex-1 truncate text-right">
-                      @if (hiddenCount() === 0) {
+                      @if (unusedCount() === 0) {
                         {{ 'wallets.categoriesAll' | transloco }}
                       } @else {
-                        {{ 'wallets.categoriesHidden' | transloco: { count: hiddenCount() } }}
+                        {{ 'wallets.categoriesUnused' | transloco: { count: unusedCount() } }}
                       }
                     </span>
                     <ng-icon
@@ -146,10 +112,41 @@
                     />
                   </button>
                 </div>
-                @if (editing() && currencyLocked()) {
-                  <p class="rounded-xl bg-muted px-4 py-3 text-sm">
-                    {{ 'wallets.deleteUsed' | transloco }}
-                  </p>
+                @if (actions().length > 0) {
+                  <section class="flex flex-col gap-2" aria-labelledby="wallet-actions">
+                    <h3 id="wallet-actions" class="text-sm text-muted-foreground">
+                      {{ 'wallets.actionsHeading' | transloco }}
+                    </h3>
+                    <ul class="-mx-4 flex flex-col divide-y divide-border border-y border-border">
+                      @for (action of actions(); track action.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                            [class.text-destructive]="action.destructive && !action.disabled"
+                            [disabled]="action.disabled"
+                            (click)="run(action.id)"
+                          >
+                            <ng-icon [name]="action.icon" size="20" aria-hidden="true" />
+                            <span class="flex min-w-0 flex-1 flex-col">
+                              <span class="font-medium">{{ action.label }}</span>
+                              @if (action.note) {
+                                <span class="text-xs text-muted-foreground">{{ action.note }}</span>
+                              }
+                            </span>
+                            @if (!action.disabled) {
+                              <ng-icon
+                                name="lucideChevronRight"
+                                size="20"
+                                class="text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            }
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  </section>
                 }
               </div>
               <div sheetFooter class="pt-3">
@@ -229,7 +226,7 @@
               </div>
               @if (categoryItems().length > 0) {
                 <app-toggle-list-field
-                  [control]="f.hiddenCategoryIds"
+                  [control]="f.unusedCategoryIds"
                   [label]="'wallets.categoriesUsed' | transloco"
                   [items]="categoryItems()"
                   [allLabel]="
@@ -240,7 +237,7 @@
                   "
                   [allNote]="
                     (categoriesUsed().used === 0
-                      ? 'categories.disabled'
+                      ? 'wallets.categoriesUsedNone'
                       : 'wallets.categoriesUsedCount'
                     ) | transloco: categoriesUsed()
                   "

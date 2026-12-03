@@ -97,7 +97,7 @@ describe('CategorySheet', () => {
       excludeFromTotal: false,
       isArchived: false,
       sortOrder: 0,
-      hiddenCategoryIds: [],
+      unusedCategoryIds: [],
       createdAt: 1,
       updatedAt: 1,
       deletedAt: null,
@@ -124,7 +124,7 @@ describe('CategorySheet', () => {
       name: id,
       icon: 'lucideShapes',
       color: '#475569',
-      isArchived: false,
+      isHidden: false,
       sortOrder: 0,
       createdAt: 1,
       updatedAt: 1,
@@ -230,7 +230,7 @@ describe('CategorySheet', () => {
   it('chooses the wallets a category is used in; one hiding its parent is locked (rule 13)', async () => {
     category('Food')
     category('Coffee', { parentId: 'Food' })
-    wallet('Cash', { hiddenCategoryIds: ['Food'] })
+    wallet('Cash', { unusedCategoryIds: ['Food'] })
     wallet('Bank', { sortOrder: 1 })
     wallet('Old', { isArchived: true })
     categories.open({ mode: 'edit', id: 'Coffee' })
@@ -240,7 +240,7 @@ describe('CategorySheet', () => {
     await settle()
     expect(toggle('Old')).toBeUndefined()
     expect(toggle('Cash').disabled).toBe(true)
-    expect(toggle('Cash').textContent).toContain(th.categories.disabledWithParent)
+    expect(toggle('Cash').textContent).toContain(th.categories.unusedWithParent)
     // The master switch: on while every free wallet is; off leaves the locked one alone.
     const master = () => toggle(th.categories.usedInEvery)
     expect(master().getAttribute('aria-checked')).toBe('true')
@@ -249,14 +249,14 @@ describe('CategorySheet', () => {
     await settle()
     expect(toggle('Bank').getAttribute('aria-checked')).toBe('false')
     expect(master().getAttribute('aria-checked')).toBe('false')
-    expect(master().textContent).toContain(th.categories.disabled)
+    expect(master().textContent).toContain(th.categories.usedInNone)
     await click(th.sheet.back)
-    expect(row(th.categories.usedIn)?.textContent).toContain(th.categories.disabled)
+    expect(row(th.categories.usedIn)?.textContent).toContain(th.categories.usedInNone)
     await submit()
-    const hidden = (id: string) =>
-      db.selectValue('SELECT hidden_category_ids FROM wallets WHERE id = ?', [id])
-    expect(hidden('Bank')).toBe('["Coffee"]')
-    expect(hidden('Cash')).toBe('["Food"]')
+    const unused = (id: string) =>
+      db.selectValue('SELECT unused_category_ids FROM wallets WHERE id = ?', [id])
+    expect(unused('Bank')).toBe('["Coffee"]')
+    expect(unused('Cash')).toBe('["Food"]')
     expect(listOps(db, 'pending').map((op) => `${op.table}:${op.rowId}`)).toEqual([
       'categories:Coffee',
       'wallets:Bank',
@@ -296,6 +296,20 @@ describe('CategorySheet', () => {
     expect(categories.categories()).toHaveLength(2)
   })
 
+  it('refuses a name a hidden sibling holds, and offers to show that one (rule 2)', async () => {
+    category('Food', { isHidden: true })
+    categories.open({ mode: 'create', type: 'expense', parentId: null })
+    await settle()
+    await type(th.categories.name, 'FOOD')
+    expect(text()).toContain(th.categories.nameTakenHidden)
+    await submit()
+    expect(categories.categories()).toHaveLength(1)
+    await click('แสดง “Food”')
+    expect(categories.byId('Food')?.isHidden).toBe(false)
+    expect(toastTitles()).toEqual(['แสดง “Food” แล้ว'])
+    expect(categories.sheet()).toEqual({ mode: 'edit', id: 'Food' })
+  })
+
   it('keeps a parent with children top-level and of its type, and offers no delete', async () => {
     category('Home')
     category('Rent', { parentId: 'Home' })
@@ -308,15 +322,19 @@ describe('CategorySheet', () => {
     expect(button(th.categories.delete)?.disabled).toBe(true)
   })
 
-  it('archives a parent and its children from its row, and undoes it from the toast', async () => {
+  it('hides a parent with its children from its row, stays open, and undoes from the toast', async () => {
     category('Home')
     category('Rent', { parentId: 'Home' })
+    wallet('Cash')
     categories.open({ mode: 'edit', id: 'Home' })
     await settle()
-    await click(th.categories.archive)
-    expect(categories.sheet()).toBeNull()
-    expect(toastTitles()).toEqual(['เก็บ “Home” และหมวดหมู่ย่อย 1 รายการถาวรแล้ว'])
-    expect(categories.tree('expense', true)).toHaveLength(1)
+    expect(actionText(th.categories.hide)).toContain('ซ่อนพร้อมหมวดหมู่ย่อย 1 รายการในทุกกระเป๋า')
+    await click(th.categories.hide)
+    expect(categories.sheet()).toEqual({ mode: 'edit', id: 'Home' })
+    expect(toastTitles()).toEqual(['ซ่อน “Home” และหมวดหมู่ย่อย 1 รายการแล้ว'])
+    expect(categories.tree('expense')).toHaveLength(0)
+    expect(row(th.categories.usedIn)?.textContent).toContain(th.categories.hidden)
+    expect(button(th.categories.show)).toBeDefined()
     const [toast] = toastState.toasts()
     const action = toast.action as { label: string; onClick: () => void }
     expect(action.label).toBe(th.categories.undo)
@@ -324,14 +342,14 @@ describe('CategorySheet', () => {
     expect(categories.tree('expense').map((node) => node.children.length)).toEqual([1])
   })
 
-  it('says why an archived child cannot come back while its parent is archived', async () => {
-    category('Home', { isArchived: true })
-    category('Rent', { parentId: 'Home', isArchived: true })
-    categories.open({ mode: 'edit', id: 'Rent' })
+  it('shows a hidden category again from its row', async () => {
+    category('Tea', { isHidden: true })
+    categories.open({ mode: 'edit', id: 'Tea' })
     await settle()
-    await click(th.categories.unarchive)
-    expect(text()).toContain(th.categories.unarchiveParentArchived)
-    expect(categories.byId('Rent')?.isArchived).toBe(true)
+    expect(actionText(th.categories.show)).toContain(th.categories.showNote)
+    await click(th.categories.show)
+    expect(categories.byId('Tea')?.isHidden).toBe(false)
+    expect(toastTitles()).toEqual(['แสดง “Tea” แล้ว'])
   })
 
   it('deletes only after the confirm view, which can go back', async () => {
@@ -481,9 +499,9 @@ describe('CategorySheet', () => {
     }
     const categoryOf = (id: string) =>
       db.selectValue('SELECT category_id FROM transactions WHERE id = ?', [id])
-    const hiddenIn = (id: string): unknown =>
+    const unusedIn = (id: string): unknown =>
       JSON.parse(
-        String(db.selectValue('SELECT hidden_category_ids FROM wallets WHERE id = ?', [id]))
+        String(db.selectValue('SELECT unused_category_ids FROM wallets WHERE id = ?', [id]))
       )
     /** A radio of the move view, by the wallet name its row shows. */
     const walletRadio = (name: string) =>
@@ -503,7 +521,7 @@ describe('CategorySheet', () => {
       await settle()
     })
 
-    it("moves one wallet's rows to a sub-category, hides the old one there, and undoes it", async () => {
+    it("moves one wallet's rows to a sub-category, stops using the old one there, and undoes it", async () => {
       categories.open({ mode: 'edit', id: 'Coffee' })
       await settle()
       await click(th.categories.moveAction)
@@ -521,7 +539,7 @@ describe('CategorySheet', () => {
       await settle()
       await click('ย้ายธุรกรรม 2 รายการ')
       expect(text()).toContain('ย้ายธุรกรรม 2 รายการจาก “Coffee” ไป “Food › Drinks” หรือไม่')
-      expect(text()).toContain('และซ่อน “Coffee” ในกระเป๋า Cash')
+      expect(text()).toContain('และไม่ใช้ “Coffee” ในกระเป๋า Cash อีก')
       await click(th.categories.moveConfirm)
       expect(categories.sheet()).toBeNull()
       expect(toastTitles()).toEqual(['ย้ายธุรกรรม 2 รายการแล้ว'])
@@ -530,8 +548,8 @@ describe('CategorySheet', () => {
         'Drinks',
         'Coffee',
       ])
-      expect(hiddenIn('Cash')).toEqual(['Coffee'])
-      expect(hiddenIn('Bank')).toEqual([])
+      expect(unusedIn('Cash')).toEqual(['Coffee'])
+      expect(unusedIn('Bank')).toEqual([])
       const ops = listOps(db, 'pending', 10)
       expect(ops.map((op) => `${op.table}:${op.rowId}`).sort()).toEqual([
         'transactions:t1',
@@ -543,7 +561,7 @@ describe('CategorySheet', () => {
       toastState.toasts()[0].action?.onClick(new MouseEvent('click'))
       await settle()
       expect([categoryOf('t1'), categoryOf('t2')]).toEqual(['Coffee', 'Coffee'])
-      expect(hiddenIn('Cash')).toEqual([])
+      expect(unusedIn('Cash')).toEqual([])
     })
 
     it('moves every wallet with no hide, and offers nothing for a category without rows', async () => {
@@ -556,7 +574,7 @@ describe('CategorySheet', () => {
       await click('ย้ายธุรกรรม 3 รายการ')
       await click(th.categories.moveConfirm)
       expect([categoryOf('t1'), categoryOf('t3')]).toEqual(['Food', 'Food'])
-      expect(hiddenIn('Cash')).toEqual([])
+      expect(unusedIn('Cash')).toEqual([])
 
       categories.open({ mode: 'edit', id: 'Drinks' })
       await settle()
@@ -576,17 +594,17 @@ describe('CategorySheet', () => {
       await settle()
       expect(labels()).toEqual([
         th.categories.copyToIncome,
-        th.categories.archive,
+        th.categories.hide,
         th.categories.delete,
       ])
       expect(button(th.categories.delete)?.disabled).toBe(false)
     })
 
-    it('offers no copy for an archived category', async () => {
-      category('Tea', { isArchived: true })
+    it('offers no copy for a hidden category', async () => {
+      category('Tea', { isHidden: true })
       categories.open({ mode: 'edit', id: 'Tea' })
       await settle()
-      expect(labels()).toEqual([th.categories.unarchive, th.categories.delete])
+      expect(labels()).toEqual([th.categories.show, th.categories.delete])
     })
 
     it("opens a create of the other type with the source's name, icon and colour", async () => {
@@ -665,7 +683,7 @@ describe('CategorySheet', () => {
         name: 'Coffee',
         icon: 'lucideCoffee',
         color: '#a16207',
-        isArchived: false,
+        isHidden: false,
         sortOrder: 1,
         createdAt: 1,
         updatedAt: 1,

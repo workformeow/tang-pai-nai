@@ -284,6 +284,18 @@ const MIGRATIONS: readonly string[] = [
   UPDATE outbox SET row = replace(row, '"profileId":', '"bookId":');
   UPDATE sync_notices SET tbl = 'books' WHERE tbl = 'profiles';
   UPDATE sync_notices SET previous = replace(previous, '"profileId":', '"bookId":')`,
+  // #27: categories are hidden, not archived, and a wallet's hidden categories are its unused
+  // ones, as on the server (0024_archive_cleanup). Queued ops and notices follow, the category
+  // flag only in category rows (a wallet keeps `isArchived`).
+  `ALTER TABLE categories RENAME COLUMN is_archived TO is_hidden;
+  ALTER TABLE wallets RENAME COLUMN hidden_category_ids TO unused_category_ids;
+  UPDATE outbox SET row = replace(row, '"isArchived":', '"isHidden":') WHERE tbl = 'categories';
+  UPDATE outbox SET row = replace(row, '"hiddenCategoryIds":', '"unusedCategoryIds":')
+    WHERE tbl = 'wallets';
+  UPDATE sync_notices SET previous = replace(previous, '"isArchived":', '"isHidden":')
+    WHERE tbl = 'categories';
+  UPDATE sync_notices SET previous = replace(previous, '"hiddenCategoryIds":', '"unusedCategoryIds":')
+    WHERE tbl = 'wallets'`,
 ]
 
 let sqlitePromise: Promise<Sqlite3Static> | null = null

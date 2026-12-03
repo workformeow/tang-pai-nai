@@ -50,7 +50,8 @@ export interface PickRow {
   name: string
   icon: string
   color: string
-  archived: boolean
+  /** A translation key for a faded row: an archived wallet, a hidden category; else null. */
+  mark: string | null
   count: number
   children: PickRow[]
 }
@@ -313,13 +314,13 @@ export const walletChoices = (db: LocalDatabase, bookId: string): PickRow[] =>
       name: text(row['name']),
       icon: text(row['icon']),
       color: text(row['color']),
-      archived: Number(row['is_archived']) === 1,
+      mark: Number(row['is_archived']) === 1 ? 'export.archived' : null,
       count: Number(row['n']),
       children: [],
     }))
 
 /**
- * The book's live categories of `type` as a tree (archived too, merged ones are tombstones
+ * The book's live categories of `type` as a tree (hidden too, merged ones are tombstones
  * so they don't show), each with its own transaction count (rule 2).
  */
 export const categoryChoices = (
@@ -328,12 +329,12 @@ export const categoryChoices = (
   type: CategoryType
 ): PickRow[] => {
   const rows = db.selectObjects(
-    `SELECT c.id, c.parent_id, c.name, c.icon, c.color, c.is_archived,
+    `SELECT c.id, c.parent_id, c.name, c.icon, c.color, c.is_hidden,
        (SELECT count(*) FROM ${TRANSACTION_TABLE} t
         WHERE t.category_id = c.id AND t.deleted_at IS NULL) AS n
      FROM ${CATEGORY_TABLE} c
      WHERE c.book_id = ? AND c.type = ? AND c.deleted_at IS NULL
-     ORDER BY c.is_archived, c.sort_order, c.created_at, c.id`,
+     ORDER BY c.is_hidden, c.sort_order, c.created_at, c.id`,
     [bookId, type]
   )
   const toPick = (row: Record<string, unknown>): PickRow => ({
@@ -341,7 +342,7 @@ export const categoryChoices = (
     name: text(row['name']),
     icon: text(row['icon']),
     color: text(row['color']),
-    archived: Number(row['is_archived']) === 1,
+    mark: Number(row['is_hidden']) === 1 ? 'export.hidden' : null,
     count: Number(row['n']),
     children: [],
   })
