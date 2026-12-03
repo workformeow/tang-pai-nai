@@ -252,7 +252,8 @@ shows when the book is created (rule 8).
       child to dodge a clash isn't offered: the clash merges.
 16. **Copy to the other type** (#26, owner's choices A1 / B2, mock-up
     [mockups/category-copy.html](mockups/category-copy.html)): a shown category can start a new
-    one of the other type ("สร้างหมวดหมู่รายรับจากหมวดหมู่นี้" / "…รายจ่าย…"). It **saves
+    one of the other type ("เพิ่มหมวดหมู่รายรับ" / "เพิ่มหมวดหมู่รายจ่าย", with "สร้างหมวดหมู่ใหม่
+    ตรวจสอบแล้วบันทึก"). It **saves
     nothing**: it opens a plain create form with the same name, icon and colour, the other type,
     and every wallet on; the user checks it and saves, and the usual rules apply (a taken name
     gets the normal error, rule 2; the limit, rule 11).
@@ -295,10 +296,10 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   (‹ back in a copy, to the category it came from). In edit mode a "จัดการหมวดหมู่" group of
   **action rows** (#26, DESIGN.md §6) closes the form, each an icon, a label and one muted line;
   a row that can't apply is hidden:
-  1. **Copy** (rule 16), "สร้างหมวดหมู่รายรับ/รายจ่ายจากหมวดหมู่นี้"; not for a hidden one.
+  1. **Copy** (rule 16), "เพิ่มหมวดหมู่รายรับ/รายจ่าย"; not for a hidden one.
   2. **Move transactions** (export.md rules 7–10), while it is in use (it has transactions),
-     with "ธุรกรรม n รายการ เลือกเฉพาะบางกระเป๋าได้".
-  3. **Merge** (rule 15), "ผสานเข้าหมวดหมู่อื่น", while there is a target and it has
+     "ย้ายธุรกรรม", with "ย้าย n รายการไปหมวดหมู่อื่น เลือกเฉพาะบางกระเป๋าได้".
+  3. **Merge** (rule 15), "ผสานหมวดหมู่" ("ย้ายธุรกรรมทั้งหมดไปหมวดหมู่อื่น แล้วลบหมวดหมู่นี้"), while there is a target and it has
      transactions or children.
   4. **Hide** "ซ่อนหมวดหมู่" ("ไม่ให้เลือกในทุกกระเป๋า แต่ยังอยู่ในประวัติและรายงาน", or
      "ซ่อนพร้อมหมวดหมู่ย่อย n รายการในทุกกระเป๋า" for a parent) / **show** "แสดงหมวดหมู่" (rule 7).
@@ -309,6 +310,7 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
 
   Every row is disabled while the device can't write (rule 14). "Fix" of a rejected op opens it
   (`FIX_ROUTES` → `/account/categories?fix=<opId>`). Closing never asks: unsaved input goes with the sheet.
+
 - **Category picker** (#8.1): in the transaction form, the chosen wallet's used, shown
   categories of the chosen type, children in their parent's tinted panel (the same
   panel in Account › หมวดหมู่ and the wallet's "หมวดหมู่ที่ใช้", owner's choice "3+4").
@@ -322,7 +324,7 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   shows off, locked, "ไม่ใช้ตามหมวดหมู่หลัก"). The choice is part of the form, saved with its
   one button.
 - **Merge** (7.3, rule 15; mock-up: [mockups/category-merge.html](mockups/category-merge.html)): the
-  "ผสานเข้าหมวดหมู่อื่น" action row (`lucideMerge`, #26). Views in the same sheet:
+  "ผสานหมวดหมู่" action row (`lucideMerge`, #26), also the title of its views. Views in the same sheet:
   - `merge` ("ผสานเข้ากับ", ‹ back, no bottom button): the type's shown top-level categories
     with their shown children in the tinted tree (DESIGN.md §6); every row can be tapped except
     the source and its own children (left out). A sub-category's own parent sits first with
