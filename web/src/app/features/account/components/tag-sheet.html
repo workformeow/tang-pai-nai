@@ -56,7 +56,13 @@
           [leadingLabel]="'sheet.back' | transloco"
           (leading)="view.set('form')"
         >
-          <p class="text-base">{{ 'tags.deleteText' | transloco: { count: count() } }}</p>
+          <p class="text-base">
+            {{
+              count() > 0
+                ? ('tags.deleteText' | transloco: { count: count() })
+                : ('tags.deleteTextNone' | transloco)
+            }}
+          </p>
           <div sheetFooter class="grid grid-cols-2 gap-2 pt-3">
             <button
               hlmBtn
