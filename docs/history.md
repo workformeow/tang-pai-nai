@@ -9,6 +9,24 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: #30 Net view in Reports (2026-12-11)
+
+Web only, from the Backlog. Users didn't see that the summary's income / expense tiles chose
+the breakdown, and a friend paying back food showed apart from the food it paid for. The tiles
+now show figures only; the by category card lost its heading ("ตามหมวดหมู่ · รายจ่าย ฿…",
+which repeated the summary and went unread) and gained a switch of three oval icons on its top
+right: รายรับ, รายจ่าย, สุทธิ. สุทธิ pairs top-level income and expense categories by name
+(`netShares` in `core/report`: trimmed, case ignored) into one list, furthest from 0 first,
+each bar growing left (spent) or right (received) from the middle, with "จ่าย … · รับ …" under
+a pair (report.md rule 17). The choice is kept on the device (`tpn-report-view`), รายจ่าย at
+first. Four mock-up rounds (`report-net*.html`, decisions in report.md → Open questions);
+checked in the app with Playwright on a demo, Classic and Liquid Glass, light and dark. Liquid
+Glass tints a segmented option's thumb from `label[data-tint]` (style.md rule 4). Dropped on
+the way: a "หักเงินคืน" switch inside one type, a third tile, and a link from a category page to
+its namesake.
+
+---
+
 ## Done: Two complex functions made plain (2026-12-11)
 
 A refactor in its own commit (owner), behaviour unchanged. `SyncSheet.summary` (lint complexity

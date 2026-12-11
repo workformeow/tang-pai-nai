@@ -112,6 +112,7 @@ One line per feature; the details are in its spec and its section of
 | 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`); per wallet "ไม่ใช้"; a wallet's archive hides only. [spec](docs/features/category.md)                  |
 | 28  | Tags                           | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, a CSV column. [spec](docs/features/tag.md)                                   |
 | 29  | Style (Liquid Glass)           | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                    |
+| 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
@@ -124,8 +125,9 @@ are the MVP; after #8 the app could replace Money Lover for daily use.
 ## Next
 
 Every feature the owner queued is done (the last order of work, owner 2026-11 / 12: #22 → #20 →
-#21 → #23 → #24 → #25 → #26 → #27 → #28 → #29, then the end-to-end tests). The next one is
-picked with the owner from the [Backlog](#backlog--open-questions).
+#21 → #23 → #24 → #25 → #26 → #27 → #28 → #29, then the end-to-end tests; #30 from the Backlog,
+2026-12). The next one is picked with the owner from the [Backlog](#backlog--open-questions):
+the owner's next pick is **live updates of sharing** as a toast (see its entry).
 
 ---
 
@@ -256,17 +258,15 @@ Agreed with the user. Do not re-propose alternatives unless asked.
   with it.
 - **Live updates of sharing** (after #20): poke the `user:` channel when an invite arrives or a
   member's role or wallets change, so the Account tab's dot and the switcher update at once.
-  Invites are rare, so the next app open is enough for now.
+  Invites are rare, so the next app open is enough for now. Owner (2026-12): never open the
+  invite by itself; show the dot and a toast ("… เชิญคุณเข้าสมุด …" with "ดู") that leads to it.
+  No web push while the app is closed.
 - **More end-to-end tests** (after E2E, owner 2026-11-26): one journey through the UI end to end
   (`test.step`), and UI text read from `th.json` / `en.json` with an English run
   ([web/tests/README.md](web/tests/README.md) → Status).
 - **Copy sub-categories with "เพิ่มหมวดหมู่รายรับ/รายจ่าย"** (after #26, owner 2026-12): an option
   to bring the source's sub-categories too, off by default. Left out of #26 because it turns
   one confirmed form into many new categories at once.
-- **Net view in Reports** (owner, 2026-12): Reports split income and expense today, so
-  อาหาร −500 (expense) and อาหาร +400 (friends paying back, income) show apart. An icon toggle
-  could switch the by-category view to net per category (−100), pairing categories of the two
-  types by name.
 - **Action rows in other sheets** (after #26/#27): book, event, debt and transaction sheets
   still have header icons (mostly delete alone); move them to rows only if the owner asks.
 - **Copy categories into a new book**: not wanted (owner, 2026-11). A new book gets only the

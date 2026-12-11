@@ -3,7 +3,9 @@
 > Status: **Built** (#10), web only: every figure is computed on the device from the local
 > database, no API change. Web: `core/report` (`ReportService`), `features/reports` (the tab,
 > `/reports/category/:id[/:sub]`, `/reports/excluded`), the Transactions header in its
-> `reports` view. Mock-up: `docs/features/mockups/report.html` (three rounds).
+> `reports` view. Mock-up: `docs/features/mockups/report.html` (three rounds). The สุทธิ view
+> (#30, rule 17): mock-ups `report-net.html`, `report-net-2.html`, `report-net-3.html`,
+> `report-net-4.html`.
 
 ## Purpose
 
@@ -90,6 +92,14 @@ No table of its own and no new column. A report reads, for the current book:
     it is on.
 16. Nothing in this tab writes, except through the transaction sheet a row opens (its own rules
     apply). Works the same offline, on what the device has pulled.
+17. **สุทธิ view** (#30, owner 2026-12): the breakdown shows รายรับ, รายจ่าย or **สุทธิ**. สุทธิ
+    pairs the top-level income and expense categories of the **same name** (trimmed, case
+    ignored; a friend paying back food goes in an income category also named "อาหาร") into one
+    row of income − expense, both types in one list, furthest from 0 first; a category with no
+    namesake is a row alone, a pair that nets to 0 isn't listed. The rows add up to the
+    summary's สุทธิ. A row takes the name, icon and colour of its side with more money
+    (expense on a tie) and opens that side's category page. The choice is a device setting
+    kept in localStorage (`tpn-report-view`), รายจ่าย the first time.
 
 ## Volume
 
@@ -135,17 +145,21 @@ Owner's choices in #10 (mock-up rounds 1–3; DESIGN.md → Reports):
     "ทั้งหมด" by the chip's word) with the
     currency's flag and code on the right (always, one currency too), รายรับ / รายจ่าย as
     the headline in tiles tinted with the money colours (↙ / ↗ beside the word); the tiles
-    are buttons that choose the breakdown's type (#23 B: the picked one outlined in its
-    colour, รายจ่าย when the tab opens), then
+    show figures only since #30 (from #23 B until then they were buttons that chose the
+    breakdown, which users didn't see as pressable), then
     "สุทธิ" on one line, ยอดเริ่มต้น → ยอดสุดท้าย on one line, then small chips only when they
     say something: "เฉลี่ยรายจ่าย 755.84/วัน", "โอนเงิน −5,000.00", "ไม่รวมในรายงาน 2 รายการ
     −1,500.00 ›" (a link to its page);
   - the **by category card** (Q1-B), right under the summary (what the money went on comes
-    second): no tabs since #23 (the summary's tiles choose), "ตามหมวดหมู่ · รายจ่าย" with the
-    type's total, a thin bar split by
-    category, then the top-level categories largest first: badge, name, amount, a bar of its
-    size in its colour, the share, and "2 หมวดย่อย" / "เก็บถาวร"; a row opens the category
-    page;
+    second): since #30 no heading (the summary already says the totals) and, at its top right,
+    a **switch of three oval icons**, ↙ รายรับ, ↗ รายจ่าย, ± สุทธิ (radios named for screen
+    readers; the chosen one filled with its colour, green, red or the text colour). รายรับ /
+    รายจ่าย: a thin bar split by category, then the top-level categories largest first: badge,
+    name, amount, a bar of its size in its colour, the share, and "2 หมวดย่อย" / "เก็บถาวร"; a
+    row opens the category page. สุทธิ (rule 17): "← จ่ายสุทธิ · รับสุทธิ →" over the rows,
+    each with its signed amount in the money colour and a bar growing from the middle (left
+    red, right green), and "จ่าย 1,300.00 · รับ 400.00" under a row only when both sides have
+    money;
   - the **trend card** last, only for a period longer than a month, never a day or a week
     (rule 7): "รายเดือน"
     (รายไตรมาส, รายปี for a long custom range), a pair of bars per part, a compact scale
@@ -207,7 +221,8 @@ Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md 
   shown only when the view has more than one. Changed in #23 (owner, mock-up
   `report-currency.html`, B): the chips moved to the top and the summary is **one card**, of
   the chosen currency (several cards had no way to say which was which); the card names its
-  currency; its income / expense tiles replace the breakdown's tabs. Every currency side by
+  currency; its income / expense tiles replace the breakdown's tabs (until #30, whose switch on
+  the breakdown card took over the choice). Every currency side by
   side (option C) is the page **ภาพรวม** since #24 ([currency-overview.md](currency-overview.md)).
 - **Q7** no API: computed on the device.
 - **Extras**: E1 balances (labels **ยอดเริ่มต้น / ยอดสุดท้าย**, owner's wording, not
@@ -222,6 +237,16 @@ tinted income / expense tiles, the balances as one line (ยอดเริ่�
 chips for the average per day, โอนเงิน and ไม่รวมในรายงาน (only when not zero); **H2** the same
 head with a "ยอดเงิน 61,200 → 71,250" row that unfolds S1's statement in place. The owner
 chose **H1**.
+
+**สุทธิ view** (#30, owner 2026-12, four mock-up rounds): users didn't see that the summary's
+tiles chose the breakdown. Round 1 (`report-net.html`): A a ± toggle and one mixed list, B a
+third "สุทธิ" tile with two groups, C a "หักเงินคืน" switch inside one type. Round 2
+(`report-net-2.html`): C's list with the switch in the summary card; dropped, the netted list
+read oddly. Round 3 (`report-net-3.html`): one choice of three with A's list; N1 a narrow third
+tile, N2 a pill on the สุทธิ line, **N3** icons on the breakdown card. Round 4
+(`report-net-4.html`): N3 with no heading, S1 icon + word or **S2 icons only**, both styles.
+Chosen: N3 / S2, then (from the app) ovals on the top right; pairing by name only; the cross
+link "รับคืน ฿1,000 · อาหาร (รายรับ) ›" on a category page was dropped.
 
 **Decided while building** (owner, from the Playwright screenshots): the previous period is
 named by its dates (rule 12); a wallet with only transfers shows its summary, not the empty
