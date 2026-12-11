@@ -598,6 +598,7 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Report           | รายงาน                            | Report                    |                                              |
   | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | #12; ถึงกำหนด / Due, ข้าม / Skip               |
   | Event            | อีเวนต์                             | Event                     | #14; not ทริป (a trip is one kind of event)   |
+  | Tag              | แท็ก / เพิ่มแท็ก                      | Tag / Add tag             | #28; not Tag in Thai text, not สร้างแท็กใหม่    |
   | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
   | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
   | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)       |

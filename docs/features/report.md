@@ -85,7 +85,10 @@ No table of its own and no new column. A report reads, for the current book:
 14. **Empty**: the tab shows the empty state only when the period has no income, expense,
     left-out row or transfer in view; a wallet with only transfers (savings) still gets its
     summary, since its balances moved.
-15. Nothing in this tab writes, except through the transaction sheet a row opens (its own rules
+15. **Tag filter** ([tag.md](tag.md) rule 9): one tag or "ไม่มีแท็ก" for the whole tab and its
+    category and "ไม่รวมในรายงาน" pages; transfers and debts count 0 and the balances hide while
+    it is on.
+16. Nothing in this tab writes, except through the transaction sheet a row opens (its own rules
     apply). Works the same offline, on what the device has pulled.
 
 ## Volume

@@ -103,10 +103,11 @@ merging.
 | WR  | Web clean-code refactor        | —   | ✅  | one file per template / style / spec; `layout/` (shell) vs `sheets/` (app-wide sheets), lint-enforced; large sheets and pages split by readability, one shared amount keypad, `ActivityService`; e.g. lines on pure functions. No behaviour change but two fixes (below)                                                                                                                                                                                                                         |
 | 26  | Category actions + copy        | —   | ✅  | the category form's header icons became labelled rows ("จัดการหมวดหมู่"), and "เพิ่มหมวดหมู่รายรับ/รายจ่าย" opens a prefilled new-category form; with it, app-wide Thai wording cleanup. Web only. [spec](docs/features/category.md) (rule 16) · [Done](#done-26-category-actions-and-copy-to-the-other-type-2026-12-03)                                                                                                                                                                                  |
 | 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`) instead of archive + disabled, a hidden one keeps its name and counts toward 200, the list marks them in place; per-wallet "ไม่ใช้" (`unusedCategoryIds`); wallets: archive hides only, the total follows "ไม่รวมในยอดรวม" alone, archive / delete as action rows. Migration 0024, device step 17. [spec](docs/features/category.md) (rules 2, 7, 11, 13) · [wallet](docs/features/wallet.md) (rules 6–7) · [Done](#done-27-archive-cleanup-2026-12-03)          |
+| 28  | Tags                           | ✅  | ✅  | user-made labels per book on transactions and transaction rules (5 a row, 50 a book, name + colour); chips in the list and the note view ("บันทึกช่วยจำและแท็ก"); Reports and the currency overview filter by one tag or "ไม่มีแท็ก"; Account › แท็ก; a CSV column; own books only. Migration 0025, device step 18. [spec](docs/features/tag.md) · [Done](#done-28-tags-2026-12-11) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
-Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27 (done)** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
+Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27 (done) → #28 (done)** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
 its place in the queue, so numbers are never reused or shuffled. Each row gets its `docs/features/<feature>.md` before work starts. Rows 0–8 (with 4a) are the MVP.
 After #8 the app can replace Money Lover for daily use. Until #17, everything runs **locally only** (see locked
 decision "Local-first").
@@ -123,6 +124,36 @@ Playwright end-to-end tests (Backlog) once the wanted features are done.
   behaviour unchanged; `action-rows.spec.ts`.
 
 ---
+
+## Done: #28 Tags (2026-12-11)
+
+API and web. Owner, 2026-12: going to work costs fares and lunches that sit in their own
+categories; splitting each category into "work" and "other" would double them, so a label on the
+rows is better. Mock-ups: [tag.html](docs/features/mockups/tag.html) (R1 for Reports) and
+[tag-keypad.html](docs/features/mockups/tag-keypad.html) (K2, then note and tags in one view).
+Spec: [tag.md](docs/features/tag.md); transaction.md (the form), event.md (the trip row under
+"เพิ่มเติม"), report.md rule 15, currency-overview.md rule 8, export.md rule 6, recurring.md
+rule 2, sharing.md; DESIGN.md §11 (แท็ก / เพิ่มแท็ก).
+
+- **Data**: `tags` (synced, per book, name 1–30 unique case ignored, colour, 50 a book);
+  `tagIds` (JSON, at most 5) on transactions and recurring rules, no FK: the server drops ids
+  gone or of another book (`core/database/tag-link.ts`). Migration `0025_tags`, device step 18.
+  No CHECK constraints (owner): the forms and zod bound every text.
+- **Form**: the note row became "บันทึกช่วยจำและแท็ก", one view for both (the tag row was
+  half-covered by the keypad); leaving the text no longer closes that view (`doneOnBlur`).
+  The trip row moved under "เพิ่มเติม", which opens by itself when the row has one.
+- **Reports**: a whole-page filter (one tag or "ไม่มีแท็ก"), on the overview too; balances hide
+  and transfers / debts count 0 while it is on. The normal report still counts every row.
+- **Elsewhere**: list chips (2, then "+n"), Account › แท็ก (counts, edit, delete = tombstone
+  only), a CSV column, rules and copies keep tags, shared books show none and keep the stored
+  ids on an editor's edit, demo seed "งาน" and "เบิกได้".
+- **Dev console** (with it, owner): the console mail and SMS print the code and link first,
+  and the dev log prints meta on one line without winston's symbols.
+- **Tests**: API `tag.repository.test.ts` (the handler, `tagIdsOf`, `keepLiveTagIds`), the
+  transaction and recurring schema / repository tests (tag rules 4–6, 8),
+  `console-writer.test.ts`, the demo seed size. Web: `tag.service.spec.ts`,
+  `local-database.spec.ts` (step 18), the report filter, the transaction sheet's tags (note
+  view), the export column.
 
 ## Done: #27 Archive cleanup (2026-12-03)
 

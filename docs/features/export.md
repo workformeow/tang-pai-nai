@@ -56,7 +56,7 @@ writes `transactions` rows (and a wallet's `unusedCategoryIds`) through the outb
 6. **Columns**: date (`YYYY-MM-DD`), type (รายรับ / รายจ่าย / โอนออก / โอนเข้า / a debt entry's
    kind), parent category, category (a top-level category has an empty parent), wallet, amount
    (signed: + money in, − money out; the currency's minor-unit digits with `.`, no thousands
-   separator), currency code, note, event (a live event's name), excluded from report (ใช่ / Yes
+   separator), currency code, note, event (a live event's name), tags (live tag names joined by ", ", empty on transfers and debts; tag.md), excluded from report (ใช่ / Yes
    or empty). A field starting with `=` `+` `-` `@` that is not the amount is prefixed with `'`
    so a spreadsheet does not run it as a formula.
 
