@@ -1,0 +1,24 @@
+<fieldset>
+  <legend class="mb-3 text-sm font-medium">{{ 'account.style' | transloco }}</legend>
+  <div class="grid grid-cols-2 gap-3">
+    @for (style of styles(); track style.id) {
+      <label
+        class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-transparent p-2 text-center text-sm has-checked:border-brand has-checked:font-medium has-focus-visible:ring-2 has-focus-visible:ring-ring"
+      >
+        <input
+          type="radio"
+          class="sr-only"
+          name="style"
+          [value]="style.id"
+          [formControl]="control()"
+        />
+        <span class="preview" [class.glass]="style.id === 'liquid-glass'" aria-hidden="true">
+          <span class="preview-card"></span>
+          <span class="preview-bar"></span>
+          <span class="preview-add"></span>
+        </span>
+        {{ style.label }}
+      </label>
+    }
+  </div>
+</fieldset>

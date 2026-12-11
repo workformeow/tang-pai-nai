@@ -1,4 +1,5 @@
-import { Component, computed, DOCUMENT, inject, input } from '@angular/core'
+import { Component, computed, DOCUMENT, effect, inject, input, viewChild } from '@angular/core'
+import type { ElementRef } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
@@ -11,6 +12,7 @@ import {
 } from '@ng-icons/lucide'
 import { BookService } from '@/core/book'
 import { NavHistory } from '@/core/routing'
+import { ThemeService } from '@/core/theme'
 import { TransactionService } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
 
@@ -21,7 +23,11 @@ interface Tab {
   icon: string
 }
 
-/** Money Lover style bar: two tabs, a raised ➕ (add transaction), two tabs. */
+/**
+ * Classic: Money Lover style bar, two tabs, a raised ➕ (add transaction), two tabs.
+ * Liquid Glass (owner, 2026-12, option E): a floating glass capsule of four icon-only tabs with a
+ * lens that slides to the lit one, and ➕ as a lightly tinted glass disc on the right.
+ */
 @Component({
   selector: 'app-bottom-tab-bar',
   imports: [TranslocoPipe, RouterLink, NgIcon],
@@ -43,11 +49,33 @@ export class BottomTabBar {
   private transactionService = inject(TransactionService)
   private router = inject(Router)
   private window = inject(DOCUMENT).defaultView
+  private themeService = inject(ThemeService)
   /** The lit tab: a page opened from another tab keeps that one lit (NavHistory). */
   navHistory = inject(NavHistory)
 
+  /** The Liquid Glass lens, squeezed as it slides (`squish`). */
+  private lens = viewChild<ElementRef<HTMLElement>>('lens')
+
+  glass = computed(() => this.themeService.style() === 'liquid-glass')
+  /** The lit tab's place, for the lens; -1 when no tab is lit. */
+  litIndex = computed(() => this.tabs.findIndex((tab) => tab.path === '/' + this.navHistory.tab()))
+
   /** A shared book I can't write now: a viewer, offline, still loading (sharing rule 10). */
   sharedReadOnly = computed(() => this.bookService.isShared() && !this.bookService.canWrite())
+
+  constructor() {
+    // The lens stretches sideways while it moves and settles, like a drop (iOS 26). The move
+    // itself is a CSS transition; this only adds the squeeze, and only when the tab changes.
+    let previous = -1
+    effect(() => {
+      const index = this.litIndex()
+      const lens = this.lens()?.nativeElement
+      if (previous >= 0 && index >= 0 && index !== previous) {
+        this.squish(lens)
+      }
+      previous = index
+    })
+  }
 
   add(): void {
     if (this.bookService.current() && this.walletService.hasWallet()) {
@@ -74,7 +102,26 @@ export class BottomTabBar {
     view?.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
   }
 
-  /** The ➕ sits between the 2nd and 3rd tab. */
+  private squish(lens: HTMLElement | undefined): void {
+    const view = this.window
+    const still =
+      typeof view?.matchMedia !== 'function' ||
+      view.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!lens || still || typeof lens.animate !== 'function') {
+      return
+    }
+    lens.animate(
+      [
+        { scale: '1 1' },
+        { scale: '1.25 0.88', offset: 0.35 },
+        { scale: '0.97 1.03', offset: 0.7 },
+        { scale: '1 1' },
+      ],
+      { duration: 450, easing: 'ease-out' }
+    )
+  }
+
+  /** Classic puts the ➕ between the 2nd and 3rd tab; Liquid Glass after the 4th. */
   tabs: readonly Tab[] = [
     { path: '/transactions', label: 'nav.transactions', icon: 'lucideReceiptText' },
     { path: '/wallets', label: 'nav.wallets', icon: 'lucideWallet' },

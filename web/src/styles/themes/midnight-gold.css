@@ -24,6 +24,8 @@
   --brand: oklch(0.53 0.12 75);
   --income: oklch(0.52 0.14 155);
   --expense: oklch(0.55 0.2 25);
+  /* Liquid Glass only (styles/liquid-glass.css): the page's glow and the cards' gradient. */
+  --tint: oklch(0.7 0.12 265);
 }
 
 .dark,
@@ -50,4 +52,5 @@
   --brand: oklch(0.82 0.15 82);
   --income: oklch(0.78 0.16 155);
   --expense: oklch(0.72 0.17 22);
+  --tint: oklch(0.45 0.14 265);
 }
