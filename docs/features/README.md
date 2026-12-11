@@ -29,6 +29,7 @@ AI can understand a feature without reading its code. These docs are the shared 
 | Privacy & account deletion | [privacy.md](privacy.md)                 | Built (#22)         |
 | Currency overview          | [currency-overview.md](currency-overview.md) | Built (#24, web only) |
 | Demo                       | [demo.md](demo.md)                       | Spec (#25)          |
+| Style (Liquid Glass)       | [style.md](style.md)                     | Built (#29, web only) |
 
 Order of work and project-wide decisions live in [`../../ROADMAP.md`](../../ROADMAP.md), not here.
 
