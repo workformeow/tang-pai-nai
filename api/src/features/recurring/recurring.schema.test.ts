@@ -39,6 +39,7 @@ describe('validateRecurringRule', () => {
         toWalletId: null,
         debtId: null,
         excludeFromReport: false,
+        tagIds: [],
         endOn: null,
         endCount: null,
         confirm: false,
@@ -51,6 +52,16 @@ describe('validateRecurringRule', () => {
   it('accepts a transfer rule and always leaves it in reports (it never is)', () => {
     const result = validateRecurringRule({ ...transfer, excludeFromReport: true })
     expect(result.ok && result.row['excludeFromReport']).toBe(false)
+  })
+
+  it("keeps a transaction rule's tags and gives other kinds none (tag rules 4, 6)", () => {
+    const tagId = '0199a000-0000-7000-8000-000000000901'
+    const tagsOf = (input: object) => {
+      const result = validateRecurringRule(input)
+      return result.ok ? result.row['tagIds'] : null
+    }
+    expect(tagsOf({ ...valid, tagIds: [tagId, tagId] })).toEqual([tagId])
+    expect(tagsOf({ ...transfer, tagIds: [tagId] })).toEqual([])
   })
 
   it('needs the fields of its kind: a category, or a different wallet to transfer to', () => {

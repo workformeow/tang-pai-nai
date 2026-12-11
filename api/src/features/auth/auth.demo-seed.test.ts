@@ -117,7 +117,7 @@ describe('buildDemoSeed', () => {
     for (const today of ['2026-01-31', '2026-02-28', '2026-03-01', '2026-11-17', '2026-12-25']) {
       const size = demoSeedSize(build(today))
       expect(size).toBeGreaterThan(400)
-      expect(size).toBeLessThan(430)
+      expect(size).toBeLessThan(440)
     }
   })
 

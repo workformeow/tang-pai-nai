@@ -33,6 +33,7 @@ describe('validateTransaction', () => {
         recurringId: null,
         debtId: null,
         eventId: null,
+        tagIds: [],
         deletedAt: null,
       },
     })
@@ -63,6 +64,19 @@ describe('validateTransaction', () => {
     for (const occurredOn of ['1999-12-31', '2027-11-05', '2026-02-30', '26-11-02', '2026-1-2']) {
       expect(messageOf({ occurredOn })).toBe('Invalid occurredOn format')
     }
+  })
+
+  it('takes up to 5 tag ids, drops repeats and defaults to none (tag rule 4)', () => {
+    const id = (n: number) => `0199a000-0000-7000-8000-00000000090${n}`
+    const tagsOf = (input: object) => {
+      const result = validateTransaction({ ...valid, ...input })
+      return result.ok ? result.row['tagIds'] : null
+    }
+    expect(tagsOf({})).toEqual([])
+    expect(tagsOf({ tagIds: [id(2), id(1), id(2)] })).toEqual([id(2), id(1)])
+    expect(tagsOf({ tagIds: [1, 2, 3, 4, 5].map(id) })).toHaveLength(5)
+    expect(tagsOf({ tagIds: [1, 2, 3, 4, 5, 6].map(id) })).toBeNull()
+    expect(tagsOf({ tagIds: ['work'] })).toBeNull()
   })
 
   it('refuses a note over 500 characters after trimming', () => {
