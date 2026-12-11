@@ -13,7 +13,7 @@ import { NetworkStatusService } from '@/core/network'
 import { SyncService } from '@/core/offline'
 import type { OutboxOp, SyncNotice, SyncStatus } from '@/core/offline'
 import { WalletService } from '@/core/wallet'
-import { SyncSheet } from './sync-sheet'
+import { SyncSheet, summaryLine } from './sync-sheet'
 
 const rejectedOp: OutboxOp = {
   seq: 1,
@@ -111,7 +111,10 @@ describe('SyncSheet', () => {
         { provide: SyncService, useValue: sync },
         { provide: WalletService, useValue: wallets },
         { provide: BookService, useValue: books },
-        { provide: CategoryService, useValue: { byId: () => null } },
+        {
+          provide: CategoryService,
+          useValue: { byId: (id: string) => (id === 'c1' ? { name: 'อาหาร' } : null) },
+        },
         { provide: LiveService, useValue: live },
       ],
     })
@@ -236,6 +239,45 @@ describe('SyncSheet', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     button(th.sync.fix)?.click()
     expect(navigate).toHaveBeenCalledWith(['/transactions'], { queryParams: { fix: 'op-1' } })
+  })
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ['a named row by its name', { id: 'b1', name: 'ชา' }, 'ชา'],
+    ['a debt by its person', { id: 'd1', person: 'แม่' }, 'แม่'],
+    [
+      'a debt entry by what it is, its amount and note',
+      { id: 'e1', debtId: 'd1', kind: 'principal', walletId: 'w1', amount: 50000, note: 'ค่าห้อง' },
+      `${th.debts.principalShort} · 500.00 · ค่าห้อง`,
+    ],
+    [
+      'a repayment without an amount by what it is',
+      { id: 'e2', debtId: 'd1', kind: 'repayment' },
+      th.debts.repaymentShort,
+    ],
+    [
+      'a transfer rule by its wallets, amount and note',
+      { id: 'r1', kind: 'transfer', walletId: 'w1', toWalletId: 'w2', amount: 12345, note: 'n' },
+      'โอนเงิน Bank → Cash · 123.45 · n',
+    ],
+    [
+      'a transaction by its category and amount',
+      { id: 't1', categoryId: 'c1', walletId: 'w1', amount: 2000, note: '' },
+      'อาหาร · 20.00',
+    ],
+    [
+      'a transaction of an unknown category by its amount and note',
+      { id: 't2', categoryId: 'gone', walletId: 'w1', amount: 2000, note: 'x' },
+      '20.00 · x',
+    ],
+    ['anything else by its id', { id: 'x1', amount: 5 }, 'x1'],
+  ])('summarises %s', async (_case, row, expected) => {
+    await open()
+    expect(fixture.componentInstance.summary(row)).toBe(expected)
+  })
+
+  it('joins a summary line as its doc shows', () => {
+    expect(summaryLine(['อาหาร', '20.00'], 'ข้าว')).toBe('อาหาร · 20.00 · ข้าว')
+    expect(summaryLine([undefined, '20.00'], null)).toBe('20.00')
   })
 
   it('opens the fix form for a rejected op', async () => {

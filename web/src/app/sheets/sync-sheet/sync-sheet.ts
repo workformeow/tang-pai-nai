@@ -38,6 +38,18 @@ const FIX_ROUTES: Readonly<Record<string, string>> = {
 }
 
 /**
+ * A row's summary line: the parts that have text, then its note when it has one.
+ * e.g. `summaryLine(['อาหาร', '20.00'], 'ข้าว')` → `'อาหาร · 20.00 · ข้าว'`,
+ * `summaryLine([undefined, '20.00'], null)` → `'20.00'`
+ */
+export const summaryLine = (parts: readonly (string | undefined)[], note: unknown): string =>
+  [...parts, typeof note === 'string' ? note : ''].filter((part) => part).join(' · ')
+
+/** A debt entry's row: a debt and a kind (principal / repayment), no category. */
+const isDebtEntry = (row: SyncRow): boolean =>
+  typeof row['debtId'] === 'string' && typeof row['kind'] === 'string' && !row['categoryId']
+
+/**
  * The sync sheet the header pill opens (offline-sync → Web screens): the last sync, "sync now",
  * rejected ops (fix or discard) and conflict notices. Loaded on first open, so the drawer code
  * stays out of the initial bundle.
@@ -123,51 +135,36 @@ export class SyncSheet {
       return title
     }
     // A debt entry: what it is and its amount (debt → Web screens).
-    if (
-      typeof row['debtId'] === 'string' &&
-      typeof row['kind'] === 'string' &&
-      !row['categoryId']
-    ) {
-      const wallet =
-        typeof row['walletId'] === 'string' ? this.walletService.byId(row['walletId']) : null
-      const minorUnit = this.walletService.minorUnit(wallet?.currencyCode ?? '')
-      const parts = [
-        this.transloco.translate(
-          row['kind'] === 'principal' ? 'debts.principalShort' : 'debts.repaymentShort'
-        ),
-        typeof row['amount'] === 'number'
-          ? formatAmount(row['amount'], minorUnit, this.languageService.locale())
-          : '',
-        typeof row['note'] === 'string' ? row['note'] : '',
-      ]
-      return parts.filter((part) => part).join(' · ')
+    if (isDebtEntry(row)) {
+      const what = row['kind'] === 'principal' ? 'debts.principalShort' : 'debts.repaymentShort'
+      return summaryLine(
+        [this.transloco.translate(what), this.amountOf(row['walletId'], row['amount'])],
+        row['note']
+      )
     }
     // A transfer (or a transfer recurring rule): its two wallets and amount (and note).
     const fromId = row['kind'] === 'transfer' ? row['walletId'] : row['fromWalletId']
     if (typeof fromId === 'string' && typeof row['toWalletId'] === 'string') {
-      const from = this.walletService.byId(fromId)
-      const to = this.walletService.byId(row['toWalletId'])
-      const minorUnit = this.walletService.minorUnit(from?.currencyCode ?? '')
-      const parts = [
-        `${this.transloco.translate('transfers.title')} ${from?.name ?? ''} → ${to?.name ?? ''}`,
-        typeof row['amount'] === 'number'
-          ? formatAmount(row['amount'], minorUnit, this.languageService.locale())
-          : '',
-        typeof row['note'] === 'string' ? row['note'] : '',
-      ]
-      return parts.filter((part) => part).join(' · ')
+      const [from, to] = [fromId, row['toWalletId']].map(
+        (id) => this.walletService.byId(id)?.name ?? ''
+      )
+      return summaryLine(
+        [
+          `${this.transloco.translate('transfers.title')} ${from} → ${to}`,
+          this.amountOf(fromId, row['amount']),
+        ],
+        row['note']
+      )
     }
     // A transaction has no name: its category and amount (and note) say which one it is.
     if (typeof row['amount'] === 'number' && typeof row['categoryId'] === 'string') {
-      const wallet =
-        typeof row['walletId'] === 'string' ? this.walletService.byId(row['walletId']) : null
-      const minorUnit = this.walletService.minorUnit(wallet?.currencyCode ?? '')
-      const parts = [
-        this.categoryService.byId(row['categoryId'])?.name,
-        formatAmount(row['amount'], minorUnit, this.languageService.locale()),
-        typeof row['note'] === 'string' ? row['note'] : '',
-      ]
-      return parts.filter((part) => part).join(' · ')
+      return summaryLine(
+        [
+          this.categoryService.byId(row['categoryId'])?.name,
+          this.amountOf(row['walletId'], row['amount']),
+        ],
+        row['note']
+      )
     }
     return String(row['id'])
   }
@@ -200,5 +197,15 @@ export class SyncSheet {
     ) {
       this.open.set(false)
     }
+  }
+
+  /** A row's amount in its wallet's currency, or '' when it has none. */
+  private amountOf(walletId: unknown, amount: unknown): string {
+    if (typeof amount !== 'number') {
+      return ''
+    }
+    const wallet = typeof walletId === 'string' ? this.walletService.byId(walletId) : null
+    const minorUnit = this.walletService.minorUnit(wallet?.currencyCode ?? '')
+    return formatAmount(amount, minorUnit, this.languageService.locale())
   }
 }

@@ -14,6 +14,8 @@ import { debtRow } from '@/features/debts/debt-view'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { TabRow } from '@/shared/components/tab-row'
+import type { TabRowOption } from '@/shared/components/tab-row'
 import { formatMoney } from '@/shared/utils'
 
 /**
@@ -22,7 +24,16 @@ import { formatMoney } from '@/shared/utils'
  */
 @Component({
   selector: 'app-debts-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, RouterLink, EmptyState, IconBadge, DebtSheets],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    RouterLink,
+    EmptyState,
+    IconBadge,
+    TabRow,
+    DebtSheets,
+  ],
   providers: [provideIcons({ lucideChevronDown, lucideHandCoins })],
   templateUrl: './debts-page.html',
 })
@@ -34,11 +45,20 @@ export class DebtsPage {
   private activatedRoute = inject(ActivatedRoute)
   private router = inject(Router)
 
-  directions: readonly DebtDirection[] = ['borrowed', 'lent']
+  private directions: readonly DebtDirection[] = ['borrowed', 'lent']
   route = DEBTS_ROUTE
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
   tab = signal<DebtDirection>('borrowed')
   showClosed = signal(false)
+
+  /** ยืมมา (2) | ให้ยืม (1): each direction with its open debts. */
+  directionTabs = computed((): TabRowOption<DebtDirection>[] => {
+    this.languageService.language()
+    return this.directions.map((direction) => ({
+      id: direction,
+      label: `${this.transloco.translate('debts.' + direction)} (${this.countOf(direction)})`,
+    }))
+  })
 
   private rows = computed(() => {
     this.languageService.language()
@@ -89,10 +109,6 @@ export class DebtsPage {
     })
   }
 
-  countOf(direction: DebtDirection): number {
-    return this.debtService.openItems().filter((item) => item.debt.direction === direction).length
-  }
-
   categoryOf(id: string | null) {
     return id ? this.categoryService.byId(id) : null
   }
@@ -103,5 +119,9 @@ export class DebtsPage {
       queryParams: { tab: direction === 'lent' ? 'lent' : null },
       replaceUrl: true,
     })
+  }
+
+  private countOf(direction: DebtDirection): number {
+    return this.debtService.openItems().filter((item) => item.debt.direction === direction).length
   }
 }

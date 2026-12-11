@@ -1,24 +1,10 @@
 <div class="flex flex-col gap-4 p-4">
-  <div
-    class="tpn-segmented flex rounded-lg bg-muted p-1"
-    role="tablist"
-    [attr.aria-label]="'debts.direction' | transloco"
-  >
-    @for (option of directions; track option) {
-      <button
-        type="button"
-        role="tab"
-        class="h-9 flex-1 rounded-md text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        [class.bg-card]="tab() === option"
-        [class.font-semibold]="tab() === option"
-        [class.text-muted-foreground]="tab() !== option"
-        [attr.aria-selected]="tab() === option"
-        (click)="choose(option)"
-      >
-        {{ 'debts.' + option | transloco }} ({{ countOf(option) }})
-      </button>
-    }
-  </div>
+  <app-tab-row
+    [tabs]="directionTabs()"
+    [selected]="tab()"
+    [label]="'debts.direction' | transloco"
+    (choose)="choose($event)"
+  />
   @if (open().length === 0 && closed().length === 0) {
     <app-empty-state
       [heading]="'debts.emptyHeading.' + tab() | transloco"

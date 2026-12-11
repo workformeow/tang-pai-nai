@@ -1,6 +1,6 @@
 # Loading (splash, first pull, page progress)
 
-> Status: **Building** on `feat/web-loading` (web only, no API change). Mock-up:
+> Status: **Built** (#19, web only, no API change). Mock-up:
 > [`mockups/loading.html`](mockups/loading.html). Decided with the owner on 2026-11-15.
 
 ## Purpose

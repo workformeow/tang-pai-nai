@@ -123,7 +123,7 @@ work in both. Names stay English in both languages, like theme names.
   outline, `bg-brand/10`) and the keypad.
 - **Markers** (no look in Classic): `tpn-hero` on the one summary card at the top of a page
   (a little more of the theme), `tpn-segmented` on every segmented track and tab row. A new
-  summary card or tab row takes its marker.
+  summary card takes its marker; a new tab row is `app-tab-row`, which carries it.
 - **Layers** (Apple): glass for controls floating over content (header buttons, tab bar,
   segmented, chips, menus, sheets, keypad); solid gradient cards for content; the page gets a
   soft glow from `--primary`, `--brand` and `--tint` (each theme defines `--tint` for this).
@@ -314,7 +314,10 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   (segmented); **ทั่วไป** holds the language (segmented, TH / EN) and the quick-amounts switch.
 - **Segmented control** (`app-segmented-field`): two or three short choices in a `bg-muted` track,
   the chosen one a `bg-card` chip with `font-semibold` (รายจ่าย / รายรับ). The same look serves
-  as tabs above a list (`role="tab"`, Account › หมวดหมู่). Every track carries `tpn-segmented`,
+  as tabs above a list: **`app-tab-row`** (`shared/components/tab-row`), a `role="tablist"` of
+  buttons with an `aria-label`, options in (the label carries any count, "ยืมมา (2)"), the chosen
+  id out. It switches a view, so it isn't a form control; used by ยืม-คืน, Account › หมวดหมู่,
+  the wallet's "หมวดหมู่ที่ใช้" and the export picker. Every track carries `tpn-segmented`,
   which Liquid Glass draws as a capsule with a glass thumb.
 - **Category tree** (owner's choice "3+4" in #8): a parent's sub-categories sit in a panel
   tinted with the parent's colour (`color-mix`, 9% light / 15% dark) with a soft 3px bar in

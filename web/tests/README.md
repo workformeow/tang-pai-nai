@@ -2,7 +2,7 @@
 
 The plan and progress of the web app's end-to-end tests. **A new session starts here**: read
 "Status" to see which step is next, then the step's notes. Tick a step and add what was learned
-when its commit lands. Backlog entry in [`ROADMAP.md`](../../ROADMAP.md) → "End-to-end tests".
+when its commit lands. Status in [`ROADMAP.md`](../../ROADMAP.md) (row E2E) and [`docs/history.md`](../../docs/history.md) → "End-to-end tests".
 
 ## Status
 

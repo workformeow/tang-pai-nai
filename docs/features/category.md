@@ -11,7 +11,7 @@
 > transaction form's picker; sub-categories show in their parent's tinted panel (DESIGN.md §6).
 > **7.3 (merge, rule 15): built** (PR #26, tests in the follow-up): `core/database/category-merge.ts`
 > and the sync hooks `resolve` / `followUp` on the API; `core/category/category-merge.ts`,
-> `CategoryService.merge` and the sheet's `merge` / `confirmMerge` views on the web.
+> `CategoryService.merge` and the sheet's `merge` view (`sheets/category-merge`: pick, then confirm) on the web.
 > **#26 (action rows and copy to the other type, rule 16): built**, web only:
 > `CategoryService.openCopy` / `copyParent`, the sheet's `actions` rows.
 > **#27 (archive cleanup): built.** One "ซ่อน" (hide) replaces archive and the derived
@@ -329,7 +329,7 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
     with their shown children in the tinted tree (DESIGN.md §6); every row can be tapped except
     the source and its own children (left out). A sub-category's own parent sits first with
     "หมวดหมู่หลักของตัวเอง". Tapping a row goes to the confirm view.
-  - `confirmMerge` (‹ back, a destructive "ผสาน" button): "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร”
+  - The confirm step (‹ back, a destructive "ผสาน" button): "ผสาน “กาแฟ” เข้ากับ “ร้านอาหาร”
     หรือไม่", then one line per effect: "ย้ายธุรกรรม n รายการไปที่ “ร้านอาหาร”"; for a
     top-level source with children the segmented choice "ย้ายหมวดหมู่ย่อย" / "รวมทั้งหมด" with
     "หมวดหมู่ย่อย m รายการย้ายไปไว้ใต้ “X” (k รายการรวมกับชื่อเดียวกัน)" or "หมวดหมู่ย่อย m

@@ -16,6 +16,8 @@ import { LanguageService } from '@/core/i18n'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { SheetFrame } from '@/shared/components/sheet'
+import { TabRow } from '@/shared/components/tab-row'
+import type { TabRowOption } from '@/shared/components/tab-row'
 import type { PickRow } from './export-data'
 
 /** One tab of the picker (categories have รายจ่าย and รายรับ; wallets have one, no tabs). */
@@ -35,7 +37,7 @@ const idsOf = (row: PickRow): string[] => [row.id, ...row.children.map((child) =
  */
 @Component({
   selector: 'app-export-pick-sheet',
-  imports: [TranslocoPipe, HlmButton, HlmDrawerImports, IconBadge, SheetFrame],
+  imports: [TranslocoPipe, HlmButton, HlmDrawerImports, IconBadge, SheetFrame, TabRow],
   templateUrl: './export-pick-sheet.html',
 })
 export class ExportPickSheet {
@@ -53,6 +55,13 @@ export class ExportPickSheet {
   tabKey = signal('')
   rows = computed(
     () => (this.tabs().find((tab) => tab.key === this.tabKey()) ?? this.tabs().at(0))?.rows ?? []
+  )
+  /** รายจ่าย · 3 | รายรับ: each tab with how many of its ids are ticked, when any. */
+  tabOptions = computed((): TabRowOption[] =>
+    this.tabs().map((tab) => {
+      const count = this.tabCount(tab)
+      return { id: tab.key, label: count > 0 ? `${tab.label} · ${count}` : tab.label }
+    })
   )
 
   constructor() {
@@ -77,11 +86,6 @@ export class ExportPickSheet {
     const ids = idsOf(row)
     const ticked = ids.filter((id) => draft.has(id)).length
     return ticked === ids.length ? 'on' : ticked > 0 ? 'part' : 'off'
-  }
-
-  tabCount(tab: PickTab): number {
-    const draft = this.draft()
-    return tab.rows.flatMap(idsOf).filter((id) => draft.has(id)).length
   }
 
   toggle(row: PickRow): void {
@@ -112,5 +116,10 @@ export class ExportPickSheet {
 
   clear(): void {
     this.draft.set(new Set())
+  }
+
+  private tabCount(tab: PickTab): number {
+    const draft = this.draft()
+    return tab.rows.flatMap(idsOf).filter((id) => draft.has(id)).length
   }
 }

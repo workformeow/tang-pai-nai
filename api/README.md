@@ -23,7 +23,7 @@ npm run dev         # http://localhost:3000  ·  docs at /docs
 
 Every script reads `.env` (tests never do). To try staging's real services, put staging's
 values in `.env`; copy `.env.example` again to go back. Production's values live only in Vercel. Every variable is validated with Zod at startup
-(`src/core/config/env/env.schema.ts`); the full list is in [`docs/env.md`](../docs/env.md).
+(`src/core/config/env.ts`); the full list is in [`docs/env.md`](../docs/env.md).
 
 ## Scripts
 
