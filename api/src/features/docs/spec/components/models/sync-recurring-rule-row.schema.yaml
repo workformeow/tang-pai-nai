@@ -77,6 +77,15 @@ properties:
   excludeFromReport:
     type: boolean
     description: Copied to each occurrence; always false for a transfer rule
+  tagIds:
+    type: array
+    maxItems: 5
+    items:
+      type: string
+      format: uuid
+    description: >-
+      A transaction rule's tags, copied to each occurrence (docs/features/tag.md rule 6);
+      always `[]` for other kinds. Gone or foreign ids are dropped, not refused.
   startOn:
     type: string
     format: date

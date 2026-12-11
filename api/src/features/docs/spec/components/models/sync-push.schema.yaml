@@ -21,9 +21,9 @@ properties:
           type: string
           description: >-
             A pushable table: `books`, `wallets`, `categories`, `transactions`, `transfers`,
-            `recurring_rules`, `debts`, `debt_entries` or `events` (row as in SyncBookRow,
+            `recurring_rules`, `debts`, `debt_entries`, `events` or `tags` (row as in SyncBookRow,
             SyncWalletRow, SyncCategoryRow, SyncTransactionRow, SyncTransferRow,
-            SyncRecurringRuleRow, SyncDebtRow, SyncDebtEntryRow, SyncEventRow)
+            SyncRecurringRuleRow, SyncDebtRow, SyncDebtEntryRow, SyncEventRow, SyncTagRow)
           example: books
         op:
           type: string
