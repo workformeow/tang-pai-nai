@@ -9,9 +9,7 @@ const { combine, timestamp, colorize, printf, json, errors } = format
 
 // e.g. 'boom' → boom, { id: 'a' } → { id: 'a' } (colored, one line up to 120 chars)
 const toText = (value: unknown): string =>
-  typeof value === 'string'
-    ? value
-    : inspect(value, { colors: true, depth: 5, breakLength: 120 })
+  typeof value === 'string' ? value : inspect(value, { colors: true, depth: 5, breakLength: 120 })
 
 // winston's own `Symbol(level)` / `Symbol(splat)` keys are left out: spread keeps them,
 // `Object.entries` doesn't.
