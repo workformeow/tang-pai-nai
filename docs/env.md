@@ -1,7 +1,7 @@
 # Environment variables
 
 Every setting both apps read, what it is for and where its value comes from. The validated list
-is the code: `api/src/core/config/env/env.schema.ts` (the API refuses to start on a wrong or
+is the code: `api/src/core/config/env.ts` (the API refuses to start on a wrong or
 missing value) and `web/middleware.js`.
 
 Never commit a `.env.*` file with real values (they are gitignored), and never paste a secret in a

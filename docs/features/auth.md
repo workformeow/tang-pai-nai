@@ -4,9 +4,9 @@
 > (optional password, recent auth, step-up code); **4.3 built** (Google sign-in); **4.4a built**
 > (Account › Security: sessions, linking / unlinking Google, mail on credential change, rules
 > 28–31); **4.4b built** (phone OTP, rules 21–27); **profile built** (display name, rule 33). See
-> [ROADMAP](../../ROADMAP.md#done-auth-4).
+> [history](../history.md#done-auth-4).
 > Code lives in `src/features/auth/`, token helpers in
-> `src/core/security/`, the `authenticate` middleware in `src/core/middleware/`.
+> `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`.
 > Reference implementation to adapt: `tripsurance-be/src/features/auth/` (refresh rotation, sessions,
 > httpOnly cookie, dummy-hash timing guard). The differences are listed under
 > [Changes vs tripsurance](#changes-vs-tripsurance).

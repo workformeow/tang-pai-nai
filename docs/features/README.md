@@ -4,32 +4,32 @@ One file per feature: **what it does and the rules it enforces**, in plain langu
 AI can understand a feature without reading its code. These docs are the shared spec for both
 `api/` and `web/`.
 
-| Feature                    | Doc                                      | Status              |
-| -------------------------- | ---------------------------------------- | ------------------- |
-| Auth                       | [auth.md](auth.md)                       | Built (4.1–4.4b)    |
-| Currency                   | [currency.md](currency.md)               | Built (#5, #23)     |
-| Book                    | [book.md](book.md)                 | Built (6.1)         |
-| Wallet                     | [wallet.md](wallet.md)                   | Built (6.2)         |
-| Category                   | [category.md](category.md)               | Built (7.1–7.3)     |
-| Transaction                | [transaction.md](transaction.md)         | Built (8.1, 8.2)    |
-| Transfer                   | [transfer.md](transfer.md)               | Built (#9)          |
-| Report                     | [report.md](report.md)                   | Built (#10)         |
-| Recurring                  | [recurring.md](recurring.md)             | Built (#12)         |
-| Debt / loan                | [debt.md](debt.md)                       | Built (#13)         |
-| Event / trip               | [event.md](event.md)                     | Built (#14)         |
-| Tag                        | [tag.md](tag.md)                         | Built (#28)         |
-| CSV export                 | [export.md](export.md)                   | Built (#15)         |
-| Family sharing             | [sharing.md](sharing.md)                 | Built (16.1)        |
-| Credit card                | [credit-card.md](credit-card.md)         | Built (#18)         |
-| Offline & sync             | [offline-sync.md](offline-sync.md)       | Built (4a.1, 4a.2)  |
-| Install (PWA)              | [install.md](install.md)                 | Built (web only)    |
-| Loading                    | [loading.md](loading.md)                 | Building (web only) |
-| Live sync                  | [live-sync.md](live-sync.md)             | Built (#20)         |
-| Shared activity            | [shared-activity.md](shared-activity.md) | Spec (#21)          |
-| Privacy & account deletion | [privacy.md](privacy.md)                 | Built (#22)         |
-| Currency overview          | [currency-overview.md](currency-overview.md) | Built (#24, web only) |
-| Demo                       | [demo.md](demo.md)                       | Spec (#25)          |
-| Style (Liquid Glass)       | [style.md](style.md)                     | Built (#29, web only) |
+| Feature                    | Doc                                          | Status                    |
+| -------------------------- | -------------------------------------------- | ------------------------- |
+| Auth                       | [auth.md](auth.md)                           | Built (4.1–4.4b)          |
+| Currency                   | [currency.md](currency.md)                   | Built (#5, #23)           |
+| Book                       | [book.md](book.md)                           | Built (6.1)               |
+| Wallet                     | [wallet.md](wallet.md)                       | Built (6.2, #27)          |
+| Category                   | [category.md](category.md)                   | Built (7.1–7.3, #26, #27) |
+| Transaction                | [transaction.md](transaction.md)             | Built (8.1, 8.2)          |
+| Transfer                   | [transfer.md](transfer.md)                   | Built (#9)                |
+| Report                     | [report.md](report.md)                       | Built (#10, web only)     |
+| Recurring                  | [recurring.md](recurring.md)                 | Built (#12)               |
+| Debt / loan                | [debt.md](debt.md)                           | Built (#13)               |
+| Event / trip               | [event.md](event.md)                         | Built (#14)               |
+| Tag                        | [tag.md](tag.md)                             | Built (#28)               |
+| CSV export                 | [export.md](export.md)                       | Built (#15, web only)     |
+| Family sharing             | [sharing.md](sharing.md)                     | Built (16.1, 16.2)        |
+| Credit card                | [credit-card.md](credit-card.md)             | Built (#18)               |
+| Offline & sync             | [offline-sync.md](offline-sync.md)           | Built (4a.1, 4a.2)        |
+| Install (PWA)              | [install.md](install.md)                     | Built (web only)          |
+| Loading                    | [loading.md](loading.md)                     | Built (#19, web only)     |
+| Live sync                  | [live-sync.md](live-sync.md)                 | Built (#20)               |
+| Shared activity            | [shared-activity.md](shared-activity.md)     | Built (#21, web only)     |
+| Privacy & account deletion | [privacy.md](privacy.md)                     | Built (#22)               |
+| Currency overview          | [currency-overview.md](currency-overview.md) | Built (#24, web only)     |
+| Demo                       | [demo.md](demo.md)                           | Built (#25)               |
+| Style (Liquid Glass)       | [style.md](style.md)                         | Built (#29, web only)     |
 
 Order of work and project-wide decisions live in [`../../ROADMAP.md`](../../ROADMAP.md), not here.
 
@@ -38,6 +38,7 @@ Order of work and project-wide decisions live in [`../../ROADMAP.md`](../../ROAD
 | File                                | Answers                                            |
 | ----------------------------------- | -------------------------------------------------- |
 | `ROADMAP.md` (repo root)            | What we build, in what order, decisions locked     |
+| `docs/history.md`                   | How each feature was built and what was decided    |
 | `docs/features/<feature>.md` (this) | What a feature does: data, rules, endpoints, flows |
 | `api/AGENTS.md`, `web/AGENTS.md`    | How to write the code                              |
 | `api/src/features/docs/spec/`       | Exact request/response shapes                      |

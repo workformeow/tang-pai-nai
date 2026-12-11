@@ -275,8 +275,8 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
 ## 10. Done, commits, reporting
 
 - **Done** = `npm run fix`, `npm run typecheck`, `npm test`, `npm run build` all pass (CI:
-  `.github/workflows/api.yml`), router mounted, spec and `ROADMAP.md` updated once the owner
-  says OK.
+  `.github/workflows/api.yml`), router mounted, spec, `ROADMAP.md` and `docs/history.md`
+  updated once the owner says OK.
 - **Commits:** `<type>(<scope>): <summary>` (≤ 72 chars, imperative; `feat` `fix` `refactor`
   `test` `chore` `docs`), bullet body saying _why_. One logical change per commit. Local
   sessions don't commit or push unless asked; suggest a message instead.
