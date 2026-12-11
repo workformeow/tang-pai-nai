@@ -4,7 +4,7 @@ import { NgTemplateOutlet } from '@angular/common'
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
-import { TranslocoPipe } from '@jsverse/transloco'
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
   lucideChevronDown,
@@ -17,9 +17,12 @@ import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import type { Category, CategoryType } from '@/core/category'
+import { LanguageService } from '@/core/i18n'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { TabRow } from '@/shared/components/tab-row'
+import type { TabRowOption } from '@/shared/components/tab-row'
 
 /**
  * Account › หมวดหมู่ (docs/features/category.md → Web screens): the current book's categories
@@ -35,6 +38,7 @@ import type { UserIcon } from '@/shared/components/icon-badge'
     HlmButton,
     EmptyState,
     IconBadge,
+    TabRow,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -56,14 +60,27 @@ export class CategoriesPage {
   private router = inject(Router)
   bookService = inject(BookService)
   categoryService = inject(CategoryService)
+  private languageService = inject(LanguageService)
+  private transloco = inject(TranslocoService)
 
-  tabs: readonly CategoryType[] = ['expense', 'income']
+  private types: readonly CategoryType[] = ['expense', 'income']
   defaultIcon = CATEGORY_DEFAULT_ICON as UserIcon
   /** The parent's colour as drawn, for its children's panel. */
   treeColor = userColor
   type = signal<CategoryType>('expense')
   ordering = signal(false)
 
+  /** รายจ่าย (12) | รายรับ (5): each type with its categories. */
+  typeTabs = computed((): TabRowOption<CategoryType>[] => {
+    this.languageService.language()
+    return this.types.map((type) => ({
+      id: type,
+      label: this.transloco.translate('categories.tabCount', {
+        label: this.transloco.translate<string>('categories.' + type),
+        count: this.categoryService.count(type),
+      }),
+    }))
+  })
   /** Every category of the tab, hidden ones too. */
   tree = computed(() => this.categoryService.fullTree(this.type()))
   /**

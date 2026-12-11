@@ -40,6 +40,8 @@ import {
 import { ActionRows, keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
 import type { ActionRow } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
+import { TabRow } from '@/shared/components/tab-row'
+import type { TabRowOption } from '@/shared/components/tab-row'
 import { parseMajor, toMajorText } from '@/shared/utils'
 import { CurrencyPick } from '@/sheets/currency-pick/currency-pick'
 import type { WalletFormGroup } from './wallet-form.type'
@@ -83,6 +85,7 @@ const REFUSAL_KEYS: Record<UnarchiveRefusal, string> = {
     HlmDrawerImports,
     SheetFrame,
     Slide,
+    TabRow,
   ],
   providers: [
     provideIcons({ lucideArchive, lucideArchiveRestore, lucideChevronRight, lucideTrash2 }),
@@ -254,9 +257,15 @@ export class WalletSheet {
 
   // ── "หมวดหมู่ที่ใช้" (category rule 13) ────────────────────────────────────
 
-  categoryTabs = CATEGORY_TABS
   /** The categories view's tab: รายจ่าย or รายรับ. */
   categoryTab = signal<CategoryType>('expense')
+  categoryTabs = computed((): TabRowOption<CategoryType>[] => {
+    this.languageService.language()
+    return CATEGORY_TABS.map((type) => ({
+      id: type,
+      label: this.transloco.translate('categories.' + type),
+    }))
+  })
   /** The book whose categories the wallet picks from (category rule 13). */
   private categoryBookId = computed(() => this.bookId() ?? this.bookService.current()?.id ?? null)
   /** The ids switched off in the categories view (signal copy of the control). */

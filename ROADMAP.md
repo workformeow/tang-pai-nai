@@ -123,6 +123,16 @@ Playwright end-to-end tests (Backlog) once the wanted features are done.
   forms' action rows are one shared component, `app-action-rows`
   (`shared/components/sheet/action-rows.ts`, `ActionRow<T>`: rows in, the chosen id out),
   behaviour unchanged; `action-rows.spec.ts`.
+- **Done after #29** (owner, 2026-12-11, a refactor in its own commit): the four tab rows drawn
+  like the segmented field are one shared component, `app-tab-row`
+  (`shared/components/tab-row`, `TabRowOption<T>`: options in with their counts in the label,
+  the chosen id out, an `aria-label`, `tpn-segmented`): ยืม-คืน, Account › หมวดหมู่, the
+  wallet's "หมวดหมู่ที่ใช้" and the export picker (the fourth copy, found while moving them).
+  `app-segmented-field` stays apart (a form control). Owner's choices: one look, so the debts
+  tabs went 36 → 40px with the chip's shadow; หมวดหมู่ and the export picker got the
+  "ประเภทหมวดหมู่" `aria-label`; the export picker got `tpn-segmented` (its Liquid Glass capsule)
+  and the shared corners. Checked at 375×812 in both styles, four themes, light / dark and
+  TH / EN; `tab-row.spec.ts`.
 
 ---
 
@@ -2206,13 +2216,6 @@ Agreed with the user. Do not re-propose alternatives unless asked.
 - **Copy sub-categories with "เพิ่มหมวดหมู่รายรับ/รายจ่าย"** (after #26, owner 2026-12): an option
   to bring the source's sub-categories too, off by default. Left out of #26 because it turns
   one confirmed form into many new categories at once.
-- **One shared tab row** (refactor, owner 2026-12, found while building Liquid Glass): three
-  tab rows are copies of one another, a `role="tablist"` of buttons drawn like the segmented
-  field: the debts page (ยืมมา / ให้ยืม), the categories page (รายจ่าย / รายรับ) and the wallet
-  sheet's category tabs. Move them into one component in `shared/components/` (options in, the
-  chosen one out, with its `aria-label`; counts in the label), same look and behaviour, one
-  commit. `app-segmented-field` stays apart: it is a form control (radios on a `FormControl`),
-  these switch a view. Both carry `tpn-segmented`, the one class Liquid Glass styles.
 - **Net view in Reports** (owner, 2026-12): Reports split income and expense today, so
   อาหาร −500 (expense) and อาหาร +400 (friends paying back, income) show apart. An icon toggle
   could switch the by-category view to net per category (−100), pairing categories of the two

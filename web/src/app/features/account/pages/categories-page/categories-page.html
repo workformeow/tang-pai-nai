@@ -29,26 +29,12 @@
         }}
       </p>
     }
-    <div class="tpn-segmented flex rounded-lg bg-muted p-1" role="tablist">
-      @for (tab of tabs; track tab) {
-        <button
-          type="button"
-          role="tab"
-          class="flex h-10 flex-1 items-center justify-center rounded-md text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-card aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-sm"
-          [attr.aria-selected]="type() === tab"
-          (click)="selectType(tab)"
-        >
-          {{
-            'categories.tabCount'
-              | transloco
-                : {
-                    label: 'categories.' + tab | transloco,
-                    count: categoryService.count(tab),
-                  }
-          }}
-        </button>
-      }
-    </div>
+    <app-tab-row
+      [tabs]="typeTabs()"
+      [selected]="type()"
+      [label]="'categories.tabsLabel' | transloco"
+      (choose)="selectType($event)"
+    />
 
     @if (tree().length > 0) {
       <section class="flex flex-col gap-3" aria-labelledby="categories-heading">
