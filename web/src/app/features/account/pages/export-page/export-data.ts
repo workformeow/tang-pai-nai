@@ -1,7 +1,7 @@
 import { CATEGORY_TABLE } from '@/core/category'
 import type { CategoryType } from '@/core/category'
 import type { LocalDatabase, SqlValue } from '@/core/offline'
-import { EVENT_TABLE } from '@/core/transaction'
+import { EVENT_TABLE, TAG_TABLE } from '@/core/transaction'
 import {
   DEBT_ENTRY_SIGN_SQL,
   DEBT_ENTRY_TABLE,
@@ -41,6 +41,8 @@ export interface ExportRow {
   currencyCode: string
   note: string
   eventName: string
+  /** Its live tags' names, ", " between (tag.md → Export). */
+  tagNames: string
   excluded: boolean
 }
 
@@ -131,7 +133,9 @@ const transactionRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] => 
     .selectObjects(
       `SELECT t.id, t.occurred_on, t.created_at, t.amount, t.note, t.exclude_from_report,
          c.type AS c_type, c.name AS c_name, p.name AS p_name,
-         w.name AS w_name, w.currency_code AS w_currency, ev.name AS ev_name
+         w.name AS w_name, w.currency_code AS w_currency, ev.name AS ev_name,
+         (SELECT group_concat(g.name, ', ') FROM json_each(t.tag_ids) j
+           JOIN ${TAG_TABLE} g ON g.id = j.value AND g.deleted_at IS NULL) AS tag_names
        FROM ${TRANSACTION_TABLE} t
        LEFT JOIN ${CATEGORY_TABLE} c ON c.id = t.category_id
        LEFT JOIN ${CATEGORY_TABLE} p ON p.id = c.parent_id
@@ -157,6 +161,7 @@ const transactionRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] => 
         currencyCode: text(row['w_currency']),
         note: text(row['note']),
         eventName: text(row['ev_name']),
+        tagNames: text(row['tag_names']),
         excluded: Number(row['exclude_from_report']) === 1,
       }
     })
@@ -188,6 +193,7 @@ const transferRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] =>
         currencyCode: text(row['w_currency']),
         note: text(row['note']),
         eventName: '',
+        tagNames: '',
         excluded: false,
       }))
   })
@@ -221,6 +227,7 @@ const debtRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] => {
       currencyCode: text(row['w_currency']),
       note: text(row['note']),
       eventName: '',
+      tagNames: '',
       excluded: false,
     }))
 }
@@ -274,6 +281,7 @@ export const exportCsv = (
     'currency',
     'note',
     'event',
+    'tags',
     'excluded',
   ].map((key) => t(`export.column.${key}`))
   const yes = t('export.yes')
@@ -289,6 +297,7 @@ export const exportCsv = (
       row.currencyCode,
       csvText(row.note),
       csvText(row.eventName),
+      csvText(row.tagNames),
       row.excluded ? yes : '',
     ]),
   ])

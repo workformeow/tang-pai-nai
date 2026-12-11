@@ -12,5 +12,6 @@ export const toRuleValues = (repeat: RepeatValues, values: TransactionValues): R
   note: values.note,
   excludeFromReport: values.excludeFromReport,
   debtId: values.debtId,
+  tagIds: values.tagIds,
   startOn: values.occurredOn,
 })

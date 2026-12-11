@@ -12,6 +12,7 @@ import {
   lucideRepeat,
   lucideScrollText,
   lucideShapes,
+  lucideTag,
   lucideShare2,
   lucideShieldCheck,
   lucideSmartphone,
@@ -65,6 +66,7 @@ interface AccountItem {
       lucideRepeat,
       lucideScrollText,
       lucideShapes,
+      lucideTag,
       lucideShare2,
       lucideShieldCheck,
       lucideSmartphone,
@@ -125,6 +127,12 @@ export class AccountPage {
             icon: 'lucideShapes',
             label: 'account.categories',
             hint: book ? t('account.categoriesHint', { name: book.name }) : t('account.booksNone'),
+          },
+          {
+            link: '/account/tags',
+            icon: 'lucideTag',
+            label: 'account.tags',
+            hint: book ? t('account.tagsHint', { name: book.name }) : t('account.booksNone'),
           },
           {
             link: '/account/sharing',

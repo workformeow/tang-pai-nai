@@ -1,4 +1,5 @@
 import type { CategoryType } from '@/core/category'
+import { TAG_NONE, TAG_TABLE } from './transaction.type'
 import type { EntryItem, EventOption, Transaction } from './transaction.type'
 
 // Rows as the local database gives them (after `fromSql`), and rule 13's order of the list.
@@ -15,6 +16,9 @@ export const toTransaction = (row: Record<string, unknown>): Transaction => ({
   recurringId: typeof row['recurringId'] === 'string' ? row['recurringId'] : null,
   debtId: typeof row['debtId'] === 'string' ? row['debtId'] : null,
   eventId: typeof row['eventId'] === 'string' ? row['eventId'] : null,
+  tagIds: Array.isArray(row['tagIds'])
+    ? row['tagIds'].filter((id): id is string => typeof id === 'string')
+    : [],
   addedBy: typeof row['addedBy'] === 'string' ? row['addedBy'] : null,
   updatedBy: typeof row['updatedBy'] === 'string' ? row['updatedBy'] : null,
   createdAt: Number(row['createdAt']),
@@ -80,3 +84,16 @@ export const mergeEntries = (a: readonly EntryItem[], b: readonly EntryItem[]): 
   }
   return merged
 }
+
+/**
+ * The SQL that keeps rows with tag `tag`, or with no live tag for `TAG_NONE` (tag.md → Reports);
+ * `t` is the transactions table. e.g. `tagFilterSql('a1')` → `{ sql: 'EXISTS (…)', params: ['a1'] }`
+ */
+export const tagFilterSql = (tag: string): { sql: string; params: string[] } =>
+  tag === TAG_NONE
+    ? {
+        sql: `NOT EXISTS (SELECT 1 FROM json_each(t.tag_ids) j
+                JOIN ${TAG_TABLE} g ON g.id = j.value AND g.deleted_at IS NULL)`,
+        params: [],
+      }
+    : { sql: 'EXISTS (SELECT 1 FROM json_each(t.tag_ids) j WHERE j.value = ?)', params: [tag] }

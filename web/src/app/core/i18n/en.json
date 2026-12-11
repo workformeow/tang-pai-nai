@@ -36,7 +36,8 @@
     "sharing": "Share wallets",
     "privacy": "Privacy notice",
     "deleteAccount": "Delete account",
-    "demo": "Try the demo"
+    "demo": "Try the demo",
+    "tags": "Tags"
   },
   "status": {
     "online": "Online",
@@ -461,7 +462,9 @@
     "sharingHintCount": "Of book {{name}} · shared with {{count}} people",
     "sharingHintCountOne": "Of book {{name}} · shared with {{count}} person",
     "privacy": "Privacy notice",
-    "privacyHint": "How your data is kept and used"
+    "privacyHint": "How your data is kept and used",
+    "tags": "Tags",
+    "tagsHint": "Of {{name}}"
   },
   "auth": {
     "signInHeading": "Sign in",
@@ -705,6 +708,7 @@
     "tablerecurring_rules": "Recurring",
     "tabledebts": "Debt",
     "tableevents": "Events",
+    "tabletags": "Tags",
     "tabledebt_entries": "Debt row",
     "withDebts": "{{count}} debts",
     "firstLoad": "Loading your data",
@@ -1477,6 +1481,7 @@
       "currency": "Currency",
       "note": "Note",
       "event": "Event",
+      "tags": "Tags",
       "excluded": "Excluded from reports"
     },
     "buttonOne": "Export 1 row",
@@ -1669,5 +1674,42 @@
     "endFailed": "Couldn’t end the demo. Try again.",
     "profileLine": "A demo account, no email",
     "signInDivider": "Just looking?"
+  },
+  "tags": {
+    "field": "Tags",
+    "none": "None",
+    "chosenCount": "{{count}}/{{max}} chosen",
+    "create": "New tag",
+    "emptyHint": "No tags yet. Make one to group rows by context, like Work or Reimbursable.",
+    "limit": "This book has all {{max}} tags",
+    "newName": "New tag name",
+    "name": "Name",
+    "color": "Colour",
+    "cancel": "Cancel",
+    "createAndPick": "Create and choose",
+    "manageHint": "Rename or recolour tags in Settings › Tags",
+    "done": "Done",
+    "nameRequired": "Enter a tag name",
+    "nameTaken": "A tag with this name exists",
+    "filterAll": "All tags",
+    "filterAllRow": "All (no filter)",
+    "filterOn": "Tag: {{name}}",
+    "filterNone": "No tag",
+    "filterNoneHint": "Rows with no tag at all",
+    "filterTitle": "View by tag",
+    "filterNote": "The whole report counts only these rows until you tap ✕ or close the app.",
+    "clearFilter": "Clear tag filter",
+    "notShared": "Tags belong to your own books; they aren’t shared.",
+    "emptyHeading": "No tags yet",
+    "emptyText": "Tags group rows by context, like Work, without moving them out of their category.",
+    "rowCount": "{{count}} rows",
+    "countLine": "{{count}}/{{max}} tags in this book · by name",
+    "add": "Add tag",
+    "edit": "Edit tag",
+    "save": "Save",
+    "delete": "Delete tag",
+    "deleteTitle": "Delete tag \"{{name}}\"?",
+    "deleteText": "{{count}} transactions stay as they are, just without this tag. Category and report totals don’t change.",
+    "deleteConfirm": "Delete"
   }
 }

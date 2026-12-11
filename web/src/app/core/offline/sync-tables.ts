@@ -95,6 +95,7 @@ export const SYNC_TABLES: Readonly<Record<string, SyncTable>> = {
       'recurringId',
       'debtId',
       'eventId',
+      'tagIds',
       'addedBy',
       'createdAt',
       'updatedAt',
@@ -103,6 +104,7 @@ export const SYNC_TABLES: Readonly<Record<string, SyncTable>> = {
       'updatedBy',
     ],
     booleans: ['excludeFromReport'],
+    json: ['tagIds'],
   },
   transfers: {
     key: 'id',
@@ -135,6 +137,7 @@ export const SYNC_TABLES: Readonly<Record<string, SyncTable>> = {
       'amount',
       'note',
       'excludeFromReport',
+      'tagIds',
       'startOn',
       'frequency',
       'interval',
@@ -150,6 +153,7 @@ export const SYNC_TABLES: Readonly<Record<string, SyncTable>> = {
       'updatedBy',
     ],
     booleans: ['excludeFromReport', 'confirm', 'isPaused'],
+    json: ['tagIds'],
   },
   debts: {
     key: 'id',
@@ -207,6 +211,20 @@ export const SYNC_TABLES: Readonly<Record<string, SyncTable>> = {
       'updatedBy',
     ],
     booleans: ['isClosed'],
+  },
+  tags: {
+    key: 'id',
+    columns: [
+      'id',
+      'bookId',
+      'name',
+      'color',
+      'createdAt',
+      'updatedAt',
+      'deletedAt',
+      'changeSeq',
+      'updatedBy',
+    ],
   },
 }
 

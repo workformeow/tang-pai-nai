@@ -165,7 +165,7 @@ export class RecurringService {
     const today = this.transactionService.today()
     this.offlineService.write((db) => {
       const rule: RecurringRule = {
-        ...toTemplate(values, null),
+        ...toTemplate(values, null, []),
         id,
         bookId,
         nextOn: nextOnOrAfter(values, values.startOn),
@@ -197,7 +197,7 @@ export class RecurringService {
     const today = this.transactionService.today()
     this.offlineService.write((db) => {
       const current = this.find(db, id)
-      const template = toTemplate(values, current?.debtId ?? null)
+      const template = toTemplate(values, current?.debtId ?? null, current?.tagIds ?? [])
       const from = today > template.startOn ? today : template.startOn
       let rule: RecurringRule
       if (!current || current.deletedAt !== null) {
@@ -510,6 +510,7 @@ export class RecurringService {
               walletId: values?.walletId ?? rule.walletId,
               categoryId: values?.categoryId ?? rule.categoryId,
               excludeFromReport: values?.excludeFromReport ?? rule.excludeFromReport,
+              tagIds: values?.tagIds ?? rule.tagIds,
               debtId: rule.debtId,
             }
     queueWrite(db, table, skipped ? 'delete' : 'upsert', row)
@@ -668,15 +669,15 @@ export class RecurringService {
 export type OccurrenceValues = Partial<
   Pick<
     RuleValues,
-    'walletId' | 'categoryId' | 'toWalletId' | 'amount' | 'note' | 'excludeFromReport'
+    'walletId' | 'categoryId' | 'toWalletId' | 'amount' | 'note' | 'excludeFromReport' | 'tagIds'
   >
 > & { occurredOn?: string }
 
 const tableOf = (kind: RecurringKind) =>
   kind === 'transfer' ? TRANSFER_TABLE : kind === 'debt' ? DEBT_ENTRY_TABLE : TRANSACTION_TABLE
 
-/** The stored fields a form decides (no state); `debtId` keeps the rule's when not given. */
-const toTemplate = (values: RuleValues, debtId: string | null) => {
+/** The stored fields a form decides (no state); `debtId` and `tagIds` keep the rule's when not given. */
+const toTemplate = (values: RuleValues, debtId: string | null, tagIds: string[]) => {
   const transaction = values.kind === 'transaction'
   return {
     kind: values.kind,
@@ -687,6 +688,7 @@ const toTemplate = (values: RuleValues, debtId: string | null) => {
     amount: values.amount,
     note: values.note.trim(),
     excludeFromReport: transaction ? values.excludeFromReport : false,
+    tagIds: transaction ? (values.tagIds ?? tagIds) : [],
     startOn: values.startOn,
     frequency: values.frequency,
     interval: values.interval,
@@ -709,6 +711,9 @@ export const toRule = (row: Record<string, unknown>): RecurringRule => ({
   amount: Number(row['amount']),
   note: text(row['note']) ?? '',
   excludeFromReport: row['excludeFromReport'] === true,
+  tagIds: Array.isArray(row['tagIds'])
+    ? row['tagIds'].filter((id): id is string => typeof id === 'string')
+    : [],
   startOn: String(row['startOn']),
   frequency:
     (['day', 'week', 'month', 'year'] as const).find((unit) => unit === row['frequency']) ??

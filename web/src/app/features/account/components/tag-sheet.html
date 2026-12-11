@@ -1,0 +1,78 @@
+@let f = form.controls;
+<hlm-drawer [state]="open() ? 'open' : 'closed'" (closed)="finish()">
+  <hlm-drawer-content
+    *hlmDrawerPortal
+    class="mx-auto h-[92dvh] w-full max-w-120 overflow-x-clip data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+  >
+    <div class="flex min-h-0 flex-1 flex-col" [appSlide]="depth()">
+      @if (view() === 'form') {
+        <form [formGroup]="form" class="flex min-h-0 flex-1 flex-col" (ngSubmit)="save()">
+          <app-sheet-frame
+            [title]="heading() | transloco"
+            [leadingLabel]="'sheet.close' | transloco"
+            (leading)="finish()"
+          >
+            <div class="flex flex-col gap-4">
+              <app-input-field
+                [control]="f.name"
+                [label]="'tags.name' | transloco"
+                [hint]="f.name.value.length + ' / ' + nameMax"
+              />
+              <app-color-field
+                [control]="f.color"
+                [label]="'tags.color' | transloco"
+                [colors]="colors"
+              />
+              @if (editing()) {
+                <button
+                  hlmBtn
+                  variant="outline"
+                  type="button"
+                  class="h-11 w-full text-base text-destructive"
+                  [disabled]="!tagService.canWrite()"
+                  (click)="view.set('confirmDelete')"
+                >
+                  <ng-icon name="lucideTrash2" size="18" aria-hidden="true" />
+                  {{ 'tags.delete' | transloco }}
+                </button>
+              }
+            </div>
+            <div sheetFooter class="pt-3">
+              <button
+                hlmBtn
+                type="submit"
+                class="h-11 w-full text-base"
+                [disabled]="!tagService.canWrite()"
+              >
+                {{ 'tags.save' | transloco }}
+              </button>
+            </div>
+          </app-sheet-frame>
+        </form>
+      } @else {
+        <app-sheet-frame
+          [title]="'tags.deleteTitle' | transloco: { name: f.name.value }"
+          leadingIcon="back"
+          [leadingLabel]="'sheet.back' | transloco"
+          (leading)="view.set('form')"
+        >
+          <p class="text-base">{{ 'tags.deleteText' | transloco: { count: count() } }}</p>
+          <div sheetFooter class="grid grid-cols-2 gap-2 pt-3">
+            <button
+              hlmBtn
+              variant="secondary"
+              type="button"
+              class="h-11"
+              (click)="view.set('form')"
+            >
+              {{ 'tags.cancel' | transloco }}
+            </button>
+            <button hlmBtn variant="destructive" type="button" class="h-11" (click)="remove()">
+              {{ 'tags.deleteConfirm' | transloco }}
+            </button>
+          </div>
+        </app-sheet-frame>
+      }
+    </div>
+  </hlm-drawer-content>
+</hlm-drawer>

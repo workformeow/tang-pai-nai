@@ -103,6 +103,18 @@
     @if (item.note) {
       <span class="truncate text-sm text-muted-foreground">{{ item.note }}</span>
     }
+    @if (tagLine(); as line) {
+      <!-- Its tags (tag → Web screens): two at most, then "+n". -->
+      <span class="flex min-w-0 items-center gap-1 overflow-hidden">
+        <span class="sr-only">{{ 'tags.field' | transloco }}</span>
+        @for (tag of line.shown; track tag.id) {
+          <app-tag-chip [name]="tag.name" [color]="tag.color" />
+        }
+        @if (line.more > 0) {
+          <span class="shrink-0 text-xs font-medium text-muted-foreground">+{{ line.more }}</span>
+        }
+      </span>
+    }
     @if (row().touchedBy; as line) {
       <!-- Who else touched it last (shared-activity rule 6). -->
       <span class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">

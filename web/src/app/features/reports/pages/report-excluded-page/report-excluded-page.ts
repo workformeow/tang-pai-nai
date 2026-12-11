@@ -27,6 +27,7 @@ export class ReportExcludedPage {
     this.transactionService.list(this.reportService.range(), this.reportService.walletIds(), {
       report: 'excluded',
       currencyCode: this.reportService.currencyCode() ?? undefined,
+      tag: this.reportService.activeTag() ?? undefined,
     })
   )
   showWallet = computed(() => this.transactionService.viewWallet() === null)

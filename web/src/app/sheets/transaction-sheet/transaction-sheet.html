@@ -263,6 +263,45 @@
                       }
                     </div>
                   }
+                  @if (showTags()) {
+                    <!-- Tags (tag rule 4): several per row, chosen in their own view. -->
+                    <button
+                      type="button"
+                      class="flex min-h-14 w-full items-center gap-3 py-2 pr-4 pl-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                      [attr.aria-label]="
+                        ('tags.field' | transloco) +
+                        ' ' +
+                        (tags().length > 0 ? tagNames() : ('tags.none' | transloco))
+                      "
+                      (click)="pick('tag')"
+                    >
+                      <span class="flex w-10 shrink-0 justify-center text-muted-foreground">
+                        <ng-icon name="lucideTag" size="22" aria-hidden="true" />
+                      </span>
+                      <span class="flex min-w-0 flex-1 flex-col gap-1">
+                        <span class="text-xs text-muted-foreground">{{
+                          'tags.field' | transloco
+                        }}</span>
+                        @if (tags().length > 0) {
+                          <span class="flex flex-wrap gap-1">
+                            @for (tag of tags(); track tag.id) {
+                              <app-tag-chip [name]="tag.name" [color]="tag.color" />
+                            }
+                          </span>
+                        } @else {
+                          <span class="text-base text-muted-foreground">{{
+                            'tags.none' | transloco
+                          }}</span>
+                        }
+                      </span>
+                      <ng-icon
+                        name="lucideChevronRight"
+                        size="20"
+                        class="text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  }
                 </div>
                 <!-- Less used options, folded (owner's choice in #8): opens by itself when set. -->
                 <button
@@ -417,6 +456,14 @@
             [choices]="eventChoices()"
             [chosen]="eventId()"
             (picked)="chooseEvent($event)"
+            (back)="view.set('form')"
+          />
+        }
+        @case ('tag') {
+          <app-tag-pick
+            [choices]="tagChoices()"
+            [chosen]="chosenTagIds()"
+            (changed)="chooseTags($event)"
             (back)="view.set('form')"
           />
         }

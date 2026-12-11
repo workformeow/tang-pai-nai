@@ -7,6 +7,7 @@ import { ReportService } from '@/core/report'
 import { PeriodService, TransactionService } from '@/core/transaction'
 import { ReportShareList } from '@/features/reports/components/share-list'
 import { ReportSummaryCard } from '@/features/reports/components/summary-card'
+import { TagFilter } from '@/features/reports/components/tag-filter'
 import { ReportTrend } from '@/features/reports/components/trend-chart'
 import { reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
@@ -34,6 +35,7 @@ import { PeriodStrip, Swipe } from '@/shared/components/period'
     ReportSummaryCard,
     ReportTrend,
     ReportShareList,
+    TagFilter,
   ],
   providers: [provideIcons({ lucideChartPie })],
   host: { class: 'flex flex-col' },

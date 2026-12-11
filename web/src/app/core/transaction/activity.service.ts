@@ -122,6 +122,7 @@ export class ActivityService {
               walletName: String(row['w_name'] ?? ''),
               currencyCode: String(row['w_currency'] ?? ''),
               eventName: null,
+              tags: [],
             }
           }),
       []

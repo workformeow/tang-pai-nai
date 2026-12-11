@@ -31,6 +31,8 @@ export class ReportSummaryCard {
   period = input.required<string>()
   /** The breakdown's type, outlined on its tile. */
   type = input.required<CategoryType>()
+  /** The wallets' balances (rule 9); off under a tag filter, whose rows aren't a balance (tag.md). */
+  balances = input(true)
   typeChosen = output<CategoryType>()
 
   money = computed(() => {

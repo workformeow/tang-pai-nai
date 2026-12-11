@@ -48,8 +48,9 @@ export const BOOK_CHILD_TABLES = [
   // A debt before what points at it (its entries, linked transactions and rules: outbox order).
   'debts',
   'debt_entries',
-  // An event before the transactions tagged to it.
+  // An event or a tag before the transactions that carry it.
   'events',
+  'tags',
   'transactions',
   'transfers',
   'recurring_rules',

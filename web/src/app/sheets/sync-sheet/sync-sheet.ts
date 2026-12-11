@@ -33,6 +33,8 @@ const FIX_ROUTES: Readonly<Record<string, string>> = {
   debt_entries: '/wallets/debts',
   // The events page opens the event sheet with the refused values (event.md).
   events: '/transactions/events',
+  // The tags page opens the tag sheet with the refused values (tag.md).
+  tags: '/account/tags',
 }
 
 /**

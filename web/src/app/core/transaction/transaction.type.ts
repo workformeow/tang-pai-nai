@@ -19,6 +19,8 @@ export interface Transaction {
   debtId: string | null
   /** The event / trip it is tagged to (docs/features/event.md rule 3); null otherwise. */
   eventId: string | null
+  /** Its tags (docs/features/tag.md rule 4), at most 5; `[]` for none. */
+  tagIds: string[]
   /** The editor of a shared wallet who added it (sharing rule 12); null = the owner. */
   addedBy: string | null
   /** Who wrote it last, set by the server (sharing rule 12); null until the server has it. */
@@ -63,6 +65,8 @@ export interface TransactionItem extends Transaction {
   currencyCode: string
   /** The live event it is tagged to, for the row's tag (event → Web screens); null otherwise. */
   eventName: string | null
+  /** Its live tags, for the row's chips (tag → Web screens), in the order they were chosen. */
+  tags: TagOption[]
 }
 
 /** A transfer as the device stores it (docs/features/transfer.md → Data model). */
@@ -163,6 +167,8 @@ export interface TransactionValues {
   debtId?: string | null
   /** The event it is tagged to (event rule 3); absent keeps what the row has. */
   eventId?: string | null
+  /** Its tags (tag rule 4); absent keeps what the row has. */
+  tagIds?: string[]
 }
 
 /** Days from `from` to `to`, both included; null is open on that side. */
@@ -176,6 +182,8 @@ export interface ListFilter {
   currencyCode?: string
   /** Only rows tagged to this event (an event's page, event.md). */
   eventId?: string
+  /** Only rows with this tag, or `TAG_NONE`: rows with no live tag (the Reports filter, tag.md). */
+  tag?: string
 }
 
 export interface DayRange {
@@ -248,3 +256,17 @@ export const TRANSACTION_LIMITS = {
 
 /** Where the device keeps per-book choices: the last wallet used (a wipe removes it). */
 export const TRANSACTION_PREF_PREFIX = 'tpn-book:tx:'
+
+/** The tags table, read by name here (the list's chips, the filter); `core/tag` owns it. */
+export const TAG_TABLE = 'tags'
+
+/** The Reports filter's "ไม่มีแท็ก": rows that carry no live tag (tag.md → Web screens). */
+export const TAG_NONE = 'none'
+
+/** A tag as a row's chip or a picker shows it. */
+export interface TagOption {
+  id: string
+  name: string
+  /** `#rrggbb`. */
+  color: string
+}
