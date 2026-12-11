@@ -25,9 +25,14 @@ export class TextareaField {
   autofocus = input(false)
   /**
    * The keyboard's return key reads "done" and finishes instead of starting a new line
-   * (Shift + Enter still does), and leaving the text (the iOS keyboard's ✓) finishes too.
+   * (Shift + Enter still does), and leaving the text (the iOS keyboard's ✓) finishes too, unless `doneOnBlur` is off.
    */
   doneOnEnter = input(false)
+  /**
+   * Leaving the text finishes too (with `doneOnEnter`). Off when the view holds other controls
+   * (the note view's tags): a tap on them blurs the text and must not close the view.
+   */
+  doneOnBlur = input(true)
   done = output()
 
   private field = viewChild.required(BrnField)
@@ -53,7 +58,7 @@ export class TextareaField {
   /** Only a blur the user made: not the app or tab going to the background. */
   onBlur(): void {
     const doc = this.textarea().nativeElement.ownerDocument
-    if (this.doneOnEnter() && !doc.hidden && doc.hasFocus()) {
+    if (this.doneOnEnter() && this.doneOnBlur() && !doc.hidden && doc.hasFocus()) {
       this.done.emit()
     }
   }

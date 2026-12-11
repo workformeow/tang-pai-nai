@@ -21,7 +21,6 @@ import {
   lucideListPlus,
   lucidePause,
   lucidePlane,
-  lucideTag,
   lucidePlay,
   lucideTextAlignStart,
   lucideTrash2,
@@ -79,7 +78,7 @@ import { TransactionCategoryPick } from '@/sheets/transaction-category-pick/tran
 import { toRuleValues } from './transaction-values'
 import type { TransactionFormGroup } from './transaction-form.type'
 
-type View = 'form' | 'wallet' | 'category' | 'note' | 'repeat' | 'event' | 'tag'
+type View = 'form' | 'wallet' | 'category' | 'note' | 'repeat' | 'event'
 type StartState<M extends TransactionSheetState['mode']> = Extract<
   TransactionSheetState,
   { mode: M }
@@ -131,7 +130,6 @@ type StartState<M extends TransactionSheetState['mode']> = Extract<
       lucideListPlus,
       lucidePause,
       lucidePlane,
-      lucideTag,
       lucidePlay,
       lucideTextAlignStart,
       lucideTrash2,
@@ -424,7 +422,12 @@ export class TransactionSheet {
       if (state?.mode !== 'create' || this.eventChosen()) {
         return
       }
-      this.eventId.set(untracked(() => this.transactionService.defaultEventId(bookId, day)))
+      const id = untracked(() => this.transactionService.defaultEventId(bookId, day))
+      // A new event from the date shows: "เพิ่มเติม" opens (the row lives there).
+      if (id !== null && id !== untracked(() => this.eventId())) {
+        this.more.set(true)
+      }
+      this.eventId.set(id)
     })
   }
 
@@ -636,17 +639,21 @@ export class TransactionSheet {
     switch (state.mode) {
       case 'create':
         this.startCreate(state)
-        return
+        break
       case 'edit':
         this.startEdit(state)
-        return
+        break
       case 'fix':
         this.startFix(state)
-        return
+        break
       case 'rule':
       case 'fixRule':
         this.startRule(state)
-        return
+        break
+    }
+    // The event row is under "เพิ่มเติม": a row with an event opens it.
+    if (this.eventId() !== null) {
+      this.more.set(true)
     }
   }
 

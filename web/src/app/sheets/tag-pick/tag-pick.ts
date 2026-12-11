@@ -8,18 +8,16 @@ import { TAG_LIMITS, tagNameFree, TagService } from '@/core/tag'
 import type { TagOption } from '@/core/transaction'
 import { ColorField, FORM_IMPORTS, InputField, withMessage } from '@/shared/components/form'
 import { USER_COLORS } from '@/shared/components/icon-badge'
-import { SheetFrame } from '@/shared/components/sheet'
 import { tagTint } from '@/shared/components/tag-chip'
 
 /**
- * The transaction sheet's tag view (tag → Web screens, A2–A3): the book's tags as chips to turn
+ * The tags part of the transaction sheet's note view (tag → Web screens): the book's tags as chips to turn
  * on and off (at most 5), and "สร้างแท็กใหม่" to add one in place, chosen at once.
  */
 @Component({
   selector: 'app-tag-pick',
-  imports: [TranslocoPipe, NgIcon, SheetFrame, FORM_IMPORTS, InputField, ColorField, HlmButton],
+  imports: [TranslocoPipe, NgIcon, FORM_IMPORTS, InputField, ColorField, HlmButton],
   providers: [provideIcons({ lucideCheck, lucidePlus })],
-  host: { class: 'flex min-h-0 flex-1 flex-col' },
   templateUrl: './tag-pick.html',
 })
 export class TagPick {
@@ -32,7 +30,6 @@ export class TagPick {
   chosen = input<string[]>([])
   /** The tags it now carries. */
   changed = output<string[]>()
-  back = output()
 
   colors = USER_COLORS
   tint = tagTint
