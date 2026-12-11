@@ -75,7 +75,10 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/')
     await fixture.whenStable()
     const compiled = fixture.nativeElement as HTMLElement
-    const tabs = [...compiled.querySelectorAll('nav a')].map((a) => a.textContent.trim())
+    // Liquid Glass (the default) names its icon-only tabs with aria-label.
+    const tabs = [...compiled.querySelectorAll('nav a')].map(
+      (a) => a.getAttribute('aria-label') ?? a.textContent.trim()
+    )
     expect(tabs).toEqual(['ธุรกรรม', 'กระเป๋า', 'รายงาน', 'ตั้งค่า'])
     expect(compiled.querySelector('nav button')?.getAttribute('aria-label')).toBe('เพิ่มธุรกรรม')
     expect(compiled.querySelector('h1')?.textContent).toContain('ธุรกรรม')
