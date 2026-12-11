@@ -9,7 +9,7 @@ import { findOp, OfflineService, putRow, SyncService } from '@/core/offline'
 import type { LocalDatabase } from '@/core/offline'
 import { openTestDatabase } from '@/core/offline/testing-db'
 import { PeriodService, TAG_NONE, TransactionService } from '@/core/transaction'
-import { ReportService } from './report.service'
+import { netKey, netShares, ReportService } from './report.service'
 
 describe('ReportService', () => {
   let db: LocalDatabase
@@ -236,9 +236,73 @@ describe('ReportService', () => {
       },
       expect.objectContaining({ id: 'fun', amount: 150, isHidden: true }),
     ])
-    service.type.set('income')
+    service.view.set('income')
     expect(service.breakdown().map((share) => [share.id, share.amount])).toEqual([
       ['salary', 50000],
+    ])
+  })
+
+  it('pairs income and expense categories by name into net rows in the สุทธิ view (net view)', () => {
+    expect(service.netBreakdown()).toEqual([])
+    category('food-back', 'income', { name: ' FOOD', color: '#16a34a' })
+    transaction('2026-10-12', 'food-back', 400)
+    service.view.set('net')
+    expect(service.breakdown()).toEqual([])
+    expect(
+      service
+        .netBreakdown()
+        .map((row) => [row.key, row.income, row.expense, row.net, row.categoryId])
+    ).toEqual([
+      ['salary', 50000, 0, 50000, 'salary'],
+      // 1,300 spent (coffee folded in), 400 back: the expense side leads.
+      ['food', 400, 1300, -900, 'food'],
+      ['fun', 0, 150, -150, 'fun'],
+    ])
+    // More back than spent: the income side leads, with its own look.
+    transaction('2026-10-13', 'food-back', 1000)
+    expect(service.netBreakdown().find((row) => row.key === 'food')).toMatchObject({
+      net: 100,
+      categoryId: 'food-back',
+      name: ' FOOD',
+      color: '#16a34a',
+    })
+    // A pair that cancels out drops off.
+    transaction('2026-10-14', 'food', 100)
+    expect(service.netBreakdown().map((row) => row.key)).toEqual(['salary', 'fun'])
+  })
+
+  it('keeps the chosen view on the device, รายจ่าย at first (net view)', () => {
+    expect(service.view()).toBe('expense')
+    service.setView('net')
+    expect(localStorage.getItem('tpn-report-view')).toBe('net')
+    expect(TestBed.runInInjectionContext(() => new ReportService()).view()).toBe('net')
+    localStorage.setItem('tpn-report-view', 'nonsense')
+    expect(TestBed.runInInjectionContext(() => new ReportService()).view()).toBe('expense')
+  })
+
+  it('folds names for pairing and nets shares furthest from 0 first', () => {
+    expect(netKey(' อาหาร ')).toBe('อาหาร')
+    expect(netKey('Food')).toBe('food')
+    const share = (id: string, type: 'income' | 'expense', name: string, amount: number) => ({
+      id,
+      name,
+      icon: '',
+      color: '',
+      type,
+      amount,
+      count: 1,
+      isHidden: false,
+      childCount: 0,
+      direct: false,
+    })
+    expect(
+      netShares(
+        [share('i-food', 'income', 'Food', 1000), share('pay', 'income', 'Pay', 500)],
+        [share('e-food', 'expense', 'food', 3000)]
+      ).map((row) => [row.key, row.net, row.categoryId])
+    ).toEqual([
+      ['food', -2000, 'e-food'],
+      ['pay', 500, 'pay'],
     ])
   })
 
