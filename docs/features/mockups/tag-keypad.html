@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag row vs keypad (#28)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --expense: oklch(0.55 0.2 25); --scrim: oklch(0 0 0 / 40%); --key: oklch(0.94 0.014 265);
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --expense: oklch(0.72 0.17 22); --scrim: oklch(0 0 0 / 55%); --key: oklch(0.27 0.04 265);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1500px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 980px; }
+h2.sec { max-width: 1500px; margin: 22px auto 0; padding: 0 16px; font-size: 16px; }
+h2.sec small { font-weight: 400; color: var(--muted-fg); font-size: 13px; margin-left: 6px; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; margin-top: 10px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1500px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 24px; }
+figure { margin: 0; width: 320px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 78px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.phone { height: 690px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; position: relative; background: var(--scrim); }
+.sheet { position: absolute; left: 0; right: 0; top: 28px; bottom: 0; background: var(--background); border-radius: 20px 20px 0 0;
+  display: flex; flex-direction: column; padding: 10px 10px 0; gap: 8px; overflow: hidden; }
+.sh { display: flex; align-items: center; justify-content: space-between; height: 34px; flex: none; }
+.sh b { font-size: 15px; }
+.sh .x { width: 30px; height: 30px; border-radius: 999px; background: var(--muted); display: grid; place-items: center; font-size: 13px; color: var(--muted-fg); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; flex: none; }
+.r { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 12px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.r:first-child { border-top: 0; }
+.r .k { width: 26px; display: grid; place-items: center; color: var(--muted-fg); font-size: 14px; flex: none; }
+.r .k.c { width: 26px; height: 26px; border-radius: 999px; color: #fff; font-size: 12px; }
+.r .v { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r .v small { font-size: 10.5px; color: var(--muted-fg); }
+.r .ph { color: var(--muted-fg); }
+.r .chev { color: var(--muted-fg); font-size: 13px; }
+.r .tagbtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 999px; background: var(--muted); color: var(--muted-fg); font-size: 12px; flex: none; }
+.amt { font-size: 24px; font-weight: 700; }
+.amt-line { border-bottom: 2px solid var(--primary); }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; line-height: 1; padding: 3px 7px; border-radius: 999px;
+  background: color-mix(in oklch, var(--c) 18%, transparent); color: color-mix(in oklch, var(--c) 60%, var(--foreground)); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--c); }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.more { font-size: 12.5px; color: var(--muted-fg); padding: 2px 4px; flex: none; }
+.btn { height: 42px; border-radius: 999px; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: var(--primary); color: var(--primary-fg); margin-top: auto; margin-bottom: 12px; flex: none; }
+/* keypad: docked at the bottom of the sheet, like the app */
+.kp { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: 8px 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.quick { display: flex; gap: 5px; }
+.quick span { flex: 1; height: 26px; border-radius: 999px; background: var(--key); display: grid; place-items: center; font-size: 11.5px; font-weight: 600; }
+.quick span.tg { flex: none; padding: 0 10px; background: color-mix(in oklch, var(--primary) 22%, transparent); color: var(--foreground); gap: 4px; display: inline-flex; align-items: center; }
+.quick span.tg b { font-size: 10px; background: var(--primary); color: var(--primary-fg); border-radius: 999px; padding: 1px 5px; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.keys span { height: 46px; border-radius: 10px; background: var(--key); display: grid; place-items: center; font-size: 17px; font-weight: 500; }
+.keys .ok { grid-row: span 2; height: auto; background: var(--primary); color: var(--primary-fg); }
+.keys .fn { color: var(--brand); }
+.chips-bar { display: flex; gap: 4px; align-items: center; padding: 0 2px; overflow: hidden; }
+/* problem marker */
+.over { position: absolute; left: 10px; right: 10px; border: 2px dashed var(--expense); border-radius: 10px; pointer-events: none; }
+.over::after { content: attr(data-t); position: absolute; right: 6px; top: -10px; background: var(--expense); color: #fff; font-size: 10.5px; padding: 1px 6px; border-radius: 6px; }
+.peek { opacity: .35; }
+.pickv { display: flex; flex-direction: column; gap: 10px; padding: 2px; }
+.pick { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; border: 1.5px solid var(--border); background: var(--card); }
+.pick i { width: 9px; height: 9px; border-radius: 999px; background: var(--c); }
+.pick.on { border-color: var(--c); background: color-mix(in oklch, var(--c) 18%, transparent); font-weight: 600; }
+.pick.on::after { content: "✓"; font-size: 11px; }
+.pick.dash { border-style: dashed; color: var(--muted-fg); }
+.picks { display: flex; flex-wrap: wrap; gap: 7px; }
+.note { font-size: 12px; color: var(--muted-fg); line-height: 1.45; }
+.pros { max-width: 1500px; margin: 0 auto; padding: 0 16px; font-size: 13px; line-height: 1.6; }
+.pros table { border-collapse: collapse; width: 100%; max-width: 1100px; }
+.pros th, .pros td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.pros th { background: var(--muted); font-weight: 600; }
+.rec { color: var(--brand); font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>แถวแท็กชนกับ keypad (#28)</h1>
+  <p>
+    ตอนเพิ่มธุรกรรม keypad เปิดค้างที่ครึ่งล่างของ sheet และถูกออกแบบให้ไม่บังแถว กระเป๋า / จำนวนเงิน / หมวดหมู่ /
+    บันทึกช่วยจำ / วันที่ พอเพิ่มแถว "แท็ก" ต่อจากวันที่ แถวนั้นจึงโผล่ครึ่งเดียวใต้ keypad
+    (แถว "ทริป" ก็เจอปัญหาเดียวกันเมื่อสมุดมีทริปอยู่แล้ว) ด้านล่างนี้เป็นทางเลือก 3 แบบ ทุกแบบมีภาพตอน keypad เปิดและตอน keypad ปิด
+  </p>
+  <div class="toggle" id="theme"><button data-v="light" aria-pressed="true">สว่าง</button><button data-v="dark" aria-pressed="false">มืด</button></div>
+</header>
+
+<h2 class="sec">K0 · ตอนนี้ <small>ปัญหาที่เจอ</small></h2>
+<div class="grid" id="g0"></div>
+
+<h2 class="sec">K1 · ย้ายแท็กไปไว้ใน "เพิ่มเติม" <small>พับไว้กับ ทำซ้ำ / ไม่รวมในรายงาน</small></h2>
+<div class="grid" id="g1"></div>
+
+<h2 class="sec">K2 · ปุ่มแท็กอยู่ในแถว "บันทึกช่วยจำ" <small>จำนวนแถวเท่าเดิม</small></h2>
+<div class="grid" id="g2"></div>
+
+<h2 class="sec">K3 · ปุ่มแท็กอยู่บนแถบจำนวนด่วนของ keypad <small>เลือกได้ระหว่างพิมพ์เงิน</small></h2>
+<div class="grid" id="g3"></div>
+
+<h2 class="sec">เทียบกัน</h2>
+<div class="pros">
+<table>
+  <tr><th></th><th>K1 · ใน "เพิ่มเติม"</th><th>K2 · ในแถวบันทึก</th><th>K3 · บน keypad</th></tr>
+  <tr><td>จำนวนแตะเพื่อติดแท็ก</td><td>3 (เพิ่มเติม › แท็ก › เลือก) แต่ "เพิ่มเติม" เปิดเองเมื่อมีแท็กแล้ว</td><td>2 (ปุ่มแท็ก › เลือก)</td><td>2 (ปุ่มแท็ก › เลือก) โดยไม่ต้องปิด keypad</td></tr>
+  <tr><td>keypad บังอะไรไหม</td><td>ไม่บัง ฟอร์มสั้นเท่าเดิม</td><td>ไม่บัง ฟอร์มสั้นเท่าเดิม</td><td>ไม่บัง ฟอร์มสั้นเท่าเดิม</td></tr>
+  <tr><td>เห็นแท็กที่เลือกไว้</td><td>ตอนเปิด "เพิ่มเติม"</td><td>ใต้ข้อความบันทึกตลอด</td><td>บนปุ่มมีตัวเลขบอกจำนวน ชิปอยู่ในแถวบันทึกเมื่อปิด keypad</td></tr>
+  <tr><td>งานที่ต้องแก้</td><td>น้อยสุด: ย้ายแถวเดิมไปใน "เพิ่มเติม"</td><td>ปานกลาง: แถวบันทึกมีสองปุ่ม (แตะข้อความ = บันทึก, แตะ 🏷 = แท็ก)</td><td>มากสุด: keypad เป็น component ที่ใช้ร่วมกับโอนเงินและหนี้ ต้องเพิ่มช่องให้ฟอร์มธุรกรรมเท่านั้น</td></tr>
+  <tr><td>เหมาะกับ</td><td>ติดแท็กบางรายการ</td><td class="rec">ติดแท็กบ่อย เช่น "งาน" ทุกวันทำงาน (แนะนำ)</td><td>คนที่จดเร็วโดยไม่ปิด keypad</td></tr>
+</table>
+<p class="note" style="margin-top:8px">ถ้าเลือก K2 หรือ K3 แถว "ทริป" ยังชนกับ keypad อยู่เหมือนเดิม จะย้ายไปไว้ใน "เพิ่มเติม" ด้วยกันในรอบนี้ หรือค่อยทำทีหลังก็ได้</p>
+</div>
+<div style="height:40px"></div>
+
+<script>
+const C = { work: '#2563eb', claim: '#16a34a', trip: '#db2777' }
+const tg = (n, c) => `<span class="tag" style="--c:${c}">${n}</span>`
+const head = (t) => `<div class="sh"><span class="x">✕</span><b>${t}</b><span style="width:30px"></span></div>`
+const row = (k, v, chev = '›', cls = '') => `<div class="r ${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="chev">${chev}</span></div>`
+const wallet = row('<span class="k c" style="background:#16a34a">฿</span>', 'เงินสด')
+const amount = (v = '0') => `<div class="r amt-line"><span class="k" style="font-size:10px">THB</span><span class="v"><small>จำนวนเงิน</small><span class="amt">${v}</span></span></div>`
+const cat = (v) => v ? row('<span class="k c" style="background:#c2410c">🍜</span>', v) : row('<span class="k c" style="background:var(--muted)"></span>', '<span class="ph">เลือกหมวดหมู่</span>')
+const noteRow = (t) => row('≡', t ? t : '<span class="ph">บันทึกช่วยจำ</span>')
+const date = row('📅', '<span style="text-align:center;font-weight:600">‹ &nbsp; วันนี้ · 11/12/2026 &nbsp; ›</span>', '')
+const tagRow = (chips) => row('🏷', `<small>แท็ก</small>${chips ? `<span class="tags">${chips}</span>` : '<span class="ph">ไม่มี</span>'}`)
+const keypad = (tagKey = '') => `<div class="kp">
+  <div class="quick">${tagKey}<span>20</span><span>50</span><span>100</span><span>500</span><span>1,000</span></div>
+  <div class="keys"><span>7</span><span>8</span><span>9</span><span class="fn">⌫</span><span>4</span><span>5</span><span>6</span><span class="fn">C</span><span>1</span><span>2</span><span>3</span><span class="ok">✓</span><span>0</span><span>000</span><span>.</span></div>
+</div>`
+const moreBtn = (open) => `<div class="more">เพิ่มเติม ${open ? '⌃' : '⌄'}</div>`
+const phone = (inner) => `<div class="phone"><div class="sheet">${inner}</div></div>`
+const fig = (cap, inner) => `<figure><figcaption>${cap}</figcaption>${phone(inner)}</figure>`
+const two = tg('งาน', C.work) + tg('เบิกได้', C.claim)
+
+// K0
+document.getElementById('g0').innerHTML = [
+  fig('<b>K0a · keypad เปิด</b> แถว "แท็ก" ต่อจากวันที่ จึงโผล่ครึ่งแถวระหว่างฟอร์มกับ keypad (กรอบแดง) ดูเหมือนหน้าจอถูกตัด',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount()}${cat()}${noteRow()}${date}<div class="peek">${tagRow()}</div></div>` + keypad() +
+    `<div class="over" data-t="ชนกัน" style="top:318px;height:40px"></div>`),
+  fig('<b>K0b · keypad ปิด</b> ตอนกรอกเสร็จ แถวแท็กแสดงครบ แต่ผู้ใช้ส่วนใหญ่กด ✓ บน keypad ทันทีจึงไม่ได้เห็นแถวนี้',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount('60')}${cat('อาหารประจำวัน')}${noteRow('ข้าวกลางวัน')}${date}${tagRow(tg('งาน', C.work))}</div>` + moreBtn(false) + '<div class="btn">บันทึก</div>'),
+].join('')
+
+// K1
+document.getElementById('g1').innerHTML = [
+  fig('<b>K1a · keypad เปิด</b> ฟอร์มกลับไปสั้นเท่าเดิม ไม่มีอะไรโผล่ใต้ keypad',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount()}${cat()}${noteRow()}${date}</div>` + keypad()),
+  fig('<b>K1b · เปิด "เพิ่มเติม"</b> แท็กอยู่บนสุดของกล่องที่พับไว้ ตามด้วย ทำซ้ำ และ ไม่รวมในรายงาน "เพิ่มเติม" เปิดเองเมื่อรายการมีแท็กอยู่แล้ว (เหมือนทำซ้ำในตอนนี้)',
+    head('แก้ไขธุรกรรม') + `<div class="card">${wallet}${amount('60')}${cat('อาหารประจำวัน')}${noteRow('ข้าวกลางวัน')}${date}</div>` + moreBtn(true) +
+    `<div class="card">${tagRow(tg('งาน', C.work))}${row('🔁', '<span class="ph">ไม่ทำซ้ำ</span>')}${row('🚫', 'ไม่รวมในรายงาน', '○')}</div>` + '<div class="btn">บันทึก</div>'),
+].join('')
+
+// K2
+const noteWithTag = (t, chips) => `<div class="r"><span class="k">≡</span><span class="v">${t ? t : '<span class="ph">บันทึกช่วยจำ</span>'}${chips ? `<span class="tags">${chips}</span>` : ''}</span><span class="tagbtn">🏷 ${chips ? '' : 'แท็ก'}</span></div>`
+document.getElementById('g2').innerHTML = [
+  fig('<b>K2a · keypad เปิด</b> ทางขวาของแถว "บันทึกช่วยจำ" มีปุ่ม 🏷 แท็ก แตะแล้วเปิดหน้าเลือกแท็ก (keypad ปิดเอง เหมือนตอนแตะหมวดหมู่)',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount()}${cat()}${noteWithTag('')}${date}</div>` + keypad()),
+  fig('<b>K2b · มีแท็กแล้ว</b> ชิปแสดงใต้ข้อความบันทึก ในแถวเดียวกัน ส่วนปุ่มเหลือแค่ไอคอน 🏷 แถวสูงขึ้นเพียงบรรทัดเดียว และยังอยู่เหนือ keypad',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount('60')}${cat('อาหารประจำวัน')}${noteWithTag('ข้าวกลางวัน', two)}${date}</div>` + keypad()),
+  fig('<b>K2c · แตะ 🏷</b> หน้าเลือกแท็กเดิม (เลือกได้ 5 สร้างใหม่ได้ในหน้าเดียวกัน)',
+    `<div class="sh"><span class="x">‹</span><b>แท็ก</b><span style="width:30px"></span></div><div class="pickv"><div class="note">เลือกแล้ว 2/5</div><div class="picks"><span class="pick on" style="--c:${C.work}"><i></i>งาน</span><span class="pick on" style="--c:${C.claim}"><i></i>เบิกได้</span><span class="pick" style="--c:${C.trip}"><i></i>เที่ยว</span><span class="pick dash">＋ สร้างแท็กใหม่</span></div><div class="note">แก้ชื่อหรือสีของแท็กได้ที่ ตั้งค่า › แท็ก</div></div><div class="btn">เสร็จ</div>`),
+].join('')
+
+// K3
+document.getElementById('g3').innerHTML = [
+  fig('<b>K3a · keypad เปิด</b> แถบจำนวนด่วนมีปุ่ม 🏷 อยู่ทางซ้าย แตะแล้วเปิดหน้าเลือกแท็กโดยที่ keypad ยังจำค่าเงินไว้',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount()}${cat()}${noteRow()}${date}</div>` + keypad('<span class="tg">🏷</span>')),
+  fig('<b>K3b · มีแท็กแล้ว</b> ปุ่มบอกจำนวนแท็ก (🏷 2) ชิปแสดงใต้ข้อความในแถวบันทึก ปุ่มจำนวนด่วนแคบลงเล็กน้อย',
+    head('เพิ่มธุรกรรม') + `<div class="card">${wallet}${amount('60')}${cat('อาหารประจำวัน')}<div class="r"><span class="k">≡</span><span class="v">ข้าวกลางวัน<span class="tags">${two}</span></span><span class="chev">›</span></div>${date}</div>` + keypad('<span class="tg">🏷 <b>2</b></span>')),
+].join('')
+
+document.getElementById('theme').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  document.querySelectorAll('#theme button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  document.documentElement.dataset.theme = b.dataset.v
+})
+</script>
+</body>
+</html>
