@@ -134,8 +134,9 @@ const transactionRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] => 
       `SELECT t.id, t.occurred_on, t.created_at, t.amount, t.note, t.exclude_from_report,
          c.type AS c_type, c.name AS c_name, p.name AS p_name,
          w.name AS w_name, w.currency_code AS w_currency, ev.name AS ev_name,
-         (SELECT group_concat(g.name, ', ') FROM json_each(t.tag_ids) j
-           JOIN ${TAG_TABLE} g ON g.id = j.value AND g.deleted_at IS NULL) AS tag_names
+         (SELECT group_concat(name, ', ') FROM (SELECT g.name FROM json_each(t.tag_ids) j
+           JOIN ${TAG_TABLE} g ON g.id = j.value AND g.deleted_at IS NULL ORDER BY j.key))
+           AS tag_names
        FROM ${TRANSACTION_TABLE} t
        LEFT JOIN ${CATEGORY_TABLE} c ON c.id = t.category_id
        LEFT JOIN ${CATEGORY_TABLE} p ON p.id = c.parent_id
