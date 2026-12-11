@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag mock-up (#28)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
+  --scrim: oklch(0 0 0 / 40%);
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
+  --scrim: oklch(0 0 0 / 55%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 960px; }
+h2.sec { max-width: 1400px; margin: 18px auto 0; padding: 0 16px; font-size: 16px; }
+.toggles { display: flex; gap: 8px; margin-top: 10px; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1400px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 24px; }
+figure { margin: 0; width: 320px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 96px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.phone { height: 700px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; position: relative;
+  background: var(--background); display: flex; flex-direction: column; }
+.hdr { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex: none; gap: 8px; }
+.hdr b { font-size: 16px; }
+.hdr .pill { font-size: 13px; color: var(--muted-fg); background: var(--muted); border-radius: 999px; padding: 5px 10px; }
+.hdr .ic { color: var(--muted-fg); font-size: 18px; width: 24px; text-align: center; }
+.strip { display: flex; gap: 6px; padding: 4px 12px 8px; flex: none; }
+.strip span { font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted-fg); }
+.strip span.on { background: var(--foreground); color: var(--background); font-weight: 600; }
+.scroll { flex: 1; overflow: auto; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.tabbar { height: 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; color: var(--muted-fg); font-size: 11px; flex: none; }
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.ch { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted-fg); font-weight: 500; gap: 8px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tile { border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; border: 2px solid transparent; }
+.tile small { font-size: 12px; color: var(--muted-fg); }
+.tile b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.tile.i { background: color-mix(in oklch, var(--income) 11%, transparent); } .tile.i b { color: var(--income); }
+.tile.e { background: color-mix(in oklch, var(--expense) 11%, transparent); } .tile.e b { color: var(--expense); }
+.tile.e.on { border-color: var(--expense); } .tile.e.on small { color: var(--expense); font-weight: 600; }
+.tile.i:not(.on) { opacity: .75; }
+.net { display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px; padding: 0 2px; }
+.net b { font-variant-numeric: tabular-nums; }
+.bal { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bal small { display: block; font-size: 11px; color: var(--muted-fg); } .bal .r { text-align: right; } .bal .m { color: var(--muted-fg); align-self: center; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mini { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--muted); color: var(--muted-fg); }
+.split { display: flex; height: 10px; gap: 2px; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.row.first { border-top: 0; }
+.dot { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-size: 15px; flex: none; }
+.rw { flex: 1; min-width: 0; } .rw .t { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; }
+.rw .t span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 5px; background: var(--muted); border-radius: 999px; margin-top: 5px; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 999px; }
+.rw small { font-size: 11px; color: var(--muted-fg); }
+.neg { color: var(--expense); } .pos { color: var(--income); }
+/* tag chip: tinted by the tag's colour, a dot in front */
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; line-height: 1; padding: 3px 7px; border-radius: 999px;
+  background: color-mix(in oklch, var(--c) 16%, transparent); color: color-mix(in oklch, var(--c) 75%, var(--foreground)); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--c); }
+.tag.ev { --c: var(--muted-fg); } .tag.ev::before { content: "📍"; width: auto; height: auto; background: none; font-size: 10px; }
+.tag.more { --c: var(--muted-fg); } .tag.more::before { display: none; }
+.tags { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; margin-top: 3px; }
+/* big selectable chip (picker, filter) */
+.pick { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--foreground); }
+.pick i { width: 10px; height: 10px; border-radius: 999px; background: var(--c); flex: none; }
+.pick.on { border-color: var(--c); background: color-mix(in oklch, var(--c) 18%, transparent); font-weight: 600; }
+.pick.on::after { content: "✓"; font-size: 12px; color: var(--c); }
+.pick.plain { --c: var(--muted-fg); }
+.pick.dash { border-style: dashed; color: var(--muted-fg); }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.filterbar { display: flex; align-items: center; gap: 8px; padding: 0 12px 8px; flex: none; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: color-mix(in oklch, var(--c) 18%, transparent); border: 1.5px solid var(--c); }
+.fchip i { width: 9px; height: 9px; border-radius: 999px; background: var(--c); }
+.fchip .x { color: var(--muted-fg); font-weight: 400; margin-left: 2px; }
+.fchip.idle { --c: var(--border); background: var(--muted); border-color: transparent; color: var(--muted-fg); font-weight: 500; }
+/* list rows of the Transactions tab */
+.day { padding: 4px 0; }
+.dayh { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted-fg); padding: 6px 2px; }
+.tx { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.tx:first-of-type { border-top: 0; }
+.tx .rw .t span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx .sub { font-size: 12px; color: var(--muted-fg); }
+/* sheet */
+.dim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 4px; }
+.sheet .sh { display: flex; justify-content: space-between; align-items: center; }
+.sheet .sh b { font-size: 16px; }
+.sheet .sh span { font-size: 13px; color: var(--muted-fg); }
+.btn { height: 46px; border-radius: 12px; border: 0; display: grid; place-items: center; font-weight: 600; font-size: 15px; background: var(--primary); color: var(--primary-fg); }
+.btn.ghost { background: var(--muted); color: var(--foreground); }
+.btn.danger { background: transparent; color: var(--expense); border: 1px solid color-mix(in oklch, var(--expense) 40%, transparent); }
+.field { border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 15px; display: flex; justify-content: space-between; }
+.field.focus { border-color: var(--primary); }
+.field small { color: var(--muted-fg); font-size: 12px; }
+.lbl { font-size: 12px; color: var(--muted-fg); margin-bottom: -6px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+.swatches span { width: 28px; height: 28px; border-radius: 999px; background: var(--c); }
+.swatches span.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
+/* form rows */
+.frow { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--border); font-size: 14px; }
+.frow .k { width: 22px; text-align: center; color: var(--muted-fg); }
+.frow .v { flex: 1; min-width: 0; }
+.frow .v.ph { color: var(--muted-fg); }
+.frow .chev { color: var(--muted-fg); }
+.amount { font-size: 32px; font-weight: 700; text-align: right; color: var(--expense); padding: 6px 2px 2px; font-variant-numeric: tabular-nums; }
+.seg { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; }
+.seg span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; font-size: 13px; color: var(--muted-fg); }
+.seg span.on { background: var(--card); color: var(--foreground); font-weight: 600; }
+.menu { position: absolute; right: 10px; top: 46px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px oklch(0 0 0 / 18%); min-width: 200px; padding: 4px; font-size: 14px; }
+.menu div { padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; }
+.menu div.hl { background: color-mix(in oklch, var(--primary) 20%, transparent); font-weight: 600; }
+.menu div span { color: var(--muted-fg); }
+.note { font-size: 12px; color: var(--muted-fg); line-height: 1.45; }
+.listrow { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--border); font-size: 14px; }
+.listrow:first-child { border-top: 0; }
+.listrow i { width: 14px; height: 14px; border-radius: 999px; background: var(--c); flex: none; }
+.listrow .n { flex: 1; } .listrow small { color: var(--muted-fg); font-size: 12px; }
+.radio { width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--border); flex: none; }
+.radio.on { border-color: var(--primary); box-shadow: inset 0 0 0 4px var(--card); background: var(--primary); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>แท็ก (#28): mock-up</h1>
+  <p>แท็กคือป้ายที่ผู้ใช้สร้างเอง ติดได้หลายอันต่อรายการ (สูงสุด 5) และไม่ทำให้รายการย้ายออกจากหมวดหมู่ ข้อมูลตัวอย่างเป็นเดือน ธ.ค. 2026 มีแท็ก "งาน" อยู่บนค่า BTS, Grab และข้าวกลางวันวันธรรมดา ซึ่งกระจายอยู่ในหมวดเดินทางและหมวดอาหาร</p>
+  <p>ส่วน A คือการติดแท็ก (ฟอร์ม, sheet เลือกแท็ก, ลิสต์) ส่วน B คือการดูตามแท็กในแท็บรายงาน ซึ่งมีให้เลือก <b>R1</b> หรือ <b>R2</b> หรือทำทั้งคู่ ส่วน C คือหน้าจัดการแท็ก แท็กไม่มียอดรวมทั้งหมดของตัวเองแบบอีเวนต์ จะเห็นยอดก็เฉพาะในรายงาน ตามช่วงเวลาที่เลือกอยู่</p>
+  <div class="toggles">
+    <div class="toggle" id="theme"><button data-v="light" aria-pressed="true">สว่าง</button><button data-v="dark" aria-pressed="false">มืด</button></div>
+  </div>
+</header>
+
+<h2 class="sec">A · ติดแท็กให้รายการ</h2>
+<main class="grid" id="gA"></main>
+<h2 class="sec">B · ดูตามแท็กในแท็บรายงาน</h2>
+<main class="grid" id="gB"></main>
+<h2 class="sec">C · จัดการแท็ก</h2>
+<main class="grid" id="gC"></main>
+
+<script>
+const TAGS = {
+  work: ['งาน', '#2563eb'], claim: ['เบิกได้', '#16a34a'], tax: ['ลดหย่อนภาษี', '#9333ea'], trip: ['เที่ยว', '#ea580c'],
+}
+const SWATCH = ['#2563eb', '#16a34a', '#9333ea', '#ea580c', '#db2777', '#0891b2', '#ca8a04', '#dc2626', '#4f46e5', '#64748b']
+const n = (v, signed) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: signed ? 'exceptZero' : 'auto' }).format(v)
+const tag = (k) => `<span class="tag" style="--c:${TAGS[k][1]}">${TAGS[k][0]}</span>`
+const pick = (k, on) => `<span class="pick ${on ? 'on' : ''}" style="--c:${TAGS[k][1]}"><i></i>${TAGS[k][0]}</span>`
+const fchip = (k) => `<span class="fchip" style="--c:${TAGS[k][1]}"><i></i>แท็ก: ${TAGS[k][0]} <span class="x">✕</span></span>`
+const TABS = ['ธุรกรรม', 'กระเป๋า', 'รายงาน', 'ตั้งค่า']
+const shell = (title, body, { tab = 0, strip = true, extra = '', bar = '' } = {}) => `
+  <div class="hdr"><span class="ic">📒</span><span class="pill">ทุกกระเป๋า ▾</span><span class="ic">⋮</span></div>
+  ${strip ? `<div class="strip"><span>11/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div>` : ''}
+  ${bar}
+  <div class="scroll">${body}</div>
+  <div class="tabbar">${TABS.map((x, i) => `<span class="${i === tab ? 'on' : ''}">${x}</span>`).join('')}</div>${extra}`
+const page = (title, body, extra = '') => `
+  <div class="hdr"><span class="ic">‹</span><b style="flex:1">${title}</b><span class="ic"></span></div>
+  <div class="scroll">${body}</div>${extra}`
+const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption><div class="phone">${html}</div></figure>`
+
+// ---------- A: tagging ----------
+const formBody = (tagsHtml) => `
+  <div class="seg"><span class="on">รายจ่าย</span><span>รายรับ</span></div>
+  <div class="amount">−230.00</div>
+  <div>
+    <div class="frow"><span class="k">🚕</span><span class="v">แท็กซี่ <small style="color:var(--muted-fg)">· เดินทาง</small></span><span class="chev">›</span></div>
+    <div class="frow"><span class="k">👛</span><span class="v">เงินสด</span><span class="chev">›</span></div>
+    <div class="frow"><span class="k">📅</span><span class="v">วันนี้ · 11 ธ.ค. 2026</span><span class="chev">›</span></div>
+    <div class="frow"><span class="k">📍</span><span class="v ph">อีเวนต์</span><span class="chev">›</span></div>
+    ${tagsHtml}
+    <div class="frow"><span class="k">✎</span><span class="v ph">โน้ต</span></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn">บันทึก</div>`
+const formShell = (body, extra = '') => `
+  <div class="hdr"><span class="ic">✕</span><b style="flex:1;text-align:center">เพิ่มธุรกรรม</b><span class="ic">⧉</span></div>
+  <div class="scroll">${body}</div>${extra}`
+
+const a1 = formShell(formBody(`<div class="frow"><span class="k">🏷</span><span class="v" style="display:flex;gap:5px;flex-wrap:wrap">${tag('work')}${tag('claim')}</span><span class="chev">›</span></div>`))
+const a1empty = `<div class="frow"><span class="k">🏷</span><span class="v ph">แท็ก</span><span class="chev">›</span></div>`
+
+const a2 = formShell(formBody(a1empty), `<div class="dim"></div><div class="sheet">
+  <div class="grab"></div>
+  <div class="sh"><b>แท็ก</b><span>เลือกแล้ว 2/5</span></div>
+  <div class="picks">${pick('work', true)}${pick('claim', true)}${pick('tax')}${pick('trip')}<span class="pick dash">＋ สร้างแท็กใหม่</span></div>
+  <div class="note">แตะเพื่อเลือกหรือเอาออก ติดได้สูงสุด 5 แท็ก แก้ชื่อหรือสีของแท็กได้ที่ ตั้งค่า › แท็ก</div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div class="btn ghost">ล้าง</div><div class="btn">เสร็จ</div></div>
+</div>`)
+
+const a3 = formShell(formBody(a1empty), `<div class="dim"></div><div class="sheet">
+  <div class="grab"></div>
+  <div class="sh"><b>แท็ก</b><span>เลือกแล้ว 2/5</span></div>
+  <div class="picks">${pick('work', true)}${pick('claim', true)}${pick('tax')}${pick('trip')}</div>
+  <div class="lbl">สร้างแท็กใหม่</div>
+  <div class="field focus"><span>ลูกค้า A|</span><small>8/30</small></div>
+  <div class="swatches">${SWATCH.map((c, i) => `<span class="${i === 5 ? 'on' : ''}" style="--c:${c}"></span>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div class="btn ghost">ยกเลิก</div><div class="btn">สร้างและเลือก</div></div>
+</div>`)
+
+const tx = (icon, color, name, sub, amount, tags) => `<div class="tx"><span class="dot" style="background:${color}">${icon}</span><div class="rw">
+  <div class="t"><span>${name}</span><span class="${amount < 0 ? 'neg' : 'pos'}">${n(amount, true)}</span></div>
+  ${sub ? `<div class="sub">${sub}</div>` : ''}${tags ? `<div class="tags">${tags}</div>` : ''}</div></div>`
+const a4 = shell('', `
+  <div class="card day"><div class="dayh"><span>วันนี้ · พฤ. 11 ธ.ค.</span><span class="neg">−12,362.00</span></div>
+    ${tx('🚆', '#2563eb', 'รถไฟฟ้า', 'BTS ไป-กลับ', -47, tag('work'))}
+    ${tx('🚕', '#2563eb', 'แท็กซี่', 'ไปพบลูกค้า', -230, tag('work') + tag('claim'))}
+    ${tx('🍜', '#ea580c', 'อาหาร', 'ข้าวกลางวัน', -85, tag('work'))}
+    ${tx('🛡️', '#0891b2', 'ประกัน', 'ประกันชีวิต งวดปี', -12000, tag('tax'))}
+  </div>
+  <div class="card day"><div class="dayh"><span>อ. 9 ธ.ค.</span><span class="neg">−1,640.00</span></div>
+    ${tx('🍽️', '#ea580c', 'อาหาร', 'ข้าวเย็นที่นิมมาน', -890, '<span class="tag ev">เชียงใหม่</span>' + tag('trip') + '<span class="tag more">+1</span>')}
+    ${tx('☕', '#ea580c', 'กาแฟ', '', -75, '')}
+    ${tx('🛒', '#db2777', 'ของใช้', 'ซูเปอร์', -675, '')}
+  </div>`)
+
+document.getElementById('gA').innerHTML = [
+  fig('<b>A1 · ฟอร์มที่ติดแท็กแล้ว</b> แถว "แท็ก" อยู่ใต้อีเวนต์ แสดงชิปของแท็กที่เลือก ถ้ายังไม่มีแท็กจะเขียนว่า "แท็ก" เป็นตัวจาง แตะแถวเพื่อเปิด sheet ฟอร์มโอนเงินและฟอร์มหนี้ไม่มีแถวนี้', a1),
+  fig('<b>A2 · sheet เลือกแท็ก</b> ชิปเลือกได้หลายอัน อันที่เลือกแล้วระบายสีและมี ✓ เรียงตามชื่อ ด้านบนบอก "เลือกแล้ว n/5" ครบ 5 แล้วชิปที่เหลือจะกดไม่ได้ ปุ่ม "ล้าง" เอาแท็กออกทั้งหมด', a2),
+  fig('<b>A3 · สร้างแท็กใหม่ในที่เดียวกัน</b> กด "＋ สร้างแท็กใหม่" แล้วกรอกชื่อ (1–30 ตัวอักษร ชื่อซ้ำในสมุดไม่ได้) และเลือกสี 1 ใน 10 สี กด "สร้างและเลือก" แล้วแท็กจะถูกติดให้รายการทันที ถ้าสมุดมีครบ 50 แท็กแล้วจะไม่มีปุ่มนี้', a3),
+  fig('<b>A4 · ชิปบนลิสต์ธุรกรรม</b> แสดงใต้โน้ต อีเวนต์ (📍) ขึ้นก่อน ตามด้วยแท็ก แสดงได้ไม่เกิน 2 ชิป ที่เหลือแสดงเป็น "+n" ลิสต์นี้ไม่มีตัวกรองแท็ก เพราะตัวกรองในแท็บธุรกรรมถูกตัดไปตั้งแต่ #15', a4),
+].join('')
+
+// ---------- B: reports ----------
+const CAT = { travel: ['🚆', '#2563eb', 'เดินทาง'], food: ['🍜', '#ea580c', 'อาหาร'], office: ['📎', '#64748b', 'ของใช้สำนักงาน'], ins: ['🛡️', '#0891b2', 'ประกัน'], shop: ['🛒', '#db2777', 'ของใช้'], home: ['🏠', '#16a34a', 'ที่พัก'] }
+const breakdown = (title, rows, total, { share = true, tagRows = false } = {}) => {
+  const max = Math.max(...rows.map((r) => r[1]))
+  return `<div class="card">
+    <div class="ch"><span>${title}</span><b style="color:var(--foreground);font-variant-numeric:tabular-nums">${total === null ? '' : n(total)}</b></div>
+    ${share ? `<div class="split">${rows.map((r) => `<span style="flex-grow:${r[1]};background:${(tagRows ? TAGS[r[0]] : CAT[r[0]])?.[1] ?? 'var(--muted-fg)'}"></span>`).join('')}</div>` : ''}
+    ${rows.map((r, i) => {
+      const isTag = tagRows && TAGS[r[0]]; const meta = isTag ? TAGS[r[0]] : CAT[r[0]]
+      const color = meta ? meta[1] : 'var(--muted-fg)'; const name = meta ? (isTag ? meta[0] : meta[2]) : r[0]
+      const badge = isTag ? `<span class="dot" style="background:color-mix(in oklch, ${color} 18%, transparent);color:${color}">🏷</span>` : meta ? `<span class="dot" style="background:${color}">${meta[0]}</span>` : `<span class="dot" style="background:var(--muted);color:var(--muted-fg)">∅</span>`
+      return `<div class="row ${i === 0 && !share ? 'first' : ''}">${badge}<div class="rw"><div class="t"><span>${name}</span><span>${n(r[1])}</span></div>
+      <div class="bar"><i style="width:${(r[1] / max) * 100}%;background:${color}"></i></div><small>${r[2] ?? Math.round((r[1] / total) * 1000) / 10 + '%'}</small></div></div>`
+    }).join('')}
+  </div>`
+}
+const summary = ({ head, income, expense, bal = true, minis = '' }) => `<div class="card">
+  <div class="ch"><span>${head}</span><span style="color:var(--foreground);font-weight:600">🇹🇭 THB</span></div>
+  <div class="tiles"><div class="tile i"><small>↙ รายรับ</small><b>${n(income, true)}</b></div><div class="tile e on"><small>↗ รายจ่าย</small><b>${n(-expense, true)}</b></div></div>
+  <div class="net"><span style="color:var(--muted-fg)">สุทธิ</span><b>${n(income - expense, true)}</b></div>
+  ${bal ? `<div class="bal"><div><small>ยอดเริ่มต้น</small>${n(48200)}</div><span class="m">→</span><div class="r"><small>ยอดสุดท้าย</small>${n(58850.25)}</div></div>` : ''}
+  ${minis ? `<div class="minis">${minis}</div>` : ''}
+</div>`
+const trend = `<div class="card"><div class="ch"><span>รายเดือน · งาน · รายจ่าย</span></div>
+  <div style="display:flex;align-items:flex-end;gap:10px;height:90px;margin-top:10px;padding:0 4px">
+  ${[['ต.ค.', 4210], ['พ.ย.', 5030], ['ธ.ค.', 4870]].map(([m, v]) => `<div style="flex:1;text-align:center;font-size:11px;color:var(--muted-fg)"><div style="height:${v / 70}px;background:var(--expense);opacity:.8;border-radius:6px 6px 2px 2px;margin-bottom:4px"></div>${m}</div>`).join('')}
+  </div><div class="note" style="margin-top:6px">ตัวอย่างเมื่อเลือกช่วงไตรมาส (ถ้าช่วงเป็นเดือนเดียวจะไม่มีการ์ดนี้ เหมือนเดิม)</div></div>`
+
+const WORK = [['travel', 2580], ['food', 1910], ['office', 380]]
+const b1 = shell('', `
+  ${summary({ head: 'ธ.ค. 2026 · แท็ก งาน', income: 0, expense: 4870, bal: false, minis: '<span class="mini">เฉลี่ยรายจ่าย 442.73/วัน</span><span class="mini">23 รายการ</span>' })}
+  ${breakdown('ตามหมวดหมู่ · รายจ่าย', WORK, 4870)}
+  <div class="note" style="padding:0 4px">ช่วงเวลา กระเป๋า และสกุลเงิน เป็นตัวเดิมของแท็บรายงานทั้งหมด แตะหมวดหมู่เพื่อดูรายการที่ติดแท็กนี้ในหมวดนั้น</div>`,
+  { tab: 2, bar: `<div class="filterbar">${fchip('work')}</div>` })
+
+const b1menu = shell('', `${summary({ head: 'ธ.ค. 2026', income: 42000, expense: 31850.75 })}`,
+  { tab: 2, bar: `<div class="filterbar"><span class="fchip idle">🏷 ทุกแท็ก ▾</span></div>`,
+    extra: `<div class="dim"></div><div class="sheet">
+    <div class="grab"></div><div class="sh"><b>ดูตามแท็ก</b></div>
+    <div>
+      <div class="listrow"><span class="radio on"></span><span class="n">ทั้งหมด <small>· ไม่กรอง</small></span></div>
+      ${['work', 'claim', 'tax', 'trip'].map((k) => `<div class="listrow"><span class="radio"></span><i style="--c:${TAGS[k][1]}"></i><span class="n">${TAGS[k][0]}</span></div>`).join('')}
+      <div class="listrow"><span class="radio"></span><span class="n">ไม่มีแท็ก <small>· รายการที่ไม่ได้ติดแท็กเลย</small></span></div>
+    </div>
+    <div class="note">เลือกได้ทีละแท็ก ค่าที่เลือกจะค้างไว้จนกว่าจะปิดแอปหรือกด ✕ แบบเดียวกับช่วงเวลา</div>
+  </div>` })
+
+const b1q = shell('', `
+  ${summary({ head: 'ต.ค.–ธ.ค. 2026 · แท็ก งาน', income: 0, expense: 14110, bal: false, minis: '<span class="mini">เฉลี่ยรายจ่าย 153.37/วัน</span>' })}
+  ${breakdown('ตามหมวดหมู่ · รายจ่าย', [['travel', 7520], ['food', 5640], ['office', 950]], 14110)}
+  ${trend}`, { tab: 2, bar: `<div class="filterbar">${fchip('work')}</div>` })
+
+const b2 = shell('', `
+  ${summary({ head: 'ธ.ค. 2026', income: 42000, expense: 31850.75, minis: '<span class="mini">เฉลี่ยรายจ่าย 2,895.52/วัน</span>' })}
+  ${breakdown('ตามหมวดหมู่ · รายจ่าย', [['ins', 12000], ['food', 8650.75], ['travel', 5200], ['home', 4500], ['shop', 1500]], 31850.75)}
+  ${breakdown('ตามแท็ก · รายจ่าย', [['tax', 12000, '37.7% ของรายจ่าย'], ['work', 4870, '15.3% ของรายจ่าย · 23 รายการ'], ['claim', 1430, '4.5% ของรายจ่าย · 4 รายการ'], ['ไม่มีแท็ก', 14980.75, '47.0% ของรายจ่าย']], null, { share: false, tagRows: true })}
+  <div class="note" style="padding:0 4px">รายการหนึ่งติดได้หลายแท็ก จึงไม่มีแถบสัดส่วนและไม่มียอดรวมหัวการ์ด เพราะเอายอดแต่ละแท็กมาบวกกันไม่ได้</div>`, { tab: 2 })
+
+const b2page = `
+  <div class="hdr"><span class="ic">‹</span><b style="flex:1">แท็ก งาน</b><span class="ic"></span></div>
+  <div class="strip"><span>11/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div>
+  <div class="scroll">
+    <div class="card">
+      <div class="ch"><span style="display:flex;gap:6px;align-items:center">${tag('work')} ธ.ค. 2026</span><span style="color:var(--foreground);font-weight:600">🇹🇭 THB</span></div>
+      <div style="font-size:26px;font-weight:700;color:var(--expense);margin-top:6px;font-variant-numeric:tabular-nums">${n(-4870, true)}</div>
+      <div class="note">15.3% ของรายจ่าย · 23 รายการ · เทียบกับ พ.ย. 2026: 5,030.00</div>
+    </div>
+    ${breakdown('ตามหมวดหมู่', WORK, 4870)}
+    <div class="card day"><div class="dayh"><span>วันนี้ · พฤ. 11 ธ.ค.</span><span class="neg">−362.00</span></div>
+      ${tx('🚆', '#2563eb', 'รถไฟฟ้า', 'BTS ไป-กลับ', -47, '')}
+      ${tx('🚕', '#2563eb', 'แท็กซี่', 'ไปพบลูกค้า', -230, tag('claim'))}
+      ${tx('🍜', '#ea580c', 'อาหาร', 'ข้าวกลางวัน', -85, '')}
+    </div>
+  </div>
+  <div class="tabbar">${TABS.map((x, i) => `<span class="${i === 2 ? 'on' : ''}">${x}</span>`).join('')}</div>`
+
+document.getElementById('gB').innerHTML = [
+  fig('<b>R1 · ตัวกรองแท็กทั้งหน้า</b> (แนะนำ) มีชิป "🏷 ทุกแท็ก ▾" อยู่ใต้แถบช่วงเวลา แตะแล้วเปิด sheet ให้เลือกแท็กเดียว หรือเลือก "ไม่มีแท็ก" สำหรับรายการทั่วไปที่ไม่ได้ติดแท็ก ชิปนี้แสดงเฉพาะสมุดที่มีแท็กแล้ว', b1menu),
+  fig('<b>R1 · เลือกแท็ก "งาน"</b> ทั้งหน้าคิดเฉพาะรายการที่ติด "งาน" ได้แก่การ์ดสรุป ตามหมวดหมู่ และรายเดือน ชิปที่ติดสีพร้อม ✕ บอกว่ากำลังกรองอยู่ ยอดเริ่มต้นและยอดสุดท้ายถูกซ่อน เพราะเป็นยอดเงินในกระเป๋า ไม่ใช่ยอดของแท็ก ตอบได้เลยว่า "ไปทำงานเดือนนี้หมดไป 4,870"', b1),
+  fig('<b>R1 · ช่วงหลายเดือน</b> เมื่อเลือกช่วงไตรมาสหรือปี การ์ดรายเดือนจะเหลือเฉพาะรายการของแท็ก ใช้ดูได้ว่าค่าไปทำงานเดือนละเท่าไรและเพิ่มหรือลด ส่วนหน้าหมวดหมู่ที่กดเข้าไปจากหน้านี้ก็ยังกรองแท็กอยู่', b1q),
+  fig('<b>R2 · การ์ด "ตามแท็ก"</b> หน้ารายงานปกติไม่มีตัวกรอง แต่มีการ์ดใหม่ต่อจาก "ตามหมวดหมู่" แสดงยอดของแต่ละแท็กในช่วงที่เลือก พร้อมแถว "ไม่มีแท็ก" ยอดแต่ละแท็กบวกรวมกันไม่ได้ จึงไม่มีแถบสัดส่วน แตะแถวเพื่อเปิดหน้าแท็ก', b2),
+  fig('<b>R2 · หน้าแท็ก</b> ทำแบบเดียวกับหน้าหมวดหมู่ของรายงาน คือยอดในช่วง สัดส่วนของรายจ่าย เทียบกับช่วงก่อน แยกตามหมวด และรายการ ช่วงเวลาและการปัดซ้ายขวาเป็นตัวเดียวกับรายงาน ไม่ใช่ยอดรวมทั้งหมดแบบหน้าอีเวนต์', b2page),
+].join('')
+
+// ---------- C: manage ----------
+const c1 = `
+  <div class="hdr"><span class="ic">‹</span><b style="flex:1">แท็ก</b><span class="ic">＋</span></div>
+  <div class="scroll">
+    <div class="card" style="padding:4px 14px">
+      ${[['work', 186], ['claim', 21], ['trip', 34], ['tax', 3]].sort((a, b) => TAGS[a[0]][0].localeCompare(TAGS[b[0]][0], 'th')).map(([k, c]) => `<div class="listrow"><i style="--c:${TAGS[k][1]}"></i><span class="n">${TAGS[k][0]}</span><small>${c} รายการ</small><span style="color:var(--muted-fg)">›</span></div>`).join('')}
+    </div>
+    <div class="note" style="padding:0 4px">4/50 แท็กในสมุดนี้ · เรียงตามชื่อ จำนวนรายการนับทุกช่วงเวลา (ไม่ใช่ยอดเงิน)</div>
+    <div class="btn ghost">＋ เพิ่มแท็ก</div>
+  </div>
+  <div class="tabbar">${TABS.map((x, i) => `<span class="${i === 3 ? 'on' : ''}">${x}</span>`).join('')}</div>`
+const c2 = c1 + `<div class="dim"></div><div class="sheet">
+  <div class="grab"></div><div class="sh"><b>แก้ไขแท็ก</b></div>
+  <div class="lbl">ชื่อ</div>
+  <div class="field"><span>งาน</span><small>3/30</small></div>
+  <div class="lbl">สี</div>
+  <div class="swatches">${SWATCH.map((c, i) => `<span class="${i === 0 ? 'on' : ''}" style="--c:${c}"></span>`).join('')}</div>
+  <div class="btn danger">ลบแท็ก</div>
+  <div class="btn">บันทึก</div>
+</div>`
+const c3 = c1 + `<div class="dim"></div><div class="sheet" style="gap:10px">
+  <div class="sh"><b>ลบแท็ก "งาน"?</b></div>
+  <div class="note" style="font-size:14px;color:var(--foreground)">ธุรกรรม 186 รายการจะยังอยู่ครบ แค่ไม่มีแท็กนี้แล้ว ยอดในหมวดหมู่และรายงานไม่เปลี่ยน</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn ghost">ยกเลิก</div><div class="btn" style="background:var(--expense);color:#fff">ลบ</div></div>
+</div>`
+
+document.getElementById('gC').innerHTML = [
+  fig('<b>C1 · ตั้งค่า › แท็ก</b> อยู่ติดกับ "หมวดหมู่" เพราะแท็กเป็นป้ายแบบเดียวกับหมวด ไม่ใช่ข้อมูลที่มีวันที่แบบอีเวนต์ ลิสต์เรียงตามชื่อ แต่ละแถวบอกจำนวนรายการ ไม่บอกยอดเงิน', c1),
+  fig('<b>C2 · sheet แก้ไขแท็ก</b> แก้ชื่อและสีได้ ชื่อและสีที่เปลี่ยนจะเห็นทุกที่ทันที เพราะรายการเก็บแค่ id ของแท็ก ส่วน "ลบแท็ก" เป็นแถวคำสั่งแบบเดียวกับฟอร์มหมวดหมู่', c2),
+  fig('<b>C3 · ถามก่อนลบ</b> ระบบลบเฉพาะตัวแท็ก ไม่แตะรายการ (แบบเดียวกับ event rule 7) id ที่ค้างอยู่ในรายการจะไม่มีหน้าจอไหนอ่าน และเซิร์ฟเวอร์จะลบทิ้งเมื่อรายการนั้นถูกส่งขึ้นไปอีกครั้ง', c3),
+].join('')
+
+document.getElementById('theme').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  document.querySelectorAll('#theme button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  document.documentElement.dataset.theme = b.dataset.v
+})
+</script>
+</body>
+</html>
