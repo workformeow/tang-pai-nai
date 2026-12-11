@@ -1,5 +1,9 @@
 import { openTestDatabase } from './testing-db'
 
+/** Back to before schema step 18 (#28 tags). */
+const UNDO_STEP_18 = `DROP TABLE tags; ALTER TABLE transactions DROP COLUMN tag_ids;
+  ALTER TABLE recurring_rules DROP COLUMN tag_ids`
+
 /** Back to before schema step 17 (#27): an older snapshot archives categories. */
 const UNDO_STEP_17 = `ALTER TABLE categories RENAME COLUMN is_hidden TO is_archived;
   ALTER TABLE wallets RENAME COLUMN unused_category_ids TO hidden_category_ids`
@@ -56,18 +60,20 @@ describe('LocalDatabase', () => {
         'debts',
         'debt_entries',
         'events',
+        'tags',
         'transactions',
         'transfers',
         'wallets',
       ])
     )
     expect(tables).not.toContain('sync_probes')
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     db.close()
   })
 
   it('brings a 4a.1 snapshot (schema step 1) up to date and keeps its data', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -85,7 +91,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue(`SELECT value FROM sync_meta WHERE key = 'deviceId'`)).toBe('d1')
     expect(db.selectValue('SELECT count(*) FROM outbox')).toBe(0)
     expect(db.selectValue('SELECT count(*) FROM books')).toBe(0)
@@ -97,6 +103,7 @@ describe('LocalDatabase', () => {
 
   it('drops the dev-only sync_probes with its ops and notices (step 5), keeping the rest', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -127,6 +134,7 @@ describe('LocalDatabase', () => {
 
   it('adds categories (step 6) to a 6.2 snapshot', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -144,7 +152,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT count(*) FROM categories')).toBe(0)
     expect(db.selectValue(`SELECT value FROM sync_meta WHERE key = 'deviceId'`)).toBe('d1')
     db.close()
@@ -152,6 +160,7 @@ describe('LocalDatabase', () => {
 
   it('adds wallets.hidden_category_ids (step 7) to a 7.1 snapshot, [] for its wallets', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -171,13 +180,14 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT unused_category_ids FROM wallets')).toBe('[]')
     db.close()
   })
 
   it('adds transactions (step 8) with its indexes to a 7.2 snapshot', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -194,7 +204,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT count(*) FROM transactions')).toBe(0)
     expect(
       db
@@ -215,6 +225,7 @@ describe('LocalDatabase', () => {
 
   it('adds categories.merged_into_id (step 10) to a #9 snapshot, null for its categories', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -233,13 +244,14 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT merged_into_id FROM categories')).toBeNull()
     db.close()
   })
 
   it('adds recurring_rules and recurring_id (step 11) to a 7.3 snapshot, null for its rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -257,7 +269,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT recurring_id FROM transactions')).toBeNull()
     expect(db.selectValue('SELECT count(*) FROM recurring_rules')).toBe(0)
     db.close()
@@ -265,6 +277,7 @@ describe('LocalDatabase', () => {
 
   it('adds debts, debt_entries and debt_id (step 12) to a #12 snapshot, null for its rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -279,7 +292,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT debt_id FROM transactions')).toBeNull()
     expect(db.selectValue('SELECT count(*) FROM debts')).toBe(0)
     expect(db.selectValue('SELECT count(*) FROM debt_entries')).toBe(0)
@@ -288,6 +301,7 @@ describe('LocalDatabase', () => {
 
   it('adds events and event_id (step 13) to a #13 snapshot, null for its rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -301,7 +315,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue('SELECT event_id FROM transactions')).toBeNull()
     expect(db.selectValue('SELECT count(*) FROM events')).toBe(0)
     db.close()
@@ -321,6 +335,7 @@ describe('LocalDatabase', () => {
 
   it('adds transactions.added_by (step 14) to a #14 snapshot, null for its rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -333,13 +348,14 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue(`SELECT added_by FROM transactions WHERE id = 't1'`)).toBeNull()
     db.close()
   })
 
   it('adds wallets.is_credit_card (step 15) to a #16.2 snapshot, off for its rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(UNDO_STEP_15)
@@ -351,13 +367,14 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue(`SELECT is_credit_card FROM wallets WHERE id = 'w1'`)).toBe(0)
     db.close()
   })
 
   it('renames profiles to books (step 16), their ops and notices too, keeping the rows', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(UNDO_STEP_16)
     old.exec(`INSERT INTO profiles (id, name, icon, color, sort_order, created_at, updated_at)
@@ -375,7 +392,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectObjects('SELECT id, name FROM books')).toEqual([{ id: 'p1', name: 'Home' }])
     expect(db.selectValue(`SELECT book_id FROM wallets WHERE id = 'w1'`)).toBe('p1')
     expect(db.selectObjects('SELECT tbl, row FROM outbox ORDER BY op_id')).toEqual([
@@ -388,6 +405,7 @@ describe('LocalDatabase', () => {
 
   it('renames is_archived and hidden_category_ids (step 17), in ops and notices too', async () => {
     const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
     old.exec(UNDO_STEP_17)
     old.exec(`INSERT INTO books (id, name, icon, color, sort_order, created_at, updated_at)
         VALUES ('b1', 'Home', 'lucideHouse', '#16a34a', 0, 1, 1);
@@ -408,7 +426,7 @@ describe('LocalDatabase', () => {
     old.close()
 
     const db = await openTestDatabase(snapshot)
-    expect(db.selectValue('PRAGMA user_version')).toBe(17)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
     expect(db.selectValue(`SELECT is_hidden FROM categories WHERE id = 'c1'`)).toBe(1)
     expect(db.selectObjects('SELECT is_archived, unused_category_ids FROM wallets')).toEqual([
       { is_archived: 1, unused_category_ids: '["c1"]' },
@@ -421,6 +439,28 @@ describe('LocalDatabase', () => {
       { previous: '{"isHidden":false}' },
       { previous: '{"isArchived":false,"unusedCategoryIds":[]}' },
     ])
+    db.close()
+  })
+
+  it('adds tags and tag_ids (step 18) to a #27 snapshot, [] for its rows', async () => {
+    const old = await openTestDatabase()
+    old.exec(UNDO_STEP_18)
+    old.exec(`INSERT INTO transactions (id, book_id, wallet_id, category_id, amount,
+        occurred_on, note, exclude_from_report, created_at, updated_at)
+        VALUES ('t1', 'b1', 'w1', 'c1', 100, '2026-11-09', '', 0, 1, 1);
+      PRAGMA user_version = 17`)
+    const snapshot = old.export()
+    old.close()
+
+    const db = await openTestDatabase(snapshot)
+    expect(db.selectValue('PRAGMA user_version')).toBe(18)
+    expect(db.selectValue(`SELECT tag_ids FROM transactions WHERE id = 't1'`)).toBe('[]')
+    expect(db.selectValue('SELECT count(*) FROM tags')).toBe(0)
+    expect(
+      db.selectObjects(
+        `SELECT name FROM pragma_table_info('recurring_rules') WHERE name = 'tag_ids'`
+      )
+    ).toEqual([{ name: 'tag_ids' }])
     db.close()
   })
 

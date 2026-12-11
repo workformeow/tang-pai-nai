@@ -8,7 +8,7 @@ import { NetworkStatusService } from '@/core/network'
 import { findOp, OfflineService, putRow, SyncService } from '@/core/offline'
 import type { LocalDatabase } from '@/core/offline'
 import { openTestDatabase } from '@/core/offline/testing-db'
-import { PeriodService, TransactionService } from '@/core/transaction'
+import { PeriodService, TAG_NONE, TransactionService } from '@/core/transaction'
 import { ReportService } from './report.service'
 
 describe('ReportService', () => {
@@ -187,6 +187,31 @@ describe('ReportService', () => {
       },
     ])
     expect(service.hasData()).toBe(true)
+  })
+
+  it('filters the whole page by one tag or by "no tag"; transfers count 0 then (tag rule 9)', () => {
+    const tag = (id: string, deletedAt: number | null = null) =>
+      pulled('tags', { id, bookId: 'p1', name: id, color: '#2563eb', deletedAt })
+    tag('work')
+    tag('old', 5)
+    transaction('2026-10-11', 'food', 700, { tagIds: ['work'] })
+    transaction('2026-10-12', 'food', 90, { tagIds: ['old'] })
+    // The normal report counts tagged rows too.
+    expect(service.summaries()[0]).toMatchObject({ expense: 1450 + 700 + 90, transfer: -500 })
+    expect(service.tagOptions().map((option) => option.id)).toEqual(['work'])
+
+    service.tagFilter.set('work')
+    expect(service.activeTag()).toBe('work')
+    expect(service.summaries()[0]).toMatchObject({ income: 0, expense: 700, transfer: 0, debt: 0 })
+    expect(service.breakdown().map((share) => [share.id, share.amount])).toEqual([['food', 700]])
+
+    // "ไม่มีแท็ก" takes the untagged rows and those whose only tag is gone.
+    service.tagFilter.set(TAG_NONE)
+    expect(service.summaries()[0]).toMatchObject({ income: 50000, expense: 1450 + 90 })
+
+    // A filter on a tag that is gone falls back to everything.
+    service.tagFilter.set('old')
+    expect(service.activeTag()).toBeNull()
   })
 
   it('averages the current period over the days up to today (rule 10)', () => {
