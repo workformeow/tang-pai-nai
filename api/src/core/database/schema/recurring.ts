@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { syncColumns } from '@/core/database/columns'
 import { users } from '@/core/database/schema/auth'
@@ -40,6 +41,11 @@ export const recurringRules = sqliteTable(
     /** `''` when empty. */
     note: text().notNull(),
     excludeFromReport: integer({ mode: 'boolean' }).notNull(),
+    /** A transaction rule's tags, copied to each occurrence (tag rule 6); `[]` for the others. */
+    tagIds: text({ mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     /** `YYYY-MM-DD`, the first occurrence. */
     startOn: text().notNull(),
     /** `day` | `week` | `month` | `year`. */

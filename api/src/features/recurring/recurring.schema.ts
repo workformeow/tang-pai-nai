@@ -67,6 +67,14 @@ const row = z
     excludeFromReport: z
       .boolean({ error: ERRORS.invalidType('Exclude from report', 'boolean') })
       .default(false),
+    /** A transaction rule's tags (docs/features/tag.md rule 6): distinct ids, at most 5. */
+    tagIds: z
+      .array(z.uuid({ error: ERRORS.invalidField('tagIds') }), {
+        error: ERRORS.invalidField('tagIds'),
+      })
+      .max(RECURRING_LIMITS.TAGS_MAX, ERRORS.invalidField('tagIds'))
+      .transform((ids) => [...new Set(ids)])
+      .default([]),
     startOn: z
       .string({ error: ERRORS.requiredField('Start date') })
       .refine(isEntryDay, ERRORS.invalidField('startOn')),
@@ -111,9 +119,12 @@ const row = z
       issue(RECURRING_MESSAGE.NEXT_BEFORE_START)
     }
   })
-  // A transfer or a repayment is never in a report, so the switch means nothing for it.
+  // A transfer or a repayment is never in a report and carries no tag (tag rule 6), so the switch
+  // and the tags mean nothing for it.
   .transform((value) =>
-    value.kind === RecurringKind.TRANSACTION ? value : { ...value, excludeFromReport: false }
+    value.kind === RecurringKind.TRANSACTION
+      ? value
+      : { ...value, excludeFromReport: false, tagIds: [] }
   )
 
 export const validateRecurringRule = (input: unknown): SyncValidation => {

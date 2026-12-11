@@ -7,6 +7,7 @@ import { books } from '@/core/database/schema/book'
 import { categories } from '@/core/database/schema/category'
 import { transactions } from '@/core/database/schema/transaction'
 import { wallets } from '@/core/database/schema/wallet'
+import { keepLiveTagIds, tagIdsOf } from '@/core/database/tag-link'
 import type { SyncRowInput, SyncSharedRows, SyncTableHandler } from '@/core/sync'
 import { TRANSACTION_MESSAGE } from './transaction.const'
 import { validateTransaction } from './transaction.schema'
@@ -121,7 +122,7 @@ const checkLinks = async (
  * Category rule 15: a live row on a merged category (added or edited on a device that hadn't
  * pulled the merge) moves to the category it was merged into, instead of being refused. Debt
  * rule 8: a link to a debt that is gone (deleted on another device) is cleared, never refused;
- * likewise an event's (event rule 3).
+ * likewise an event's (event rule 3), and tags that are gone or of another book (tag rule 5).
  */
 const resolveTransaction = async (
   executor: Executor,
@@ -146,6 +147,13 @@ const resolveTransaction = async (
     const link = await checkEventLink(executor, userId, row.eventId, String(row.bookId))
     if (link.status === 'gone') {
       resolved = { ...resolved, eventId: null }
+    }
+  }
+  const tagIds = tagIdsOf(row.tagIds)
+  if (tagIds.length > 0) {
+    resolved = {
+      ...resolved,
+      tagIds: await keepLiveTagIds(executor, userId, tagIds, String(row.bookId)),
     }
   }
   return resolved
@@ -185,6 +193,7 @@ const sharedTransactions: SyncSharedRows = {
     recurringId: stored ? textOrNull(stored.recurringId) : null,
     debtId: stored ? textOrNull(stored.debtId) : null,
     eventId: stored ? textOrNull(stored.eventId) : null,
+    tagIds: stored ? tagIdsOf(stored.tagIds) : [],
     addedBy: stored ? textOrNull(stored.addedBy) : editorId,
   }),
   forOwner: (row, stored) => ({ ...row, addedBy: stored ? textOrNull(stored.addedBy) : null }),
@@ -231,6 +240,7 @@ export const transactionSyncHandler: SyncTableHandler = {
         recurringId: typeof row.recurringId === 'string' ? row.recurringId : null,
         debtId: typeof row.debtId === 'string' ? row.debtId : null,
         eventId: typeof row.eventId === 'string' ? row.eventId : null,
+        tagIds: tagIdsOf(row.tagIds),
         addedBy: textOrNull(row.addedBy),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,

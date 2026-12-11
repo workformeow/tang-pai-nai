@@ -15,6 +15,8 @@ export type RecurringRule = {
   amount: number
   note: string
   excludeFromReport: boolean
+  /** A transaction rule's tags (tag rule 6); `[]` for the others. */
+  tagIds: string[]
   /** `YYYY-MM-DD`. */
   startOn: string
   /** `day` | `week` | `month` | `year`. */

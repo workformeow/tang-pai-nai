@@ -5,6 +5,7 @@ import { categories } from './schema/category'
 import { debtEntries, debts } from './schema/debt'
 import { events } from './schema/event'
 import { recurringRules } from './schema/recurring'
+import { tags } from './schema/tag'
 import { transactions } from './schema/transaction'
 import { transfers } from './schema/transfer'
 import { wallets } from './schema/wallet'
@@ -23,6 +24,7 @@ const OWN_TABLES = [
   debts,
   debtEntries,
   events,
+  tags,
 ] as const
 
 /** How many live rows a demo user owns; null when the user isn't a demo. */

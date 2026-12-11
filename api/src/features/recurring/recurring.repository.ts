@@ -6,6 +6,7 @@ import { books } from '@/core/database/schema/book'
 import { categories } from '@/core/database/schema/category'
 import { recurringRules } from '@/core/database/schema/recurring'
 import { wallets } from '@/core/database/schema/wallet'
+import { keepLiveTagIds, tagIdsOf } from '@/core/database/tag-link'
 import type { SyncRowInput, SyncTableHandler } from '@/core/sync'
 import { RECURRING_LIMITS, RECURRING_MESSAGE, RecurringKind } from './recurring.const'
 import { validateRecurringRule } from './recurring.schema'
@@ -160,7 +161,10 @@ const fieldsOf = (row: Record<string, unknown>) => new Map(Object.entries(row))
 const agree = (a: Record<string, unknown>, b: Record<string, unknown>, keys: readonly string[]) => {
   const left = fieldsOf(a)
   const right = fieldsOf(b)
-  return keys.every((key) => (left.get(key) ?? null) === (right.get(key) ?? null))
+  // By value: `tagIds` is an array.
+  const value = (fields: Map<string, unknown>, key: string) =>
+    JSON.stringify(fields.get(key) ?? null)
+  return keys.every((key) => value(left, key) === value(right, key))
 }
 
 /**
@@ -183,6 +187,14 @@ const resolveRule = async (
       resolved = { ...resolved, categoryId: target.id }
     }
   }
+  // Tag rule 5: a gone tag, or one of another book, is dropped.
+  const tagIds = tagIdsOf(row.tagIds)
+  if (tagIds.length > 0) {
+    resolved = {
+      ...resolved,
+      tagIds: await keepLiveTagIds(executor, userId, tagIds, String(row.bookId)),
+    }
+  }
   const stored = await findRow(executor, row.id)
   if (stored !== undefined && stored.deletedAt === null && agree(stored, row, SCHEDULE)) {
     const pushed = typeof row.nextOn === 'string' ? row.nextOn : null
@@ -201,6 +213,7 @@ const CONTENT = [
   'amount',
   'note',
   'excludeFromReport',
+  'tagIds',
   ...SCHEDULE,
   'confirm',
   'isPaused',
@@ -245,6 +258,7 @@ export const recurringSyncHandler: SyncTableHandler = {
         amount: Number(row.amount),
         note: typeof row.note === 'string' ? row.note : '',
         excludeFromReport: row.excludeFromReport === true,
+        tagIds: tagIdsOf(row.tagIds),
         startOn: String(row.startOn),
         frequency: String(row.frequency),
         interval: Number(row.interval),

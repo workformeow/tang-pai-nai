@@ -44,6 +44,14 @@ const row = z.object({
     .uuid({ error: ERRORS.invalidField('eventId') })
     .nullable()
     .default(null),
+  /** Its tags (docs/features/tag.md rule 4): distinct ids, at most 5. */
+  tagIds: z
+    .array(z.uuid({ error: ERRORS.invalidField('tagIds') }), {
+      error: ERRORS.invalidField('tagIds'),
+    })
+    .max(TRANSACTION_LIMITS.TAGS_MAX, ERRORS.invalidField('tagIds'))
+    .transform((ids) => [...new Set(ids)])
+    .default([]),
   createdAt: epochMs,
   updatedAt: epochMs,
   deletedAt: epochMs.nullable().default(null),

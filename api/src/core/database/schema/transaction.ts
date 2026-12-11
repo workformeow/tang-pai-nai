@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { syncColumns } from '@/core/database/columns'
 import { users } from '@/core/database/schema/auth'
@@ -40,6 +41,14 @@ export const transactions = sqliteTable(
     debtId: text(),
     /** The event / trip it is tagged to (event rule 3; no FK: a deleted event leaves it). */
     eventId: text(),
+    /**
+     * Its tags (tag rule 4): a JSON array of tag ids, at most 5. No FK: the server drops an id
+     * that is gone or of another book when the row is pushed.
+     */
+    tagIds: text({ mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     /**
      * The editor of a shared wallet who added it (sharing rule 12); null = the owner. Set by the
      * server only (no FK: an added column, and a member's account may go).
