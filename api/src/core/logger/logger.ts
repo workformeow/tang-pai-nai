@@ -7,21 +7,27 @@ import { AppEnv } from '@/shared/types'
 
 const { combine, timestamp, colorize, printf, json, errors } = format
 
-// e.g. 'boom' → boom, { id: 'a' } → { id: 'a' } (colored), undefined → 'undefined'
+// e.g. 'boom' → boom, { id: 'a' } → { id: 'a' } (colored, one line up to 120 chars)
 const toText = (value: unknown): string =>
-  typeof value === 'string' ? value : inspect(value, { colors: true, depth: 5 })
+  typeof value === 'string'
+    ? value
+    : inspect(value, { colors: true, depth: 5, breakLength: 120 })
+
+// winston's own `Symbol(level)` / `Symbol(splat)` keys are left out: spread keeps them,
+// `Object.entries` doesn't.
+const ownFields = (meta: object) => Object.fromEntries(Object.entries(meta))
 
 const prodFormat = combine(timestamp(), json())
 const devFormat = combine(
   colorize(),
   timestamp({ format: 'HH:mm:ss' }),
-  printf(({ level, message, timestamp, stack, ...meta }) => {
-    // has meta → "\n{ id: 'abc' }", none → ""
-    const extra = Object.keys(meta).length > 0 ? `\n${toText(meta)}` : ''
+  printf(({ level, message, timestamp, stack, ...rest }) => {
+    const meta = ownFields(rest)
+    // has meta → " { id: 'abc' }", none → ""
+    const extra = Object.keys(meta).length > 0 ? ` ${toText(meta)}` : ''
     const trace = stack ? `\n${toText(stack)}` : ''
 
-    // 10:30:00 warn: Wallet not found
-    // { id: 'abc' }
+    // 10:30:00 warn: Wallet not found { id: 'abc' }
     return `${timestamp as string} ${level}: ${toText(message)}${extra}${trace}`
   })
 )

@@ -124,8 +124,8 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 ### Reading the email code
 
 With `EMAIL_PROVIDER=console` the API prints every mail to stdout
-(`api/src/core/notification/email.console.ts`): a block with `To: <email>`, the 6-digit code and,
-for sign-in, the magic link. `start-api.ts` writes the API's stdout to `web/playwright/api.log`
+(`api/src/core/notification/console-writer.ts`): a heading `── 📧 Email (not sent) → <email> · …`,
+then `Code  <6 digits>` and, for sign-in, `Link  <magic link>`. `start-api.ts` writes the API's stdout to `web/playwright/api.log`
 (git-ignored, emptied every run); `readMail(email)` waits up to 10 s for the newest block to that
 email. For a resend, pass the mail read before: `readMail(email, first)` waits for a newer one.
 Codes are stored hashed, so the database can't give them back.

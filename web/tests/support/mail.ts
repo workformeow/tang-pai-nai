@@ -3,7 +3,8 @@ import { join } from 'node:path'
 
 /** What `start-api.ts` writes: the API's stdout, holding every mail the console provider printed. */
 const LOG_FILE = join(import.meta.dirname, '..', '..', 'playwright', 'api.log')
-const RULE = '─'.repeat(60)
+/** Every block the console providers print starts with this (`console-writer.ts`). */
+const HEADING = '── '
 
 /** A mail with a code: sign-in (with its magic link) or a step-up code (`link` null). */
 export interface CodeMail {
@@ -19,13 +20,13 @@ const newestMail = (email: string): CodeMail | null => {
     return null
   }
   const log = readFileSync(LOG_FILE, 'utf8')
-  const at = log.lastIndexOf(`To: ${email}\n`)
+  const at = log.lastIndexOf(`→ ${email} ·`)
   if (at < 0) {
     return null
   }
-  const block = log.slice(at).split(RULE)[0] ?? ''
-  const code = block.match(/^\s*(\d{6})\s*$/m)?.[1]
-  return code ? { code, link: block.match(/https?:\/\/\S+/)?.[0] ?? null, at } : null
+  const block = log.slice(at).split(`\n${HEADING}`)[0] ?? ''
+  const code = block.match(/Code {2}(\d{6})/)?.[1]
+  return code ? { code, link: block.match(/Link {2}(\S+)/)?.[1] ?? null, at } : null
 }
 
 /**
