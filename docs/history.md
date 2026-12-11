@@ -9,6 +9,20 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Two complex functions made plain (2026-12-11)
+
+A refactor in its own commit (owner), behaviour unchanged. `SyncSheet.summary` (lint complexity
+31 → under 15): its three copies of "wallet → minor unit → amount → note → join" became
+`amountOf` and `summaryLine`, and `isDebtEntry` names its first test. `RecurringService.toItem`
+(38 → under 15): what a rule's row shows moved beside it as pure functions in
+`core/recurring/rule-item.ts` (`ruleState`, `ruleDueOn`, `ruleLook`). Pinned first by
+`sync-sheet.spec.ts` (every kind of summary, written against the old code) and
+`rule-item.spec.ts`; the rules page's HTML in the app was the same before and after. Left on
+purpose (`??` chains that read fine): the transaction and transfer sheets' `save` /
+`startCreate`, `writeOccurrence`, the entry sheet's `save`.
+
+---
+
 ## Done: Docs cleanup (2026-12-11)
 
 Docs only. The roadmap's "Done" sections (about 1,940 of its 2,228 lines) moved here unchanged,

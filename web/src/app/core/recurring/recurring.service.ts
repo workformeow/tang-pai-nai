@@ -24,6 +24,7 @@ import {
 import { addDays, addMonths } from '@/shared/utils'
 import { occurrenceId } from './occurrence-id'
 import { RECURRING_LIMITS } from './recurring.type'
+import { ruleDueOn, ruleLook, ruleState } from './rule-item'
 import {
   indexOnOrAfter,
   isPastEnd,
@@ -36,9 +37,9 @@ import type {
   RecurringKind,
   RecurringRule,
   RuleItem,
-  RuleState,
   RuleValues,
 } from './recurring.type'
+import type { RuleDebt } from './rule-item'
 
 /** Where the rules page lives (Account › รายการซ้ำ). */
 export const RECURRING_ROUTE = '/account/recurring'
@@ -602,40 +603,24 @@ export class RecurringService {
     const toWallet = rule.toWalletId ? this.walletService.byId(rule.toWalletId) : null
     const category = rule.categoryId ? this.categoryService.byId(rule.categoryId) : null
     const stoppedBy = this.read((db) => this.stoppedBy(db, rule), null)
-    const state: RuleState =
-      rule.nextOn === null ? 'ended' : rule.isPaused ? 'paused' : stoppedBy ? 'stopped' : 'active'
-    const transfer = rule.kind === 'transfer'
+    const state = ruleState(rule, stoppedBy)
     const debt = rule.kind === 'debt' ? this.debtOf(rule.debtId) : null
-    let dueOn: string | null = null
-    if (state === 'active' && rule.confirm && rule.nextOn !== null && rule.nextOn <= today) {
-      dueOn = rule.nextOn
-    }
     return {
       rule,
       state,
       stoppedBy,
-      sign: debt
-        ? debt.direction === 'lent'
-          ? 1
-          : -1
-        : !transfer && category?.type === 'income'
-          ? 1
-          : -1,
-      debtDirection: debt ? (debt.direction === 'lent' ? 'lent' : 'borrowed') : null,
-      title: debt ? debt.person : transfer ? '' : (category?.name ?? ''),
-      icon: transfer ? '' : (category?.icon ?? ''),
-      color: transfer ? '' : (category?.color ?? ''),
+      ...ruleLook(rule.kind, category, debt),
       walletIcon: wallet?.icon ?? '',
       walletColor: wallet?.color ?? '',
       walletName: wallet?.name ?? '',
       toWalletName: toWallet?.name ?? '',
       currencyCode: wallet?.currencyCode ?? '',
-      dueOn,
+      dueOn: ruleDueOn(rule, state, today),
     }
   }
 
   /** A debt rule's debt as the rules page shows it (its person, its direction). */
-  private debtOf(id: string | null): { person: string; direction: string } | null {
+  private debtOf(id: string | null): RuleDebt | null {
     if (!id) {
       return null
     }
