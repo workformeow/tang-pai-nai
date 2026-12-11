@@ -68,6 +68,7 @@ export interface DemoTransaction {
   excludeFromReport: boolean
   recurringId: string | null
   eventId: string | null
+  tagIds: string[]
   /** Epoch ms: the list orders a day's rows by it. */
   createdAt: number
 }
@@ -126,6 +127,13 @@ export interface DemoEvent {
   endOn: string
 }
 
+export interface DemoTag {
+  id: string
+  bookId: string
+  name: string
+  color: string
+}
+
 export interface DemoSeed {
   book: DemoBook
   wallets: DemoWallet[]
@@ -136,6 +144,7 @@ export interface DemoSeed {
   debts: DemoDebt[]
   debtEntries: DemoDebtEntry[]
   events: DemoEvent[]
+  tags: DemoTag[]
 }
 
 /** Every row the seed writes (rule 11 counts them against the demo's 2,000). */
@@ -148,7 +157,8 @@ export const demoSeedSize = (seed: DemoSeed): number =>
   seed.recurringRules.length +
   seed.debts.length +
   seed.debtEntries.length +
-  seed.events.length
+  seed.events.length +
+  seed.tags.length
 
 // ───────────────────────────── Dates ─────────────────────────────────────────────────────────────
 
@@ -435,7 +445,16 @@ interface Spend {
   days: number[]
   /** Only in weeks where `w mod n` = `r` (w = whole weeks before D). */
   weeks?: { n: number; r: number }
+  tags?: TagKey[]
 }
+
+// Tags (docs/features/tag.md): going to work, and what the employer pays back.
+type TagKey = 'work' | 'claim'
+
+const TAGS: { key: TagKey; name: Text; color: string }[] = [
+  { key: 'work', name: t('งาน', 'Work'), color: '#2563eb' },
+  { key: 'claim', name: t('เบิกได้', 'Reimbursable'), color: '#16a34a' },
+]
 
 const WEEKDAYS = [1, 2, 3, 4, 5]
 
@@ -454,6 +473,7 @@ const EVERYDAY: Spend[] = [
     wallet: 'cash',
     amounts: [60, 75, 65, 80],
     days: WEEKDAYS,
+    tags: ['work'],
   },
   {
     name: t('ไป-กลับที่ทำงาน', 'To work and back'),
@@ -461,6 +481,7 @@ const EVERYDAY: Spend[] = [
     wallet: 'bank',
     amounts: [74],
     days: WEEKDAYS,
+    tags: ['work'],
   },
   {
     name: t('ข้าวเย็น', 'Dinner'),
@@ -608,6 +629,7 @@ interface OneOff {
   amount: number
   trip?: boolean
   excludeFromReport?: boolean
+  tags?: TagKey[]
 }
 
 const ONE_OFFS: OneOff[] = [
@@ -682,11 +704,27 @@ const ONE_OFFS: OneOff[] = [
     amount: 250,
   },
   {
+    daysAgo: 20,
+    name: t('แท็กซี่ไปพบลูกค้า', 'Taxi to a client'),
+    category: 'taxi',
+    wallet: 'bank',
+    amount: 230,
+    tags: ['work', 'claim'],
+  },
+  {
     daysAgo: 15,
     name: t('ของขวัญวันเกิดเพื่อน', "Friend's birthday gift"),
     category: 'gifts',
     wallet: 'card',
     amount: 800,
+  },
+  {
+    daysAgo: 6,
+    name: t('อาหารเลี้ยงลูกค้า', 'Client lunch'),
+    category: 'food',
+    wallet: 'card',
+    amount: 1_180,
+    tags: ['work', 'claim'],
   },
   {
     daysAgo: 12,
@@ -872,6 +910,15 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     endOn: tripEnd,
   }
 
+  const tags: DemoTag[] = TAGS.map((tag) => ({
+    id: newId(),
+    bookId,
+    name: text(tag.name),
+    color: tag.color,
+  }))
+  const tagIds = (keys: TagKey[] = []) =>
+    keys.map((key) => tags[TAGS.findIndex((tag) => tag.key === key)].id)
+
   const transactions: DemoTransaction[] = []
   const transfers: DemoTransfer[] = []
   const spend = (
@@ -881,7 +928,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     wallet: WalletKey,
     amount: number,
     extra: Partial<
-      Pick<DemoTransaction, 'id' | 'excludeFromReport' | 'recurringId' | 'eventId'>
+      Pick<DemoTransaction, 'id' | 'excludeFromReport' | 'recurringId' | 'eventId' | 'tagIds'>
     > = {}
   ) => {
     transactions.push({
@@ -895,6 +942,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
       excludeFromReport: extra.excludeFromReport ?? false,
       recurringId: extra.recurringId ?? null,
       eventId: extra.eventId ?? null,
+      tagIds: extra.tagIds ?? [],
       createdAt: stamp(day),
     })
   }
@@ -989,7 +1037,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     )
     for (const item of items) {
       const amount = item.amounts.at(k % item.amounts.length) ?? 0
-      spend(day, item.name, item.category, item.wallet, baht(amount))
+      spend(day, item.name, item.category, item.wallet, baht(amount), { tagIds: tagIds(item.tags) })
     }
   }
 
@@ -1002,6 +1050,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
       spend(day, item.name, item.category, item.wallet, baht(item.amount), {
         excludeFromReport: item.excludeFromReport ?? false,
         eventId: item.trip ? event.id : null,
+        tagIds: tagIds(item.tags),
       })
     }
     if (YEN_IN.daysAgo === k) {
@@ -1057,5 +1106,6 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     debts: [debt],
     debtEntries: [entry('principal', DEBT.lent), entry('repayment', DEBT.repaid)],
     events: [event],
+    tags,
   }
 }

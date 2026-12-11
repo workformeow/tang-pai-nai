@@ -43,6 +43,8 @@ export interface RecurringRule extends RecurringSchedule {
   amount: number
   note: string
   excludeFromReport: boolean
+  /** A transaction rule's tags, copied to each occurrence (tag rule 6); `[]` for the others. */
+  tagIds: string[]
   confirm: boolean
   /** The first occurrence not recorded or skipped yet; null once the rule has ended. */
   nextOn: string | null
@@ -64,6 +66,8 @@ export interface RuleValues extends RepeatValues {
   amount: number
   note: string
   excludeFromReport: boolean
+  /** Tag rule 6; absent keeps what the rule has. */
+  tagIds?: string[]
   startOn: string
 }
 

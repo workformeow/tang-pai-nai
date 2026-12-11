@@ -9,6 +9,8 @@ import {
   FUTURE,
   periodRange,
   PeriodService,
+  TAG_NONE,
+  tagFilterSql,
   TRANSACTION_TABLE,
   TransactionService,
   TRANSFER_TABLE,
@@ -66,8 +68,25 @@ export class ReportService {
   type = signal<CategoryType>('expense')
   /** The currency chosen for the trend and breakdown (Q6); null = the first in view. */
   chosenCurrency = signal<string | null>(null)
+  /**
+   * The tag filter (tag.md → Reports, R1): a tag id, `TAG_NONE` for rows with no tag, or null for
+   * all. Kept while the app is open, like the period.
+   */
+  tagFilter = signal<string | null>(null)
 
   today = this.periodService.today
+  /** The book's live tags (the filter sheet). */
+  tagOptions = computed(() => this.transactionService.tagOptions(this.bookService.current()?.id))
+  /** The filter while it names a live tag of the book (or "ไม่มีแท็ก"); else null: no filter. */
+  activeTag = computed(() => {
+    const tag = this.tagFilter()
+    return tag === TAG_NONE || this.tagOptions().some((option) => option.id === tag) ? tag : null
+  })
+  /** The live tag the filter names; null for none or "ไม่มีแท็ก". */
+  filterTag = computed(
+    () => this.tagOptions().find((option) => option.id === this.tagFilter()) ?? null
+  )
+
   /** "ทุกกระเป๋า" or the wallet chosen on either tab (Q3). */
   walletIds = this.transactionService.viewWalletIds
 
@@ -275,7 +294,8 @@ export class ReportService {
   }
 
   private summarize(range: FullRange, walletIds: readonly string[]): ReportSummary[] {
-    const base = this.transactionService.summary(range, walletIds)
+    const tag = this.activeTag()
+    const base = this.transactionService.summary(range, walletIds, tag ? { tag } : {})
     const where = this.where(range, walletIds)
     if (!where) {
       return []
@@ -328,8 +348,9 @@ export class ReportService {
           income: line.income,
           expense: line.expense,
           net: line.net,
-          transfer: line.transfer,
-          debt: line.debt,
+          // A tag filter (tag.md → Reports): transfers and debts carry no tag.
+          transfer: tag ? 0 : line.transfer,
+          debt: tag ? 0 : line.debt,
           excludedCount: left.count,
           excluded: left.sum,
           start: start.get(line.currencyCode) ?? 0,
@@ -447,10 +468,12 @@ export class ReportService {
     if (!bookId || walletIds.length === 0) {
       return null
     }
+    const tag = this.activeTag()
+    const filter = tag ? tagFilterSql(tag) : null
     return {
       sql: `t.book_id = ? AND t.deleted_at IS NULL AND t.occurred_on >= ? AND t.occurred_on <= ?
-        AND t.wallet_id IN (${walletIds.map(() => '?').join(', ')})`,
-      params: [bookId, range.from, range.to, ...walletIds],
+        AND t.wallet_id IN (${walletIds.map(() => '?').join(', ')})${filter ? ` AND ${filter.sql}` : ''}`,
+      params: [bookId, range.from, range.to, ...walletIds, ...(filter?.params ?? [])],
     }
   }
 

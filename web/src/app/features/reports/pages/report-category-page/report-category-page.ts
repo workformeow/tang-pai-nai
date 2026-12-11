@@ -147,6 +147,7 @@ export class ReportCategoryPage {
         categoryIds: ids,
         report: 'counted',
         currencyCode: code,
+        tag: this.reportService.activeTag() ?? undefined,
       }
     )
   })

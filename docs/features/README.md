@@ -17,6 +17,7 @@ AI can understand a feature without reading its code. These docs are the shared 
 | Recurring                  | [recurring.md](recurring.md)             | Built (#12)         |
 | Debt / loan                | [debt.md](debt.md)                       | Built (#13)         |
 | Event / trip               | [event.md](event.md)                     | Built (#14)         |
+| Tag                        | [tag.md](tag.md)                         | Built (#28)         |
 | CSV export                 | [export.md](export.md)                   | Built (#15)         |
 | Family sharing             | [sharing.md](sharing.md)                 | Built (16.1)        |
 | Credit card                | [credit-card.md](credit-card.md)         | Built (#18)         |

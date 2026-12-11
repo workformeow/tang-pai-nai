@@ -79,6 +79,15 @@ properties:
       The event / trip this row is tagged to (docs/features/event.md), null otherwise (a push
       without it means null). It must be an event of the same book, finished ones too
       (`CONFLICT`); a link to an event that is gone is cleared, not refused.
+  tagIds:
+    type: array
+    maxItems: 5
+    items:
+      type: string
+      format: uuid
+    description: >-
+      Its tags (docs/features/tag.md), in the order chosen, no repeats; `[]` when none and for a
+      push without it. Ids that are gone or of another book are dropped, not refused.
   createdAt:
     type: integer
   updatedAt:

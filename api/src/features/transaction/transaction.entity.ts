@@ -18,6 +18,8 @@ export type Transaction = {
   debtId: string | null
   /** The event it is tagged to (event rule 3); null otherwise. */
   eventId: string | null
+  /** Its tags (tag rule 4), at most 5; `[]` for none. */
+  tagIds: string[]
   createdAt: number
   updatedAt: number
   deletedAt: number | null

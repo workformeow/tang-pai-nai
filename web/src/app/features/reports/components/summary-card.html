@@ -70,20 +70,22 @@
     <span class="text-sm text-muted-foreground">{{ 'reports.net' | transloco }}</span>
     <span class="truncate text-base font-semibold tabular-nums">{{ m.net }}</span>
   </div>
-  <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-border pt-3">
-    <div class="flex min-w-0 flex-col">
-      <span class="text-xs text-muted-foreground">{{ 'reports.start' | transloco }}</span>
-      <span class="truncate text-base font-semibold tabular-nums">{{ m.start }}</span>
+  @if (balances()) {
+    <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-border pt-3">
+      <div class="flex min-w-0 flex-col">
+        <span class="text-xs text-muted-foreground">{{ 'reports.start' | transloco }}</span>
+        <span class="truncate text-base font-semibold tabular-nums">{{ m.start }}</span>
+      </div>
+      <span class="flex items-center text-muted-foreground" aria-hidden="true">
+        <span class="h-px w-6 bg-border"></span>
+        <ng-icon name="lucideChevronRight" size="16" />
+      </span>
+      <div class="flex min-w-0 flex-col items-end text-right">
+        <span class="text-xs text-muted-foreground">{{ 'reports.end' | transloco }}</span>
+        <span class="truncate text-base font-semibold tabular-nums">{{ m.end }}</span>
+      </div>
     </div>
-    <span class="flex items-center text-muted-foreground" aria-hidden="true">
-      <span class="h-px w-6 bg-border"></span>
-      <ng-icon name="lucideChevronRight" size="16" />
-    </span>
-    <div class="flex min-w-0 flex-col items-end text-right">
-      <span class="text-xs text-muted-foreground">{{ 'reports.end' | transloco }}</span>
-      <span class="truncate text-base font-semibold tabular-nums">{{ m.end }}</span>
-    </div>
-  </div>
+  }
   @if (m.perDay || m.transfer || m.debt || line().excludedCount > 0) {
     <div class="mt-3 flex flex-wrap gap-1.5">
       @if (m.perDay; as perDay) {

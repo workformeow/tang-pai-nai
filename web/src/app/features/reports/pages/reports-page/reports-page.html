@@ -6,6 +6,14 @@
   (chosen)="periodService.select($event)"
 />
 <div class="flex flex-col gap-3 px-4 pt-1 pb-4" appSwipe (swiped)="periodService.move($event)">
+  @if (reportService.tagOptions().length > 0 || reportService.activeTag()) {
+    <!-- Tag filter (tag.md → Reports, R1): the whole page counts only the chosen tag's rows. -->
+    <app-report-tag-filter
+      [options]="reportService.tagOptions()"
+      [active]="reportService.activeTag()"
+      (chosen)="reportService.tagFilter.set($event)"
+    />
+  }
   @if (reportService.hasData()) {
     @if (reportService.currencies().length > 1) {
       <!-- Q6, B in #23: the whole page is one currency at a time, chosen on top. -->
@@ -33,6 +41,7 @@
         [line]="line"
         [period]="view.period()"
         [type]="reportService.type()"
+        [balances]="!reportService.activeTag()"
         (typeChosen)="reportService.type.set($event)"
       />
     }

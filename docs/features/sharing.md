@@ -18,7 +18,8 @@ there (owner's choice at the start of 16.2, mock-up round 2).
 
 - Members writing anything but **transactions** of a shared wallet: no wallets, categories,
   transfers, debts, events or recurring rules. Nothing of a shared book works offline.
-- Sharing a whole book, categories, rules, debts or events. Shared wallets count in **no**
+- Sharing a whole book, categories, rules, debts, events or tags ([tag.md](tag.md) rule 8: an
+  editor's edit keeps the row's stored tags). Shared wallets count in **no**
   report or total of the member (report.md: own wallets only).
 - Joining by link: an invitation is matched on the **verified email** only (auth.md).
 

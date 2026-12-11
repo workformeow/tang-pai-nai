@@ -16,7 +16,7 @@ type EmailProviderFactory = (env: Env) => EmailProvider
 type SmsProviderFactory = (env: Env) => SmsProvider
 
 const emailProviders: Record<EmailProviderName, EmailProviderFactory> = {
-  [EmailProviderName.CONSOLE]: (env) => createConsoleEmailProvider({ from: env.EMAIL_FROM }),
+  [EmailProviderName.CONSOLE]: () => createConsoleEmailProvider(),
   [EmailProviderName.SMTP]: (env) => {
     if (!env.SMTP_URL) {
       throw new AppError(ERRORS.requiredField('SMTP_URL'), HttpStatus.INTERNAL_SERVER_ERROR)

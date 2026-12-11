@@ -130,6 +130,7 @@ describe('AccountPage', () => {
     expect(links).toEqual([
       '/account/books',
       '/account/categories',
+      '/account/tags',
       '/account/sharing',
       '/account/recurring',
       '/account/export',

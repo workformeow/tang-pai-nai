@@ -44,7 +44,12 @@ import {
 } from '@/core/recurring'
 import type { RepeatValues } from '@/core/recurring'
 import { QuickAmountsService, TRANSACTION_LIMITS, TransactionService } from '@/core/transaction'
-import type { EventOption, TransactionSheetState, TransactionValues } from '@/core/transaction'
+import type {
+  EventOption,
+  TagOption,
+  TransactionSheetState,
+  TransactionValues,
+} from '@/core/transaction'
 import { isUnusedIn, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { DateRow } from '@/shared/components/date-row'
@@ -63,10 +68,12 @@ import type { UserIcon } from '@/shared/components/icon-badge'
 import { RepeatRow } from '@/shared/components/repeat-row'
 import { keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
+import { TagChip } from '@/shared/components/tag-chip'
 import { WalletPick, walletPickItem } from '@/shared/components/wallet-pick'
 import { addDays, amountText, toDay, parseMajor } from '@/shared/utils'
 import { EventPick } from '@/sheets/event-pick/event-pick'
 import { RepeatView } from '@/sheets/repeat-view/repeat-view'
+import { TagPick } from '@/sheets/tag-pick/tag-pick'
 import { TransactionCategoryPick } from '@/sheets/transaction-category-pick/transaction-category-pick'
 import { toRuleValues } from './transaction-values'
 import type { TransactionFormGroup } from './transaction-form.type'
@@ -110,6 +117,8 @@ type StartState<M extends TransactionSheetState['mode']> = Extract<
     RepeatView,
     TransactionCategoryPick,
     EventPick,
+    TagPick,
+    TagChip,
   ],
   providers: [
     provideIcons({
@@ -297,6 +306,35 @@ export class TransactionSheet {
       (this.eventChoices().length > 0 || this.eventId() !== null)
   )
 
+  // ── Tags (tag.md) ─────────────────────────────────────────────────────────
+
+  /** The tag ids it carries (tag rule 4), in the order chosen; a gone tag's id is ignored. */
+  tagIds = signal<string[]>([])
+  /** The book's live tags, by name (the picker's chips). */
+  tagChoices = computed<TagOption[]>(() => this.transactionService.tagOptions(this.bookId()))
+  /** The chosen tags that are still live, in the order chosen (the row's chips). */
+  tags = computed<TagOption[]>(() => {
+    const live = new Map(this.tagChoices().map((tag) => [tag.id, tag]))
+    return this.tagIds()
+      .map((id) => live.get(id))
+      .filter((tag): tag is TagOption => tag !== undefined)
+  })
+  chosenTagIds = computed(() => this.tags().map((tag) => tag.id))
+  /** The row's tags as words (its aria-label). */
+  tagNames = computed(() =>
+    this.tags()
+      .map((tag) => tag.name)
+      .join(', ')
+  )
+  /** Tags are an own book's (tag rule 8): a shared book's rows show none. */
+  showTags = computed(() => !this.bookService.isShared())
+
+  /** The picker's choice: the tags it now carries. */
+  chooseTags(ids: string[]): void {
+    this.tagIds.set(ids)
+    this.form.markAsDirty()
+  }
+
   // ── Debt (debt.md) ────────────────────────────────────────────────────────
 
   /** The debt this row belongs to (debt rule 3: an instalment, interest), kept by an edit. */
@@ -384,7 +422,12 @@ export class TransactionSheet {
       if (state?.mode !== 'create' || this.eventChosen()) {
         return
       }
-      this.eventId.set(untracked(() => this.transactionService.defaultEventId(bookId, day)))
+      const id = untracked(() => this.transactionService.defaultEventId(bookId, day))
+      // A new event from the date shows: "เพิ่มเติม" opens (the row lives there).
+      if (id !== null && id !== untracked(() => this.eventId())) {
+        this.more.set(true)
+      }
+      this.eventId.set(id)
     })
   }
 
@@ -485,6 +528,7 @@ export class TransactionSheet {
         excludeFromReport: value.excludeFromReport,
         debtId: this.debtId(),
         eventId: this.eventId(),
+        tagIds: this.chosenTagIds(),
       },
     })
   }
@@ -507,6 +551,7 @@ export class TransactionSheet {
       debtId: this.debtId(),
       // A rule carries no event (event rule 9), so neither does what "ทำซ้ำ" records.
       eventId: this.repeat() && state.mode === 'create' ? null : this.eventId(),
+      tagIds: this.chosenTagIds(),
     }
     const repeat = this.repeat()
     // A plain save closes the sheet onto the list that already shows the row, so it gets no
@@ -587,23 +632,28 @@ export class TransactionSheet {
     const startEvent = this.startEventId(state)
     this.eventId.set(startEvent ?? null)
     this.eventChosen.set(startEvent !== undefined)
+    this.tagIds.set(this.startTagIds(state))
     this.view.set('form')
     this.more.set(state.mode !== 'create' && this.startValues(state)?.excludeFromReport === true)
     this.repeat.set(state.mode === 'create' && state.repeat ? MONTHLY : null)
     switch (state.mode) {
       case 'create':
         this.startCreate(state)
-        return
+        break
       case 'edit':
         this.startEdit(state)
-        return
+        break
       case 'fix':
         this.startFix(state)
-        return
+        break
       case 'rule':
       case 'fixRule':
         this.startRule(state)
-        return
+        break
+    }
+    // The event row is under "เพิ่มเติม": a row with an event opens it.
+    if (this.eventId() !== null) {
+      this.more.set(true)
     }
   }
 
@@ -718,6 +768,22 @@ export class TransactionSheet {
         return this.transactionService.liveEventId(state.values.eventId)
       default:
         return null
+    }
+  }
+
+  /** The tags a sheet starts with (tag rule 4): the row's, the copied or refused ones, the rule's. */
+  private startTagIds(state: TransactionSheetState): string[] {
+    switch (state.mode) {
+      case 'create':
+        return state.values?.tagIds ?? []
+      case 'edit':
+        return this.transactionService.byId(state.id)?.tagIds ?? []
+      case 'fix':
+        return state.values.tagIds ?? []
+      case 'rule':
+        return this.recurringService.byId(state.id)?.tagIds ?? []
+      case 'fixRule':
+        return toRuleRow(this.syncService.rejectedOp(state.opId)?.row ?? {}).tagIds
     }
   }
 

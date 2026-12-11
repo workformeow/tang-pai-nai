@@ -5,6 +5,7 @@ import { lucideChartPie, lucideWallet } from '@ng-icons/lucide'
 import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
 import { PeriodService } from '@/core/transaction'
+import { TagFilter } from '@/features/reports/components/tag-filter'
 import { reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
@@ -19,7 +20,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
  */
 @Component({
   selector: 'app-report-currencies-page',
-  imports: [TranslocoPipe, NgIcon, CurrencyFlag, EmptyState, PeriodStrip, Swipe],
+  imports: [TranslocoPipe, NgIcon, CurrencyFlag, EmptyState, PeriodStrip, Swipe, TagFilter],
   providers: [provideIcons({ lucideChartPie, lucideWallet })],
   host: { class: 'flex flex-col' },
   templateUrl: './report-currencies-page.html',

@@ -1,0 +1,45 @@
+type: object
+description: >-
+  A row of the `tags` table (docs/features/tag.md) as it travels in /sync/pull and in
+  /sync/push: a label put on transactions and recurring rules (SyncTransactionRow.tagIds),
+  several per row, with no dates and no totals of its own. Rules (each answers `CONFLICT`):
+  bookId is one of the user's live books and never changes; the name is unique among the book's
+  live tags (case ignored); at most 50 live tags per book. A tombstone runs none of them;
+  deleting a tag leaves its id on rows, which the server drops when such a row is pushed again.
+required: [id, bookId, name, color, createdAt, updatedAt, deletedAt, changeSeq, updatedBy]
+properties:
+  id:
+    type: string
+    format: uuid
+    description: UUIDv7 made on the device
+  bookId:
+    type: string
+    format: uuid
+  name:
+    type: string
+    minLength: 1
+    maxLength: 30
+    description: Trimmed
+  color:
+    type: string
+    pattern: '^#[0-9a-f]{6}$'
+  createdAt:
+    type: integer
+  updatedAt:
+    type: integer
+  deletedAt:
+    type: [integer, 'null']
+  changeSeq:
+    type: integer
+  updatedBy:
+    type: string
+example:
+  id: 0199b000-0000-7000-8000-000000000901
+  bookId: 0199b000-0000-7000-8000-000000000001
+  name: งาน
+  color: '#2563eb'
+  createdAt: 1793600000000
+  updatedAt: 1793600000000
+  deletedAt: null
+  changeSeq: 960
+  updatedBy: 0199b000-0000-7000-8000-00000000a001

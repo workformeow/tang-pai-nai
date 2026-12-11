@@ -33,7 +33,7 @@ const requestCode = async () => {
     const res = await request(app).post('/auth/email/start').send({ email: EMAIL, lang: 'en' })
     expect(res.status).toBe(HttpStatus.ACCEPTED)
     const printed = stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
-    return /^ {4}(\d{6})$/m.exec(printed)?.[1]
+    return /Code {2}(\d{6})$/m.exec(printed)?.[1]
   } finally {
     stdout.mockRestore()
   }

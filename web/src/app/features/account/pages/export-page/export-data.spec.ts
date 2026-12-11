@@ -118,14 +118,27 @@ describe('export data (docs/features/export.md rules 2–6)', () => {
     const csv = exportCsv(exportRows(db, all), translate, () => 2)
     const lines = csv.slice(1).split('\r\n')
     expect(lines[0]).toBe(
-      'วันที่,ประเภท,หมวดหลัก,หมวด,กระเป๋า,จำนวนเงิน,สกุลเงิน,หมายเหตุ,อีเวนต์,ไม่รวมในรายงาน'
+      'วันที่,ประเภท,หมวดหลัก,หมวด,กระเป๋า,จำนวนเงิน,สกุลเงิน,หมายเหตุ,อีเวนต์,แท็ก,ไม่รวมในรายงาน'
     )
-    expect(lines[1]).toBe('2026-10-01,รายจ่าย,shop,อาหาร,cash,-65.00,THB,,เชียงใหม่,ใช่')
-    expect(lines[2]).toBe('2026-10-02,ยืม · เอ,,,cash,2000.00,THB,,,')
-    expect(lines[3]).toBe('2026-10-03,โอนออก,,,bank,-1000.00,THB,,,')
-    expect(lines[5]).toBe("2026-10-05,รายรับ,,gift,bank,3000.00,THB,'=1+1,,")
-    expect(lines[6]).toBe('2026-10-05,รายจ่าย,,shop,bank,-3000.00,THB,"ข้าว, ไข่",,')
+    expect(lines[1]).toBe('2026-10-01,รายจ่าย,shop,อาหาร,cash,-65.00,THB,,เชียงใหม่,,ใช่')
+    expect(lines[2]).toBe('2026-10-02,ยืม · เอ,,,cash,2000.00,THB,,,,')
+    expect(lines[3]).toBe('2026-10-03,โอนออก,,,bank,-1000.00,THB,,,,')
+    expect(lines[5]).toBe("2026-10-05,รายรับ,,gift,bank,3000.00,THB,'=1+1,,,")
+    expect(lines[6]).toBe('2026-10-05,รายจ่าย,,shop,bank,-3000.00,THB,"ข้าว, ไข่",,,')
     expect(lines.at(-1)).toBe('')
+  })
+
+  it('writes the live tags of a row by name, in the order chosen (rule 6, tag.md)', () => {
+    const tag = (id: string, name: string, deletedAt: number | null = null) =>
+      setup.pulled('tags', { id, bookId: 'p1', name, color: '#2563eb', deletedAt })
+    tag('work', 'งาน')
+    tag('claim', 'เบิกได้')
+    tag('old', 'เก่า', 5)
+    setup.transaction('t4', { occurredOn: '2026-10-06', tagIds: ['claim', 'old', 'work'] })
+    const lines = exportCsv(exportRows(db, all), translate, () => 2)
+      .slice(1)
+      .split('\r\n')
+    expect(lines.at(-2)).toBe('2026-10-06,รายจ่าย,,shop,bank,-3000.00,THB,,,"เบิกได้, งาน",')
   })
 
   it('offers wallets and a category tree with their counts, and the data span', () => {

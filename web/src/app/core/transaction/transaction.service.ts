@@ -16,9 +16,16 @@ import type { Wallet } from '@/core/wallet'
 import { addDays } from '@/shared/utils'
 import { hasOrphans, sweepOrphans } from './orphan-sweep'
 import { PeriodService } from './period.service'
-import { mergeEntries, toEventOption, toTransaction, toTransfer } from './transaction-rows'
+import {
+  mergeEntries,
+  tagFilterSql,
+  toEventOption,
+  toTransaction,
+  toTransfer,
+} from './transaction-rows'
 import {
   EVENT_TABLE,
+  TAG_TABLE,
   TRANSACTION_PREF_PREFIX,
   TRANSACTION_TABLE,
   TRANSFER_TABLE,
@@ -30,6 +37,7 @@ import type {
   EventOption,
   ListFilter,
   MoneySummary,
+  TagOption,
   Transaction,
   TransactionItem,
   TransactionSheetState,
@@ -108,6 +116,7 @@ export class TransactionService {
         excludeFromReport: row['excludeFromReport'] === true,
         debtId: text('debtId') || null,
         eventId: text('eventId') || null,
+        tagIds: Array.isArray(row['tagIds']) ? row['tagIds'].map(String) : [],
       },
     })
   }
@@ -185,32 +194,46 @@ export class TransactionService {
     if (!where) {
       return []
     }
-    return this.read(
-      (db) =>
-        db
-          .selectObjects(
-            `SELECT t.*, c.type AS c_type, c.name AS c_name, c.icon AS c_icon, c.color AS c_color,
-               w.name AS w_name, w.currency_code AS w_currency, ev.name AS ev_name
-             FROM ${TRANSACTION_TABLE} t
-             LEFT JOIN ${CATEGORY_TABLE} c ON c.id = t.category_id
-             LEFT JOIN ${WALLET_TABLE} w ON w.id = t.wallet_id
-             LEFT JOIN ${EVENT_TABLE} ev ON ev.id = t.event_id AND ev.deleted_at IS NULL
-             WHERE ${where.sql} ${ORDER}`,
-            where.params
-          )
-          .map((row) => ({
-            ...toTransaction(fromSql(TRANSACTION_TABLE, row)),
+    return this.read((db) => {
+      // The book's live tags (50 at most), for each row's chips: a gone tag's id shows nothing.
+      const tags = new Map(this.tagsOf(db).map((tag) => [tag.id, tag]))
+      return db
+        .selectObjects(
+          `SELECT t.*, c.type AS c_type, c.name AS c_name, c.icon AS c_icon, c.color AS c_color,
+             w.name AS w_name, w.currency_code AS w_currency, ev.name AS ev_name
+           FROM ${TRANSACTION_TABLE} t
+           LEFT JOIN ${CATEGORY_TABLE} c ON c.id = t.category_id
+           LEFT JOIN ${WALLET_TABLE} w ON w.id = t.wallet_id
+           LEFT JOIN ${EVENT_TABLE} ev ON ev.id = t.event_id AND ev.deleted_at IS NULL
+           WHERE ${where.sql} ${ORDER}`,
+          where.params
+        )
+        .map((row) => {
+          const transaction = toTransaction(fromSql(TRANSACTION_TABLE, row))
+          return {
+            ...transaction,
             kind: 'transaction' as const,
-            type: row['c_type'] === 'income' ? 'income' : 'expense',
+            type: row['c_type'] === 'income' ? ('income' as const) : ('expense' as const),
             categoryName: String(row['c_name'] ?? ''),
             categoryIcon: String(row['c_icon'] ?? ''),
             categoryColor: String(row['c_color'] ?? ''),
             walletName: String(row['w_name'] ?? ''),
             currencyCode: String(row['w_currency'] ?? ''),
             eventName: typeof row['ev_name'] === 'string' ? row['ev_name'] : null,
-          })),
-      []
-    )
+            tags: transaction.tagIds
+              .map((id) => tags.get(id))
+              .filter((tag): tag is TagOption => tag !== undefined),
+          }
+        })
+    }, [])
+  }
+
+  /**
+   * The book's live tags by name (tag rule 3), for the form's picker and the Reports filter;
+   * `core/tag` writes them.
+   */
+  tagOptions(bookId = this.bookService.current()?.id ?? ''): TagOption[] {
+    return this.read((db) => this.tagsOf(db, bookId), [])
   }
 
   /**
@@ -349,8 +372,12 @@ export class TransactionService {
   }
 
   /** Rule 11: income, expense and net per currency, leaving out `excludeFromReport` rows. */
-  summary(range: DayRange, walletIds: readonly string[] | null = null): MoneySummary[] {
-    const where = this.where(range, walletIds)
+  summary(
+    range: DayRange,
+    walletIds: readonly string[] | null = null,
+    filter: ListFilter = {}
+  ): MoneySummary[] {
+    const where = this.where(range, walletIds, filter)
     if (!where) {
       return []
     }
@@ -560,6 +587,7 @@ export class TransactionService {
         excludeFromReport: values.excludeFromReport,
         debtId: values.debtId === undefined ? (current?.debtId ?? null) : values.debtId,
         eventId: values.eventId === undefined ? (current?.eventId ?? null) : values.eventId,
+        tagIds: values.tagIds ?? current?.tagIds ?? [],
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
         deletedAt: null,
@@ -624,17 +652,9 @@ export class TransactionService {
       parts.push(`t.category_id IN (${filter.categoryIds.map(() => '?').join(', ') || 'NULL'})`)
       params.push(...filter.categoryIds)
     }
-    if (filter.report) {
-      parts.push(`t.exclude_from_report = ${filter.report === 'excluded' ? 1 : 0}`)
-    }
-    if (filter.eventId) {
-      parts.push('t.event_id = ?')
-      params.push(filter.eventId)
-    }
-    if (filter.currencyCode) {
-      parts.push(`t.wallet_id IN (SELECT id FROM ${WALLET_TABLE} WHERE currency_code = ?)`)
-      params.push(filter.currencyCode)
-    }
+    const narrowed = filterParts(filter)
+    parts.push(...narrowed.parts)
+    params.push(...narrowed.params)
     return { sql: parts.join(' AND '), params }
   }
 
@@ -686,6 +706,20 @@ export class TransactionService {
     }
   }
 
+  private tagsOf(db: LocalDatabase, bookId = this.bookService.current()?.id ?? ''): TagOption[] {
+    return db
+      .selectObjects(
+        `SELECT id, name, color FROM ${TAG_TABLE} WHERE book_id = ? AND deleted_at IS NULL
+          ORDER BY name COLLATE NOCASE, id`,
+        [bookId]
+      )
+      .map((row) => ({
+        id: String(row['id']),
+        name: String(row['name'] ?? ''),
+        color: String(row['color'] ?? ''),
+      }))
+  }
+
   private find(db: LocalDatabase, id: string): Transaction | null {
     const row = db.selectObjects(`SELECT * FROM ${TRANSACTION_TABLE} WHERE id = ?`, [id]).at(0)
     return row ? toTransaction(fromSql(TRANSACTION_TABLE, row)) : null
@@ -695,4 +729,27 @@ export class TransactionService {
     this.offlineService.changes()
     return this.offlineService.isOpen() ? work(this.offlineService.db()) : fallback
   }
+}
+
+/** The SQL of a `ListFilter`'s report, event, tag and currency (the list's drill-downs). */
+const filterParts = (filter: ListFilter): { parts: string[]; params: SqlValue[] } => {
+  const parts: string[] = []
+  const params: SqlValue[] = []
+  if (filter.report) {
+    parts.push(`t.exclude_from_report = ${filter.report === 'excluded' ? 1 : 0}`)
+  }
+  if (filter.eventId) {
+    parts.push('t.event_id = ?')
+    params.push(filter.eventId)
+  }
+  if (filter.tag) {
+    const tag = tagFilterSql(filter.tag)
+    parts.push(tag.sql)
+    params.push(...tag.params)
+  }
+  if (filter.currencyCode) {
+    parts.push(`t.wallet_id IN (SELECT id FROM ${WALLET_TABLE} WHERE currency_code = ?)`)
+    params.push(filter.currencyCode)
+  }
+  return { parts, params }
 }

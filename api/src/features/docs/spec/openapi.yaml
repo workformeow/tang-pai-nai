@@ -162,6 +162,8 @@ components:
       $ref: './components/models/sync-debt-entry-row.schema.yaml'
     SyncEventRow:
       $ref: './components/models/sync-event-row.schema.yaml'
+    SyncTagRow:
+      $ref: './components/models/sync-tag-row.schema.yaml'
   responses:
     SuccessResponse:
       $ref: './components/responses/success.response.yaml'

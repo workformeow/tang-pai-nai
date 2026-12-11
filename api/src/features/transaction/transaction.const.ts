@@ -2,6 +2,8 @@ export const TRANSACTION_LIMITS = {
   /** 10¹⁵ minor units (transaction rule 3). */
   AMOUNT_MAX: 1_000_000_000_000_000,
   NOTE_MAX: 500,
+  /** Tags on one row (tag rule 4). */
+  TAGS_MAX: 5,
 } as const
 
 export const TRANSACTION_MESSAGE = {

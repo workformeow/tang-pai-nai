@@ -6,6 +6,8 @@ export const RECURRING_LIMITS = {
   COUNT_MAX: 999,
   /** Live rules per book (rule 1). */
   PER_BOOK: 100,
+  /** A transaction rule's tags (tag rule 6). */
+  TAGS_MAX: 5,
 } as const
 
 export const RecurringKind = {

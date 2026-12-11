@@ -42,7 +42,8 @@ None. Every figure is an aggregate over the local database, read like the Report
    debts never income or expense.
 6. **The way in shows only while the book's counted wallets hold more than one currency.**
 7. A shared book in use doesn't show it, as with every report page (sharing.md: the Reports
-   tab is own data only).
+. The Reports tag filter ([tag.md](tag.md) rule 9) applies here too, with the same chip on
+   top; the end balance hides while it is on.
 
 ## Endpoints
 

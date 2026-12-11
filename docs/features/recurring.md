@@ -75,7 +75,8 @@ and one list, one sheet and one sweep serve both.
 2. **Fields** follow the occurrence they make: amount as transaction rule 3, note rule 6,
    `startOn` as rule 4 (2000-01-01 to a year after today), `endOn` ≥ `startOn`, `interval`
    1–99, `endCount` 1–999. Validation: `kind` decides which of `categoryId` / `toWalletId` is
-   set.
+   set. A transaction rule carries up to 5 `tagIds`, copied to each occurrence; other kinds
+   carry `[]` ([tag.md](tag.md) rule 6).
 3. **The schedule** (Q3): occurrence _k_ (0, 1, 2, …) is `startOn` + _k_ ×
    `interval` units. Always counted from `startOn`, never from the previous occurrence, so:
    - **month / year on the 29th–31st**: a month without that day uses its **last day**

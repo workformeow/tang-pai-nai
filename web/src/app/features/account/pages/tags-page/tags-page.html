@@ -1,0 +1,58 @@
+<div class="flex flex-col gap-4 p-4">
+  @if (bookService.isShared()) {
+    <p class="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+      {{ 'tags.notShared' | transloco }}
+    </p>
+  } @else {
+    @if (tagService.items().length === 0) {
+      <app-empty-state
+        [heading]="'tags.emptyHeading' | transloco"
+        [description]="'tags.emptyText' | transloco"
+      >
+        <ng-icon name="lucideTag" />
+      </app-empty-state>
+    } @else {
+      <ul class="divide-y divide-border rounded-2xl border border-border bg-card">
+        @for (item of tagService.items(); track item.tag.id) {
+          <li>
+            <button
+              type="button"
+              class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              (click)="tagService.open({ mode: 'edit', id: item.tag.id })"
+            >
+              <span
+                class="size-3.5 shrink-0 rounded-full"
+                [style.background-color]="item.tag.color"
+              ></span>
+              <span class="min-w-0 flex-1 truncate text-base">{{ item.tag.name }}</span>
+              <span class="shrink-0 text-sm text-muted-foreground tabular-nums">{{
+                'tags.rowCount' | transloco: { count: item.count }
+              }}</span>
+              <ng-icon
+                name="lucideChevronRight"
+                size="16"
+                class="shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="-mt-2 px-1 text-sm text-muted-foreground">
+        {{ 'tags.countLine' | transloco: { count: tagService.items().length, max: max } }}
+      </p>
+    }
+    <button
+      hlmBtn
+      variant="secondary"
+      type="button"
+      class="h-11 w-full text-base"
+      [disabled]="tagService.atLimit() || !tagService.canWrite()"
+      (click)="tagService.open({ mode: 'create' })"
+    >
+      <ng-icon name="lucidePlus" size="18" aria-hidden="true" />
+      {{ 'tags.add' | transloco }}
+    </button>
+  }
+</div>
+<app-tag-sheet />

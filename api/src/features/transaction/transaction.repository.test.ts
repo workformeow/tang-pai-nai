@@ -7,6 +7,7 @@ import { categories } from '@/core/database/schema/category'
 import { currencies } from '@/core/database/schema/currency'
 import { debts } from '@/core/database/schema/debt'
 import { events } from '@/core/database/schema/event'
+import { tags } from '@/core/database/schema/tag'
 import { wallets } from '@/core/database/schema/wallet'
 import { openMigratedDatabase } from '@/core/database/test-database'
 import type { SyncPushHandler, SyncRowWrite } from '@/core/sync'
@@ -32,6 +33,7 @@ const transaction = (id: string, changeSeq: number, extra: Partial<SyncRowWrite>
   recurringId: null,
   debtId: null,
   eventId: null,
+  tagIds: [] as string[],
   addedBy: null,
   createdAt: 1000,
   updatedAt: 1000,
@@ -339,6 +341,36 @@ describe('transactionSyncHandler', () => {
     expect(await push.resolve?.(db, 'alice', tagged('cm'))).toMatchObject({ eventId: 'cm' })
     expect((await push.write(db, 'alice', tagged('cm'))).eventId).toBe('cm')
   })
+
+  it('keeps live tags of its book in the order sent; gone or foreign ones are dropped (tag rule 5)', async () => {
+    const tagRow = (id: string, bookId: string, deletedAt: number | null = null) => ({
+      id,
+      userId: bookId === 'pb' ? 'bob' : 'alice',
+      bookId,
+      name: id,
+      color: '#2563eb',
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt,
+      changeSeq: 96,
+      updatedBy: 'alice',
+    })
+    await db
+      .insert(tags)
+      .values([
+        tagRow('work', 'pa'),
+        tagRow('claim', 'pa'),
+        tagRow('far', 'pa2'),
+        tagRow('gone', 'pa', 5),
+        tagRow('bobs', 'pb'),
+      ])
+    const tagged = transaction('t9', 0, { tagIds: ['claim', 'far', 'gone', 'bobs', 'work'] })
+    expect(await push.check(db, 'alice', tagged)).toBeNull()
+    const resolved = await push.resolve?.(db, 'alice', tagged)
+    expect(resolved).toMatchObject({ tagIds: ['claim', 'work'] })
+    const written = await push.write(db, 'alice', { ...tagged, tagIds: resolved?.tagIds })
+    expect(written.tagIds).toEqual(['claim', 'work'])
+  })
 })
 
 describe('transactionSyncHandler › shared (sharing rules 12, 15)', () => {
@@ -362,6 +394,15 @@ describe('transactionSyncHandler › shared (sharing rules 12, 15)', () => {
       debtId: null,
       eventId: null,
       addedBy: 'bob',
+    })
+  })
+
+  it("keeps the stored tags on an editor's edit, and gives an editor's add none (tag rule 8)", () => {
+    const stored = transaction('t1', 5, { tagIds: ['work'] })
+    const pushed = transaction('t1', 5, { tagIds: ['other'] })
+    expect(shared?.forEditor(pushed, stored, 'bob')).toMatchObject({ tagIds: ['work'] })
+    expect(shared?.forEditor(transaction('t2', 0, { tagIds: ['x'] }), null, 'bob')).toMatchObject({
+      tagIds: [],
     })
   })
 

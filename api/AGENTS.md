@@ -143,6 +143,8 @@ tables, read through `@/core/database/schema`. A row the caller may not see answ
 
 **Notifications** (`core/notification`): features call `notifier.send({ channel, … })` only.
 `console` providers are dev-only (refused in production) and write to stdout, never the logger.
+They print a short block (`console-writer.ts`): a heading with the recipient, then `Code  <6 digits>`
+and `Link  <url>`, or the body when it has neither; the e2e tests read those lines.
 New provider: a value in the provider enum (`@/shared/types`), `<channel>.<provider>.ts`, an
 entry in `provider.registry.ts`.
 

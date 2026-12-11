@@ -24,6 +24,9 @@ const env: NodeJS.ProcessEnv = {
   WEB_ORIGIN: webOrigin,
   TRUST_PROXY_HOPS: '1',
   LOG_LEVEL: 'warn',
+  // Playwright gives its webServer FORCE_COLOR=1, so the console mail would print its code and
+  // link in colour codes that readMail() can't match: plain text only.
+  FORCE_COLOR: '0',
   LOG_FILE: 'false',
   EMAIL_PROVIDER: 'console',
   SMS_PROVIDER: 'console',

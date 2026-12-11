@@ -2,28 +2,16 @@ import { formatConsoleBlock, stdoutWriter } from './console-writer'
 import type { ConsoleWriter, EmailProvider } from './notification.type'
 
 interface ConsoleEmailDeps {
-  from: string
   write?: ConsoleWriter
 }
 
-/** Dev provider: prints the mail instead of sending it. No account or API key needed. */
+/** Dev provider: prints the mail's code and link instead of sending it. No account or API key. */
 export const createConsoleEmailProvider = ({
-  from,
   write = stdoutWriter,
-}: ConsoleEmailDeps): EmailProvider => ({
+}: ConsoleEmailDeps = {}): EmailProvider => ({
   name: 'console',
   send: async ({ to, subject, text }) => {
-    write(
-      formatConsoleBlock(
-        '📧 Email (console provider, not sent)',
-        [
-          ['From', from],
-          ['To', to],
-          ['Subject', subject],
-        ],
-        text
-      )
-    )
+    write(formatConsoleBlock('📧 Email (not sent)', to, `· ${subject}`, text))
     return Promise.resolve()
   },
 })

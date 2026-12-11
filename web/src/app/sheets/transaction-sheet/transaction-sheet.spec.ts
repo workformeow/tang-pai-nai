@@ -760,6 +760,9 @@ describe('TransactionSheet', () => {
       await settle()
       event('Old', { deletedAt: 9 })
       await open({ mode: 'edit', id: 't1' })
+      // No event left: "เพิ่มเติม", where its row lives, stays folded (tag.md → Web screens).
+      expect(eventRow()).toBeUndefined()
+      await click(th.transactions.more)
       expect(eventRow()).toBe(`อีเวนต์ ${th.events.none}`)
     })
 
@@ -781,6 +784,63 @@ describe('TransactionSheet', () => {
         },
       })
       expect(eventRow()).toBe('อีเวนต์ งานแต่ง')
+    })
+  })
+  describe('tags (docs/features/tag.md)', () => {
+    const tag = (id: string, name: string) => {
+      putRow(db, 'tags', { ...base, id, bookId: 'p1', name, color: '#2563eb' })
+      changes.update((n) => n + 1)
+    }
+    const noteRow = () => button(th.transactions.note + ' ', true)
+    const chip = (name: string) =>
+      [...body().querySelectorAll('button[aria-pressed]')].find(
+        (b) => b.textContent.trim() === name
+      )
+
+    beforeEach(() => {
+      tag('work', 'งาน')
+      tag('claim', 'เบิกได้')
+    })
+
+    it('picks tags in the note view, which a tap on a chip keeps open (rule 4)', async () => {
+      await open({ mode: 'create' })
+      await keys('6', '0')
+      await click('หมวดหมู่ ', true)
+      await click('Coffee')
+      noteRow()?.click()
+      await settle()
+      expect(text()).toContain(th.tags.noteField)
+      ;(chip('งาน') as HTMLElement).click()
+      await settle()
+      ;(chip('เบิกได้') as HTMLElement).click()
+      await settle()
+      expect(chip('งาน')?.getAttribute('aria-pressed')).toBe('true')
+      expect(text()).toContain('เลือกแล้ว 2/5')
+      await click(th.tags.done)
+      expect(noteRow()?.getAttribute('aria-label')).toContain('งาน, เบิกได้')
+      await submit()
+      const [op] = listOps(db, 'pending')
+      expect(getRow(db, 'transactions', op.rowId)?.['tagIds']).toEqual(['work', 'claim'])
+    })
+
+    it('keeps a row’s live tags on edit and ignores a gone one (rules 4, 7)', async () => {
+      putRow(db, 'transactions', {
+        ...base,
+        id: 't1',
+        bookId: 'p1',
+        walletId: 'Cash',
+        categoryId: 'Food',
+        amount: 100,
+        occurredOn: '2026-11-09',
+        note: 'ข้าว',
+        excludeFromReport: false,
+        tagIds: ['gone', 'claim'],
+      })
+      changes.update((n) => n + 1)
+      await open({ mode: 'edit', id: 't1' })
+      expect(noteRow()?.getAttribute('aria-label')).toBe(
+        th.transactions.note + ' ข้าว · ' + th.tags.field + ' เบิกได้'
+      )
     })
   })
 })

@@ -176,6 +176,13 @@
       "when": 1796269481978,
       "tag": "0024_archive_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796972745434,
+      "tag": "0025_tags",
+      "breakpoints": true
     }
   ]
 }

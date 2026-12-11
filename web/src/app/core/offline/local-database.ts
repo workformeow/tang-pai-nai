@@ -296,6 +296,22 @@ const MIGRATIONS: readonly string[] = [
     WHERE tbl = 'categories';
   UPDATE sync_notices SET previous = replace(previous, '"hiddenCategoryIds":', '"unusedCategoryIds":')
     WHERE tbl = 'wallets'`,
+  // #28: tags (docs/features/tag.md), as on the server (0025_tags), and the tag ids a
+  // transaction or a recurring rule carries (a JSON array, '[]' for none).
+  `CREATE TABLE tags (
+    id TEXT PRIMARY KEY,
+    book_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    change_seq INTEGER,
+    updated_by TEXT
+  ) STRICT;
+  CREATE INDEX tags_book ON tags (book_id);
+  ALTER TABLE transactions ADD COLUMN tag_ids TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE recurring_rules ADD COLUMN tag_ids TEXT NOT NULL DEFAULT '[]'`,
 ]
 
 let sqlitePromise: Promise<Sqlite3Static> | null = null

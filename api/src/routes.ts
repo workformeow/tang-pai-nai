@@ -12,6 +12,7 @@ import '@/features/transfer'
 import '@/features/recurring'
 import '@/features/debt'
 import '@/features/event'
+import '@/features/tag'
 import { sharingRouter } from '@/features/sharing'
 import { syncRouter } from '@/features/sync'
 

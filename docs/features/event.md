@@ -15,7 +15,8 @@ event's dates new rows take it by themselves.
 
 ## Out of scope
 
-- Several events on one row, or tags (Q1): one row, at most one event.
+- Several events on one row (Q1): one row, at most one event. Labels without dates, several per
+  row, are tags ([tag.md](tag.md), #28).
 - Transfers and debt entries (Q4): they move money, they don't spend it.
 - An event filter in reports or the Transactions tab (Q10): dropped at the start of #15 (owner: the event page already lists its rows; export.md → Out of scope).
 - A budget per event, sharing an event (#16), an event's own currency (totals are per currency).
@@ -85,8 +86,9 @@ not settings); the plan is to show an event as a view of the Transactions tab.
    (expense) with bars; rows by day as on the Transactions tab (tap = edit). ✎ opens the sheet.
 3. **Event sheet**: name + icon/colour, start (today by default), end (optional, clearable);
    on edit a delete button in the header (rule 7).
-4. **Transaction form**: an "อีเวนต์" row under the date (rule 5), × clears it; transfer and debt
-   sheets have none. Rows with an event show a small tag with its name in the Transactions tab.
+4. **Transaction form**: an "อีเวนต์" row (rule 5), × clears it; transfer and debt sheets have
+   none. Since #28 it sits first under "เพิ่มเติม", which opens by itself when the row has an
+   event (the keypad covered it under the date; tag.md → Web screens). Rows with an event show a small tag with its name in the Transactions tab.
 
 ## Volume
 

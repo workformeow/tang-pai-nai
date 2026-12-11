@@ -15,6 +15,7 @@ import { events } from '@/core/database/schema/event'
 import { recurringRules } from '@/core/database/schema/recurring'
 import { walletInvites } from '@/core/database/schema/sharing'
 import { syncState } from '@/core/database/schema/sync'
+import { tags } from '@/core/database/schema/tag'
 import { transactions } from '@/core/database/schema/transaction'
 import { transfers } from '@/core/database/schema/transfer'
 import { walletMembers, wallets } from '@/core/database/schema/wallet'
@@ -509,6 +510,7 @@ const createAuthQueries = (db: Executor) => {
       await db
         .insert(events)
         .values(seed.events.map((row) => ({ ...row, isClosed: true, ...sync() })))
+      await db.insert(tags).values(seed.tags.map((row) => ({ ...row, ...sync() })))
       await db.insert(recurringRules).values(
         seed.recurringRules.map((row) => ({
           ...row,

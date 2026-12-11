@@ -221,8 +221,12 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
     category that no longer fits), note (opens its own view with a tall box and a 500 counter, the
     text focused so the keyboard is already up; the keyboard's return key reads "done" and
     goes back to the form, as does leaving the text; Shift + Enter still starts a line; ‹ keeps
-    the text), date (‹ › a day, the middle opens the native date picker);
-  - "ไม่รวมในรายงาน" folded under **เพิ่มเติม** (open by itself for a row that has it on);
+    the text. In an own book the row is "บันทึกช่วยจำและแท็ก": the view holds a 4-line box and the
+    tags, leaving the text no longer goes back, and the row shows the chosen tags; tag.md),
+    date (‹ › a day, the middle opens the native date picker); the form ends there, so the
+    keypad covers no row;
+  - the trip (event.md), "ทำซ้ำ" and "ไม่รวมในรายงาน" folded under **เพิ่มเติม** (open by
+    itself for a row that has a trip, a rule or the switch on);
   - the **number keypad** (`app-calc-keypad`) belongs to the amount row: it opens by itself
     when adding (not when editing) and on a tap on the amount, and closes on ✓ or when any
     other control of the form is used (a row, the date, เพิ่มเติม; 8.2); a

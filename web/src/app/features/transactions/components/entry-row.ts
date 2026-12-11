@@ -19,6 +19,7 @@ import {
   WALLET_DEFAULT_ICON,
 } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { TagChip } from '@/shared/components/tag-chip'
 
 /**
  * A stored row in a day card of the Transactions tab (transaction.md → Web screens): a
@@ -27,7 +28,7 @@ import type { UserIcon } from '@/shared/components/icon-badge'
  */
 @Component({
   selector: 'app-entry-row',
-  imports: [TranslocoPipe, NgIcon, IconBadge],
+  imports: [TranslocoPipe, NgIcon, IconBadge, TagChip],
   providers: [
     provideIcons({
       lucideArrowLeftRight,
@@ -49,6 +50,15 @@ export class EntryRow {
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
   walletIcon = WALLET_DEFAULT_ICON
+
+  /** A transaction's tags (tag → Web screens): the first two, and how many more; null for none. */
+  tagLine = computed(() => {
+    const item = this.row().item
+    if (item.kind !== 'transaction' || item.tags.length === 0) {
+      return null
+    }
+    return { shown: item.tags.slice(0, 2), more: Math.max(0, item.tags.length - 2) }
+  })
 
   /** A credit card's mark before the amount, in the card's own colour; null for other wallets. */
   card = computed(() => {

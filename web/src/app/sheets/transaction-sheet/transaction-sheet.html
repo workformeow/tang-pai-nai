@@ -183,17 +183,34 @@
                   <button
                     type="button"
                     class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-                    [attr.aria-label]="('transactions.note' | transloco) + ' ' + note()"
+                    [attr.aria-label]="
+                      ('transactions.note' | transloco) +
+                      ' ' +
+                      note() +
+                      (tags().length > 0
+                        ? ' · ' + ('tags.field' | transloco) + ' ' + tagNames()
+                        : '')
+                    "
                     (click)="openNote()"
                   >
                     <span class="flex w-10 shrink-0 justify-center text-muted-foreground">
                       <ng-icon name="lucideTextAlignStart" size="22" aria-hidden="true" />
                     </span>
-                    <span
-                      class="min-w-0 flex-1 truncate text-base"
-                      [class.text-muted-foreground]="!note()"
-                    >
-                      {{ note() || ('transactions.note' | transloco) }}
+                    <!-- The note and its tags (tag rule 4): one row, one view (owner's K2). -->
+                    <span class="flex min-w-0 flex-1 flex-col gap-1">
+                      <span class="truncate text-base" [class.text-muted-foreground]="!note()">
+                        {{
+                          note() ||
+                            ((showTags() ? 'tags.noteField' : 'transactions.note') | transloco)
+                        }}
+                      </span>
+                      @if (tags().length > 0) {
+                        <span class="flex flex-wrap gap-1">
+                          @for (tag of tags(); track tag.id) {
+                            <app-tag-chip [name]="tag.name" [color]="tag.color" />
+                          }
+                        </span>
+                      }
                     </span>
                     <ng-icon
                       name="lucideChevronRight"
@@ -212,57 +229,6 @@
                     [min]="firstDay"
                     [max]="lastDay()"
                   />
-                  @if (showEvent()) {
-                    <!-- The event / trip (event rule 5): set by the date when adding. -->
-                    <div class="flex min-h-14 items-center gap-1 pr-2">
-                      <button
-                        type="button"
-                        class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-                        [attr.aria-label]="
-                          ('events.field' | transloco) +
-                          ' ' +
-                          (event()?.name ?? ('events.none' | transloco))
-                        "
-                        (click)="pick('event')"
-                      >
-                        <span class="flex w-10 shrink-0 justify-center text-muted-foreground">
-                          <ng-icon name="lucidePlane" size="22" aria-hidden="true" />
-                        </span>
-                        <span class="flex min-w-0 flex-1 flex-col">
-                          <span class="text-xs text-muted-foreground">{{
-                            'events.field' | transloco
-                          }}</span>
-                          <span
-                            class="truncate text-base"
-                            [class.text-muted-foreground]="!event()"
-                            [class.font-medium]="event()"
-                            [class.text-brand]="event()"
-                            >{{ event()?.name ?? ('events.none' | transloco) }}</span
-                          >
-                        </span>
-                      </button>
-                      @if (event()) {
-                        <button
-                          hlmBtn
-                          variant="ghost"
-                          size="icon"
-                          type="button"
-                          class="size-11 shrink-0"
-                          [attr.aria-label]="'events.unlink' | transloco"
-                          (click)="chooseEvent(null)"
-                        >
-                          <ng-icon name="lucideX" size="18" aria-hidden="true" />
-                        </button>
-                      } @else {
-                        <ng-icon
-                          name="lucideChevronRight"
-                          size="20"
-                          class="mr-2 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                      }
-                    </div>
-                  }
                 </div>
                 <!-- Less used options, folded (owner's choice in #8): opens by itself when set. -->
                 <button
@@ -283,6 +249,58 @@
                   <div
                     class="-mt-2 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
                   >
+                    @if (showEvent()) {
+                      <!-- The event / trip (event rule 5): set by the date when adding. Folded here so the
+                         keypad covers no row; "เพิ่มเติม" opens when the row has one. -->
+                      <div class="flex min-h-14 items-center gap-1 pr-2">
+                        <button
+                          type="button"
+                          class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                          [attr.aria-label]="
+                            ('events.field' | transloco) +
+                            ' ' +
+                            (event()?.name ?? ('events.none' | transloco))
+                          "
+                          (click)="pick('event')"
+                        >
+                          <span class="flex w-10 shrink-0 justify-center text-muted-foreground">
+                            <ng-icon name="lucidePlane" size="22" aria-hidden="true" />
+                          </span>
+                          <span class="flex min-w-0 flex-1 flex-col">
+                            <span class="text-xs text-muted-foreground">{{
+                              'events.field' | transloco
+                            }}</span>
+                            <span
+                              class="truncate text-base"
+                              [class.text-muted-foreground]="!event()"
+                              [class.font-medium]="event()"
+                              [class.text-brand]="event()"
+                              >{{ event()?.name ?? ('events.none' | transloco) }}</span
+                            >
+                          </span>
+                        </button>
+                        @if (event()) {
+                          <button
+                            hlmBtn
+                            variant="ghost"
+                            size="icon"
+                            type="button"
+                            class="size-11 shrink-0"
+                            [attr.aria-label]="'events.unlink' | transloco"
+                            (click)="chooseEvent(null)"
+                          >
+                            <ng-icon name="lucideX" size="18" aria-hidden="true" />
+                          </button>
+                        } @else {
+                          <ng-icon
+                            name="lucideChevronRight"
+                            size="20"
+                            class="mr-2 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        }
+                      </div>
+                    }
                     @if (repeatable()) {
                       <app-repeat-row
                         [label]="'recurring.repeat' | transloco"
@@ -421,23 +439,47 @@
           />
         }
         @case ('note') {
+          <!-- The note and the tags in one view (owner's K2): the text field is short when tags
+               show, so the chips stay above the phone's keyboard. -->
           <app-sheet-frame
-            [title]="'transactions.note' | transloco"
+            [title]="(showTags() ? 'tags.noteField' : 'transactions.note') | transloco"
             leadingIcon="back"
             [leadingLabel]="'sheet.back' | transloco"
             (leading)="view.set('form')"
           >
-            <app-textarea-field
-              [control]="f.note"
-              [autofocus]="true"
-              [doneOnEnter]="true"
-              (done)="view.set('form')"
-              [label]="'transactions.note' | transloco"
-              [hideLabel]="true"
-              [rows]="10"
-              [maxLength]="noteMax"
-              [hint]="note().length + ' / ' + noteMax"
-            />
+            <div class="flex flex-col gap-5">
+              <app-textarea-field
+                [control]="f.note"
+                [autofocus]="true"
+                [doneOnEnter]="true"
+                [doneOnBlur]="!showTags()"
+                (done)="view.set('form')"
+                [label]="'transactions.note' | transloco"
+                [hideLabel]="!showTags()"
+                [rows]="showTags() ? 4 : 10"
+                [maxLength]="noteMax"
+                [hint]="note().length + ' / ' + noteMax"
+              />
+              @if (showTags()) {
+                <app-tag-pick
+                  [choices]="tagChoices()"
+                  [chosen]="chosenTagIds()"
+                  (changed)="chooseTags($event)"
+                />
+              }
+            </div>
+            @if (showTags()) {
+              <div sheetFooter class="pt-3">
+                <button
+                  hlmBtn
+                  type="button"
+                  class="h-11 w-full text-base"
+                  (click)="view.set('form')"
+                >
+                  {{ 'tags.done' | transloco }}
+                </button>
+              </div>
+            }
           </app-sheet-frame>
         }
         @case ('repeat') {

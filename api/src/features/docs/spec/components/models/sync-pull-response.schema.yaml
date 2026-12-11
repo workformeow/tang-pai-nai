@@ -20,7 +20,7 @@ properties:
           properties:
             table:
               type: string
-              description: e.g. `currencies`, `books`, `wallets`, `categories`, `transactions`, `transfers`, `recurring_rules`, `debts`, `debt_entries`, `events` (rows as in SyncBookRow, SyncWalletRow, SyncCategoryRow, SyncTransactionRow, SyncTransferRow, SyncRecurringRuleRow, SyncDebtRow, SyncDebtEntryRow, SyncEventRow)
+              description: e.g. `currencies`, `books`, `wallets`, `categories`, `transactions`, `transfers`, `recurring_rules`, `debts`, `debt_entries`, `events`, `tags` (rows as in SyncBookRow, SyncWalletRow, SyncCategoryRow, SyncTransactionRow, SyncTransferRow, SyncRecurringRuleRow, SyncDebtRow, SyncDebtEntryRow, SyncEventRow, SyncTagRow)
               example: books
             row:
               $ref: './sync-row.schema.yaml'

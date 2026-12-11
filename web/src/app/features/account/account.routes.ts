@@ -49,6 +49,11 @@ export default [
       import('./pages/categories-page/categories-page').then((m) => m.CategoriesPage),
   },
   {
+    path: 'tags',
+    title: 'title.tags',
+    loadComponent: async () => import('./pages/tags-page/tags-page').then((m) => m.TagsPage),
+  },
+  {
     path: 'sharing',
     canActivate: [notInDemo],
     title: 'title.sharing',
