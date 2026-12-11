@@ -26,11 +26,9 @@ describe('ReportsPage', () => {
     [...element().querySelectorAll<HTMLElement>('[role="tab"]')].find(
       (el) => el.textContent.trim() === label
     )
-  /** A tile of the summary card (income / expense), which chooses the breakdown. */
-  const tile = (label: string) =>
-    [...element().querySelectorAll<HTMLElement>('app-report-summary-card button')].find((el) =>
-      el.textContent.includes(label)
-    )
+  /** An option of the breakdown card's switch (รายรับ / รายจ่าย / สุทธิ), by its name. */
+  const radio = (label: string) =>
+    element().querySelector<HTMLInputElement>(`app-report-view-switch input[aria-label="${label}"]`)
 
   beforeEach(async () => {
     setup = await setUpReports()
@@ -73,7 +71,7 @@ describe('ReportsPage', () => {
     expect(rows[0].textContent).toContain('89.7%')
     expect(rows[0].textContent).toContain('1 หมวดหมู่ย่อย')
     expect(rows[1].textContent).toContain(th.reports.hidden)
-    tile(th.categories.income)?.click()
+    radio(th.categories.income)?.click()
     await settle()
     expect(
       [...element().querySelectorAll('app-report-share-list a')].map((row) =>
@@ -82,17 +80,44 @@ describe('ReportsPage', () => {
     ).toEqual(['/reports/category/salary'])
   })
 
-  it("chooses the breakdown's type with the summary's tiles, expense first (B in #23)", async () => {
-    // No tab bar repeats the tiles.
+  it("chooses the breakdown with the card's switch, expense first; the tiles only show figures (net view, N3)", async () => {
+    // The summary's tiles are no longer buttons, and no heading repeats their totals.
+    expect(element().querySelectorAll('app-report-summary-card button')).toHaveLength(0)
     expect(tab(th.categories.expense)).toBeUndefined()
-    expect(tile(th.categories.expense)?.getAttribute('aria-pressed')).toBe('true')
-    expect(tile(th.categories.income)?.getAttribute('aria-pressed')).toBe('false')
-    expect(text()).toContain(`${th.reports.byCategory} · ${th.categories.expense}`)
-    tile(th.categories.income)?.click()
+    expect(text()).not.toContain(`${th.reports.byCategory} ·`)
+    expect(radio(th.categories.expense)?.checked).toBe(true)
+    expect(radio(th.categories.income)?.checked).toBe(false)
+    expect(radio(th.reports.net)?.checked).toBe(false)
+    radio(th.categories.income)?.click()
     await settle()
-    expect(reports.type()).toBe('income')
-    expect(tile(th.categories.income)?.getAttribute('aria-pressed')).toBe('true')
-    expect(text()).toContain(`${th.reports.byCategory} · ${th.categories.income}`)
+    expect(reports.view()).toBe('income')
+    expect(radio(th.categories.income)?.checked).toBe(true)
+    // The last choice is kept on the device.
+    expect(localStorage.getItem('tpn-report-view')).toBe('income')
+  })
+
+  it('nets income and expense of the same name in the สุทธิ view, both sides named (net view)', async () => {
+    // A friend paid some of the food back: an income category of the same name.
+    setup.category('food-back', 'income', { name: ' Food ' })
+    setup.transaction('2026-10-12', 'food-back', 40000)
+    radio(th.reports.net)?.click()
+    await settle()
+    expect(element().querySelector('app-report-share-list')).toBeNull()
+    const rows = [...element().querySelectorAll<HTMLAnchorElement>('app-report-net-list a')]
+    expect(rows.map((row) => row.getAttribute('href'))).toEqual([
+      '/reports/category/salary',
+      '/reports/category/food',
+      '/reports/category/fun',
+    ])
+    const row = (i: number) => rows[i].textContent.replace(/\s+/g, ' ')
+    expect(row(0)).toContain('+50,000.00')
+    expect(row(0)).not.toContain('·')
+    // food: 1,000 + 300 (its child) spent, 400 back.
+    expect(row(1)).toContain('-900.00')
+    expect(row(1)).toContain('จ่าย 1,300.00 · รับ 400.00')
+    expect(row(2)).toContain('-150.00')
+    expect(text()).toContain(th.reports.netSpent)
+    expect(text()).toContain(th.reports.netReceived)
   })
 
   it('names the currency on the summary even with one, without currency chips', () => {

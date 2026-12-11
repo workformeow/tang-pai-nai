@@ -235,6 +235,10 @@
       inset 0 1px 0 var(--lg-rim-hi),
       0 2px 8px -2px color-mix(in oklch, var(--foreground) 20%, transparent);
   }
+  /* A tinted option (the Reports view switch): the glass thumb takes the option's colour. */
+  & .tpn-segmented > label[data-tint]:has(:checked) {
+    background-color: color-mix(in oklab, var(--tpn-tint) 80%, var(--lg-glass-thick));
+  }
 
   /* Secondary buttons: outline is plain glass, the accent-tinted ones (โอนเงิน, ชำระ) tinted glass. */
   & [data-slot='button'].bg-input\/30,

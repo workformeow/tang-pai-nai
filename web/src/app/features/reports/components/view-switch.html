@@ -1,0 +1,27 @@
+<fieldset class="flex justify-end">
+  <legend class="sr-only">{{ 'reports.byCategory' | transloco }}</legend>
+  <div class="tpn-segmented flex gap-1 rounded-full bg-muted p-1">
+    @for (option of options; track option.value) {
+      <label
+        class="flex h-9 w-13 cursor-pointer items-center justify-center rounded-full transition-colors active:scale-95 has-checked:bg-(--tpn-tint) has-checked:text-background has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-ring"
+        [class.text-income]="option.tint === 'income'"
+        [class.text-expense]="option.tint === 'expense'"
+        [class.text-foreground]="option.tint === 'foreground'"
+        [style.--tpn-tint]="'var(--' + option.tint + ')'"
+        [attr.data-tint]="option.tint"
+        [title]="option.label | transloco"
+      >
+        <input
+          type="radio"
+          class="sr-only"
+          [name]="group"
+          [value]="option.value"
+          [checked]="view() === option.value"
+          [attr.aria-label]="option.label | transloco"
+          (change)="viewChosen.emit(option.value)"
+        />
+        <ng-icon [name]="option.icon" size="18" aria-hidden="true" />
+      </label>
+    }
+  </div>
+</fieldset>

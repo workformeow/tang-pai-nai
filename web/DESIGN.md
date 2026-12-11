@@ -378,7 +378,8 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   summary, the breakdown, the trend (owner, 2026-11). The **summary card (H1)**: the period's
   name small, then รายรับ / รายจ่าย as the headline (`text-xl` bold) in two tiles tinted with
   the money colours (`bg-income/10`, `bg-expense/10`; ↙ / ↗ beside the word, the amount
-  coloured only when not zero); "สุทธิ" and the net on one line under them; ยอดเริ่มต้น →
+  coloured only when not zero; figures only, never buttons, since #30); "สุทธิ" and the net on
+  one line under them; ยอดเริ่มต้น →
   ยอดสุดท้าย on one line under a rule; then small `bg-muted` chips only when they say
   something (average per day, โอนเงิน, "ไม่รวมในรายงาน n รายการ ›" as a link). The **trend**,
   only for a period longer than a month: a pair of bars per month (quarter, year) of the chosen
@@ -390,7 +391,16 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   first: 40px badge, name and amount, a 6px bar of its size in the category's colour, the
   share and one muted note ("2 หมวดย่อย", "เก็บถาวร", "บันทึกที่หมวดหลักโดยตรง"), › ; the badge and
   name carry identity, since user colours may repeat. Charts are drawn with plain elements and
-  tokens, never a chart library.
+  tokens, never a chart library. The **by category card** has no heading since #30 (owner: the
+  summary says the totals and the heading went unread); its top right holds the **view
+  switch**, a `tpn-segmented` capsule of three 52×36px ovals with icons only (↙ รายรับ, ↗
+  รายจ่าย, ± สุทธิ): each icon in its colour (`text-income`, `text-expense`,
+  `text-foreground`), the chosen one filled with it and the icon in `text-background`, so the
+  row reads as pressable; Liquid Glass tints its glass thumb from the option's `--tpn-tint`
+  (`label[data-tint]`). The **net list** (สุทธิ): "← จ่ายสุทธิ · รับสุทธิ →" in the money
+  colours, rows like the split list with the signed amount in its money colour and a 6px track
+  with a mid line, the bar growing left (`bg-expense`) or right (`bg-income`) from it, and a
+  muted "จ่าย … · รับ …" line only for a row with both sides.
 - **Transfer form** (#9): the transaction form's frame and rows without type tabs or category:
   from wallet and to wallet (each with its balance on the right, a small "จาก" / "ไปยัง" over
   the name) with a round ⇅ swap button on the line between them, then amount (keypad), note,

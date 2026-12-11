@@ -159,5 +159,5 @@ export const setUpReports = async (providers: Provider[] = []) => {
   })
   TestBed.tick()
   TestBed.inject(PeriodService).select(-1)
-  return { db, pulled, wallet, transaction, transactions, reports }
+  return { db, pulled, wallet, category, transaction, transactions, reports }
 }

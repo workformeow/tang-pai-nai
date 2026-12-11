@@ -43,7 +43,9 @@ the inline script in `index.html` (no flash of the other style).
    only); money and user colours never change.
 4. **Layers** (Apple's guidance):
    - glass for controls that float over the content: header buttons, the tab bar, segmented
-     controls, period chips, menus (⋮), sheets and the amount keypad;
+     controls, period chips, menus (⋮), sheets and the amount keypad; a segmented option
+     whose label carries `data-tint` (the Reports view switch, #30) tints its glass thumb with
+     its own colour (`--tpn-tint`: income, expense, the text colour);
    - solid cards with a faint gradient for content; the one summary at the top of a page
      (`tpn-hero`) gets a little more of the theme;
    - the page itself gets a soft glow from the theme, behind everything.

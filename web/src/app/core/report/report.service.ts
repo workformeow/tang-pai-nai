@@ -1,4 +1,4 @@
-import { computed, inject, Service, signal } from '@angular/core'
+import { computed, DOCUMENT, inject, Service, signal } from '@angular/core'
 import { BookService } from '@/core/book'
 import { CATEGORY_TABLE } from '@/core/category'
 import type { CategoryType } from '@/core/category'
@@ -24,7 +24,53 @@ import {
 } from '@/core/wallet'
 import { addDays, addMonths, fromDay } from '@/shared/utils'
 import { TREND_STEP_MONTHS } from './report.type'
-import type { CategoryShare, ReportSummary, Trend, TrendPoint, TrendStep } from './report.type'
+import type {
+  CategoryShare,
+  NetShare,
+  ReportSummary,
+  ReportView,
+  Trend,
+  TrendPoint,
+  TrendStep,
+} from './report.type'
+
+const REPORT_VIEWS: readonly ReportView[] = ['income', 'expense', 'net']
+
+/** A category name folded for pairing. e.g. `netKey(' อาหาร ')` → `'อาหาร'`, `netKey('Food')` → `'food'` */
+export const netKey = (name: string): string => name.trim().toLocaleLowerCase()
+
+/**
+ * Income and expense shares paired by name into net rows, furthest from 0 first.
+ * e.g. food −3000 and food +1000 → one row `{ net: -2000, categoryId: <the expense's> }`
+ */
+export const netShares = (
+  income: readonly CategoryShare[],
+  expense: readonly CategoryShare[]
+): NetShare[] => {
+  const pairs = new Map<string, { income?: CategoryShare; expense?: CategoryShare }>()
+  for (const share of [...expense, ...income]) {
+    const key = netKey(share.name)
+    pairs.set(key, { ...pairs.get(key), [share.type]: share })
+  }
+  return [...pairs.entries()]
+    .map(([key, pair]) => {
+      const inAmount = pair.income?.amount ?? 0
+      const outAmount = pair.expense?.amount ?? 0
+      const lead = (inAmount > outAmount ? pair.income : pair.expense) ?? pair.income
+      return {
+        key,
+        name: lead?.name ?? '',
+        icon: lead?.icon ?? '',
+        color: lead?.color ?? '',
+        income: inAmount,
+        expense: outAmount,
+        net: inAmount - outAmount,
+        categoryId: lead?.id ?? '',
+      }
+    })
+    .filter((row) => row.net !== 0)
+    .sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name))
+}
 
 /** A period with both ends (`closedRange`). */
 interface FullRange {
@@ -64,8 +110,14 @@ export class ReportService {
   private transactionService = inject(TransactionService)
   private periodService = inject(PeriodService)
 
-  /** The breakdown's type tab (รายจ่าย / รายรับ). */
-  type = signal<CategoryType>('expense')
+  private window = inject(DOCUMENT).defaultView
+  private readonly STORAGE_KEY = 'tpn-report-view'
+
+  /**
+   * What the breakdown shows: รายรับ, รายจ่าย or สุทธิ (the switch on the breakdown card). A
+   * device setting like the theme: the last choice is kept in localStorage, รายจ่าย at first.
+   */
+  view = signal<ReportView>(this.readView())
   /** The currency chosen for the trend and breakdown (Q6); null = the first in view. */
   chosenCurrency = signal<string | null>(null)
   /**
@@ -164,9 +216,24 @@ export class ReportService {
     return chosen && codes.includes(chosen) ? chosen : (codes.at(0) ?? null)
   })
   minorUnit = computed(() => this.walletService.minorUnit(this.currencyCode() ?? ''))
+  /** The chosen type's breakdown; empty while the view is สุทธิ. */
   breakdown = computed(() => {
     const code = this.currencyCode()
-    return code ? this.byCategory(this.range(), this.walletIds(), this.type(), code) : []
+    const view = this.view()
+    return code && view !== 'net' ? this.byCategory(this.range(), this.walletIds(), view, code) : []
+  })
+  /** The สุทธิ view: income and expense paired by category name (`netShares`). */
+  netBreakdown = computed<NetShare[]>(() => {
+    const code = this.currencyCode()
+    if (!code || this.view() !== 'net') {
+      return []
+    }
+    const range = this.range()
+    const walletIds = this.walletIds()
+    return netShares(
+      this.byCategory(range, walletIds, 'income', code),
+      this.byCategory(range, walletIds, 'expense', code)
+    )
   })
   /**
    * Rule 7: the chosen period split into its months (quarters, years for a long range); none for
@@ -291,6 +358,25 @@ export class ReportService {
   ): number {
     const line = this.summarize(range, walletIds).find((item) => item.currencyCode === currencyCode)
     return line ? (type === 'income' ? line.income : line.expense) : 0
+  }
+
+  /** Chooses what the breakdown shows and keeps it for the next visit. */
+  setView(view: ReportView): void {
+    this.view.set(view)
+    try {
+      this.window?.localStorage.setItem(this.STORAGE_KEY, view)
+    } catch {
+      // A blocked storage only forgets the choice.
+    }
+  }
+
+  private readView(): ReportView {
+    try {
+      const saved = this.window?.localStorage.getItem(this.STORAGE_KEY)
+      return REPORT_VIEWS.find((view) => view === saved) ?? 'expense'
+    } catch {
+      return 'expense'
+    }
   }
 
   private summarize(range: FullRange, walletIds: readonly string[]): ReportSummary[] {

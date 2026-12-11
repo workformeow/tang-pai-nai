@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report net view mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
+  --shadow: 0 1px 2px oklch(0 0 0 / 8%), 0 2px 6px oklch(0 0 0 / 6%);
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
+  --shadow: 0 1px 2px oklch(0 0 0 / 40%), 0 2px 8px oklch(0 0 0 / 30%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 960px; }
+header.page b { color: var(--foreground); }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; margin-top: 6px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1400px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 24px; }
+figure { margin: 0; width: 340px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 150px; line-height: 1.5; }
+figcaption b { color: var(--foreground); }
+.phone { height: 760px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; }
+.hdr { height: 52px; display: flex; align-items: center; padding: 0 14px; flex: none; font-weight: 700; }
+.strip { display: flex; gap: 6px; padding: 4px 12px 8px; flex: none; }
+.strip span { font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted-fg); }
+.strip span.on { background: var(--foreground); color: var(--background); font-weight: 600; }
+.scroll { flex: 1; overflow: auto; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.ch b { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; gap: 8px; margin-top: 8px; grid-template-columns: 1fr 1fr; }
+.tiles.three { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.tile { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 12px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 2px; border: 2px solid transparent; min-width: 0; }
+.tile small { font-size: 12px; color: var(--muted-fg); white-space: nowrap; }
+.tile b { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.three .tile b { font-size: 15px; }
+.tile.i { background: color-mix(in oklch, var(--income) 11%, transparent); } .tile.i b { color: var(--income); }
+.tile.e { background: color-mix(in oklch, var(--expense) 11%, transparent); } .tile.e b { color: var(--expense); }
+.tile.n { background: var(--muted); }
+.tile.i.on { border-color: var(--income); } .tile.e.on { border-color: var(--expense); } .tile.n.on { border-color: var(--foreground); }
+.tile.on small { font-weight: 600; color: var(--foreground); }
+.netline { display: flex; justify-content: space-between; font-size: 14px; margin-top: 10px; padding: 0 2px; }
+.netline span { color: var(--muted-fg); } .netline b { font-variant-numeric: tabular-nums; }
+.icon-btn { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; color: var(--muted-fg); background: var(--muted); flex: none; }
+.icon-btn[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;
+  padding: 8px 10px; margin: 8px 0 2px; border-radius: 10px; background: var(--muted); cursor: pointer; }
+.switch-row span { color: var(--foreground); }
+.sw { width: 36px; height: 20px; border-radius: 999px; background: var(--border); position: relative; flex: none; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); transition: left .15s; }
+.switch-row.on .sw { background: var(--income); } .switch-row.on .sw::after { left: 18px; }
+.stack { display: flex; height: 10px; gap: 2px; border-radius: 999px; overflow: hidden; margin: 8px 0 2px; }
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
+.rows .row:first-child { border-top: 0; }
+.dot { width: 34px; height: 34px; border-radius: 999px; flex: none; display: grid; place-items: center; font-size: 16px; }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.top { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.top .a { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.a.neg { color: var(--expense); } .a.pos { color: var(--income); }
+.bar { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; }
+.dbar { height: 6px; position: relative; background: var(--muted); border-radius: 999px; }
+.dbar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted-fg); }
+.dbar span { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.sub { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.sub s { text-decoration-thickness: 1px; }
+.group { font-size: 12px; font-weight: 600; color: var(--muted-fg); padding: 10px 0 2px; display: flex; justify-content: space-between; }
+.group b { font-variant-numeric: tabular-nums; }
+.chev { color: var(--muted-fg); font-size: 16px; }
+.tabbar { height: 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; color: var(--muted-fg); font-size: 11px; flex: none; }
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.qs { max-width: 1400px; margin: 0 auto; padding: 0 16px 32px; font-size: 14px; line-height: 1.6; }
+.qs h2 { font-size: 16px; margin: 8px 0 4px; }
+.qs li { margin-bottom: 4px; } .qs li b { color: var(--foreground); }
+.qs { color: var(--muted-fg); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Net view ใน Reports (ยอดสุทธิต่อหมวดหมู่)</h1>
+  <p>ตอนนี้ "ตามหมวดหมู่" แสดงทีละประเภท อาหารที่จ่ายไป <b>฿7,200</b> กับเงินที่เพื่อนคืนค่าอาหาร <b>฿1,400</b>
+  (บันทึกเป็นรายรับในหมวด "อาหาร") จึงแยกอยู่คนละรายการ ส่วน net view จะจับคู่หมวดที่<b>ชื่อเดียวกัน</b>ของสองประเภท
+  แล้วแสดงยอดสุทธิ อาหาร <b>−฿5,800</b></p>
+  <p>ข้อมูลตัวอย่าง: รายรับ = เงินเดือน 38,000 · ขายของ 4,000 · อาหาร 1,400 · เดินทาง 600 &nbsp;|&nbsp;
+  รายจ่าย = อาหาร 7,200 · เดินทาง 4,100 · ช้อปปิ้ง 3,950 · บิล 3,200 &nbsp;→&nbsp; สุทธิทั้งเดือน 25,550</p>
+  <div class="toggle" id="theme">
+    <button type="button" aria-pressed="true" data-t="light">สว่าง</button>
+    <button type="button" aria-pressed="false" data-t="dark">มืด</button>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<section class="qs">
+  <h2>คำถามที่ต้องตัดสินใจ (ตอบพร้อมกับเลือกแบบ)</h2>
+  <ol>
+    <li><b>จับคู่ด้วยชื่ออย่างเดียวพอไหม</b> เช่น หมวดรายรับ "อาหาร" จะคู่กับหมวดรายจ่าย "อาหาร" (เทียบเฉพาะหมวดระดับบนสุด
+      ไม่สนตัวพิมพ์เล็กใหญ่และช่องว่าง) ถ้าตั้งชื่อต่างกัน เช่น "เงินคืนค่าอาหาร" จะไม่จับคู่ ทางเลือกอื่นคือให้ผู้ใช้ผูกคู่เองในฟอร์มหมวดหมู่ แต่ต้องเพิ่ม field ที่ sync</li>
+    <li><b>แตะรายการคู่แล้วไปไหน</b> หน้าหมวดหมู่ตอนนี้แสดงได้ทีละหมวด ผมเสนอว่าแตะแล้วเปิดหน้าหมวดรายจ่าย (หรือหมวดที่ยอดมากกว่า)
+      แล้วเพิ่มบรรทัด "หักรายรับ อาหาร ฿1,400 ›" ให้กดไปดูอีกหมวดได้</li>
+    <li><b>จำค่าที่เปิดไว้ไหม</b> ผมเสนอให้จำไว้ในเครื่อง แบบเดียวกับการเลือกรายรับ/รายจ่าย</li>
+  </ol>
+</section>
+
+<template id="phone">
+  <div class="phone">
+    <div class="hdr">รายงาน</div>
+    <div class="strip"><span>เดือนก่อน</span><span class="on">เดือนนี้</span><span>ทั้งปี</span></div>
+    <div class="scroll">
+      <section class="card summary"></section>
+      <section class="card list"></section>
+    </div>
+    <div class="tabbar"><span>รายการ</span><span class="on">รายงาน</span><span>กระเป๋าเงิน</span><span>บัญชี</span></div>
+  </div>
+</template>
+
+<script>
+const cats = {
+  'อาหาร': { c: '#f59e0b', i: '🍜' }, 'เดินทาง': { c: '#3b82f6', i: '🚌' }, 'ช้อปปิ้ง': { c: '#ec4899', i: '🛍' },
+  'บิล': { c: '#8b5cf6', i: '🧾' }, 'เงินเดือน': { c: '#10b981', i: '💼' }, 'ขายของ': { c: '#14b8a6', i: '🏷' },
+};
+const income = { 'เงินเดือน': 38000, 'ขายของ': 4000, 'อาหาร': 1400, 'เดินทาง': 600 };
+const expense = { 'อาหาร': 7200, 'เดินทาง': 4100, 'ช้อปปิ้ง': 3950, 'บิล': 3200 };
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const fmt = (n) => '฿' + Math.abs(n).toLocaleString('en-US');
+const sgn = (n) => (n < 0 ? '−' : n > 0 ? '+' : '') + fmt(n);
+const names = [...new Set([...Object.keys(income), ...Object.keys(expense)])];
+const net = names.map((n) => ({ n, inc: income[n] || 0, exp: expense[n] || 0, v: (income[n] || 0) - (expense[n] || 0) }));
+const I = sum(income), E = sum(expense), N = I - E;
+
+const dot = (n) => `<span class="dot" style="background:color-mix(in oklch, ${cats[n].c} 22%, transparent)">${cats[n].i}</span>`;
+const stack = (rows, key) => `<div class="stack">${rows.map((r) => `<span style="flex-grow:${Math.abs(r[key])};background:${cats[r.n].c}"></span>`).join('')}</div>`;
+const pct = (a, t) => Math.round((a / t) * 100) + '%';
+
+function typeRows(type) {
+  const src = type === 'income' ? income : expense; const t = sum(src);
+  const rows = Object.entries(src).map(([n, v]) => ({ n, v })).sort((a, b) => b.v - a.v);
+  return stack(rows, 'v') + '<div class="rows">' + rows.map((r) => `
+    <div class="row">${dot(r.n)}<div class="body">
+      <div class="top"><span>${r.n}</span><span class="a">${fmt(r.v)}</span></div>
+      <div class="bar"><span style="width:${(r.v / rows[0].v) * 100}%;background:${cats[r.n].c}"></span></div>
+      <div class="sub"><span>${pct(r.v, t)}</span></div>
+    </div><span class="chev">›</span></div>`).join('') + '</div>';
+}
+const pairNote = (r) => (r.inc && r.exp ? `จ่าย ${fmt(r.exp)} · รับ ${fmt(r.inc)}` : '');
+
+/* A: one list, largest |net| first, bars grow left (spent) or right (received) from the middle. */
+function netMixed() {
+  const rows = [...net].sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); const max = Math.abs(rows[0].v);
+  return '<div class="rows">' + rows.map((r) => {
+    const w = (Math.abs(r.v) / max) * 50;
+    const pos = r.v < 0 ? `right:50%;width:${w}%;background:var(--expense)` : `left:50%;width:${w}%;background:var(--income)`;
+    return `<div class="row">${dot(r.n)}<div class="body">
+      <div class="top"><span>${r.n}</span><span class="a ${r.v < 0 ? 'neg' : 'pos'}">${sgn(r.v)}</span></div>
+      <div class="dbar"><span style="${pos}"></span></div>
+      <div class="sub"><span>${pairNote(r)}</span></div>
+    </div><span class="chev">›</span></div>`;
+  }).join('') + '</div>';
+}
+/* B: two groups, net spent and net received, each with its own share bars. */
+function netGrouped() {
+  const out = net.filter((r) => r.v < 0).sort((a, b) => a.v - b.v);
+  const inn = net.filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
+  const block = (title, rows, cls) => {
+    const t = rows.reduce((a, r) => a + Math.abs(r.v), 0); const max = Math.abs(rows[0].v);
+    return `<div class="group"><span>${title}</span><b class="a ${cls}">${cls === 'neg' ? '−' : '+'}${fmt(t)}</b></div>` +
+      stack(rows, 'v') + '<div class="rows">' + rows.map((r) => `
+      <div class="row">${dot(r.n)}<div class="body">
+        <div class="top"><span>${r.n}</span><span class="a">${fmt(r.v)}</span></div>
+        <div class="bar"><span style="width:${(Math.abs(r.v) / max) * 100}%;background:${cats[r.n].c}"></span></div>
+        <div class="sub"><span>${pct(Math.abs(r.v), t)}</span><span>${pairNote(r)}</span></div>
+      </div><span class="chev">›</span></div>`).join('') + '</div>';
+  };
+  return block('จ่ายสุทธิ', out, 'neg') + block('รับสุทธิ', inn, 'pos');
+}
+/* C: still one type; a switch takes the same-named category of the other type off each row. */
+function typeLessOther(type) {
+  const own = type === 'income' ? income : expense; const other = type === 'income' ? expense : income;
+  const rows = Object.entries(own).map(([n, v]) => ({ n, gross: v, back: other[n] || 0, v: v - (other[n] || 0) }))
+    .sort((a, b) => b.v - a.v);
+  const t = rows.reduce((a, r) => a + Math.max(r.v, 0), 0); const max = Math.max(...rows.map((r) => Math.abs(r.v)));
+  const word = type === 'income' ? 'หักรายจ่าย' : 'หักเงินคืน';
+  return { total: t, html: stack(rows.map((r) => ({ ...r, v: Math.max(r.v, 0) })), 'v') + '<div class="rows">' + rows.map((r) => `
+    <div class="row">${dot(r.n)}<div class="body">
+      <div class="top"><span>${r.n}</span><span class="a">${r.v < 0 ? '−' : ''}${fmt(r.v)}</span></div>
+      <div class="bar"><span style="width:${(Math.max(r.v, 0) / max) * 100}%;background:${cats[r.n].c}"></span></div>
+      <div class="sub"><span>${pct(Math.max(r.v, 0), t)}</span>${r.back ? `<span><s>${fmt(r.gross)}</s> ${word} ${fmt(r.back)}</span>` : ''}</div>
+    </div><span class="chev">›</span></div>`).join('') + '</div>' };
+}
+
+const frames = [
+  { id: 'A', title: 'A · ปุ่มไอคอน ± บนการ์ดหมวดหมู่ รายการเดียวปนกัน',
+    text: 'ตามที่เขียนไว้ใน backlog: กด <b>±</b> บนหัวการ์ด "ตามหมวดหมู่" เพื่อสลับเป็นยอดสุทธิ รายการเดียวเรียงตามขนาดยอด แถบโตออกจากกึ่งกลาง ไปซ้ายสีแดงคือจ่ายสุทธิ ไปขวาสีเขียวคือรับสุทธิ ใต้ชื่อมีบรรทัด "จ่าย · รับ" บอกว่ามาจากอะไร ช่องรายรับ/รายจ่ายด้านบนเหมือนเดิม' },
+  { id: 'B', title: 'B · ช่องที่สาม "สุทธิ" แบ่งเป็นสองกลุ่ม',
+    text: 'บรรทัด "สุทธิ" กลายเป็นช่องที่สามข้างรายรับ/รายจ่าย ใช้หลักเดิม (ช่องเป็นตัวเลือกรายการด้านล่าง) เมื่อเลือกช่องนี้ รายการแบ่งเป็นกลุ่ม <b>จ่ายสุทธิ</b> กับ <b>รับสุทธิ</b> แต่ละกลุ่มมีแถบสัดส่วนของตัวเอง ตัวเลขในช่องจะเล็กลงเพราะต้องแบ่งพื้นที่เป็นสามช่อง' },
+  { id: 'C', title: 'C · สวิตช์ "หักเงินคืน" ภายในประเภทเดิม',
+    text: 'ยังดูทีละประเภทเหมือนเดิม แต่มีสวิตช์ "หักรายรับชื่อเดียวกัน" ในการ์ดหมวดหมู่ อาหารจะเป็น <b>฿5,800</b> และใต้ชื่อมี <s>7,200</s> หักเงินคืน 1,400 เปลี่ยนน้อยที่สุดและตรงกับเรื่องเพื่อนคืนเงินที่สุด แต่หมวดที่มีแต่รายรับ เช่น เงินเดือน จะไม่มีที่แสดงในโหมดรายจ่าย' },
+];
+
+const grid = document.getElementById('grid'); const tpl = document.getElementById('phone');
+for (const f of frames) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption><b>${f.title}</b><br>${f.text}</figcaption>`;
+  fig.append(tpl.content.cloneNode(true));
+  const st = { type: 'expense', net: false };
+  const summary = fig.querySelector('.summary'); const list = fig.querySelector('.list');
+  const render = () => {
+    const isNet = f.id === 'B' ? st.type === 'net' : st.net;
+    const tile = (k, label, v) => `<button type="button" class="tile ${k[0]} ${st.type === k ? 'on' : ''}" data-type="${k}"><small>${label}</small><b>${v}</b></button>`;
+    summary.innerHTML = `<div class="ch"><span>ธันวาคม 2026</span><b>THB</b></div>` + (f.id === 'B'
+      ? `<div class="tiles three">${tile('income', '↙ รายรับ', fmt(I))}${tile('expense', '↗ รายจ่าย', fmt(E))}${tile('net', '= สุทธิ', sgn(N))}</div>`
+      : `<div class="tiles">${tile('income', '↙ รายรับ', fmt(I))}${tile('expense', '↗ รายจ่าย', fmt(E))}</div><div class="netline"><span>สุทธิ</span><b>${sgn(N)}</b></div>`);
+    let head, body;
+    if (f.id === 'A') {
+      const btn = `<button type="button" class="icon-btn" aria-pressed="${st.net}" title="ยอดสุทธิต่อหมวดหมู่">±</button>`;
+      head = st.net ? `<span>ตามหมวดหมู่ · สุทธิ</span><span style="display:flex;gap:8px;align-items:center"><b>${sgn(N)}</b>${btn}</span>`
+        : `<span>ตามหมวดหมู่ · ${st.type === 'income' ? 'รายรับ' : 'รายจ่าย'}</span><span style="display:flex;gap:8px;align-items:center"><b>${fmt(st.type === 'income' ? I : E)}</b>${btn}</span>`;
+      body = st.net ? netMixed() : typeRows(st.type);
+    } else if (f.id === 'B') {
+      head = isNet ? `<span>ตามหมวดหมู่ · สุทธิ</span><b>${sgn(N)}</b>` : `<span>ตามหมวดหมู่ · ${st.type === 'income' ? 'รายรับ' : 'รายจ่าย'}</span><b>${fmt(st.type === 'income' ? I : E)}</b>`;
+      body = isNet ? netGrouped() : typeRows(st.type);
+    } else {
+      const word = st.type === 'income' ? 'หักรายจ่ายชื่อเดียวกัน' : 'หักรายรับชื่อเดียวกัน (เงินคืน)';
+      const r = st.net ? typeLessOther(st.type) : null;
+      head = `<span>ตามหมวดหมู่ · ${st.type === 'income' ? 'รายรับ' : 'รายจ่าย'}${st.net ? ' สุทธิ' : ''}</span><b>${fmt(r ? r.total : st.type === 'income' ? I : E)}</b>`;
+      body = `<div class="switch-row ${st.net ? 'on' : ''}" role="switch" aria-checked="${st.net}"><span>${word}</span><span class="sw"></span></div>` + (r ? r.html : typeRows(st.type));
+    }
+    list.innerHTML = `<div class="ch">${head}</div>${body}`;
+    summary.querySelectorAll('.tile').forEach((b) => b.addEventListener('click', () => { st.type = b.dataset.type; render(); }));
+    list.querySelector('.icon-btn, .switch-row')?.addEventListener('click', () => { st.net = !st.net; render(); });
+  };
+  render();
+  grid.append(fig);
+}
+document.querySelectorAll('#theme button').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll('#theme button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+}));
+</script>
+</body>
+</html>
