@@ -49,6 +49,28 @@ export interface CategoryShare {
   direct: boolean
 }
 
+/** What the breakdown shows: one type, or both netted per category name ("สุทธิ"). */
+export type ReportView = CategoryType | 'net'
+
+/**
+ * A row of the net breakdown: the top-level income and expense categories that share a name,
+ * as one row of income − expense. A category with no namesake of the other type is a row alone.
+ */
+export interface NetShare {
+  /** The name both sides share, folded (`netKey`). */
+  key: string
+  /** Name, icon and colour of the side with more money (expense on a tie). */
+  name: string
+  icon: string
+  color: string
+  income: number
+  expense: number
+  /** income − expense: below 0 spent, above 0 received. */
+  net: number
+  /** The side with more money: the category page a tap opens. */
+  categoryId: string
+}
+
 /** One bar pair of the trend (rule 7): a part of the chosen period, cut to it. */
 export interface TrendPoint {
   from: string

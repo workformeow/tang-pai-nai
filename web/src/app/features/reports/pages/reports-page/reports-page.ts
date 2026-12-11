@@ -5,10 +5,12 @@ import { lucideChartPie } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { ReportService } from '@/core/report'
 import { PeriodService, TransactionService } from '@/core/transaction'
+import { ReportNetList } from '@/features/reports/components/net-list'
 import { ReportShareList } from '@/features/reports/components/share-list'
 import { ReportSummaryCard } from '@/features/reports/components/summary-card'
 import { TagFilter } from '@/features/reports/components/tag-filter'
 import { ReportTrend } from '@/features/reports/components/trend-chart'
+import { ReportViewSwitch } from '@/features/reports/components/view-switch'
 import { reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
@@ -35,6 +37,8 @@ import { PeriodStrip, Swipe } from '@/shared/components/period'
     ReportSummaryCard,
     ReportTrend,
     ReportShareList,
+    ReportNetList,
+    ReportViewSwitch,
     TagFilter,
   ],
   providers: [provideIcons({ lucideChartPie })],
@@ -60,6 +64,6 @@ export class ReportsPage {
     if (!line) {
       return 0
     }
-    return this.reportService.type() === 'income' ? line.income : line.expense
+    return this.reportService.view() === 'income' ? line.income : line.expense
   })
 }

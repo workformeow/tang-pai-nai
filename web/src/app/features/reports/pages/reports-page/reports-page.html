@@ -40,25 +40,31 @@
       <app-report-summary-card
         [line]="line"
         [period]="view.period()"
-        [type]="reportService.type()"
         [balances]="!reportService.activeTag()"
-        (typeChosen)="reportService.type.set($event)"
       />
     }
+    <!-- Net view (N3): no heading, the summary above already says the totals; the switch says
+         what the list is. -->
     <section
       class="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground"
-      aria-labelledby="report-by-category"
+      [attr.aria-label]="'reports.byCategory' | transloco"
     >
-      <div class="flex items-baseline justify-between gap-2">
-        <h2 id="report-by-category" class="text-sm font-medium text-muted-foreground">
-          {{ 'reports.byCategory' | transloco }} ·
-          {{ 'categories.' + reportService.type() | transloco }}
-        </h2>
-        <span class="text-sm font-semibold tabular-nums">{{
-          view.amount(typeTotal(), false)
-        }}</span>
-      </div>
-      @if (reportService.breakdown().length > 0) {
+      <app-report-view-switch
+        [view]="reportService.view()"
+        (viewChosen)="reportService.setView($event)"
+      />
+      @if (reportService.view() === 'net') {
+        @if (reportService.netBreakdown().length > 0) {
+          <app-report-net-list
+            [shares]="reportService.netBreakdown()"
+            [minorUnit]="reportService.minorUnit()"
+          />
+        } @else {
+          <p class="pb-3 text-center text-sm text-muted-foreground">
+            {{ 'reports.noneOfType' | transloco }}
+          </p>
+        }
+      } @else if (reportService.breakdown().length > 0) {
         <app-report-share-list
           base="/reports/category"
           [shares]="reportService.breakdown()"
