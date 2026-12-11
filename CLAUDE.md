@@ -41,6 +41,7 @@ Owner's rule (2026-11): one name per thing, the same in the UI, the code, the AP
 | ซ่อน / Hidden           | `isHidden`, `setHidden`, `hiddenBy`           | A category off in every wallet (#27)   |
 | ไม่ใช้ / Off (Not used) | `unusedCategoryIds`, `isUnusedIn`, `unusedIn` | A category off in one wallet (#27)     |
 | เก็บถาวร / Archived     | `isArchived`                                  | A wallet only; still in the total      |
+| สไตล์ / Style           | `style`, `StyleId`, `data-style`, `tpn-style` | Classic or Liquid Glass (#29)          |
 
 Never use `profile` for a book. Until 2026-11 books were called profiles, so the migrations that
 shipped before then (`api/drizzle/0006_profiles.sql`, device steps 1–15) still say `profiles`;

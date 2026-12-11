@@ -14,6 +14,8 @@
 @import './styles/themes/indigo-night.css';
 @import './styles/themes/gold-coin.css';
 @import './styles/themes/plum.css';
+/* The Liquid Glass style (data-style on <html>); Classic needs no file. */
+@import './styles/liquid-glass.css';
 
 :root {
   color-scheme: light;

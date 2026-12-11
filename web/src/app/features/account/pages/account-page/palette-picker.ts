@@ -16,4 +16,6 @@ import type { Palette, PaletteId } from '@/core/theme'
 export class PalettePicker {
   control = input.required<FormControl<PaletteId>>()
   palettes = input.required<readonly Palette[]>()
+  /** The chosen theme's name, shown beside the swatches. */
+  selectedLabel = input.required<string>()
 }

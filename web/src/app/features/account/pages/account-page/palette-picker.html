@@ -1,25 +1,28 @@
-<fieldset>
-  <legend class="mb-3 text-sm font-medium">{{ 'account.theme' | transloco }}</legend>
-  <div class="grid grid-cols-4 gap-2">
+<!-- One row (owner, 2026-12): the chosen theme's name on the left, a swatch per theme on the right. -->
+<fieldset class="flex items-center gap-3">
+  <legend class="sr-only">{{ 'account.theme' | transloco }}</legend>
+  <div class="flex min-w-0 flex-1 flex-col" aria-hidden="true">
+    <span class="text-sm font-medium">{{ 'account.theme' | transloco }}</span>
+    <span class="truncate text-sm text-muted-foreground">{{ selectedLabel() }}</span>
+  </div>
+  <div class="flex shrink-0">
     @for (palette of palettes(); track palette.id) {
-      <label
-        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-transparent px-1 py-2 text-center text-xs has-checked:border-brand has-checked:font-medium has-focus-visible:ring-2 has-focus-visible:ring-ring"
-      >
+      <label class="group flex size-11 cursor-pointer items-center justify-center">
         <input
           type="radio"
           class="sr-only"
           name="palette"
           [value]="palette.id"
           [formControl]="control()"
+          [attr.aria-label]="palette.label"
         />
         <span
           [attr.data-palette]="palette.id"
-          class="flex size-11 items-center justify-center rounded-full bg-background ring-1 ring-border"
+          class="flex size-8 items-center justify-center rounded-full bg-background ring-1 ring-border group-has-checked:ring-2 group-has-checked:ring-brand group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-ring"
           aria-hidden="true"
         >
-          <span class="size-4 rounded-full bg-primary"></span>
+          <span class="size-3.5 rounded-full bg-primary"></span>
         </span>
-        {{ palette.label }}
       </label>
     }
   </div>

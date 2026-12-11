@@ -104,10 +104,11 @@ merging.
 | 26  | Category actions + copy        | —   | ✅  | the category form's header icons became labelled rows ("จัดการหมวดหมู่"), and "เพิ่มหมวดหมู่รายรับ/รายจ่าย" opens a prefilled new-category form; with it, app-wide Thai wording cleanup. Web only. [spec](docs/features/category.md) (rule 16) · [Done](#done-26-category-actions-and-copy-to-the-other-type-2026-12-03)                                                                                                                                                                                  |
 | 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`) instead of archive + disabled, a hidden one keeps its name and counts toward 200, the list marks them in place; per-wallet "ไม่ใช้" (`unusedCategoryIds`); wallets: archive hides only, the total follows "ไม่รวมในยอดรวม" alone, archive / delete as action rows. Migration 0024, device step 17. [spec](docs/features/category.md) (rules 2, 7, 11, 13) · [wallet](docs/features/wallet.md) (rules 6–7) · [Done](#done-27-archive-cleanup-2026-12-03)          |
 | 28  | Tags                           | ✅  | ✅  | user-made labels per book on transactions and transaction rules (5 a row, 50 a book, name + colour); chips in the list and the note view ("บันทึกช่วยจำและแท็ก"); Reports and the currency overview filter by one tag or "ไม่มีแท็ก"; Account › แท็ก; a CSV column; own books only. Migration 0025, device step 18. [spec](docs/features/tag.md) · [Done](#done-28-tags-2026-12-11) |
+| 29  | Style (Liquid Glass)           | —   | ✅  | a third look choice beside theme and mode: Liquid Glass (default, iOS 26 style: glass controls, gradient cards, an icon-only floating tab bar with ➕ on the right) or Classic (the app before, unchanged); Account › การแสดงผล regrouped into cards. Web only. [spec](docs/features/style.md) · [Done](#done-29-style-liquid-glass-2026-12-11)                                     |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
-Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27 (done) → #28 (done)** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
+Order of work from here (owner, 2026-11): **#22 (done) → #20 (done) → #21 (done) → #23 (done) → #24 (done) → #25 (done) → #26 (done) → #27 (done) → #28 (done) → #29 (done)** (owner, 2026-12); then Playwright end-to-end tests (Backlog) once the wanted features are done. The number is a feature's id, not
 its place in the queue, so numbers are never reused or shuffled. Each row gets its `docs/features/<feature>.md` before work starts. Rows 0–8 (with 4a) are the MVP.
 After #8 the app can replace Money Lover for daily use. Until #17, everything runs **locally only** (see locked
 decision "Local-first").
@@ -124,6 +125,42 @@ Playwright end-to-end tests (Backlog) once the wanted features are done.
   behaviour unchanged; `action-rows.spec.ts`.
 
 ---
+
+## Done: #29 Style (Liquid Glass) (2026-12-11)
+
+Web only. Owner, 2026-12: an iOS 26 "Liquid Glass" look as a choice of its own, without touching
+the existing look, and every theme and mode still working in it. Four mock-up rounds
+([liquid-glass.html](docs/features/mockups/liquid-glass.html) →
+[-2](docs/features/mockups/liquid-glass-2.html) → [-3](docs/features/mockups/liquid-glass-3.html)
+→ [-4](docs/features/mockups/liquid-glass-4.html)). Spec: [style.md](docs/features/style.md);
+`web/DESIGN.md` §2, §3 → Styles, §6 (tab bar, การแสดงผล, segmented), §8.
+
+- **Style** (สไตล์): `ThemeService.style` / `setStyle`, `tpn-style`, `data-style` on `<html>`
+  (also before boot in `index.html`). **Liquid Glass is the default** (owner: no users yet, and
+  it is the newer look); Classic is opt-in and renders as before.
+- **Liquid Glass** lives in `src/styles/liquid-glass.css` only, every rule under
+  `:root[data-style='liquid-glass']`: glass header buttons with no bar, gradient cards with a
+  stronger `tpn-hero` per page, glass segmented tracks (`tpn-segmented`, four of them), chips,
+  menus, sheets and keypad; outline / accent / primary buttons and ➕ as glass tinted 20% or 35%;
+  the page glows with a new `--tint` token per theme.
+- **Tab bar** (option E): icon-only tabs in a floating capsule (`aria-label` names), a lens that
+  springs to the lit tab and squeezes as it moves, ➕ a tinted glass disc on the right. Classic's
+  bar is unchanged.
+- **Account › การแสดงผล** (both styles): two cards, หน้าตา (style previews, the theme as one row of
+  swatches, mode) and ทั่วไป (language, quick amounts).
+- **Motion** kept light (owner): `transform` / `scale` only, none under reduced motion;
+  `prefers-reduced-transparency` makes the glass nearly solid.
+- **Fix on the way**: `ThemeService` no longer fails where `matchMedia` is missing (the test DOM;
+  the tab bar now reads it).
+- **Tests**: `theme.service.spec.ts` (default, saved, unknown value, picker order),
+  `style-picker.spec.ts`, `palette-picker.spec.ts`, `bottom-tab-bar.spec.ts` (➕ and the dot in
+  both styles, icon-only names, the lens), `app.spec.ts` (tabs by accessible name).
+- **Checked**: Playwright at 375×812 with the demo, Thai, light and dark (Midnight Gold, Plum),
+  both styles: every tab, การแสดงผล, the add sheet with its keypad, ยืม-คืน, รายการซ้ำ,
+  หมวดหมู่; the owner tried it by hand. Not checked yet: a real iPhone / older Android for blur
+  cost, English.
+- **Left for later**: the three copied tab rows become one shared component (Backlog → "One
+  shared tab row").
 
 ## Done: #28 Tags (2026-12-11)
 
@@ -2169,6 +2206,13 @@ Agreed with the user. Do not re-propose alternatives unless asked.
 - **Copy sub-categories with "เพิ่มหมวดหมู่รายรับ/รายจ่าย"** (after #26, owner 2026-12): an option
   to bring the source's sub-categories too, off by default. Left out of #26 because it turns
   one confirmed form into many new categories at once.
+- **One shared tab row** (refactor, owner 2026-12, found while building Liquid Glass): three
+  tab rows are copies of one another, a `role="tablist"` of buttons drawn like the segmented
+  field: the debts page (ยืมมา / ให้ยืม), the categories page (รายจ่าย / รายรับ) and the wallet
+  sheet's category tabs. Move them into one component in `shared/components/` (options in, the
+  chosen one out, with its `aria-label`; counts in the label), same look and behaviour, one
+  commit. `app-segmented-field` stays apart: it is a form control (radios on a `FormControl`),
+  these switch a view. Both carry `tpn-segmented`, the one class Liquid Glass styles.
 - **Net view in Reports** (owner, 2026-12): Reports split income and expense today, so
   อาหาร −500 (expense) and อาหาร +400 (friends paying back, income) show apart. An icon toggle
   could switch the by-category view to net per category (−100), pairing categories of the two

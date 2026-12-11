@@ -37,6 +37,10 @@ choice that isn't decided yet is marked **Proposal** until the owner confirms it
   | Page           | fills the rest                           | Bottom padding = tab bar height + safe area |
   | Bottom tab bar | 64px (`h-16`) + `safe-area-inset-bottom` | Hidden while the on-screen keyboard is open |
 
+  In Liquid Glass (§3 → Styles) the header has no bar (its buttons float, the top edge fades)
+  and the tab bar is a 56px capsule floating 8px above the safe area; the page's bottom padding
+  grows to match (`5.5rem` + safe area).
+
 - **Transactions tab header** (#8, Money Lover style; the Reports tab uses it too since #10,
   its ⋮ holding only "ดูตาม"): three columns of which the outer two
   are equal, so the **wallet switcher** (a pill: wallet badge, name, ▾) sits in the very
@@ -100,6 +104,33 @@ because `ThemeService` covers both the mode and the palette. Users only ever see
   `brand` gold.
 - **The app icon doesn't follow the theme** (it's fixed at install). It's the default's look:
   navy, white wallet, gold ฿.
+
+### Styles
+
+The third look choice (#29, [style.md](../docs/features/style.md)): the **style** (สไตล์),
+**Liquid Glass** (default) or **Classic**, how controls and surfaces are drawn. Themes and modes
+work in both. Names stay English in both languages, like theme names.
+
+- **Code**: `StyleId`, `STYLES` (picker order: Classic, Liquid Glass), `DEFAULT_STYLE`,
+  `ThemeService.style` / `setStyle`, `tpn-style` (absent = default), `data-style` on `<html>`
+  (also set by the `index.html` script).
+- **Classic is this file as written before #29**, the reference for every other section. All of
+  Liquid Glass lives in `src/styles/liquid-glass.css`, every rule under
+  `:root[data-style='liquid-glass']`, unlayered so it beats the utilities it restyles. Write
+  screens for Classic with tokens as always; Liquid Glass follows through the classes it knows:
+  `bg-card border-border` (cards: a faint gradient, 20–24px corners, no hard border),
+  `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, `hlmBtn` variants (default,
+  outline, `bg-brand/10`) and the keypad.
+- **Markers** (no look in Classic): `tpn-hero` on the one summary card at the top of a page
+  (a little more of the theme), `tpn-segmented` on every segmented track and tab row. A new
+  summary card or tab row takes its marker.
+- **Layers** (Apple): glass for controls floating over content (header buttons, tab bar,
+  segmented, chips, menus, sheets, keypad); solid gradient cards for content; the page gets a
+  soft glow from `--primary`, `--brand` and `--tint` (each theme defines `--tint` for this).
+- **Actions** are glass tinted with `--primary`: 20% for ➕ and accent buttons, 35% for primary
+  buttons and the keypad's ✓, text in `--foreground` (the accent on the accent fails AA).
+- **Readability**: sheets are thicker glass (the dimmed screen would turn thin glass grey);
+  `prefers-reduced-transparency` makes the glass nearly solid. Check new screens in both styles.
 
 ### Tokens
 
@@ -277,12 +308,14 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   rows (ข้อมูลของฉัน, บัญชีและความปลอดภัย, การตั้งค่า), each row a link with a 40px muted icon
   square, its name, one muted line on what's there and a chevron; settings live on their own
   pages (การแสดงผล, ติดตั้งลงหน้าจอ, อุปกรณ์นี้), never inline. A page inside the tab shows ‹ in the header.
-  การแสดงผล has no dropdowns: language (TH / EN) and mode (ตามระบบ / สว่าง / มืด) are segmented
-  controls with a visible label (`showLabel`), the theme the grid of colour discs, so the two
-  kinds of choice never look alike.
+  การแสดงผล has no dropdowns. It is two grouped cards like the iPhone's Settings (owner,
+  2026-12, both styles): **หน้าตา** holds the style (a small preview of each), the theme (one
+  row: the chosen name, then a 44px swatch per theme, each radio named) and the mode
+  (segmented); **ทั่วไป** holds the language (segmented, TH / EN) and the quick-amounts switch.
 - **Segmented control** (`app-segmented-field`): two or three short choices in a `bg-muted` track,
   the chosen one a `bg-card` chip with `font-semibold` (รายจ่าย / รายรับ). The same look serves
-  as tabs above a list (`role="tab"`, Account › หมวดหมู่).
+  as tabs above a list (`role="tab"`, Account › หมวดหมู่). Every track carries `tpn-segmented`,
+  which Liquid Glass draws as a capsule with a glass thumb.
 - **Category tree** (owner's choice "3+4" in #8): a parent's sub-categories sit in a panel
   tinted with the parent's colour (`color-mix`, 9% light / 15% dark) with a soft 3px bar in
   that colour on its left (`.tpn-tree` in `styles.css`, `--tree-color` on the element). Used by
@@ -321,6 +354,10 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   are `text-muted-foreground`. Focus shows a ring around the icon. A page opened from another
   tab (the Transactions ⋮ → รายการซ้ำ, which lives in Settings) keeps the tab it came from lit,
   so the bar never jumps (owner, 2026-11).
+  **Liquid Glass** (option E, owner 2026-12): a glass capsule of the four tabs as icons only
+  (24px; each link named by `aria-label`), the lit one `text-brand` with stroke 2.4 over a glass
+  **lens** that slides to it, and ➕ as a 56px glass disc tinted 20% on the right of the capsule,
+  not in the centre. Without labels the icons carry the meaning: keep them distinct.
 - **Strip under the header**: the update banner: `bg-muted px-4 py-2 text-sm`, the text left
   and one 44px button right. (The expired-session banner went after 16.2: an expired session
   goes to sign-in.)
@@ -519,6 +556,10 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   100 ms out (`animate.enter` / `animate.leave`, a fade only under reduced motion); its second
   level ("ดูตาม ›") slides in from the right and ‹ brings the first back from the left
   (`appSlide`).
+  **Liquid Glass** adds a little iOS-like spring, kept cheap (only `transform` / `scale`,
+  owner 2026-12): the tab bar's lens slides to the lit tab in 450 ms with a slight overshoot and
+  squeezes sideways as it goes (Web Animations, only when the tab changes), and glass buttons
+  shrink to 94% while pressed. All of it stops under `prefers-reduced-motion`.
 - **Keyboard**: numeric fields use `inputmode="decimal"` or `"numeric"`. Keep the focused field
   visible above the keyboard. The tab bar hides itself while the keyboard is open.
 

@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass style mock-up, round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Palettes (same tokens as web/src/styles/themes/*.css, trimmed) ---------- */
+:root, [data-palette="midnight-gold"] {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --tint: oklch(0.7 0.12 265);
+}
+[data-palette="indigo-night"] {
+  --background: oklch(0.975 0.007 268); --foreground: oklch(0.2 0.03 268);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 268); --muted-fg: oklch(0.48 0.03 268);
+  --primary: oklch(0.52 0.2 275); --primary-fg: oklch(0.985 0 0);
+  --border: oklch(0.91 0.014 268); --brand: oklch(0.52 0.2 275); --tint: oklch(0.72 0.12 230);
+}
+[data-palette="gold-coin"] {
+  --background: oklch(0.975 0.008 80); --foreground: oklch(0.2 0.02 70);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.012 80); --muted-fg: oklch(0.48 0.02 70);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.012 80); --brand: oklch(0.53 0.12 75); --tint: oklch(0.75 0.12 45);
+}
+[data-palette="plum"] {
+  --background: oklch(0.975 0.007 315); --foreground: oklch(0.2 0.03 315);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 315); --muted-fg: oklch(0.48 0.03 315);
+  --primary: oklch(0.53 0.18 330); --primary-fg: oklch(0.985 0 0);
+  --border: oklch(0.91 0.014 315); --brand: oklch(0.53 0.18 330); --tint: oklch(0.72 0.12 290);
+}
+.dark, .dark [data-palette="midnight-gold"], .dark[data-palette="midnight-gold"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.14 265);
+}
+.dark[data-palette="indigo-night"], .dark [data-palette="indigo-night"] {
+  --background: oklch(0.16 0.03 268); --foreground: oklch(0.97 0.01 268);
+  --card: oklch(0.22 0.035 268); --muted: oklch(0.29 0.04 268); --muted-fg: oklch(0.75 0.04 268);
+  --primary: oklch(0.7 0.16 275); --primary-fg: oklch(0.16 0.03 268);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.72 0.15 275); --tint: oklch(0.45 0.13 230);
+}
+.dark[data-palette="gold-coin"], .dark [data-palette="gold-coin"] {
+  --background: oklch(0.16 0.012 70); --foreground: oklch(0.97 0.008 80);
+  --card: oklch(0.22 0.017 70); --muted: oklch(0.29 0.02 70); --muted-fg: oklch(0.75 0.02 70);
+  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.1 45);
+}
+.dark[data-palette="plum"], .dark [data-palette="plum"] {
+  --background: oklch(0.16 0.025 315); --foreground: oklch(0.97 0.01 315);
+  --card: oklch(0.22 0.03 315); --muted: oklch(0.29 0.035 315); --muted-fg: oklch(0.75 0.035 315);
+  --primary: oklch(0.74 0.14 330); --primary-fg: oklch(0.16 0.025 315);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.76 0.13 330); --tint: oklch(0.42 0.13 290);
+}
+:root { --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25); --scrim: oklch(0 0 0 / 30%); }
+.dark { --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22); --scrim: oklch(0 0 0 / 50%); }
+
+/* ---------- Liquid Glass material (the only new thing: tokens on top of the palette) ---------- */
+:root {
+  --glass-fill: color-mix(in oklch, var(--card) 55%, transparent);
+  --glass-thick: color-mix(in oklch, var(--card) 80%, transparent);
+  --glass-card: color-mix(in oklch, var(--card) 70%, transparent);
+  --rim-hi: rgb(255 255 255 / 0.95);
+  --rim-lo: rgb(255 255 255 / 0.3);
+  --glass-glow: inset 0 1px 8px rgb(255 255 255 / 0.55);
+  --glass-drop: 0 10px 30px -8px color-mix(in oklch, var(--foreground) 28%, transparent),
+                0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
+  --lens: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --wall-a: 32%; --wall-b: 26%;
+}
+.dark {
+  --glass-fill: color-mix(in oklch, var(--card) 45%, transparent);
+  --glass-thick: color-mix(in oklch, var(--card) 78%, transparent);
+  --glass-card: color-mix(in oklch, var(--card) 62%, transparent);
+  --rim-hi: rgb(255 255 255 / 0.4);
+  --rim-lo: rgb(255 255 255 / 0.06);
+  --glass-glow: inset 0 1px 10px rgb(255 255 255 / 0.07);
+  --glass-drop: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.3);
+  --lens: rgb(255 255 255 / 0.12);
+  --wall-a: 45%; --wall-b: 35%;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; transition: background .2s; }
+header.page { max-width: 1760px; margin: 0 auto; padding: 24px 16px 4px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 1000px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; align-items: center; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px;
+  padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1760px; margin: 0 auto; padding: 12px 16px 32px; display: flex; flex-wrap: wrap; gap: 28px; }
+figure { margin: 0; width: 320px; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 8px; min-height: 150px; line-height: 1.5; }
+figcaption b { color: var(--foreground); font-size: 14px; }
+.notes { max-width: 1760px; margin: 0 auto; padding: 0 16px 40px; font-size: 14px; line-height: 1.7; color: var(--muted-fg); }
+.notes h2 { color: var(--foreground); font-size: 16px; margin: 20px 0 6px; }
+.notes b { color: var(--foreground); }
+.notes table { border-collapse: collapse; font-size: 13px; }
+.notes td, .notes th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.notes th { color: var(--foreground); }
+
+svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.s { width: 16px; height: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+.inc { color: var(--income); } .exp { color: var(--expense); }
+
+/* ---------- Phone shell (shared) ---------- */
+.phone { height: 690px; border-radius: 40px; overflow: hidden; position: relative; background: var(--background);
+  border: 1px solid var(--border); box-shadow: 0 0 0 6px color-mix(in oklch, var(--foreground) 85%, transparent);
+  display: flex; flex-direction: column; isolation: isolate; }
+.status { height: 40px; flex: none; display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 0 28px 4px; font-size: 13px; font-weight: 600; position: relative; z-index: 5; }
+.status .dots { letter-spacing: 2px; font-size: 11px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.avatar svg { width: 15px; height: 15px; }
+.cat { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.cat svg { width: 18px; height: 18px; }
+
+/* content blocks shared by both styles */
+.balance { text-align: center; padding: 6px 0 2px; }
+.balance small { color: var(--muted-fg); font-size: 13px; }
+.balance div { font-size: 28px; font-weight: 600; }
+.chips { display: flex; gap: 6px; justify-content: center; padding: 8px 0 10px; }
+.chips span { font-size: 13px; padding: 5px 11px; border-radius: 999px; color: var(--muted-fg); white-space: nowrap; }
+.sum { padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 13px; }
+.sum .k { color: var(--muted-fg); }
+.sum .v { font-weight: 600; text-align: right; }
+.day { padding: 4px 0; }
+.day .dh { display: flex; align-items: center; gap: 10px; padding: 8px 14px; }
+.day .dh .d { font-size: 26px; font-weight: 600; width: 34px; }
+.day .dh .w { font-size: 12px; color: var(--muted-fg); line-height: 1.35; flex: 1; }
+.day .dh .t { font-size: 14px; font-weight: 600; }
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; }
+.row .n { flex: 1; min-width: 0; }
+.row .n div { font-size: 15px; }
+.row .n small { color: var(--muted-fg); font-size: 12px; }
+.row .a { font-size: 15px; font-weight: 500; }
+
+/* ---------- Classic (today's look) ---------- */
+.classic .hdr { height: 52px; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 12px; background: color-mix(in oklch, var(--background) 95%, transparent); }
+.classic .cglass { background: color-mix(in oklch, var(--foreground) 7%, transparent); border-radius: 999px;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--background) 45%, transparent), 0 1px 3px color-mix(in oklch, var(--foreground) 8%, transparent);
+  height: 36px; display: inline-flex; align-items: center; gap: 4px; }
+.classic .scroll { flex: 1; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.classic .chips span.on { background: var(--foreground); color: var(--background); font-weight: 600; }
+.classic .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.classic .card .day + .day { border-top: 1px solid var(--border); }
+.classic .tabbar { height: 64px; flex: none; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--background); padding-bottom: 6px; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11px; color: var(--muted-fg); }
+.tab.on { color: var(--brand); font-weight: 600; }
+.classic .plus { width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: var(--primary-fg);
+  display: grid; place-items: center; margin: -22px auto 0; box-shadow: 0 6px 14px -4px rgb(0 0 0 / .35), 0 0 0 4px var(--background); }
+.classic .plus svg { width: 26px; height: 26px; }
+
+/* ---------- Liquid Glass ---------- */
+.lg .wall { position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(60% 40% at 10% 6%, color-mix(in oklch, var(--primary) var(--wall-a), transparent), transparent 70%),
+  radial-gradient(55% 45% at 100% 38%, color-mix(in oklch, var(--tint) var(--wall-b), transparent), transparent 70%),
+  radial-gradient(70% 40% at 20% 100%, color-mix(in oklch, var(--brand) 18%, transparent), transparent 70%),
+  var(--background); }
+.glass { position: relative; background: var(--glass-fill);
+  backdrop-filter: blur(16px) saturate(1.9); -webkit-backdrop-filter: blur(16px) saturate(1.9);
+  box-shadow: var(--glass-glow), var(--glass-drop); }
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(145deg, var(--rim-hi), var(--rim-lo) 28%, transparent 50%, var(--rim-lo) 72%, var(--rim-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glass.thick { background: var(--glass-thick); backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8); }
+.glass.tinted { background: color-mix(in oklch, var(--primary) 82%, transparent); color: var(--primary-fg); }
+.pillbtn { border-radius: 999px; height: 40px; display: inline-flex; align-items: center; gap: 4px; }
+.circ { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+
+.lg .scroll { position: absolute; inset: 0; overflow: auto; padding: 100px 14px 110px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.lg .edge-top { position: absolute; left: 0; right: 0; top: 0; height: 110px; z-index: 3; pointer-events: none;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--background) 55%, transparent), transparent); }
+.lg .edge-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 3; pointer-events: none;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
+.lg .status { position: absolute; top: 0; left: 0; right: 0; }
+.lg .top { position: absolute; top: 44px; left: 12px; right: 12px; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.lg .top .r { display: flex; justify-content: flex-end; gap: 6px; }
+.lg .chips { padding: 4px; margin: 6px auto 4px; border-radius: 999px; width: fit-content; }
+.lg .chips span.on { background: var(--lens); color: var(--foreground); font-weight: 600; }
+/* Round 2: content cards are solid (glass is for bars, buttons, sheets), with a faint Apple-style gradient. */
+:root {
+  --card-grad: linear-gradient(170deg, var(--card) 35%, color-mix(in oklch, var(--card) 93%, var(--tint)) 100%);
+  --card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --card-drop: 0 6px 20px -12px color-mix(in oklch, var(--foreground) 35%, transparent);
+}
+.dark {
+  --card-grad: linear-gradient(170deg, color-mix(in oklch, var(--card) 90%, white) 0%, var(--card) 45%, color-mix(in oklch, var(--card) 88%, var(--tint)) 100%);
+  --card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --card-drop: 0 8px 24px -12px rgb(0 0 0 / 0.7);
+}
+.lg .card { background: var(--card-grad); border-radius: 22px; position: relative; box-shadow: var(--card-edge), var(--card-drop); }
+.flatcards .lg .card { background: var(--card); }
+.lg .card.oldglass { background: var(--glass-card); border-radius: 24px; position: relative;
+  backdrop-filter: blur(12px) saturate(1.6); -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--rim-hi) 60%, transparent), 0 4px 18px -10px color-mix(in oklch, var(--foreground) 30%, transparent); }
+.lg .card .day + .day::before { content: ""; display: block; height: 1px; margin: 0 14px; background: var(--border); }
+.dock { position: absolute; left: 12px; right: 12px; bottom: 18px; z-index: 4; display: flex; gap: 8px; align-items: center; }
+.dock .bar { flex: 1; border-radius: 999px; height: 62px; display: grid; padding: 4px; align-items: stretch; }
+.dock .tab { border-radius: 999px; }
+.dock .tab.on { background: var(--lens); }
+.dock .plusA { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; align-self: center; justify-self: center; }
+.dock .plusB { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.dock .plusA svg, .dock .plusB svg { width: 26px; height: 26px; stroke-width: 2.4; }
+
+/* Round 2 tab bar: icons only, a wide pill lens that slides, a raised ➕ in the centre. */
+[hidden] { display: none !important; }
+.dock2 { position: absolute; left: 10px; right: 10px; bottom: 20px; z-index: 4; }
+.dock2 .bar { height: 54px; border-radius: 999px; display: grid; grid-template-columns: 1fr 1fr 68px 1fr 1fr; padding: 4px 6px; position: relative; }
+.dock2 .lens2 { position: absolute; top: 7px; left: 0; height: 40px; border-radius: 999px; background: var(--lens);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--rim-hi) 70%, transparent);
+  transition: transform .42s cubic-bezier(.3, 1.35, .5, 1), width .42s; }
+.dock2 .lens2.squish { animation: squish .42s ease-out; }
+@keyframes squish { 0% { scale: 1 1; } 35% { scale: 1.28 .86; } 70% { scale: .96 1.04; } 100% { scale: 1 1; } }
+.dock2 .t2 { position: relative; z-index: 1; display: grid; place-items: center; color: var(--muted-fg); cursor: pointer; border: 0; background: none; padding: 0; }
+.dock2 .t2 svg { width: 25px; height: 25px; stroke-width: 1.9; transition: color .2s, stroke-width .2s; }
+.dock2 .t2.on { color: var(--brand); }
+.dock2 .t2.on svg { stroke-width: 2.4; }
+.dock2 .plus2 { position: absolute; left: 50%; top: -22px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; z-index: 2;
+  display: grid; place-items: center; color: var(--primary-fg);
+  background: radial-gradient(120% 90% at 30% 15%, color-mix(in oklch, var(--primary) 70%, white), var(--primary) 55%, color-mix(in oklch, var(--primary) 85%, black));
+  box-shadow: 0 10px 22px -6px color-mix(in oklch, var(--primary) 70%, transparent), 0 0 0 5px color-mix(in oklch, var(--card) 55%, transparent),
+    inset 0 1px 1px rgb(255 255 255 / .6); backdrop-filter: blur(8px); }
+.dock2 .plus2 svg { width: 30px; height: 30px; stroke-width: 2.5; }
+.pagelabel { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: var(--muted-fg); font-size: 14px; }
+
+/* sheet */
+.scrimL { position: absolute; inset: 0; background: var(--scrim); z-index: 6; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 7; border-radius: 38px; padding: 8px 16px 18px; }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: color-mix(in oklch, var(--foreground) 25%, transparent); margin: 0 auto 8px; }
+.sheet .sh { display: flex; align-items: center; justify-content: space-between; }
+.sheet .sh b { font-size: 16px; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: var(--lens); margin: 12px 0 6px; }
+.seg span { flex: 1; text-align: center; font-size: 14px; padding: 6px 0; border-radius: 999px; color: var(--muted-fg); }
+.seg span.on { color: var(--foreground); font-weight: 600; }
+.seg span.on.glass { background: var(--glass-thick); }
+.amount { text-align: center; font-size: 36px; font-weight: 600; padding: 6px 0 10px; }
+.fields { border-radius: 22px; background: color-mix(in oklch, var(--card) 55%, transparent); }
+.fields .f { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 15px; }
+.fields .f + .f { border-top: 1px solid var(--border); }
+.fields .f .k { color: var(--muted-fg); width: 72px; font-size: 14px; }
+.fields .f .v { flex: 1; display: flex; align-items: center; gap: 8px; }
+.save { margin-top: 14px; height: 50px; border-radius: 999px; display: grid; place-items: center; font-weight: 600; font-size: 16px; }
+
+/* menu */
+.menu { position: absolute; top: 90px; right: 12px; width: 210px; z-index: 7; border-radius: 26px; padding: 6px; }
+.menu .mi { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; font-size: 15px; }
+.menu .mi small { margin-left: auto; color: var(--muted-fg); font-size: 13px; }
+.menu .mi.on { background: var(--lens); }
+
+/* account */
+.bigtitle { font-size: 30px; font-weight: 700; padding: 4px 4px 2px; }
+.sechead { font-size: 13px; font-weight: 500; color: var(--muted-fg); padding: 4px 6px 0; }
+.styles2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+.stile { border-radius: 18px; padding: 8px; text-align: center; font-size: 13px; cursor: pointer; border: 2px solid transparent; }
+.stile.on { border-color: var(--brand); font-weight: 600; }
+.mini { height: 92px; border-radius: 12px; position: relative; overflow: hidden; margin-bottom: 6px; background: var(--background); border: 1px solid var(--border); }
+.mini .mc { position: absolute; left: 8px; right: 8px; top: 10px; height: 34px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+.mini .mb { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: var(--background); border-top: 1px solid var(--border); }
+.mini .mp { position: absolute; left: 50%; bottom: 7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--primary); }
+.mini.g { border: none; }
+.mini.g .wall { position: absolute; inset: 0; z-index: 0; }
+.mini.g .mc { background: var(--card-grad); border: none; border-radius: 10px; box-shadow: inset 0 0 0 .5px var(--rim-hi); }
+.mini.g .mb { left: 8px; right: 8px; bottom: 6px; height: 20px; border-radius: 999px; border: none; }
+.mini.g .mp { bottom: 9px; width: 14px; height: 14px; margin-left: -7px; }
+.swatches { display: flex; gap: 10px; }
+.sw { width: 26px; height: 26px; border-radius: 50%; position: relative; overflow: hidden; }
+.sw::before { content: ""; position: absolute; inset: 0; background: var(--background); }
+.sw::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--primary); }
+.sw.on { outline: 2px solid var(--brand); outline-offset: 2px; }
+.setrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; }
+.setrow + .setrow, .styles2 + .setrow { border-top: 1px solid var(--border); }
+.setrow .grow { flex: 1; }
+.setrow small { color: var(--muted-fg); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6M16 12h-6M13 16h-3"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="pie" viewBox="0 0 24 24"><path d="M21 12c.55 0 1-.45.95-1A10 10 0 0 0 13 2.05c-.55-.05-1 .4-1 .95v8a1 1 0 0 0 1 1Z"/><path d="M21.2 15.9A10 10 0 1 1 8 2.83"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 13 2 2 4-4"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+  <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A1 1 0 0 0 14.5 6h-5a1 1 0 0 0-.8.4L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="house" viewBox="0 0 24 24"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M12 20h9M16.4 3.6a2 2 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<header class="page">
+  <h1>Liquid Glass รอบ 2: แถบล่างใหม่ + การ์ด gradient</h1>
+  <p>เพิ่มตัวเลือกที่สามแยกจากธีมและโหมด: <b>สไตล์</b> = <b>Classic</b> (หน้าตาปัจจุบัน ไม่เปลี่ยนอะไรเลย) หรือ <b>Liquid Glass</b> (แบบ iOS 26).
+  ธีม (สี) และโหมด (สว่าง / มืด) ยังใช้ได้ครบทุกแบบ: Liquid Glass แค่เปลี่ยน "วัสดุ" ของแถบ ปุ่ม การ์ด และ sheet ไม่เปลี่ยนสี.
+  กดสลับธีมและโหมดด้านล่างเพื่อดูทั้ง 16 แบบ (4 ธีม × 2 โหมด × 2 สไตล์).</p>
+  <div class="toggles">
+    <div class="toggle" id="palette">
+      <button data-v="midnight-gold" aria-pressed="true">Midnight Gold</button>
+      <button data-v="indigo-night">Indigo Night</button>
+      <button data-v="gold-coin">Gold Coin</button>
+      <button data-v="plum">Plum</button>
+    </div>
+    <div class="toggle" id="cards">
+      <button data-v="grad" aria-pressed="true">การ์ด: gradient</button>
+      <button data-v="flat">การ์ด: สีเรียบ</button>
+    </div>
+    <div class="toggle" id="mode">
+      <button data-v="light" aria-pressed="true">สว่าง</button>
+      <button data-v="dark">มืด</button>
+    </div>
+  </div>
+</header>
+
+<template id="list">
+  <div class="balance"><small>ยอดเงิน</small><div class="num">฿12,450.00</div></div>
+  <div class="chips CHIPCLASS"><span>10/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div>
+  <div class="card sum">
+    <span class="k">รายรับ</span><span class="v num inc">+฿25,000.00</span>
+    <span class="k">รายจ่าย</span><span class="v num exp">-฿2,360.00</span>
+    <span class="k">สุทธิ</span><span class="v num">+฿22,640.00</span>
+  </div>
+  <div class="card">
+    <div class="day"><div class="dh"><span class="d">11</span><span class="w">วันนี้<br>ธันวาคม 2026</span><span class="t num exp">-185.00</span></div>
+      <div class="row"><span class="cat" style="background:#c2410c"><svg class="i"><use href="#food"/></svg></span><span class="n"><div>อาหาร</div><small>ข้าวมันไก่</small></span><span class="a num exp">-120.00</span></div>
+      <div class="row"><span class="cat" style="background:#7c4a1e"><svg class="i"><use href="#cup"/></svg></span><span class="n"><div>กาแฟ</div><small>เงินสด</small></span><span class="a num exp">-65.00</span></div>
+    </div>
+    <div class="day"><div class="dh"><span class="d">10</span><span class="w">เมื่อวาน<br>ธันวาคม 2026</span><span class="t num inc">+23,760.00</span></div>
+      <div class="row"><span class="cat" style="background:#15803d"><svg class="i"><use href="#coins"/></svg></span><span class="n"><div>เงินเดือน</div><small>กสิกร</small></span><span class="a num inc">+25,000.00</span></div>
+      <div class="row"><span class="cat" style="background:#a16207"><svg class="i"><use href="#bolt"/></svg></span><span class="n"><div>ค่าไฟ</div><small>กสิกร</small></span><span class="a num exp">-1,240.00</span></div>
+    </div>
+    <div class="day"><div class="dh"><span class="d">09</span><span class="w">อ. 9 ธ.ค.<br>ธันวาคม 2026</span><span class="t num exp">-935.00</span></div>
+      <div class="row"><span class="cat" style="background:#be185d"><svg class="i"><use href="#bag"/></svg></span><span class="n"><div>ช้อปปิ้ง</div><small>เสื้อ</small></span><span class="a num exp">-890.00</span></div>
+      <div class="row"><span class="cat" style="background:#1d4ed8"><svg class="i"><use href="#car"/></svg></span><span class="n"><div>เดินทาง</div><small>BTS</small></span><span class="a num exp">-45.00</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="lgtop">
+  <div class="top">
+    <span><span class="glass pillbtn" style="padding:0 8px 0 6px"><span class="avatar" style="background:#1d4ed8"><svg class="i"><use href="#house"/></svg></span><svg class="i s"><use href="#down"/></svg></span></span>
+    <span class="glass pillbtn" style="padding:0 12px 0 6px;font-size:14px;font-weight:500"><span class="avatar" style="background:#15803d"><svg class="i"><use href="#wallet"/></svg></span>ทุกกระเป๋า<svg class="i s"><use href="#down"/></svg></span>
+    <span class="r"><span class="glass circ"><svg class="i"><use href="#sync"/></svg></span><span class="glass circ"><svg class="i"><use href="#more"/></svg></span></span>
+  </div>
+</template>
+
+<template id="tabsC">
+  <div class="dock2"><div class="bar glass">
+    <span class="lens2"></span>
+    <button class="t2" aria-label="ธุรกรรม" data-page="ธุรกรรม"><svg class="i"><use href="#receipt"/></svg></button>
+    <button class="t2" aria-label="กระเป๋า" data-page="หน้ากระเป๋า"><svg class="i"><use href="#wallet"/></svg></button>
+    <span></span>
+    <button class="t2" aria-label="รายงาน" data-page="หน้ารายงาน"><svg class="i"><use href="#pie"/></svg></button>
+    <button class="t2" aria-label="ตั้งค่า" data-page="หน้าตั้งค่า"><svg class="i"><use href="#user"/></svg></button>
+    <span class="plus2" aria-label="เพิ่มธุรกรรม"><svg class="i"><use href="#plus"/></svg></span>
+  </div></div>
+</template>
+<template id="tabsA">
+  <div class="dock"><div class="bar glass" style="grid-template-columns:repeat(5,1fr)">
+    <span class="tab on"><svg class="i"><use href="#receipt"/></svg>ธุรกรรม</span>
+    <span class="tab"><svg class="i"><use href="#wallet"/></svg>กระเป๋า</span>
+    <span class="plusA glass tinted"><svg class="i"><use href="#plus"/></svg></span>
+    <span class="tab"><svg class="i"><use href="#pie"/></svg>รายงาน</span>
+    <span class="tab"><svg class="i"><use href="#user"/></svg>ตั้งค่า</span>
+  </div></div>
+</template>
+<template id="tabsB">
+  <div class="dock"><div class="bar glass" style="grid-template-columns:repeat(4,1fr)">
+    <span class="tab TAB1"><svg class="i"><use href="#receipt"/></svg>ธุรกรรม</span>
+    <span class="tab"><svg class="i"><use href="#wallet"/></svg>กระเป๋า</span>
+    <span class="tab"><svg class="i"><use href="#pie"/></svg>รายงาน</span>
+    <span class="tab TAB4"><svg class="i"><use href="#user"/></svg>ตั้งค่า</span>
+  </div><span class="plusB glass tinted"><svg class="i"><use href="#plus"/></svg></span></div>
+</template>
+
+<div class="grid">
+  <figure>
+    <figcaption><b>0 · Classic (ปัจจุบัน)</b><br>สไตล์เดิมทุกพิกเซล: หัวทึบ, การ์ดมีเส้นขอบ, แถบล่างเต็มความกว้าง, ➕ ยกขึ้นตรงกลาง.
+      เลือก Classic แล้วแอปเหมือนวันนี้ทุกอย่าง (Liquid Glass ใช้ CSS แยก ไม่แตะของเดิม).</figcaption>
+    <div class="phone classic">
+      <div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="hdr">
+        <span><span class="cglass" style="padding:0 8px 0 4px"><span class="avatar" style="background:#1d4ed8"><svg class="i"><use href="#house"/></svg></span><svg class="i s"><use href="#down"/></svg></span></span>
+        <span class="cglass" style="padding:0 12px 0 4px;font-size:14px;font-weight:500"><span class="avatar" style="background:#15803d"><svg class="i"><use href="#wallet"/></svg></span>ทุกกระเป๋า<svg class="i s"><use href="#down"/></svg></span>
+        <span style="display:flex;justify-content:flex-end;gap:10px;color:var(--muted-fg)"><svg class="i"><use href="#sync"/></svg><svg class="i"><use href="#more"/></svg></span>
+      </div>
+      <div class="scroll" data-list></div>
+      <div class="tabbar">
+        <span class="tab on"><svg class="i"><use href="#receipt"/></svg>ธุรกรรม</span>
+        <span class="tab"><svg class="i"><use href="#wallet"/></svg>กระเป๋า</span>
+        <span><span class="plus"><svg class="i"><use href="#plus"/></svg></span></span>
+        <span class="tab"><svg class="i"><use href="#pie"/></svg>รายงาน</span>
+        <span class="tab"><svg class="i"><use href="#user"/></svg>ตั้งค่า</span>
+      </div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption><b>C · แถบล่างแบบใหม่ (ลองกดแท็บได้)</b><br>แถบแก้วแบบแอป Facebook: <b>มีแต่ไอคอน ไม่มีข้อความ</b>, เลนส์ของแท็บที่เลือกเป็น<b>วงรียาว</b>
+      และ<b>เลื่อนซ้าย-ขวาแบบยืดหยุ่น</b>เมื่อเปลี่ยนหน้า. ➕ กลมใหญ่<b>ยกขึ้นตรงกลาง</b>แบบแอป K PLUS, สีทึบของธีมไล่แสงนิด ๆ ให้เด่นกว่าแก้ว.
+      การ์ดเนื้อหากลับมา<b>ทึบ</b> + gradient จาง ๆ (ใช้ปุ่ม "การ์ด" ด้านบนเทียบกับสีเรียบ).</figcaption>
+    <div class="phone lg" data-demo>
+      <div class="wall"></div>
+      <div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="scroll" data-list data-chip="glass"></div>
+      <div class="pagelabel" hidden></div>
+      <div class="edge-top"></div><div class="edge-bot"></div>
+      <div data-tpl="lgtop"></div>
+      <div data-tpl="tabsC" data-tab="0"></div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption><b>Liquid Glass · เมนู ⋮</b><br>เมนูเป็นแก้วหนาลอยใต้ปุ่ม มุมโค้ง 26px, แถวที่เลือกมีเลนส์. พื้นหลังไม่มืด (แบบ iOS), แตะที่อื่นเพื่อปิด.</figcaption>
+    <div class="phone lg">
+      <div class="wall"></div>
+      <div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="scroll" data-list data-chip="glass"></div>
+      <div class="edge-top"></div><div class="edge-bot"></div>
+      <div data-tpl="lgtop"></div>
+      <div data-tpl="tabsC" data-tab="0"></div>
+      <div class="menu glass thick">
+        <div class="mi"><svg class="i"><use href="#arrows"/></svg>โอนเงิน</div>
+        <div class="mi on"><svg class="i"><use href="#eye"/></svg>ดูตาม<small>เดือน</small><svg class="i s"><use href="#right"/></svg></div>
+      </div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption><b>Liquid Glass · เพิ่มธุรกรรม (sheet)</b><br>Sheet ลอยห่างขอบจอ 8px มุมโค้ง 38px ตามมุมจอ (concentric), เป็นแก้วหนาเพื่อให้อ่านง่าย.
+      ปุ่ม ✕ / ✓ เป็นแก้วกลม, ตัวเลือกรายจ่าย / รายรับเป็น segmented แก้ว, ปุ่มบันทึกเป็นแก้วสีธีม.</figcaption>
+    <div class="phone lg">
+      <div class="wall"></div>
+      <div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="scroll" data-list data-chip="glass"></div>
+      <div data-tpl="lgtop"></div>
+      <div class="scrimL"></div>
+      <div class="sheet glass thick">
+        <div class="grab"></div>
+        <div class="sh"><span class="glass circ"><svg class="i"><use href="#x"/></svg></span><b>เพิ่มธุรกรรม</b><span class="glass circ tinted"><svg class="i"><use href="#check"/></svg></span></div>
+        <div class="seg"><span class="on glass">รายจ่าย</span><span>รายรับ</span><span>โอน</span></div>
+        <div class="amount num exp">-฿120.00</div>
+        <div class="fields">
+          <div class="f"><span class="k">หมวดหมู่</span><span class="v"><span class="cat" style="background:#c2410c;width:28px;height:28px"><svg class="i" style="width:15px;height:15px"><use href="#food"/></svg></span>อาหาร</span><svg class="i s" style="color:var(--muted-fg)"><use href="#right"/></svg></div>
+          <div class="f"><span class="k">กระเป๋า</span><span class="v"><span class="avatar" style="background:#15803d"><svg class="i"><use href="#wallet"/></svg></span>เงินสด</span><svg class="i s" style="color:var(--muted-fg)"><use href="#right"/></svg></div>
+          <div class="f"><span class="k">วันที่</span><span class="v"><svg class="i" style="color:var(--muted-fg)"><use href="#cal"/></svg>วันนี้</span></div>
+          <div class="f"><span class="k">โน้ต</span><span class="v" style="color:var(--muted-fg)"><svg class="i"><use href="#note"/></svg>ข้าวมันไก่</span></div>
+        </div>
+        <div class="save glass tinted">บันทึก</div>
+      </div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption><b>ตั้งค่า · ตัวเลือก "สไตล์"</b> (แสดงใน Liquid Glass)<br>หัวข้อ "หน้าตา" มี 3 อย่างแยกกัน: <b>สไตล์</b> (Classic / Liquid Glass, รูปตัวอย่างเล็ก), <b>ธีม</b> (สีเดิม 4 ชุด), <b>โหมด</b>.
+      แตะรูปตัวอย่างเพื่อลองสลับเฟรมนี้ได้.</figcaption>
+    <div class="phone lg" id="acct">
+      <div class="wall"></div>
+      <div class="status"><span>9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="scroll" style="padding-top:52px">
+        <div class="bigtitle">ตั้งค่า</div>
+        <div class="sechead">หน้าตา</div>
+        <div class="card">
+          <div class="styles2">
+            <div class="stile" data-style="classic"><div class="mini"><div class="mc"></div><div class="mb"></div><div class="mp"></div></div>Classic</div>
+            <div class="stile on" data-style="lg"><div class="mini g"><div class="wall"></div><div class="mc"></div><div class="mb glass"></div><div class="mp"></div></div>Liquid Glass</div>
+          </div>
+          <div class="setrow"><span class="grow">ธีม<br><small>Midnight Gold</small></span>
+            <span class="swatches"><span class="sw on" data-palette="midnight-gold"></span><span class="sw" data-palette="indigo-night"></span><span class="sw" data-palette="gold-coin"></span><span class="sw" data-palette="plum"></span></span></div>
+          <div class="setrow" style="display:block">โหมด
+            <div class="seg" style="margin:8px 0 0"><span>สว่าง</span><span class="on glass">มืด</span><span>ตามระบบ</span></div></div>
+        </div>
+        <div class="sechead">ทั่วไป</div>
+        <div class="card">
+          <div class="setrow"><span class="grow">ภาษา</span><small>ไทย</small><svg class="i s" style="color:var(--muted-fg)"><use href="#right"/></svg></div>
+          <div class="setrow"><span class="grow">สมุด</span><small>บ้าน</small><svg class="i s" style="color:var(--muted-fg)"><use href="#right"/></svg></div>
+          <div class="setrow"><span class="grow">ความปลอดภัย</span><svg class="i s" style="color:var(--muted-fg)"><use href="#right"/></svg></div>
+        </div>
+      </div>
+      <div class="edge-top"></div><div class="edge-bot"></div>
+      <div data-tpl="tabsC" data-tab="3"></div>
+    </div>
+  </figure>
+</div>
+
+<div class="notes">
+  <h2>หลักการ</h2>
+  <table>
+    <tr><th></th><th>Classic</th><th>Liquid Glass</th></tr>
+    <tr><td>สี (ธีม) / โหมด</td><td colspan="2">เหมือนกันทุกอย่าง: ใช้ token เดิมของธีม (<code>--card</code>, <code>--primary</code>, …) Liquid Glass แค่ผสมความใสลงไป</td></tr>
+    <tr><td>หัว (header)</td><td>แถบพื้นทึบ 95% + เส้นขอบล่าง</td><td>ไม่มีแถบ ปุ่มเป็นแก้วลอย ขอบบนของจอเบลอจางให้เนื้อหาเลื่อนผ่าน</td></tr>
+    <tr><td>แถบล่าง</td><td>เต็มกว้าง ทึบ ➕ ยกขึ้น</td><td>แคปซูลแก้วลอย มีแต่ไอคอน (ชื่อแท็บอยู่ใน aria-label ให้ screen reader), เลนส์วงรีเลื่อนตามแท็บ, ➕ ทึบสีธีมยกขึ้นตรงกลาง</td></tr>
+    <tr><td>การ์ด</td><td>ทึบ, เส้นขอบ, มุม 12px</td><td>ทึบ + gradient จาง ๆ (สีการ์ด → แต้มสีธีม ~7%), เส้นขอบบางมาก + แสงขอบบน, มุม 22px</td></tr>
+    <tr><td>Sheet / เมนู</td><td>ติดขอบล่าง</td><td>แก้วหนา ลอยห่างขอบ มุมโค้งตามจอ</td></tr>
+    <tr><td>พื้นหลัง</td><td>สี <code>--background</code></td><td>สีเดิม + แสงฟุ้งจาง ๆ จากสีของธีม เพื่อให้แก้วมีอะไรให้หักเห</td></tr>
+  </table>
+  <h2>ข้อจำกัดที่ควรรู้</h2>
+  เว็บทำ "การหักเหแสง" (refraction) จริงแบบ iOS ไม่ได้ใน Safari (ใช้ได้แค่ Chrome ผ่าน SVG filter) จึงใช้ blur + saturate + ขอบแสง (specular rim) แทน ซึ่งดูใกล้เคียงบน iPhone.
+  ผู้ใช้ที่เปิด "ลดความโปร่งใส" ในระบบ (<code>prefers-reduced-transparency</code>) จะได้แก้วทึบขึ้นอัตโนมัติ. ตัวอักษรบนแก้วยังต้องผ่าน WCAG AA เหมือนเดิม (แก้วหนาใต้ข้อความ).
+</div>
+
+<script>
+const root = document.documentElement
+const tpl = (id) => document.getElementById(id).innerHTML
+document.querySelectorAll('[data-list]').forEach((el) => {
+  el.insertAdjacentHTML('beforeend', tpl('list').replace('CHIPCLASS', el.dataset.chip === 'glass' ? 'glass' : ''))
+})
+document.querySelectorAll('[data-tpl]').forEach((el) => {
+  let html = tpl(el.dataset.tpl)
+  if (el.dataset.tab) html = html.replace('TAB' + el.dataset.tab, 'on').replace(/TAB\d/g, '').replace('class="dock2"', 'class="dock2" data-start="' + el.dataset.tab + '"')
+  el.outerHTML = html
+})
+function wire(id, apply) {
+  const box = document.getElementById(id)
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+    apply(b.dataset.v)
+  })
+}
+wire('palette', (v) => {
+  root.dataset.palette = v
+  document.querySelectorAll('#acct .sw').forEach((s) => s.classList.toggle('on', s.dataset.palette === v))
+  document.querySelector('#acct .setrow small').textContent = document.querySelector(`#palette [data-v="${v}"]`).textContent
+})
+wire('cards', (v) => document.body.classList.toggle('flatcards', v === 'flat'))
+function placeLens(bar, btn, animate) {
+  const lens = bar.querySelector('.lens2')
+  lens.style.width = btn.offsetWidth + 6 + 'px'
+  lens.style.transform = `translateX(${btn.offsetLeft - 3}px)`
+  if (animate) { lens.classList.remove('squish'); void lens.offsetWidth; lens.classList.add('squish') }
+}
+document.querySelectorAll('.dock2').forEach((dock) => {
+  const bar = dock.querySelector('.bar')
+  const tabs = [...bar.querySelectorAll('.t2')]
+  const select = (i, animate) => {
+    tabs.forEach((t, j) => t.classList.toggle('on', i === j))
+    placeLens(bar, tabs[i], animate)
+    const phone = dock.closest('[data-demo]')
+    if (phone) {
+      phone.querySelector('.scroll').hidden = i !== 0
+      const label = phone.querySelector('.pagelabel')
+      label.hidden = i === 0
+      label.textContent = tabs[i].dataset.page
+    }
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => select(i, true)))
+  requestAnimationFrame(() => select(+(dock.dataset.start || 0), false))
+})
+wire('mode', (v) => root.classList.toggle('dark', v === 'dark'))
+document.querySelectorAll('#acct .stile').forEach((t) => t.addEventListener('click', () => {
+  document.querySelectorAll('#acct .stile').forEach((x) => x.classList.toggle('on', x === t))
+}))
+</script>
+</body>
+</html>

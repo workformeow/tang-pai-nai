@@ -1,0 +1,71 @@
+# Style (Classic / Liquid Glass)
+
+> Status: Built (#29, web only) — code in `web/src/styles/liquid-glass.css`, `core/theme`,
+> `layout/bottom-tab-bar`, `features/account/pages/appearance-page`
+
+## Purpose
+
+A third look choice beside the theme (colours) and the mode (light / dark): the **style** (สไตล์)
+decides how controls and surfaces are drawn. **Liquid Glass**, the default, follows Apple's
+iOS 26 look: floating glass controls over solid content cards with a faint gradient. **Classic**
+is the app as it was before #29, kept unchanged for whoever prefers it. Every theme and mode
+works in both styles (4 themes × 2 modes × 2 styles).
+
+Mock-ups (decisions round by round): [liquid-glass.html](mockups/liquid-glass.html) (first
+look), [liquid-glass-2.html](mockups/liquid-glass-2.html) (icon-only tab bar, gradient cards),
+[liquid-glass-3.html](mockups/liquid-glass-3.html) (➕ options D / E / F; E chosen; its settings
+frame became the การแสดงผล layout), [liquid-glass-4.html](mockups/liquid-glass-4.html) (every
+tab in E, the ➕ tint compared).
+
+## Out of scope
+
+- Real refraction: Safari can't filter the backdrop through an SVG displacement map, so the glass
+  is blur + saturation + a lit rim, which reads the same on an iPhone.
+- Anything beyond looks: layout, flows and text are the same in both styles, except the tab bar
+  (rule 5).
+- Server sync of the choice: like the theme and mode, it stays on the device.
+
+## Data model
+
+None on the server. `localStorage` key `tpn-style`: `classic`, or absent for the default
+(Liquid Glass). `<html data-style="…">` carries it, set by `ThemeService` and, before boot, by
+the inline script in `index.html` (no flash of the other style).
+
+## Business rules
+
+1. **Liquid Glass is the default** (owner, 2026-12, before the first users). A device that
+   never chose keeps following the default; Classic is kept once picked.
+2. **Classic is the app before #29, pixel for pixel.** Every Liquid Glass rule sits under
+   `:root[data-style='liquid-glass']`; templates only gain marker classes (`tpn-hero`,
+   `tpn-segmented`) that Classic doesn't style.
+3. **Colour stays the theme's.** Liquid Glass mixes transparency and the theme's own tokens
+   (`--card`, `--primary`, `--brand`, and `--tint`, a token each theme defines for this style
+   only); money and user colours never change.
+4. **Layers** (Apple's guidance):
+   - glass for controls that float over the content: header buttons, the tab bar, segmented
+     controls, period chips, menus (⋮), sheets and the amount keypad;
+   - solid cards with a faint gradient for content; the one summary at the top of a page
+     (`tpn-hero`) gets a little more of the theme;
+   - the page itself gets a soft glow from the theme, behind everything.
+5. **Tab bar**: a floating capsule of four icon-only tabs (each named by `aria-label`), a lens
+   under the lit tab that slides to the next one with a little overshoot, and ➕ as a separate
+   glass disc on the right (option E), tinted 20% with the accent. Classic keeps the labelled
+   bar with the raised ➕ in the centre.
+6. **Actions are tinted glass**, never a solid fill: ➕ and accent buttons (โอนเงิน, ชำระ) at
+   20%, primary buttons and the keypad's ✓ at 35%, their text in the foreground colour.
+7. **Motion is light** (owner: smooth like iOS, not all of it): only `transform` / `scale`
+   (the lens slide and squeeze, a press shrink); none under `prefers-reduced-motion`.
+8. **Readable first**: text on glass keeps WCAG AA; sheets use thick glass so the dimmed screen
+   behind doesn't turn them grey; `prefers-reduced-transparency` makes the glass nearly solid.
+
+## Web screens
+
+- **Account › การแสดงผล** (both styles, owner 2026-12): two grouped cards. หน้าตา: the style
+  (a small preview of each), the theme (one row: the chosen name, a swatch per theme), the mode
+  (segmented). ทั่วไป: the language (segmented) and the quick-amounts switch.
+- Every other screen keeps its layout; the style changes how it is drawn.
+
+## Interactions
+
+- `ThemeService` (`core/theme`) owns mode, palette and style; see
+  [`web/DESIGN.md`](../../web/DESIGN.md) §3 → Styles.
