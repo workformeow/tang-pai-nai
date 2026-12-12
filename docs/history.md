@@ -9,6 +9,20 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Sheet buttons above the iOS home indicator (2026-12-12)
+
+Found in real use: on an iPhone with the app on the home screen, a sheet's save button sat on
+the home indicator, so a tap could turn into the swipe home. The drawer's `p-4` gave 16px under
+the footer and nothing for `env(safe-area-inset-bottom)` (~34px). Mocked three ways (raise the
+footer above the safe area; the same with the sheet flush to the screen edge; save moved to the
+header, iOS style), and the owner picked the first: the change is one rule and nothing else
+moves. Every drawer's bottom padding is now `--tpn-sheet-pb` =
+`max(1rem, safe area + 0.5rem)` in `styles.css`, so Android and desktop keep 16px. The four
+amount keypads (transaction, transfer, debt, debt entry) were pinned 16px below the footer and
+now use the same variable, so they still reach the sheet's bottom edge. It only shows in the
+installed app: on a PC the safe area is 0, and in a Safari tab the bottom toolbar covers the
+home indicator.
+
 ## Done: Docs refactor: DESIGN.md and auth (2026-12-12)
 
 Docs only. `web/DESIGN.md` had grown to 678 lines by being added to feature by feature: it still
