@@ -41,24 +41,31 @@ describe('ReportCategoryPage', () => {
     db.close()
   })
 
-  it('shows a parent: its total and share, the period before, its children and "ไม่ระบุหมวดย่อย" (Q4–Q5, E4)', async () => {
+  it('shows a parent: its total and share, the period before, its children and its own money by its own name (Q4–Q5, E4)', async () => {
     await open({ id: 'food' })
     expect(title()).toBe('food')
     // The page is one currency, named in the card's corner (currency rule 8).
     expect(element().querySelector('section app-currency-flag')).not.toBeNull()
     // Its name under the icon, as a sub-category's path (owner, 2026-11-17).
-    expect(element().querySelector('section > span.mt-1')?.textContent.trim()).toBe('food')
+    expect(element().querySelector('section > span.mt-3')?.textContent.trim()).toBe('food')
     expect(text()).toContain('THB')
     expect(text()).toContain('-1,300.00')
     expect(text()).toContain('89.7% ของรายจ่าย · ต.ค. 2026')
+    // E4: the change as a chip, then the figure before.
+    expect(element().querySelector('.tpn-hero-chip')?.textContent.trim()).toBe('มากขึ้น 900.00')
     expect(text()).toContain('เทียบกับ ก.ย. 2026: 400.00')
+    // The bar of its share of the type.
+    expect(
+      parseFloat(element().querySelector<HTMLElement>('.hero-bar')?.style.width ?? '')
+    ).toBeCloseTo(89.66, 1)
     const rows = [...element().querySelectorAll<HTMLAnchorElement>('app-report-share-list a')]
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/reports/category/food/direct',
       '/reports/category/food/coffee',
     ])
-    expect(rows[0].textContent).toContain(th.reports.direct)
-    expect(rows[0].textContent).toContain(th.reports.directHint)
+    // The parent's own money goes by the parent's name, with no hint line (owner, 2026-12).
+    expect(rows[0].querySelector('.truncate')?.textContent.trim()).toBe('food')
+    expect(rows[0].querySelectorAll('.truncate')).toHaveLength(1)
     // Counted rows of the parent and its child only (the left-out one is on its own page).
     expect(text()).toContain('ธุรกรรม 2 รายการ')
     expect(element().querySelectorAll('app-report-day-list li')).toHaveLength(2)
@@ -66,8 +73,10 @@ describe('ReportCategoryPage', () => {
 
   it('shows only the money on the parent itself for "direct", and only the child for a sub-category', async () => {
     await open({ id: 'food', sub: 'direct' })
-    expect(title()).toBe(`food · ${th.reports.direct}`)
-    expect(text()).toContain(`food › ${th.reports.direct}`)
+    // Option C (owner, 2026-12): the parent's name, and a tag for what it leaves out.
+    expect(title()).toBe('food')
+    expect(element().querySelector('section > span.mt-3')?.textContent.trim()).toBe('food')
+    expect(element().querySelector('.hero-tag')?.textContent.trim()).toBe(th.reports.directOnly)
     expect(text()).toContain('-1,000.00')
     expect(text()).toContain('76.9% ของfood')
     expect(element().querySelector('app-report-share-list')).toBeNull()
@@ -75,6 +84,7 @@ describe('ReportCategoryPage', () => {
     fixture.destroy()
     await open({ id: 'food', sub: 'coffee' })
     expect(title()).toBe('coffee')
+    expect(element().querySelector('.hero-tag')).toBeNull()
     expect(text()).toContain('food › coffee')
     expect(element().querySelectorAll('app-report-day-list li')).toHaveLength(1)
   })

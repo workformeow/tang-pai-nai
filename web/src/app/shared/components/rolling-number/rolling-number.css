@@ -1,0 +1,85 @@
+:host {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.roll {
+  display: inline-flex;
+}
+
+/* A window on the drum: the digit rolls through it, top and bottom clipped. */
+.roll-cell {
+  position: relative;
+  display: inline-block;
+  overflow-x: visible;
+  overflow-y: clip;
+  perspective: 400px;
+}
+
+.roll-in,
+.roll-out {
+  display: inline-block;
+  white-space: pre;
+  backface-visibility: hidden;
+}
+
+.roll-in::before,
+.roll-out::before {
+  content: attr(data-char);
+}
+
+.roll-out {
+  position: absolute;
+  inset: 0;
+}
+
+/* In from below with a little overshoot (the bounce), out over the top. */
+.is-rolling > .roll-in {
+  animation: roll-in 460ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--roll-delay, 0ms) both;
+}
+.is-rolling > .roll-out {
+  animation: roll-out 240ms cubic-bezier(0.4, 0, 1, 1) var(--roll-delay, 0ms) both;
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotateX(-80deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes roll-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-60%) rotateX(80deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-rolling > .roll-in {
+    animation: roll-fade-in 200ms ease-out both;
+  }
+  .is-rolling > .roll-out {
+    animation: roll-fade-out 200ms ease-out both;
+  }
+}
+
+@keyframes roll-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes roll-fade-out {
+  to {
+    opacity: 0;
+  }
+}

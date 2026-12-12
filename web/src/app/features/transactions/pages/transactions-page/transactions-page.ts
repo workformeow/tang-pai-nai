@@ -46,6 +46,7 @@ import { EmptyState } from '@/shared/components/empty-state'
 import { MoneySummaryCard, MoneySummaryTable } from '@/shared/components/money-summary'
 import type { MoneySplit, MoneySummaryRow } from '@/shared/components/money-summary'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
+import { RollingNumber } from '@/shared/components/rolling-number'
 import { Slide } from '@/shared/components/slide'
 import { formatAmount, formatMoney } from '@/shared/utils'
 
@@ -62,6 +63,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
     NgIcon,
     HlmButton,
     CurrencyFlag,
+    RollingNumber,
     EmptyState,
     MoneySummaryCard,
     MoneySummaryTable,

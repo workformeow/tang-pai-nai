@@ -6,6 +6,7 @@ import { lucideArrowDownLeft, lucideArrowUpRight, lucideChevronRight } from '@ng
 import { LanguageService } from '@/core/i18n'
 import type { ReportSummary } from '@/core/report'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
+import { RollingNumber } from '@/shared/components/rolling-number'
 import { formatAmount } from '@/shared/utils'
 
 /**
@@ -18,7 +19,7 @@ import { formatAmount } from '@/shared/utils'
  */
 @Component({
   selector: 'app-report-summary-card',
-  imports: [RouterLink, TranslocoPipe, NgIcon, CurrencyFlag],
+  imports: [RouterLink, TranslocoPipe, NgIcon, CurrencyFlag, RollingNumber],
   providers: [provideIcons({ lucideArrowDownLeft, lucideArrowUpRight, lucideChevronRight })],
   templateUrl: './summary-card.html',
 })

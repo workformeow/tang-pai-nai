@@ -9,6 +9,33 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Rolling numbers, the report category hero, a parent's own money by its name (2026-12-12)
+
+The owner asked for numbers that animate when they change (pointing at a "number pop-in": digits
+swapping on a 3D drum with a bounce), a clearer name for the "ไม่ระบุหมวดหมู่ย่อย" row, and a
+better top card on a report category's page in both styles. Checked with Playwright (Demo,
+375×812, both styles, light and dark).
+
+- **`app-rolling-number`** (`shared/components/rolling-number`, our own, no library): the
+  changed digits roll in from below with an overshoot and the old ones roll out over the top,
+  staggered left to right (30ms, capped), 460ms; places count from the right so a longer number
+  rolls in its new digit; the first value shows still; reduced motion is a cross-fade. On the
+  Transactions balance, the Wallets total, the Reports summary and a category's total. Found:
+  the visible digits and the screen-reader copy doubled `textContent` (and a copy-paste), so
+  the glyphs are drawn from `data-char` in CSS. The 460ms is past DESIGN §8's range on purpose.
+- **Category hero**: it wasn't marked `tpn-hero`, so Liquid Glass never restyled it. Now lit
+  from the top by the category's colour, the badge (the sub-category's own on its page) in a ring
+  of it, the total `text-4xl`, a share bar, and under a hairline E4 as a change chip
+  ("มากขึ้น 900.00") plus "เทียบกับ …" on one line (a first try put both in one chip; it wrapped
+  to two lines). Liquid Glass: glass ring and chip, a recessed bar, a stronger light.
+- **A parent's own money**: the row is the parent's name with no hint line. Its page: three
+  options in a mock-up (keep "ค่าบริการ · ไม่ระบุหมวดหมู่ย่อย"; the parent's name alone, which
+  looks the same as the parent's whole page; **the name plus a "ไม่รวมหมวดหมู่ย่อย" tag**), C
+  chosen. `reports.direct` / `directHint` went, `reports.directOnly` came.
+- **Not seen in the app**: the Demo has no money on a parent itself, so the row was checked by
+  spec only and the tag on a page of 0.00; the CSS-drawn glyphs were checked by spec only (the
+  Demo's limit of five starts an hour was reached).
+
 ## Done: Design polish: Transactions, Reports, several tags, card corners (2026-12-12)
 
 The owner asked what in the web UI could look better or be easier. The real screens were

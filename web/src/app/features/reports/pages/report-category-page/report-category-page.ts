@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideSearchX } from '@ng-icons/lucide'
+import { lucideEqual, lucideSearchX, lucideTrendingDown, lucideTrendingUp } from '@ng-icons/lucide'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
@@ -14,9 +14,10 @@ import { ReportShareList } from '@/features/reports/components/share-list'
 import { periodName, reportView, sharePercent } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge } from '@/shared/components/icon-badge'
+import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
+import { RollingNumber } from '@/shared/components/rolling-number'
 
 /** Which part of a category the page shows (report.md Q4–Q5). */
 type Scope = 'whole' | 'direct' | 'child'
@@ -40,10 +41,19 @@ type Scope = 'whole' | 'direct' | 'child'
     Swipe,
     ReportShareList,
     ReportDayList,
+    RollingNumber,
   ],
-  providers: [provideIcons({ lucideSearchX })],
+  providers: [
+    provideIcons({
+      lucideSearchX,
+      lucideEqual,
+      lucideTrendingDown,
+      lucideTrendingUp,
+    }),
+  ],
   host: { class: 'flex flex-col' },
   templateUrl: './report-category-page.html',
+  styleUrl: './report-category-page.css',
 })
 export class ReportCategoryPage {
   reportService = inject(ReportService)
@@ -94,7 +104,8 @@ export class ReportCategoryPage {
   })
 
   total = computed(() => this.totalOf(this.reportService.range()))
-  private previous = computed(() => {
+  /** The total of the period before (E4). */
+  private earlier = computed(() => {
     const range = this.reportService.previousRange()
     return range ? this.totalOf(range) : 0
   })
@@ -155,23 +166,20 @@ export class ReportCategoryPage {
 
   /**
    * The line under the icon: the category's name on a top-level page (owner, 2026-11-17: the
-   * same line as a sub-category's), `อาหาร › กาแฟ` for a sub-category, `อาหาร › ไม่ระบุหมวดย่อย`
-   * for the parent's own money.
+   * same line as a sub-category's), `อาหาร › กาแฟ` for a sub-category; the parent's own money
+   * goes by the parent's name too, with `directOnly` saying it leaves the sub-categories out
+   * (owner, 2026-12, option C).
    */
   path = computed(() => {
-    this.languageService.language()
     const category = this.category()
     const target = this.target()
     if (!category || !target) {
       return null
     }
-    if (this.scope() === 'whole') {
-      return category.name
-    }
-    const leaf =
-      this.scope() === 'direct' ? this.transloco.translate('reports.direct') : target.name
-    return `${category.name} › ${leaf}`
+    return this.scope() === 'child' ? `${category.name} › ${target.name}` : category.name
   })
+  /** The parent's own money only: the hero says so under the name. */
+  directOnly = computed(() => this.scope() === 'direct')
 
   shareLine = computed(() => {
     this.languageService.language()
@@ -189,18 +197,57 @@ export class ReportCategoryPage {
     return `${this.transloco.translate('reports.shareOf', { share, whole })} · ${this.view.period()}`
   })
 
-  /** E4: the same category in the period before; none for "ทั้งหมด" or a period to come. */
-  previousLine = computed(() => {
+  /** The hero's tint: the category's own colour (a user colour, arriving as data). */
+  color = computed(() => {
+    const target = this.target()
+    return target ? userColor(target.color) : null
+  })
+  /** The width of the hero's share bar, 0–100. */
+  shareSize = computed(() => {
+    const whole = this.whole()
+    return whole > 0 ? Math.min(100, (this.total() / whole) * 100) : 0
+  })
+  /** The hero's big figure, signed by the category's type. */
+  amountText = computed(() => {
+    const category = this.category()
+    return this.view.amount(category?.type === 'income' ? this.total() : -this.total())
+  })
+
+  /**
+   * E4: the same category in the period before: a chip with the change (up, down or the same;
+   * none when the period before had nothing) over the earlier figure; none for "ทั้งหมด" or a
+   * period to come.
+   */
+  previous = computed(() => {
     this.languageService.language()
     const range = this.reportService.previousRange()
     if (!range) {
       return null
     }
     const period = periodName(this.periodService.unit(), range, this.languageService.locale())
-    return this.transloco.translate('reports.previous', {
+    const earlier = this.earlier()
+    const diff = this.total() - earlier
+    const line = this.transloco.translate('reports.previous', {
       period,
-      amount: this.view.amount(this.previous(), false),
+      amount: this.view.amount(earlier, false),
     })
+    if (earlier === 0) {
+      return { line, change: null }
+    }
+    const amount = this.view.amount(Math.abs(diff), false)
+    const change =
+      diff === 0
+        ? { icon: 'lucideEqual', text: this.transloco.translate('reports.changeSame') }
+        : diff > 0
+          ? {
+              icon: 'lucideTrendingUp',
+              text: this.transloco.translate('reports.changeMore', { amount }),
+            }
+          : {
+              icon: 'lucideTrendingDown',
+              text: this.transloco.translate('reports.changeLess', { amount }),
+            }
+    return { line, change }
   })
 
   constructor() {
@@ -211,10 +258,7 @@ export class ReportCategoryPage {
       const target = this.target()
       let title: string | null = null
       if (category && target) {
-        title =
-          this.scope() === 'direct'
-            ? `${category.name} · ${this.transloco.translate('reports.direct')}`
-            : target.name
+        title = target.name
       }
       this.pageTitleStrategy.setOverride(title)
     })

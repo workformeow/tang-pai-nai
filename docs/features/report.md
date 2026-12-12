@@ -49,7 +49,7 @@ No table of its own and no new column. A report reads, for the current book:
    (รายจ่าย or รายรับ), largest first, each with its amount and its **share** of the type's
    total for the period (shares are rounded for display; the amounts are exact).
 5. **Recorded on the parent itself**: a transaction may be saved on a top-level category that
-   has children. In the parent's breakdown that money is its own row (Q4: "ไม่ระบุหมวดย่อย"),
+   has children. In the parent's breakdown that money is its own row, under the parent's own name (Q4),
    so the children's rows plus that row always add up to the parent's total.
 6. **A category with nothing in the period** isn't listed. A merged category (7.3) is a
    tombstone whose transactions already moved to its target, so it never appears; its money
@@ -81,7 +81,9 @@ No table of its own and no new column. A report reads, for the current book:
 12. **Previous period** (E4): a category page shows the same category's amount in the period
     before (same unit and length, same wallets), named by its dates ("เทียบกับ ก.ย. 2026:
     1,135.00"), since "เดือนที่แล้ว" would clash with the chip of that name. The summary has
-    **no** "% against the previous period" (E2, declined by the owner).
+    **no** "% against the previous period" (E2, declined by the owner). The card adds the change
+    in words as a chip before it ("มากขึ้น 900.00" / "น้อยลง …" / "เท่าเดิม"; none when the period
+    before had nothing): an amount, not a percentage (owner, 2026-12).
 13. **A category page lists the rows it counts** (not `excludeFromReport` ones, which have
     their own page, rule 11), in the chosen currency, so its list adds up to its total.
 14. **Empty**: the tab shows the empty state only when the period has no income, expense,
@@ -172,16 +174,23 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - an empty period: `app-empty-state` "ยังไม่มีธุรกรรมในช่วงนี้" with "เพิ่มธุรกรรม" (rule 14).
 - **Category page** (`/reports/category/:id`, the header ‹ and the category's name; same
   period, wallet and currency; the chips and swipe work here too):
-  - a card: the currency's flag and code in its top-right corner (#23), the badge, under it
-    the category's name on a parent's page (owner, 2026-11-17: the same line a sub-category's
-    page uses for "อาหาร › กาแฟ"), the total in the type's colour, "89.7% ของรายจ่าย · ต.ค. 2026", "เทียบกับ ก.ย. 2026: 400.00" (rule 12);
+  - a card (the page's `tpn-hero`; owner, 2026-12): lit from the top by the category's own
+    colour; the currency's flag and code in its top-right corner (#23); the 56px badge in a
+    ring of that colour; under it the category's name semibold on a parent's page (owner,
+    2026-11-17: the same line a sub-category's page uses for "อาหาร › กาแฟ"); the total
+    `text-4xl` in the type's colour, rolling when it changes (DESIGN §8); a bar of its share in
+    the category's colour over "89.7% ของรายจ่าย · ต.ค. 2026"; then under a hairline the change
+    chip and "เทียบกับ ก.ย. 2026: 400.00" on one line (rule 12). Liquid Glass makes the ring and
+    the chip glass, the bar a recessed tray and the light stronger;
   - for a parent with sub-categories: "หมวดหมู่ย่อย" as the same split list, with
-    "ไม่ระบุหมวดย่อย · บันทึกที่หมวดหลักโดยตรง" for its own money (Q4);
+    its own money as a row under its own name, with no hint line (Q4);
   - "ธุรกรรม n รายการ" and the day cards of the Transactions tab (rule 13); a row opens the
     transaction sheet.
-- **Sub-category / "ไม่ระบุหมวดย่อย" page** (`/reports/category/:id/:sub`, `sub` = a child's id
-  or `direct`): "อาหาร › กาแฟ" over the total, the share of the parent, the rows; ‹ goes back
-  to the parent's page. The header reads "อาหาร · ไม่ระบุหมวดย่อย" for `direct`.
+- **Sub-category page** (`/reports/category/:id/:sub`, `sub` = a child's id or `direct`):
+  "อาหาร › กาแฟ" over the total, the share of the parent, the rows; ‹ goes back to the parent's
+  page. For `direct` (the parent's own money) the header and the line read the parent's name,
+  with a tag "ไม่รวมหมวดหมู่ย่อย" / "Without sub-categories" under it in a tint of its colour, so
+  it isn't taken for the parent's whole page (owner, 2026-12: option C of three in a mock-up).
 - **Left out page** (`/reports/excluded`, "ไม่รวมในรายงาน"): one line on what the switch does,
   then the period's left-out rows in day cards.
 - **Look** (moved from DESIGN.md, 2026-12-12):
@@ -231,8 +240,9 @@ Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md 
   moved the period shifted the bars under the finger): the chosen period's own months, none
   for a month; a tap shows a bar's figures (rule 7).
 - **Q3** wallet: the same switcher and the **same chosen wallet** as the Transactions tab.
-- **Q4** money on a parent itself: a row **"ไม่ระบุหมวดย่อย"** / "No sub-category" with the
-  parent's badge, among the children by amount, only when not zero; it opens those rows only.
+- **Q4** money on a parent itself: a row with the parent's name and badge (until 2026-12 it
+  read "ไม่ระบุหมวดย่อย" / "No sub-category" with a hint; the owner found the parent's name
+  clearer), among the children by amount, only when not zero; it opens those rows only.
 - **Q5** drill-down: a **page in the tab** (‹ back); parent → sub-categories + all its
   transactions; sub-category → its transactions; a row → the transaction sheet.
 - **Q6** currencies: the trend and breakdown one currency at a time with currency chips
