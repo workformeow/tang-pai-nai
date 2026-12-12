@@ -89,6 +89,8 @@ export interface RuleItem {
   color: string
   walletIcon: string
   walletColor: string
+  /** Its corner badge is a rounded square (credit-card.md). */
+  walletIsCreditCard: boolean
   walletName: string
   toWalletName: string
   currencyCode: string

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>ตังค์ไปไหน · ข้อเสนอปรับดีไซน์ v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+    --card: oklch(1 0 0); --primary: oklch(0.8 0.15 80); --muted: oklch(0.94 0.014 265);
+    --muted-foreground: oklch(0.48 0.03 265); --border: oklch(0.91 0.014 265);
+    --brand: oklch(0.53 0.12 75); --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
+    --tint: oklch(0.7 0.12 265);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Thai', system-ui, sans-serif; color: var(--foreground);
+    background: #e9ebf1; line-height: 1.5; }
+  .doc { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .lead { color: var(--muted-foreground); margin: 0 0 32px; }
+  section.topic { background: #fff; border-radius: 20px; padding: 24px; margin-bottom: 32px; }
+  section.topic > h2 { margin: 0 0 4px; font-size: 22px; }
+  section.topic > p.sub { margin: 0 0 20px; color: var(--muted-foreground); }
+  .pair { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .tag { font-size: 14px; font-weight: 600; padding: 2px 12px; border-radius: 999px; background: var(--muted); }
+  .tag.new { background: oklch(0.8 0.15 80 / .25); color: oklch(0.4 0.1 75); }
+  .shot { width: 375px; height: 812px; object-fit: cover; object-position: top; border-radius: 28px;
+    box-shadow: 0 0 0 1px #0002, 0 12px 32px #0002; }
+  ul.notes { margin: 20px 0 0; padding-left: 20px; }
+  ul.notes li { margin: 6px 0; }
+  ul.notes b { color: var(--brand); }
+
+  /* ---- phone (Liquid Glass, light) ---- */
+  .phone { width: 375px; height: 812px; overflow: hidden; position: relative; border-radius: 28px;
+    box-shadow: 0 0 0 1px #0002, 0 12px 32px #0002;
+    background:
+      radial-gradient(60% 30% at 15% 0%, oklch(0.8 0.15 80 / .22), transparent 70%),
+      radial-gradient(50% 40% at 100% 30%, oklch(0.7 0.12 265 / .18), transparent 70%),
+      var(--background); }
+  .glass { background: oklch(1 0 0 / .62); backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px oklch(0.2 0.03 265 / .07), 0 4px 14px oklch(0.2 0.03 265 / .08); }
+  .card { background: linear-gradient(160deg, #fff, oklch(0.985 0.006 265)); border-radius: 22px;
+    box-shadow: 0 0 0 1px oklch(0.2 0.03 265 / .07), 0 2px 8px oklch(0.2 0.03 265 / .05); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 0; height: 56px; }
+  .pill { height: 36px; border-radius: 999px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; font-weight: 600; font-size: 15px; }
+  .disc { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; }
+  .badge { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; color: #fff; flex: none; position: relative; }
+  .badge.sm { width: 28px; height: 28px; }
+  .corner { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 999px;
+    border: 2px solid #fff; display: grid; place-items: center; }
+  .demo { background: oklch(0.8 0.15 80); color: oklch(0.2 0.03 70); font-size: 13px; text-align: center; padding: 4px; margin-top: 6px; }
+  .muted { color: var(--muted-foreground); }
+  .num { font-variant-numeric: tabular-nums; }
+  .inc { color: var(--income); } .exp { color: var(--expense); }
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; gap: 8px; align-items: center; }
+  .tabcap { flex: 1; height: 56px; border-radius: 999px; display: flex; justify-content: space-around; align-items: center; }
+  .lens { width: 66px; height: 44px; border-radius: 999px; background: oklch(0.2 0.03 265 / .07); display: grid; place-items: center; color: var(--brand); }
+  .tabicon { width: 66px; display: grid; place-items: center; color: var(--muted-foreground); }
+  .plus { width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; color: var(--brand);
+    background: oklch(0.8 0.15 80 / .2); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #fff, 0 4px 14px #0001; }
+  .period { display: flex; gap: 4px; padding: 4px 16px; font-size: 15px; white-space: nowrap; overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+  .period span { padding: 6px 14px; border-radius: 999px; color: var(--muted-foreground); }
+  .period span.on { color: var(--foreground); font-weight: 600; background: oklch(1 0 0 / .8); box-shadow: 0 0 0 1px #0000000d, 0 2px 8px #0000000f; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; }
+  .grow { flex: 1; min-width: 0; }
+  .flag { width: 20px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px #0001; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.i.s { width: 14px; height: 14px; }
+  svg.i.l { width: 24px; height: 24px; }
+  .hl { outline: 2px dashed oklch(0.8 0.15 80); outline-offset: 3px; }
+  .callout { position: absolute; right: 8px; background: oklch(0.53 0.12 75); color: #fff; font-size: 12px; font-weight: 700;
+    width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; z-index: 5; box-shadow: 0 2px 6px #0003; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 13 2 2 4-4"/></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+    <symbol id="taxi" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></symbol>
+    <symbol id="food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 8 5H4z"/></symbol>
+    <symbol id="cash" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></symbol>
+    <symbol id="in" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="pm" viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M7 8h10"/><path d="M6 19h12"/></symbol>
+    <symbol id="pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+  </defs>
+</svg>
+
+<div class="doc">
+  <h1>ตังค์ไปไหน · ข้อเสนอปรับดีไซน์ v3</h1>
+  <p class="lead">2026-12-12 · ต่อจาก <a href="design-polish-2.html">v2</a> ข้อ 5 · แยกธุรกรรมที่จ่ายด้วยบัตรเครดิตออกจากกระเป๋าอื่น โดยไม่ต้องมีชิปหน้าจำนวนเงิน · โหมดมืด บน "ทุกกระเป๋า"</p>
+  <section class="topic">
+    <h2>ปัญหา: มุมไอคอนกระเป๋าเล็กเกินจะอ่านรูปข้างใน</h2>
+    <p class="sub">มุม 20px มีรูปข้างในประมาณ 11px ตาจึงอ่านได้แค่ "สี" กับ "รูปทรง" · กระเป๋าเงินสดกับบัตรสีเขียวคล้ายกัน และมุมเป็นวงกลมเหมือนกัน จึงแยกไม่ออก</p>
+    <div class="pair" style="align-items:flex-start">
+      <div class="col" style="width:340px;align-items:stretch"><span class="tag " style="align-self:center">ตอนนี้</span><div style="background:oklch(0.22 0.035 265);color:oklch(0.97 0.01 265);border-radius:22px;padding:4px 0;box-shadow:0 0 0 1px oklch(1 0 0 / 10%);width:340px"><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ค่าน้ำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-165.90</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:oklch(0.29 0.04 265);color:oklch(0.97 0.01 265);display:grid;place-items:center"><svg class="i"><use href="#swap"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">โอนเงิน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ได้รับจาก K Bank</span></span>
+    <span class="num" style="color:oklch(0.78 0.16 155);white-space:nowrap">+500.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#1d4ed8;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#bank"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ฟลุ๊ค</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-250.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ทรายแมว, ที่ลับเล็บ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap"><span style="display:inline-grid;place-items:center;width:24px;height:18px;border-radius:4px;background:#14532d;color:#86efac;margin-right:8px;vertical-align:-3px"><svg class="i" style="width:14px;height:14px"><use href="#card"/></svg></span>-513.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ถุงดำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap"><span style="display:inline-grid;place-items:center;width:24px;height:18px;border-radius:4px;background:#14532d;color:#86efac;margin-right:8px;vertical-align:-3px"><svg class="i" style="width:14px;height:14px"><use href="#card"/></svg></span>-256.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#a21caf;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#cart"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">ของใช้ส่วนตัว</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ครีมล้างหน้า</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap"><span style="display:inline-grid;place-items:center;width:24px;height:18px;border-radius:4px;background:#14532d;color:#86efac;margin-right:8px;vertical-align:-3px"><svg class="i" style="width:14px;height:14px"><use href="#card"/></svg></span>-360.00</span></div></div><ul class="notes" style="margin-top:12px"><li>ชิปบัตรหน้าจำนวนเงินบอกได้ชัด แต่จำนวนเงินไม่ตรงแนวกัน และบอกซ้ำกับมุมไอคอน</li></ul></div>
+      <div class="col" style="width:340px;align-items:stretch"><span class="tag new" style="align-self:center">A · มุมรูปบัตร (แนะนำ)</span><div style="background:oklch(0.22 0.035 265);color:oklch(0.97 0.01 265);border-radius:22px;padding:4px 0;box-shadow:0 0 0 1px oklch(1 0 0 / 10%);width:340px"><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ค่าน้ำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-165.90</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:oklch(0.29 0.04 265);color:oklch(0.97 0.01 265);display:grid;place-items:center"><svg class="i"><use href="#swap"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">โอนเงิน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ได้รับจาก K Bank</span></span>
+    <span class="num" style="color:oklch(0.78 0.16 155);white-space:nowrap">+500.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#1d4ed8;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#bank"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ฟลุ๊ค</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-250.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ทรายแมว, ที่ลับเล็บ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-513.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ถุงดำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-256.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#a21caf;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#cart"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">ของใช้ส่วนตัว</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ครีมล้างหน้า</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-360.00</span></div></div><ul class="notes" style="margin-top:12px"><li><b>กระเป๋าบัตรเครดิตใช้มุมเป็นสี่เหลี่ยมรูปบัตร</b> (24×17 มีแถบแม่เหล็ก) ส่วนกระเป๋าอื่นยังเป็นวงกลม</li><li>แยกกันด้วย<b>รูปทรง</b> ซึ่งอ่านออกแม้ขนาดเล็ก ไม่ต้องพึ่งสี จึงผ่านกฎ "ไม่ใช้สีอย่างเดียว"</li><li>ไม่เพิ่มของในแถว จำนวนเงินตรงแนวกันทุกแถว · มี <code>aria-label</code> "บัตรเครดิต"</li></ul></div>
+      <div class="col" style="width:340px;align-items:stretch"><span class="tag " style="align-self:center">B · ชื่อบัตรในบรรทัดรอง</span><div style="background:oklch(0.22 0.035 265);color:oklch(0.97 0.01 265);border-radius:22px;padding:4px 0;box-shadow:0 0 0 1px oklch(1 0 0 / 10%);width:340px"><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ค่าน้ำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-165.90</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:oklch(0.29 0.04 265);color:oklch(0.97 0.01 265);display:grid;place-items:center"><svg class="i"><use href="#swap"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">โอนเงิน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ได้รับจาก K Bank</span></span>
+    <span class="num" style="color:oklch(0.78 0.16 155);white-space:nowrap">+500.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#1d4ed8;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#bank"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ฟลุ๊ค</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-250.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ทรายแมว, ที่ลับเล็บ · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-513.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ถุงดำ · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-256.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#a21caf;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#cart"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#card"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">ของใช้ส่วนตัว</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ครีมล้างหน้า · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-360.00</span></div></div><ul class="notes" style="margin-top:12px"><li>ต่อท้ายบรรทัดรองด้วยชื่อกระเป๋าบัตร ("· KTC") ชัดที่สุดถ้ามีหลายบัตร</li><li>แต่บรรทัดรองยาวขึ้น โน้ตยาว ๆ จะถูกตัด และมุมไอคอนยังเหมือนเดิม</li></ul></div>
+    </div>
+    <div class="pair" style="margin-top:24px"><div class="col" style="width:340px;align-items:stretch"><span class="tag " style="align-self:center">A + B</span><div style="background:oklch(0.22 0.035 265);color:oklch(0.97 0.01 265);border-radius:22px;padding:4px 0;box-shadow:0 0 0 1px oklch(1 0 0 / 10%);width:340px"><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ค่าน้ำ</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-165.90</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:oklch(0.29 0.04 265);color:oklch(0.97 0.01 265);display:grid;place-items:center"><svg class="i"><use href="#swap"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#15803d;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#cash"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">โอนเงิน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ได้รับจาก K Bank</span></span>
+    <span class="num" style="color:oklch(0.78 0.16 155);white-space:nowrap">+500.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;background:#1d4ed8;box-shadow:0 0 0 2px oklch(0.22 0.035 265);display:grid;place-items:center;color:#fff"><svg class="i" style="width:11px;height:11px"><use href="#bank"/></svg></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ฟลุ๊ค</span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-250.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ทรายแมว, ที่ลับเล็บ · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-513.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#6d28d9;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#person"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">เฮียวุทจ่ายก่อน</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">แมว ถุงดำ · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-256.00</span></div><div style="display:flex;align-items:center;gap:12px;padding:9px 16px;min-height:60px">
+    <span style="position:relative;flex:none;width:40px;height:40px;border-radius:999px;background:#a21caf;color:#fff;display:grid;place-items:center"><svg class="i"><use href="#cart"/></svg><span role="img" aria-label="บัตรเครดิต" style="position:absolute;right:-7px;bottom:-4px;width:24px;height:17px;border-radius:4px;background:#166534;box-shadow:0 0 0 2px oklch(0.22 0.035 265);overflow:hidden"><span style="position:absolute;left:0;right:0;top:4px;height:3px;background:#ffffffcc"></span><span style="position:absolute;left:4px;bottom:3px;width:6px;height:2px;border-radius:1px;background:#ffffff99"></span></span></span>
+    <span style="flex:1;min-width:0;line-height:1.35"><span style="font-weight:600">ของใช้ส่วนตัว</span><br><span style="font-size:14px;color:oklch(0.75 0.04 265);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">ครีมล้างหน้า · <span style="color:oklch(0.97 0.01 265);opacity:.85">KTC</span></span></span>
+    <span class="num" style="color:oklch(0.72 0.17 22);white-space:nowrap">-360.00</span></div></div><ul class="notes" style="margin-top:12px"><li>ใช้ทั้งสองอย่าง: รูปทรงบอกว่า "เป็นบัตร" ชื่อบอกว่า "บัตรใบไหน" เหมาะถ้ามีบัตรหลายใบ</li></ul></div></div>
+    <ul class="notes">
+      <li><b>เสริมได้กับทุกแบบ:</b> ฟีเจอร์เฉดสี (4 เฉดต่อโทน) ใช้ตั้งกระเป๋าสีเขียวสองใบให้ห่างกันได้อยู่แล้ว แต่เป็นเรื่องที่ผู้ใช้ต้องเลือกเอง แบบ A ไม่ต้องพึ่งเรื่องนี้</li>
+      <li>มุมรูปบัตรใช้ทุกที่ที่มีมุมกระเป๋า (แท็บธุรกรรม, รายการในหน้าหมวดหมู่ของรายงาน) ไม่ใช่เฉพาะแท็บธุรกรรม</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

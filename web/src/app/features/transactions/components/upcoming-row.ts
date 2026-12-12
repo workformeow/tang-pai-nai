@@ -3,7 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideArrowLeftRight, lucideHandCoins, lucideRepeat } from '@ng-icons/lucide'
 import { CATEGORY_DEFAULT_ICON } from '@/core/category'
 import type { UpcomingRow as Row } from '@/features/transactions/day-groups'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 
 /**
@@ -12,7 +12,7 @@ import type { UserIcon } from '@/shared/components/icon-badge'
  */
 @Component({
   selector: 'app-upcoming-row',
-  imports: [NgIcon, IconBadge],
+  imports: [NgIcon, IconBadge, WalletCorner],
   providers: [provideIcons({ lucideArrowLeftRight, lucideHandCoins, lucideRepeat })],
   host: { class: 'block' },
   templateUrl: './upcoming-row.html',
@@ -23,5 +23,4 @@ export class UpcomingRow {
   opened = output()
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
 }

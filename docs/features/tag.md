@@ -59,8 +59,9 @@ without moving those rows out of their categories ("การเดินทา�
 8. **Not shared** (Q8): a shared book's members don't see tags, and their edits keep the
    row's stored `tagIds` (the sync handler's `forEditor`). A book delete tombstones its tags.
 9. **Reports** (Q6, Q7, R1): the normal report counts tagged and untagged rows alike
-   (อาหาร 2,500 = 2,000 untagged + 500 "งาน"). A filter at the top of Reports picks **one tag**
-   or **"ไม่มีแท็ก"** for the whole page (summary, by category, the category and "ไม่รวมใน
+   (อาหาร 2,500 = 2,000 untagged + 500 "งาน"). A filter in the Reports summary card picks
+   **one or more tags** (owner, 2026-12: a row carries several, so the filter takes several; a row
+   with **any** of them counts, once however many it has) or **"ไม่มีแท็ก"** alone for the whole page (summary, by category, the category and "ไม่รวมใน
    รายงาน" pages, and the currency overview); "ไม่มีแท็ก" also takes rows whose only tags are
    gone. Rows marked "ไม่รวมในรายงาน" stay out as always. While a filter is on, transfers and
    debts count 0 and balances (start / end) are hidden: a balance counts every row. The filter
@@ -81,8 +82,13 @@ None of its own: `tags`, `transactions.tagIds` and `recurring_rules.tagIds` trav
    keypad covers no row: the form ends at the date, and the trip row lives under "เพิ่มเติม"
    ([event.md](event.md) → Web screens). A shared book shows the plain note view.
 2. **Transactions list**: up to 2 chips under a row's note, then "+n" (Q10).
-3. **Reports** and **ภาพรวม** (currency overview): the filter chip "ทุกแท็ก ▾" (or the
-   active tag with ×) opens a drawer: ทั้งหมด, each tag, ไม่มีแท็ก. One choice for both pages.
+3. **Reports** and **ภาพรวม** (currency overview): the filter chip "ทุกแท็ก ▾" (in the summary
+   card's header on Reports, at the top of ภาพรวม), "แท็ก: งาน" for one tag, or for several up
+   to three colour dots and "n แท็ก" (a count, so the chip never grows), with × to clear. It
+   opens a drawer: each tag with a tick box, then "ไม่มีแท็ก" in its own card with a round mark
+   (ticking it clears the tags and back), a note, and "ล้าง" left / "ดูรายงาน · n แท็ก" right;
+   closing the drawer otherwise changes nothing. One choice for both pages (mock-up
+   `design-polish-2.html` §3).
 4. **Account › แท็ก** (`/account/tags`): the book's tags by name with their row counts,
    "n/50 แท็กในสมุดนี้", "เพิ่มแท็ก"; the sheet edits name and colour and deletes (rule 7;
    "ยังไม่มีธุรกรรมที่ติดแท็กนี้" when none carries it). A shared book shows a note instead.

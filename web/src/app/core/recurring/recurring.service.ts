@@ -612,6 +612,7 @@ export class RecurringService {
       ...ruleLook(rule.kind, category, debt),
       walletIcon: wallet?.icon ?? '',
       walletColor: wallet?.color ?? '',
+      walletIsCreditCard: wallet?.isCreditCard ?? false,
       walletName: wallet?.name ?? '',
       toWalletName: toWallet?.name ?? '',
       currencyCode: wallet?.currencyCode ?? '',

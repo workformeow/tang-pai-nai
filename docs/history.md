@@ -9,6 +9,42 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Design polish: Transactions, Reports, several tags, card corners (2026-12-12)
+
+The owner asked what in the web UI could look better or be easier. The real screens were
+captured with Playwright (Demo, 375×812) and compared with mock-ups in three rounds:
+`mockups/design-polish.html` (five ideas on Transactions, the add sheet, Reports),
+`design-polish-2.html` (what was kept, the Reports switch full width or on the right, several
+tags) and `design-polish-3.html` (how to tell a card's rows without the mark before the
+amount). Kept:
+
+- **Transactions**: the first currency of the balance large, the others small chips with their
+  flag; the ถึงกำหนด and card-owed banners as one 44px line (DESIGN §6 notice strip). Not kept:
+  a three-column summary card, a sticky day header, the add sheet with the amount on top (the
+  owner preferred them as they were).
+- **Credit-card rows**: the card mark before the amount went (amounts didn't align and it
+  repeated the corner). The real problem was the corner: at 20px its glyph can't be read and
+  the owner's cash and card wallets were both green. A card's corner is now a **rounded square
+  the same size** as the circle (the owner asked for the same size, only the shape differing),
+  in every list with wallet corners through one shared `app-wallet-corner`. The card's name
+  in the subtitle (B) was offered and not taken.
+- **Reports**: the tag filter moved into the summary card's header; ยอดเริ่มต้น › ยอดสุดท้าย and
+  the daily average on one line (the average wraps when it doesn't fit, rather than cutting the
+  figures); the view switch full width (A over B: every other segmented track is full width).
+  The switch stays icons, not words (owner).
+- **Several tags** (tag rule 9 changed): a transaction carries several tags, so the filter takes
+  several; a row with any of them counts once (OR, not AND, so adding a tag never makes the
+  total smaller). The chip shows "n แท็ก" with up to three dots instead of every name; the
+  sheet has tick boxes, "ไม่มีแท็ก" alone in its own card, and ล้าง / ดูรายงาน.
+- **Button order** (new DESIGN §6 rule): the owner asked whether the main button should lead.
+  The app already put a pair's alternative left and its main action right (tag delete, category
+  move, sign out a device), as iOS and Android do; the due sheet was the one pair the other way
+  round, and now has ข้าม left, บันทึก right, at the row's end. A hero card's row of peers still
+  leads with its main action.
+
+Checked in the app in light, dark and Classic. Zero income stays "0.00" uncoloured (it has no
+direction), though the first mock-up showed "+0.00".
+
 ## Done: Sheet buttons above the iOS home indicator (2026-12-12)
 
 Found in real use: on an iPhone with the app on the home screen, a sheet's save button sat on

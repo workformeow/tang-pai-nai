@@ -17,7 +17,7 @@ import { LanguageService } from '@/core/i18n'
 import { signedAmount, TransactionService } from '@/core/transaction'
 import type { TransactionItem } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { addDays, formatAmount, fromDay } from '@/shared/utils'
 
@@ -31,7 +31,7 @@ const PAGE = 100
  */
 @Component({
   selector: 'app-report-day-list',
-  imports: [TranslocoPipe, NgIcon, IconBadge],
+  imports: [TranslocoPipe, NgIcon, IconBadge, WalletCorner],
   providers: [provideIcons({ lucideCloud })],
   host: { class: 'flex flex-col gap-3' },
   templateUrl: './day-list.html',
@@ -47,7 +47,6 @@ export class ReportDayList {
   showWallet = input(false)
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
   private more = viewChild<ElementRef<HTMLElement>>('more')
   private limit = linkedSignal({ source: this.items, computation: () => PAGE })
   hasMore = computed(() => this.items().length > this.limit())
@@ -73,7 +72,7 @@ export class ReportDayList {
         item: TransactionItem
         amount: string
         positive: boolean
-        wallet: { icon: string; color: string; name: string } | null
+        wallet: { icon: string; color: string; name: string; isCreditCard: boolean } | null
         pending: boolean
       }[]
     }[] = []
@@ -110,7 +109,14 @@ export class ReportDayList {
         item,
         amount: money(signed, item.currencyCode),
         positive: signed > 0,
-        wallet: wallet ? { icon: wallet.icon, color: wallet.color, name: wallet.name } : null,
+        wallet: wallet
+          ? {
+              icon: wallet.icon,
+              color: wallet.color,
+              name: wallet.name,
+              isCreditCard: wallet.isCreditCard,
+            }
+          : null,
         pending: pending.has(item.id),
       })
     }

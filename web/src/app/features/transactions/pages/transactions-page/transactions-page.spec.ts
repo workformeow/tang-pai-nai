@@ -333,8 +333,13 @@ describe('TransactionsPage', () => {
   describe('cash / transfer vs credit card (owner 2026-11)', () => {
     const summaryCard = () =>
       element().querySelector(`section[aria-label="${th.transactions.summary}"]`)
+    // A card's wallet corner is a rounded square (owner, 2026-12), named for screen readers.
     const cardMarks = (row: Element) =>
-      row.querySelectorAll(`[role="img"][aria-label="${th.wallets.creditCard}"]`)
+      [...row.querySelectorAll('app-wallet-corner')].filter(
+        (corner) =>
+          corner.querySelector('.rounded-sm') !== null &&
+          corner.textContent.includes(th.wallets.creditCard)
+      )
 
     beforeEach(() => {
       put('wallets', {
@@ -352,7 +357,7 @@ describe('TransactionsPage', () => {
       })
     })
 
-    it('marks card rows before the amount and splits the expense, on "ทุกกระเป๋า" only', async () => {
+    it('draws a card row\'s wallet corner square and splits the expense, on "ทุกกระเป๋า" only', async () => {
       transaction('a', { note: 'cash row', amount: 45000 })
       transaction('b', { note: 'card row', amount: 500000, walletId: 'visa' })
       await settle()

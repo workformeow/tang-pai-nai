@@ -11,7 +11,7 @@ import { RecurringService, ruleTitle, shortDate } from '@/core/recurring'
 import type { Occurrence } from '@/core/recurring'
 import { TransactionService, TransferService } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { SheetFrame } from '@/shared/components/sheet'
 import { formatAmount, fromDay } from '@/shared/utils'
@@ -23,7 +23,15 @@ import { formatAmount, fromDay } from '@/shared/utils'
  */
 @Component({
   selector: 'app-due-sheet',
-  imports: [TranslocoPipe, NgIcon, HlmButton, HlmDrawerImports, IconBadge, SheetFrame],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    HlmDrawerImports,
+    IconBadge,
+    WalletCorner,
+    SheetFrame,
+  ],
   providers: [provideIcons({ lucideArrowLeftRight, lucideCheck, lucideHandCoins })],
   templateUrl: './due-sheet.html',
 })
@@ -37,7 +45,6 @@ export class DueSheet {
 
   open = model(false)
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
 
   rows = computed(() => {
     this.languageService.language()

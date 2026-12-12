@@ -182,8 +182,8 @@ export interface ListFilter {
   currencyCode?: string
   /** Only rows tagged to this event (an event's page, event.md). */
   eventId?: string
-  /** Only rows with this tag, or `TAG_NONE`: rows with no live tag (the Reports filter, tag.md). */
-  tag?: string
+  /** Only rows with any of these tags, or `[TAG_NONE]`: rows with no live tag (the Reports filter, tag.md). */
+  tags?: readonly string[]
 }
 
 export interface DayRange {

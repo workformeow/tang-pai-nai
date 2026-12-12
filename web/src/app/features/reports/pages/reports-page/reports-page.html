@@ -6,11 +6,12 @@
   (chosen)="periodService.select($event)"
 />
 <div class="flex flex-col gap-3 px-4 pt-1 pb-4" appSwipe (swiped)="periodService.move($event)">
-  @if (reportService.tagOptions().length > 0 || reportService.activeTag()) {
-    <!-- Tag filter (tag.md → Reports, R1): the whole page counts only the chosen tag's rows. -->
+  @if (!reportService.hasData() && reportService.activeTags().length > 0) {
+    <!-- No rows under the filter: no summary card to hold it, so it stays here to clear. -->
     <app-report-tag-filter
+      class="self-start"
       [options]="reportService.tagOptions()"
-      [active]="reportService.activeTag()"
+      [active]="reportService.activeTags()"
       (chosen)="reportService.tagFilter.set($event)"
     />
   }
@@ -40,8 +41,18 @@
       <app-report-summary-card
         [line]="line"
         [period]="view.period()"
-        [balances]="!reportService.activeTag()"
-      />
+        [balances]="reportService.activeTags().length === 0"
+      >
+        @if (reportService.tagOptions().length > 0 || reportService.activeTags().length > 0) {
+          <!-- Tag filter (tag.md → Reports, R1): the whole page counts only the chosen tags' rows. -->
+          <app-report-tag-filter
+            class="flex max-w-3/5 min-w-0"
+            [options]="reportService.tagOptions()"
+            [active]="reportService.activeTags()"
+            (chosen)="reportService.tagFilter.set($event)"
+          />
+        }
+      </app-report-summary-card>
     }
     <!-- Net view (N3): no heading, the summary above already says the totals; the switch says
          what the list is. -->

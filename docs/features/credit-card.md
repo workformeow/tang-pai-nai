@@ -61,8 +61,8 @@ a bill is paid with **one transfer** from a counted wallet to the card.
    Archived cards go to the archived group like any wallet. Reorder mode keeps one order for all
    wallets (`sortOrder`); the sections show them in that order.
 7. **Transactions tab, one card in view**: the header's figure is labelled "ค้างจ่าย" (the
-   amount owed) instead of the balance, and a banner above the list "ยอดค้าง <amount>" with a
-   **ชำระบัตร** button opens the pay sheet, while the card owes money.
+   amount owed) instead of the balance, and a one-line strip above the list (DESIGN §6 notice
+   strip) "ยอดค้าง <amount>" with a **ชำระบัตร** button opens the pay sheet, while the card owes money.
 8. **Turning the flag on or off** is allowed at any time (it changes only which view counts the
    card's rows). Turning it off leaves `excludeFromTotal` on (the user switches it off if they
    want).
@@ -70,9 +70,12 @@ a bill is paid with **one transfer** from a counted wallet to the card.
    of theirs (sharing rule as today). The server sends a member `isCreditCard: false`, so the
    member gets no card section, banner or pay sheet.
 10. **Transactions tab, "ทุกกระเป๋า"** (owner, 2026-11: tell card spending from cash, as the
-    family's spreadsheet did): a row in a card carries a small card mark (the card's colour, a
-    white card glyph, "บัตรเครดิต" to a screen reader) before its amount, on the same line, so
-    rows keep their height; the summary card splits the expense into **เงินสด / โอน** (every
+    family's spreadsheet did): a row in a card shows the card's 20px wallet badge on its
+    corner as a **rounded square** instead of a circle, the same size (owner, 2026-12: the shape
+    tells a card where the tiny glyph and similar colours couldn't; mock-up
+    `design-polish-3.html` A), "บัตรเครดิต" to a screen reader, and nothing before the amount,
+    so amounts align (until 2026-12 a card mark sat there); every list with wallet corners
+    draws a card the same way (`app-wallet-corner`); the summary card splits the expense into **เงินสด / โอน** (every
     other wallet) and **บัตรเครดิต** under the income, each signed, quieter than the net
     (transaction.md rule 11). The split shows only while both kinds were spent in the period;
     one wallet in view shows neither (all its rows are the same kind).
@@ -89,7 +92,8 @@ None: the column travels through `/sync/push` and `/sync/pull` (`SyncWalletRow`)
 - **Wallets tab**: rule 6 (mock-up frame 1).
 - **Pay sheet**: rule 4 (frame 3); its title is "ชำระบัตร", the destination row isn't a picker.
 - **Card in the Transactions tab**: rule 7 (frame 4).
-- **Cards on "ทุกกระเป๋า"**: rule 10 (the row's card mark, A2; the summary's split, K1b).
+- **Cards on "ทุกกระเป๋า"**: rule 10 (the row's square wallet corner, 2026-12, after the
+  card mark of A2; the summary's split, K1b).
 - **Transfer sheet chip**: rule 5 (frame 6).
 
 ## Interactions

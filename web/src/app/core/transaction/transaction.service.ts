@@ -742,8 +742,8 @@ const filterParts = (filter: ListFilter): { parts: string[]; params: SqlValue[] 
     parts.push('t.event_id = ?')
     params.push(filter.eventId)
   }
-  if (filter.tag) {
-    const tag = tagFilterSql(filter.tag)
+  if (filter.tags && filter.tags.length > 0) {
+    const tag = tagFilterSql(filter.tags)
     parts.push(tag.sql)
     params.push(...tag.params)
   }

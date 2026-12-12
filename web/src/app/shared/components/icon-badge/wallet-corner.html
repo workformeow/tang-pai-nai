@@ -1,0 +1,13 @@
+<app-icon-badge
+  class="ring-2 ring-card"
+  [class.rounded-full]="!creditCard()"
+  [class.rounded-sm]="creditCard()"
+  [icon]="icon()"
+  [color]="color()"
+  [fallback]="fallback"
+  [size]="20"
+  [square]="creditCard()"
+/>
+@if (creditCard() && cardLabel()) {
+  <span class="sr-only">{{ cardLabel() }}</span>
+}

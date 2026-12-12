@@ -38,12 +38,10 @@
                     [fallback]="categoryIcon"
                   />
                 }
-                <app-icon-badge
-                  class="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card"
+                <app-wallet-corner
                   [icon]="row.occurrence.item.walletIcon"
                   [color]="row.occurrence.item.walletColor"
-                  [fallback]="walletIcon"
-                  [size]="20"
+                  [creditCard]="row.occurrence.item.walletIsCreditCard"
                 />
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
@@ -58,17 +56,8 @@
                 {{ row.amount }}
               </span>
             </button>
-            <div class="flex gap-2 pr-4 pl-17">
-              <button
-                hlmBtn
-                type="button"
-                class="h-9 bg-brand/10 px-3 text-sm text-brand hover:bg-brand/15"
-                [disabled]="!recurringService.canWrite()"
-                (click)="confirm(row.occurrence)"
-              >
-                <ng-icon name="lucideCheck" size="16" aria-hidden="true" />
-                {{ 'recurring.confirm' | transloco }}
-              </button>
+            <!-- A pair: skip left, record right (DESIGN §6), at the row's end under the amount. -->
+            <div class="flex justify-end gap-2 pr-4 pl-17">
               <button
                 hlmBtn
                 variant="outline"
@@ -78,6 +67,16 @@
                 (click)="skip(row.occurrence)"
               >
                 {{ 'recurring.skip' | transloco }}
+              </button>
+              <button
+                hlmBtn
+                type="button"
+                class="h-9 bg-brand/10 px-3 text-sm text-brand hover:bg-brand/15"
+                [disabled]="!recurringService.canWrite()"
+                (click)="confirm(row.occurrence)"
+              >
+                <ng-icon name="lucideCheck" size="16" aria-hidden="true" />
+                {{ 'recurring.confirm' | transloco }}
               </button>
             </div>
           </li>

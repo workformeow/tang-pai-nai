@@ -4,7 +4,7 @@ import { glyphColor, userColor } from './user-colors'
 import { FALLBACK_ICON, knownIcon, USER_ICONS } from './user-icons'
 import type { UserIcon } from './user-icons'
 
-/** A user-coloured circle with a lucide or `tpn` glyph (DESIGN.md §6 list rows). Decorative. */
+/** A user-coloured circle (or rounded square) with a lucide or `tpn` glyph (DESIGN.md §6 list rows). Decorative. */
 @Component({
   selector: 'app-icon-badge',
   imports: [NgIcon],
@@ -17,6 +17,8 @@ export class IconBadge {
   color = input.required<string>()
   /** Circle diameter in px: 40 in rows, 24 in the header. */
   size = input(40)
+  /** A rounded square instead of a circle, the same size: a credit card's wallet corner. */
+  square = input(false)
   /** Drawn for an icon name this build doesn't know. */
   fallback = input<UserIcon>(FALLBACK_ICON)
 

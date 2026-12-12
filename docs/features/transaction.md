@@ -178,7 +178,9 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
     (the pill in its icon form, on every tab since #9) and the **⋮** menu (since #9 a two-level
     list: "โอนเงิน" and "ดูตาม · เดือน ›", which turns into day / week / month (default) / quarter /
     year / all / custom range, the last in a sheet with two dates; transfer.md);
-  - the balance large (ยอดรวม of rule 11's wallets, or the chosen wallet's ยอดเงิน);
+  - the balance large (ยอดรวม of rule 11's wallets, or the chosen wallet's ยอดเงิน); with
+    several currencies the first stays large and each other one is a small `bg-muted` chip
+    under it, its flag then the amount (owner, 2026-12, mock-up `design-polish-2.html` §1);
   - **period tabs** as chips that follow the unit, oldest first back to the oldest row, the
     current one in view: `09/2026 · เดือนที่แล้ว · เดือนนี้ · อนาคต` (only the month view has
     อนาคต = rows after this month), `31/10/2026 · เมื่อวาน · วันนี้`, `19/10 – 25/10/2026 ·
@@ -194,11 +196,10 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
     list; the Reports tab is one tap away). Look (moved from DESIGN.md, 2026-12-12): the
     payment lines `text-xs`, muted, regular weight, in a three-column grid so the amounts
     align; สุทธิ semibold; a credit card shows as a small chip in the card's own colour with a
-    white card glyph, the same here and before a row's amount, the word staying in a text
-    colour; the ⋮ menu's levels move with ← / →;
+    white card glyph, the word staying in a text colour; the ⋮ menu's levels move with ← / →;
   - a card per day, newest first: the date large (`02`), วันนี้ / เมื่อวาน / the weekday over
     the month and year (ค.ศ.), the day's net right; rows: the category badge (with the wallet's
-    20px badge on its corner on "ทุกกระเป๋า" only, and a credit card's mark before the amount,
+    20px badge on its corner on "ทุกกระเป๋า" only, a rounded square for a credit card,
     credit-card.md rule 10), the category name (a transfer: two rows,
     transfer.md → Web screens), the user's note under it
     (nothing when empty), "รอ sync" as a small cloud line, the signed amount right in income /
