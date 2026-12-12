@@ -24,12 +24,10 @@
       />
     }
     @if (row().wallet; as wallet) {
-      <app-icon-badge
-        class="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card"
+      <app-wallet-corner
         [icon]="wallet.icon"
         [color]="wallet.color"
-        [fallback]="walletIcon"
-        [size]="20"
+        [creditCard]="wallet.isCreditCard"
       />
     }
   </span>

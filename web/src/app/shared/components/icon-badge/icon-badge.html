@@ -1,5 +1,7 @@
 <span
-  class="flex items-center justify-center rounded-full"
+  class="flex items-center justify-center"
+  [class.rounded-full]="!square()"
+  [class.rounded-sm]="square()"
   [style.width.px]="size()"
   [style.height.px]="size()"
   [style.background-color]="fill()"

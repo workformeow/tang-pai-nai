@@ -17,7 +17,7 @@ import { WalletService } from '@/core/wallet'
 import { EventSheet } from '@/features/events/components/event-sheet'
 import { counted, eventDates } from '@/features/events/event-view'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
 
@@ -31,7 +31,7 @@ const PAGE = 100
  */
 @Component({
   selector: 'app-event-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, EventSheet],
+  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner, EventSheet],
   providers: [provideIcons({ lucideCheck, lucidePencil, lucidePlus, lucideRotateCcw })],
   templateUrl: './event-page.html',
 })
@@ -44,7 +44,6 @@ export class EventPage {
   private pageTitleStrategy = inject(PageTitleStrategy)
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
   page = PAGE
   shown = signal(PAGE)
 
@@ -133,7 +132,7 @@ export class EventPage {
         item: TransactionItem
         sub: string
         amount: string
-        wallet: { icon: string; color: string } | null
+        wallet: { icon: string; color: string; isCreditCard: boolean } | null
       }[]
     }[] = []
     const sums = new Map<string, number>()
@@ -162,7 +161,9 @@ export class EventPage {
         item,
         sub: [item.walletName, item.note].filter((part) => part).join(' · '),
         amount: formatAmount(signed, minorUnit, locale, true),
-        wallet: wallet ? { icon: wallet.icon, color: wallet.color } : null,
+        wallet: wallet
+          ? { icon: wallet.icon, color: wallet.color, isCreditCard: wallet.isCreditCard }
+          : null,
       })
     }
     return groups

@@ -192,7 +192,9 @@ Text in a focusable control is at least 16px (iOS zooms otherwise).
 - **Totals in different currencies** are one line per currency, never added together, in the
   book's wallet order, each led by the currency's **flag and code** (`app-currency-flag`, a
   static SVG; never an emoji flag), because "$" and "¥" are shared. A one-currency-at-a-time
-  screen (Reports) names it the same way. Picking a currency is a grid of round flags per
+  screen (Reports) names it the same way. A page's big balance (the Transactions tab) keeps
+  the first currency large and shows each other one as a small `bg-muted` chip under it, flag
+  then amount, so a second currency doesn't double the header. Picking a currency is a grid of round flags per
   continent (`sheets/currency-pick`), never a dropdown or a search.
 - **Dates**: relative words for recent days (วันนี้ / Today, เมื่อวาน / Yesterday), then a short
   date (`จ. 14 ต.ค.` / `Mon 14 Oct`). Both languages show the **Gregorian year** (ค.ศ.), so
@@ -208,6 +210,11 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   for secondary actions, the gold tint (`bg-brand/10 text-brand`) for a second secondary
   action beside an outline one (two side by side must not look the same), `ghost` for toolbar
   icons, `destructive` for delete. Icon-only buttons always have an `aria-label`.
+- **Button order** (owner, 2026-12): a **pair** of a main action and its alternative (ล้าง /
+  ดูรายงาน, ยกเลิก / ลบ, ข้าม / บันทึก) puts the alternative **left** and the main action
+  **right**, the main one wider in a sheet footer (`flex-1`) and the pair at the right edge in a
+  row; as on iOS and Android. A stack puts the main action on top. A hero card's row of peer
+  actions (no cancel among them) leads with the main one (below).
 - **Glass buttons**: a header's ✕ / ‹ sits in a glass disc and its right-hand icons share one
   glass capsule (`tpn-glass`); so do the page header's ‹, the "‹ ตั้งค่า" pills, the wallet
   pill, ⋮ and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
@@ -285,13 +292,17 @@ text-destructive`) and the action it blocks is disabled.
   track, the chosen one a `bg-card` chip, `font-semibold`. As tabs above a list it is
   **`app-tab-row`** (`role="tablist"`, the label carries any count, "ยืมมา (2)"), which switches
   a view and isn't a form control. Every track carries `tpn-segmented` (a capsule with a glass
-  thumb in Liquid Glass; an option with `data-tint` + `--tpn-tint` tints the thumb).
+  thumb in Liquid Glass; an option with `data-tint` + `--tpn-tint` tints the thumb). A track
+  spans the width of its card or page, the options sharing it equally (the Reports view switch
+  too, icons only).
 
 ### Lists and content
 
 - **List rows**: at least 56px tall: a 40px icon badge on the left (`app-icon-badge`, the user
   colour, white glyph), title and a muted subtitle in the middle, amount right. Tap opens; no
-  swipe-only actions. A badge can carry a 20px badge on its corner (the wallet, on "ทุกกระเป๋า").
+  swipe-only actions. A badge can carry a 20px badge on its corner (the wallet, on "ทุกกระเป๋า":
+  `app-wallet-corner`): a circle, or for a credit card a rounded square of the same size, since
+  at 20px the glyph can't be read and colours repeat, but the shape can (credit-card.md rule 10).
   A row's small marks after its title (↻ from a rule, a hand for a debt, an event tag) are
   muted icons or gold-tint tags, never colour alone.
 - **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
@@ -306,6 +317,9 @@ text-destructive`) and the action it blocks is disabled.
 - **Summary card** (`app-money-summary-card`): second to the list, people come for the rows. รายรับ
   | รายจ่าย on top, สุทธิ semibold, small muted lines only when they say something; no charts
   (Reports has them). Several currencies make one table, a row per currency.
+- **Notice strip** (ถึงกำหนด, a card that owes money): one 44px line above the list, a rounded
+  `bg-brand/10` capsule with a `border-brand/30` line, a 28px `bg-brand` icon disc, the text cut
+  to fit and either › (opens a sheet) or one small button.
 - **Hero card** (a debt, an event): the main figure large, a bar or the figures under it, facts
   lines, a pencil to edit; its actions in one row under it (main, gold tint, outline).
 - **Charts** are plain elements with token colours and user colours, never a chart library;

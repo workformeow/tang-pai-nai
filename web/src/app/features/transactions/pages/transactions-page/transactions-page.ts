@@ -41,6 +41,7 @@ import { EntryRow } from '@/features/transactions/components/entry-row'
 import { UpcomingRow } from '@/features/transactions/components/upcoming-row'
 import { addDayTotals, addUpcoming, groupByDay } from '@/features/transactions/day-groups'
 import type { DayContext, DayGroup } from '@/features/transactions/day-groups'
+import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
 import { MoneySummaryCard, MoneySummaryTable } from '@/shared/components/money-summary'
 import type { MoneySplit, MoneySummaryRow } from '@/shared/components/money-summary'
@@ -60,6 +61,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
     TranslocoPipe,
     NgIcon,
     HlmButton,
+    CurrencyFlag,
     EmptyState,
     MoneySummaryCard,
     MoneySummaryTable,

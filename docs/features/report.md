@@ -87,7 +87,7 @@ No table of its own and no new column. A report reads, for the current book:
 14. **Empty**: the tab shows the empty state only when the period has no income, expense,
     left-out row or transfer in view; a wallet with only transfers (savings) still gets its
     summary, since its balances moved.
-15. **Tag filter** ([tag.md](tag.md) rule 9): one tag or "ไม่มีแท็ก" for the whole tab and its
+15. **Tag filter** ([tag.md](tag.md) rule 9): one or more tags (any of them) or "ไม่มีแท็ก" for the whole tab and its
     category and "ไม่รวมในรายงาน" pages; transfers and debts count 0 and the balances hide while
     it is on.
 16. Nothing in this tab writes, except through the transaction sheet a row opens (its own rules
@@ -142,17 +142,19 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
     whole page below is the chosen currency, in the book's wallet order (currency rule 6);
   - the **summary card** (H1, reordered by the owner in 2026-11: what came in and went out is
     what a report is read for), **one**, for the chosen currency: the period's name ("อนาคต" and
-    "ทั้งหมด" by the chip's word) with the
-    currency's flag and code on the right (always, one currency too), รายรับ / รายจ่าย as
+    "ทั้งหมด" by the chip's word), "·", the
+    currency's flag and code (always, one currency too), and at its right the **tag filter**
+    chip (tag.md → Web screens; owner 2026-12: in the card, not a row of its own), รายรับ / รายจ่าย as
     the headline in tiles tinted with the money colours (↙ / ↗ beside the word); the tiles
     show figures only since #30 (from #23 B until then they were buttons that chose the
     breakdown, which users didn't see as pressable), then
-    "สุทธิ" on one line, ยอดเริ่มต้น → ยอดสุดท้าย on one line, then small chips only when they
-    say something: "เฉลี่ยรายจ่าย 755.84/วัน", "โอนเงิน −5,000.00", "ไม่รวมในรายงาน 2 รายการ
+    "สุทธิ" on one line, ยอดเริ่มต้น › ยอดสุดท้าย on one line under a rule as bare figures (the
+    labels for screen readers, 2026-12) with "เฉลี่ยรายจ่าย 755.84/วัน" at its end (on the next
+    line when it doesn't fit), then small chips only when they say something: "โอนเงิน −5,000.00", "ไม่รวมในรายงาน 2 รายการ
     −1,500.00 ›" (a link to its page);
   - the **by category card** (Q1-B), right under the summary (what the money went on comes
-    second): since #30 no heading (the summary already says the totals) and, at its top right,
-    a **switch of three oval icons**, ↙ รายรับ, ↗ รายจ่าย, ± สุทธิ (radios named for screen
+    second): since #30 no heading (the summary already says the totals) and, across its top
+    (full width since 2026-12, like every segmented track), a **switch of three icons**, ↙ รายรับ, ↗ รายจ่าย, ± สุทธิ (radios named for screen
     readers; the chosen one filled with its colour, green, red or the text colour). รายรับ /
     รายจ่าย: a thin bar split by category, then the top-level categories largest first: badge,
     name, amount, a bar of its size in its colour, the share, and "2 หมวดย่อย" / "เก็บถาวร"; a
@@ -185,13 +187,14 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
 - **Look** (moved from DESIGN.md, 2026-12-12):
   - summary: the period's name small; รายรับ / รายจ่าย `text-xl` bold in tiles tinted
     `bg-income/10` / `bg-expense/10`, the amount coloured only when not zero; สุทธิ on one line
-    under them, ยอดเริ่มต้น → ยอดสุดท้าย under a rule, then `bg-muted` chips;
+    under them, ยอดเริ่มต้น › ยอดสุดท้าย and the daily average on one line under a rule, then
+    `bg-muted` chips;
   - trend: a pair of bars per part in the money colours (4px rounded tops), a three-line
     compact scale, the line above the bars a muted hint or the tapped pair's figures; the tapped
     pair outlined in `ring-brand`, the others at 40%;
   - split list: the thin bar split by category with 2px gaps; rows a 40px badge, name and
     amount, a 6px bar of its size in the category's colour, the share, one muted note, ›;
-  - view switch: a `tpn-segmented` capsule of three 52×36px ovals with icons only, each icon in
+  - view switch: a full-width `tpn-segmented` capsule of three 36px-high ovals with icons only, each icon in
     its colour (`text-income`, `text-expense`, `text-foreground`), the chosen one filled with
     it and the icon in `text-background`; Liquid Glass tints the thumb from `--tpn-tint`
     (`label[data-tint]`);

@@ -1,6 +1,8 @@
 import th from '@/core/i18n/th.json'
 import { activityDaysLeft, activityLeftText, latestAction } from './activity'
 import { closedRange, periodLabel, periodRange, periodTabs, sameRange } from './period'
+import { tagFilterSql } from './transaction-rows'
+import { TAG_NONE } from './transaction.type'
 import type { Transaction } from './transaction.type'
 
 // The e.g. lines in period.ts and activity.ts, checked as written.
@@ -70,5 +72,17 @@ describe('doc examples (activity.ts)', () => {
     expect(activityDaysLeft(null)).toBeNull()
     expect(activityLeftText(5, t)).toBe('เหลือ 5 วัน')
     expect(activityLeftText(1, t)).toBe('วันนี้วันสุดท้าย')
+  })
+})
+
+describe('doc examples (transaction-rows.ts)', () => {
+  it('match the e.g. line of tagFilterSql', () => {
+    const many = tagFilterSql(['a1', 'b2'])
+    expect(many.sql).toContain('EXISTS (')
+    expect(many.sql).toContain('IN (?, ?))')
+    expect(many.params).toEqual(['a1', 'b2'])
+    const none = tagFilterSql([TAG_NONE])
+    expect(none.sql).toContain('NOT EXISTS')
+    expect(none.params).toEqual([])
   })
 })

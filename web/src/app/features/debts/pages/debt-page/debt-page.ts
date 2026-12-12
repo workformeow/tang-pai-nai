@@ -14,7 +14,7 @@ import { PageTitleStrategy } from '@/core/routing'
 import { TransactionService } from '@/core/transaction'
 import { DebtSheets } from '@/features/debts/components/debt-sheets'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
 
@@ -25,7 +25,7 @@ import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
  */
 @Component({
   selector: 'app-debt-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, DebtSheets],
+  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner, DebtSheets],
   providers: [provideIcons({ lucideChevronRight, lucideHandCoins, lucidePencil, lucideRepeat })],
   templateUrl: './debt-page.html',
 })
@@ -40,7 +40,6 @@ export class DebtPage {
   private router = inject(Router)
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
   private params = toSignal(this.activatedRoute.paramMap, {
     initialValue: this.activatedRoute.snapshot.paramMap,
   })
@@ -215,7 +214,9 @@ export class DebtPage {
             locale,
             entry.walletId !== null
           ),
-          wallet: entry.walletId ? { icon: row.walletIcon, color: row.walletColor } : null,
+          wallet: entry.walletId
+            ? { icon: row.walletIcon, color: row.walletColor, isCreditCard: row.walletIsCreditCard }
+            : null,
         }
       }
       const number = row.settles ? settles.indexOf(row) + 1 : 0
@@ -240,7 +241,11 @@ export class DebtPage {
           locale,
           true
         ),
-        wallet: { icon: row.walletIcon, color: row.walletColor },
+        wallet: {
+          icon: row.walletIcon,
+          color: row.walletColor,
+          isCreditCard: row.walletIsCreditCard,
+        },
       }
     })
   })

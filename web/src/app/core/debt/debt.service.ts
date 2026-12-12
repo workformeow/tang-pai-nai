@@ -225,7 +225,7 @@ export class DebtService {
       const entries = db
         .selectObjects(
           `SELECT e.*, ${DEBT_ENTRY_SIGN_SQL} AS signed,
-             w.name AS w_name, w.icon AS w_icon, w.color AS w_color
+             w.name AS w_name, w.icon AS w_icon, w.color AS w_color, w.is_credit_card AS w_card
            FROM ${DEBT_ENTRY_TABLE} e
            JOIN ${DEBT_TABLE} d ON d.id = e.debt_id
            LEFT JOIN ${WALLET_TABLE} w ON w.id = e.wallet_id
@@ -239,12 +239,13 @@ export class DebtService {
           walletName: String(row['w_name'] ?? ''),
           walletIcon: String(row['w_icon'] ?? ''),
           walletColor: String(row['w_color'] ?? ''),
+          walletIsCreditCard: Number(row['w_card'] ?? 0) === 1,
           signed: Number(row['signed']),
         }))
       const transactions = db
         .selectObjects(
           `SELECT t.*, c.type AS c_type, c.name AS c_name, c.icon AS c_icon, c.color AS c_color,
-             w.name AS w_name, w.icon AS w_icon, w.color AS w_color,
+             w.name AS w_name, w.icon AS w_icon, w.color AS w_color, w.is_credit_card AS w_card,
              ${DEBT_SETTLES_SQL} AS settles
            FROM ${TRANSACTION_TABLE} t
            JOIN ${DEBT_TABLE} d ON d.id = t.debt_id
@@ -267,6 +268,7 @@ export class DebtService {
           walletName: String(row['w_name'] ?? ''),
           walletIcon: String(row['w_icon'] ?? ''),
           walletColor: String(row['w_color'] ?? ''),
+          walletIsCreditCard: Number(row['w_card'] ?? 0) === 1,
           settles: row['settles'] === 1,
         }))
       const day = (item: DebtHistoryItem) =>

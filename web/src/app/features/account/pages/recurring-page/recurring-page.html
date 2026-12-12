@@ -63,12 +63,10 @@
                         [fallback]="categoryIcon"
                       />
                     }
-                    <app-icon-badge
-                      class="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card"
+                    <app-wallet-corner
                       [icon]="row.item.walletIcon"
                       [color]="row.item.walletColor"
-                      [fallback]="walletIcon"
-                      [size]="20"
+                      [creditCard]="row.item.walletIsCreditCard"
                     />
                   </span>
                   <span class="flex min-w-0 flex-1 flex-col">

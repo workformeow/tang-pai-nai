@@ -114,6 +114,7 @@ One line per feature; the details are in its spec and its section of
 | 29  | Style (Liquid Glass)           | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                    |
 | 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
 | 31  | Live updates of sharing        | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17) |
+| DP  | Design polish                  | —   | ✅  | balance chips, one-line notices, square card corners, the Reports filter in the card, several tags. [mock-ups](docs/features/mockups/design-polish-2.html) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 

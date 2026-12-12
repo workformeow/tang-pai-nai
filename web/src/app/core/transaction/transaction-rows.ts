@@ -86,14 +86,19 @@ export const mergeEntries = (a: readonly EntryItem[], b: readonly EntryItem[]): 
 }
 
 /**
- * The SQL that keeps rows with tag `tag`, or with no live tag for `TAG_NONE` (tag.md → Reports);
- * `t` is the transactions table. e.g. `tagFilterSql('a1')` → `{ sql: 'EXISTS (…)', params: ['a1'] }`
+ * The SQL that keeps rows with any of `tags` (several are OR: a row counts once), or with no live
+ * tag for `[TAG_NONE]` (tag.md → Reports); `t` is the transactions table.
+ * e.g. `tagFilterSql(['a1', 'b2'])` → `{ sql: 'EXISTS (… IN (?, ?))', params: ['a1', 'b2'] }`
  */
-export const tagFilterSql = (tag: string): { sql: string; params: string[] } =>
-  tag === TAG_NONE
+export const tagFilterSql = (tags: readonly string[]): { sql: string; params: string[] } =>
+  tags.includes(TAG_NONE)
     ? {
         sql: `NOT EXISTS (SELECT 1 FROM json_each(t.tag_ids) j
                 JOIN ${TAG_TABLE} g ON g.id = j.value AND g.deleted_at IS NULL)`,
         params: [],
       }
-    : { sql: 'EXISTS (SELECT 1 FROM json_each(t.tag_ids) j WHERE j.value = ?)', params: [tag] }
+    : {
+        sql: `EXISTS (SELECT 1 FROM json_each(t.tag_ids) j
+                WHERE j.value IN (${tags.map(() => '?').join(', ')}))`,
+        params: [...tags],
+      }

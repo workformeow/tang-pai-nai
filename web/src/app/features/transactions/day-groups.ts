@@ -9,7 +9,7 @@ export interface RowWallet {
   icon: string
   color: string
   name: string
-  /** A credit card (credit-card.md): the row shows a card mark before its amount. */
+  /** A credit card (credit-card.md): its corner badge is a rounded square. */
   isCreditCard: boolean
 }
 

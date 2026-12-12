@@ -75,6 +75,8 @@ export type DebtHistoryItem =
       walletName: string
       walletIcon: string
       walletColor: string
+      /** Its corner badge is a rounded square (credit-card.md). */
+      walletIsCreditCard: boolean
       /** In the wallet's terms: borrowing in and being paid back are +. */
       signed: number
     }
@@ -92,6 +94,8 @@ export type DebtHistoryItem =
       walletName: string
       walletIcon: string
       walletColor: string
+      /** Its corner badge is a rounded square (credit-card.md). */
+      walletIsCreditCard: boolean
       settles: boolean
     }
 

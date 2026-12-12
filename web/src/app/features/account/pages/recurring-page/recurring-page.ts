@@ -19,7 +19,7 @@ import type { RuleItem } from '@/core/recurring'
 import { TransactionService, TransferService } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { formatAmount } from '@/shared/utils'
 
@@ -40,7 +40,7 @@ interface RuleRow {
  */
 @Component({
   selector: 'app-recurring-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge],
+  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner],
   providers: [
     provideIcons({
       lucideArrowLeftRight,
@@ -64,7 +64,6 @@ export class RecurringPage {
   private router = inject(Router)
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
-  walletIcon = WALLET_DEFAULT_ICON
   showEnded = signal(false)
 
   rows = computed<RuleRow[]>(() => {
