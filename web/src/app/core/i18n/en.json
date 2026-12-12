@@ -774,7 +774,8 @@
     "deleteDebt": "1 debt",
     "deleteDebts": "{{count}} debts",
     "deleteEvent": "1 event",
-    "deleteEvents": "{{count}} events"
+    "deleteEvents": "{{count}} events",
+    "switchEmpty": "Choose a book"
   },
   "icons": {
     "lucideUser": "Person",
@@ -1526,7 +1527,7 @@
     "expires": "Expires {{date}}",
     "accept": "Accept",
     "decline": "Decline",
-    "accepted": "Invitation accepted. See it in the Wallets tab",
+    "accepted": "Joined the book {{book}}",
     "declined": "Invitation declined",
     "members": "Members ({{count}})",
     "membersEmpty": "Not shared with anyone yet",
@@ -1604,7 +1605,16 @@
     "removedFromShared": "You're no longer a member of this wallet",
     "addedBy": "Added by {{name}}",
     "member": "a former member",
-    "viewerReadOnly": "You're a viewer of this book: read only"
+    "viewerReadOnly": "You're a viewer of this book: read only",
+    "live": {
+      "view": "View",
+      "invited": "{{name}} invited you to the book {{book}}",
+      "invitedMany": "{{count}} new invites",
+      "joined": "{{name}} joined the book {{book}}",
+      "role": "Your role in the book {{book}} is now {{role}}",
+      "removed": "You are no longer a member of the book {{book}}"
+    },
+    "openBook": "Open book"
   },
   "privacy": {
     "intro": "Tang Pai Nai is a personal income and expense tracking application. This notice sets out the types of data collected, where they are stored, who may access them and how you can delete your data.",

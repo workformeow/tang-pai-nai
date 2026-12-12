@@ -35,6 +35,7 @@ const withMe: SharedWithMe = {
   invites: [
     {
       id: 'i1',
+      book: { id: 'b1', name: 'Home', icon: 'house', color: '#22c55e' },
       role: 'editor',
       owner: { displayName: 'Alice', email: 'alice@example.com' },
       wallets: [{ id: 'w1', name: 'กองทุนเที่ยว' }],
@@ -118,9 +119,12 @@ describe('SharingPage', () => {
     button(th.sharing.accept)?.click()
     setup.http.expectOne('/api/sharing/invites/i1/accept').flush(envelope())
     await settle()
-    answer({ ...withMe, invites: [] })
+    const joined = { ...withMe.shares[0], bookId: 'b1', book: withMe.invites[0].book }
+    answer({ invites: [], shares: [...withMe.shares, joined] })
     await settle()
-    expect(toastState.toasts().map((toast) => toast.title)).toContain(th.sharing.accepted)
+    // Opens the book at once, a first book or not (sharing rule 6).
+    const shown = toastState.toasts().find((toast) => toast.title === 'รับคำเชิญเข้าสมุด Home แล้ว')
+    expect(shown?.action).toMatchObject({ label: th.sharing.openBook })
     expect(text()).not.toContain('กองทุนเที่ยว')
   })
 

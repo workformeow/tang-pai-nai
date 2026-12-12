@@ -59,6 +59,9 @@ export class AppHeader {
   )
   /** A page inside a tab (‹) shows its title instead of the book. */
   showSwitcher = computed(
-    () => isBookTab(this.url()) && this.parent() === null && this.bookService.current() !== null
+    () =>
+      isBookTab(this.url()) &&
+      this.parent() === null &&
+      (this.bookService.current() !== null || this.bookService.ready())
   )
 }

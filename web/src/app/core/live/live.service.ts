@@ -21,6 +21,8 @@ export const POKE_DELAY_MS = 300
 export const STREAM_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 120_000, 300_000] as const
 const EVENTS_URL = '/api/live/events'
 const USER = 'user'
+/** Sharing rule 17: "your sharing changed", heard on the user's own channel. */
+const SHARING = 'sharing'
 
 /** One open connection: the user it listens for, the channels it follows, and how it ends. */
 interface Connection {
@@ -53,7 +55,10 @@ export class LiveService {
   /** Whether pokes can reach this device right now. */
   connected = signal(false)
 
-  /** `user` (own data) and `book:<id>` (a shared book in use), each with its listener. */
+  /**
+   * `user` (own data), `sharing` (sharing rule 17, on the same channel) and `book:<id>` (a
+   * shared book in use), each with its listener.
+   */
   private listeners = signal<ReadonlyMap<string, LiveListener>>(new Map())
   private visible = signal(this.window?.document.visibilityState !== 'hidden')
   private userId = computed(() => this.authStore.user()?.id ?? null)
@@ -103,6 +108,14 @@ export class LiveService {
     return this.listen(USER, listener)
   }
 
+  /**
+   * Sharing rule 17: an invite, a membership or an answer to my invite changed. Carries nothing,
+   * so neither the device nor a cursor applies. Answers how to stop.
+   */
+  listenSharing(onPoke: () => void): () => void {
+    return this.listen(SHARING, { deviceId: () => null, cursor: () => -1, onPoke })
+  }
+
   /** Pokes of a shared book in use (rule 10). Answers how to stop. */
   listenBook(bookId: string, listener: LiveListener): () => void {
     return this.listen(`book:${bookId}`, listener)
@@ -124,12 +137,12 @@ export class LiveService {
   }
 
   private channelName(key: string, userId: string): string {
-    return key === USER ? `user:${userId}` : key
+    return key === USER || key === SHARING ? `user:${userId}` : key
   }
 
   private follow(keys: readonly string[]): void {
     const connection = this.connection
-    connection?.follow(keys.map((key) => this.channelName(key, connection.userId)))
+    connection?.follow([...new Set(keys.map((key) => this.channelName(key, connection.userId)))])
   }
 
   private open(userId: string): void {
@@ -192,15 +205,35 @@ export class LiveService {
     }
   }
 
-  /** Rule 5 and 11: own and old pokes ignored, the rest run the listener once per 300 ms. */
-  private receive(channel: string, poke: unknown): void {
-    const userId = this.connection?.userId
-    const key = channel === `user:${userId}` ? USER : channel
+  /**
+   * Rule 5 and 11: own and old pokes ignored, the rest run the listener once per 300 ms. A
+   * `sharing` event on the user's channel goes to its own listener (sharing rule 17).
+   */
+  private receive(channel: string, event: string | undefined, poke: unknown): void {
+    const own = channel === `user:${this.connection?.userId}`
+    if (event === SHARING) {
+      if (own) {
+        this.later(SHARING)
+      }
+      return
+    }
+    if (event !== 'poke') {
+      return
+    }
+    const key = own ? USER : channel
     const listener = this.listeners().get(key)
-    if (!listener || !isPoke(poke) || this.timers.has(key)) {
+    if (!listener || !isPoke(poke)) {
       return
     }
     if (poke.deviceId === listener.deviceId() || poke.seq <= listener.cursor()) {
+      return
+    }
+    this.later(key)
+  }
+
+  /** Rule 11: the listener runs once for the pokes of the next 300 ms. */
+  private later(key: string): void {
+    if (!this.listeners().has(key) || this.timers.has(key)) {
       return
     }
     this.timers.set(
@@ -251,9 +284,9 @@ export class LiveService {
           step = 0
           this.connected.set(true)
           await readEventStream(response.body, (event) => {
-            if (event.event === 'poke') {
+            if (event.event === 'poke' || event.event === SHARING) {
               const { channel, ...poke } = JSON.parse(event.data) as { channel: string }
-              this.receive(channel, poke)
+              this.receive(channel, event.event, poke)
             }
           })
           this.connected.set(false)
@@ -310,7 +343,7 @@ export class LiveService {
       const channel = realtime.channels.get(name)
       channels.set(name, channel)
       channel
-        .subscribe('poke', (message) => this.receive(name, message.data))
+        .subscribe((message) => this.receive(name, message.name, message.data))
         .catch(async () => {
           // A book shared after the token was made: a new token carries it (rule 8).
           await realtime.auth.authorize().catch(() => undefined)

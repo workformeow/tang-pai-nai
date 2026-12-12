@@ -13,6 +13,7 @@ const withInvite: SharedWithMe = {
   invites: [
     {
       id: 'i1',
+      book: { id: 'b1', name: 'Home', icon: 'house', color: '#22c55e' },
       role: 'viewer',
       owner: { displayName: 'Alice', email: 'a@example.com' },
       wallets: [{ id: 'w1', name: 'Home' }],
@@ -405,5 +406,143 @@ describe('SharingService › a shared book in use (sharing rules 9–16)', () =>
     expect(bookService.shared()).toBeNull()
     expect(setup.sharedActive()).toBe(false)
     expect(toastState.toasts()).toHaveLength(1)
+  })
+})
+
+describe('SharingService › live updates (sharing rule 17)', () => {
+  let setup: Awaited<ReturnType<typeof setUpSharing>>
+  let service: SharingService
+  let bookService: BookService
+
+  const group: ShareGroup = {
+    bookId: 'pz',
+    book: { id: 'pz', name: 'Family', icon: 'lucideHouse', color: '#b45309' },
+    role: 'editor',
+    owner: { id: 'z', displayName: 'Dad', email: 'd@x' },
+    wallets: [],
+  }
+  const rows = (role: 'editor' | 'viewer'): SharedBookRows => ({
+    book: group.book,
+    role,
+    owner: group.owner,
+    people: [],
+    wallets: [],
+    categories: [],
+    transactions: { columns: [], rows: [] },
+    cursor: 0,
+    hasMore: false,
+  })
+  const rowsUrl = '/api/sharing/with-me/pz/rows?since=0&limit=5000'
+  const toasts = () => toastState.toasts().map((item) => item.title)
+
+  /** A poke on my channel, then the with-me read it starts answered with `after`. */
+  const poke = async (after: SharedWithMe) => {
+    setup.live.get('sharing')?.onPoke()
+    setup.http.expectOne('/api/sharing/with-me').flush(envelope(after))
+    await settle()
+  }
+
+  /** Opens `pz`, known as shared with me. */
+  const openIt = async () => {
+    service.withMe.set({ invites: [], shares: [group] })
+    const opened = service.openShared(group)
+    setup.http.expectOne(rowsUrl).flush(envelope(rows('editor')))
+    await opened
+    TestBed.tick()
+    setup.http.match(rowsUrl).forEach((req) => req.flush(envelope(rows('editor'))))
+    await settle()
+  }
+
+  beforeEach(async () => {
+    toastState.dismiss()
+    setup = await setUpSharing()
+    service = TestBed.inject(SharingService)
+    bookService = TestBed.inject(BookService)
+    TestBed.tick()
+    setup.http.expectOne('/api/sharing/with-me').flush(envelope(NOTHING))
+    await settle()
+  })
+
+  afterEach(() => {
+    toastState.dismiss()
+    setup.http.verify()
+  })
+
+  it('tells a new invite with "ดู" to the sharing page, and only once', async () => {
+    expect(setup.live.has('sharing')).toBe(true)
+    await poke(withInvite)
+    const shown = toastState.toasts().at(0)
+    expect(shown?.title).toBe('Alice เชิญคุณเข้าสมุด Home')
+    expect(shown?.action).toMatchObject({ label: 'ดู' })
+    expect(service.inviteCount()).toBe(1)
+    toastState.dismiss()
+    await poke(withInvite)
+    expect(toasts()).toEqual([])
+  })
+
+  it('counts several new invites in one toast', async () => {
+    const second = { ...withInvite.invites[0], id: 'i2' }
+    await poke({ invites: [...withInvite.invites, second], shares: [] })
+    expect(toasts()).toEqual(['มีคำเชิญใหม่ 2 รายการ'])
+  })
+
+  it('tells nothing on a first read: there is nothing to compare with', async () => {
+    service.withMe.set(null)
+    await poke(withInvite)
+    expect(toasts()).toEqual([])
+  })
+
+  it('tells a new role and reads the book in use again', async () => {
+    await openIt()
+    await poke({ invites: [], shares: [{ ...group, role: 'viewer' }] })
+    expect(toasts()).toEqual(['สิทธิ์ของคุณในสมุด Family เปลี่ยนเป็นผู้ดู'])
+    setup.http
+      .expectOne((req) => req.url.startsWith('/api/sharing/with-me/pz/rows'))
+      .flush(envelope({ ...rows('viewer'), cursor: 0 }))
+    await settle()
+    expect(bookService.shared()?.role).toBe('viewer')
+  })
+
+  it('goes back to an own book when removed from the one in use', async () => {
+    await openIt()
+    await poke(NOTHING)
+    expect(toasts()).toEqual(['คุณไม่ได้เป็นสมาชิกของสมุด Family แล้ว'])
+    expect(bookService.shared()).toBeNull()
+  })
+
+  it('drops a book not in use from the switcher without a word', async () => {
+    service.withMe.set({ invites: [], shares: [group] })
+    await poke(NOTHING)
+    expect(toasts()).toEqual([])
+    expect(service.withMe()?.shares).toEqual([])
+  })
+
+  it("tells the owner who answered an invite this device saw pending, from the book's view", async () => {
+    const invite = {
+      id: 'i9',
+      email: 'b@example.com',
+      role: 'editor' as const,
+      walletIds: ['home'],
+      createdAt: 1,
+      expiresAt: 2,
+      lastSentAt: 1,
+    }
+    const loaded = service.loadOwner('p1')
+    setup.http.expectOne('/api/sharing/books/p1').flush(envelope({ ...NO_ONE, invites: [invite] }))
+    await loaded
+    await poke(NOTHING)
+    const member = {
+      userId: 'b',
+      displayName: 'Bob',
+      email: 'b@example.com',
+      role: 'editor' as const,
+      walletIds: ['home'],
+      addedAt: 3,
+    }
+    setup.http.expectOne('/api/sharing/books/p1').flush(envelope({ ...NO_ONE, members: [member] }))
+    await settle()
+    const book = bookService.byId('p1')?.name ?? ''
+    expect(toasts()).toEqual([`Bob รับคำเชิญเข้าสมุด ${book} แล้ว`])
+    expect(service.owner('p1')?.members).toEqual([member])
   })
 })

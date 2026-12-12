@@ -5,8 +5,10 @@ import { BookService } from '@/core/book'
 import th from '@/core/i18n/th.json'
 import { BookSwitcher } from './book-switcher'
 
+const HOME = { id: 'p1', name: 'บ้าน', icon: 'lucideHouse', color: '#2563eb' }
+
 describe('BookSwitcher', () => {
-  const current = signal({ id: 'p1', name: 'บ้าน', icon: 'lucideHouse', color: '#2563eb' })
+  const current = signal<typeof HOME | null>(HOME)
   const isShared = signal(false)
   const switchSheet = signal(false)
 
@@ -27,6 +29,7 @@ describe('BookSwitcher', () => {
   }
 
   beforeEach(() => {
+    current.set(HOME)
     isShared.set(false)
     switchSheet.set(false)
   })
@@ -47,5 +50,14 @@ describe('BookSwitcher', () => {
     isShared.set(true)
     fixture.detectChanges()
     expect(element.querySelector('.bg-primary')).not.toBeNull()
+  })
+
+  it('still opens the sheet with no own book yet, to pick a book shared with me (book rule 5)', () => {
+    current.set(null)
+    const { element } = render()
+    const button = element.querySelector('button')!
+    expect(button.getAttribute('aria-label')).toBe(th.books.switchEmpty)
+    button.click()
+    expect(switchSheet()).toBe(true)
   })
 })

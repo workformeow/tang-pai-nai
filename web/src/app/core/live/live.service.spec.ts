@@ -40,9 +40,9 @@ const fakeStream = () => {
   return {
     fetchMock,
     calls,
-    poke: (data: object) => {
+    poke: (data: object, event = 'poke') => {
       try {
-        controller?.enqueue(encoder.encode(`event: poke\ndata: ${JSON.stringify(data)}\n\n`))
+        controller?.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`))
       } catch {
         // The stream was closed: nothing reaches the device.
       }
@@ -139,6 +139,20 @@ describe('LiveService', () => {
     stream.poke({ channel: 'book:pa', seq: 21, deviceId: 'other' })
     await settle(POKE_DELAY_MS + 50)
     expect(bookPokes).toBe(1)
+    expect(pokes).toBe(0)
+  })
+
+  it("hears my sharing changes apart from my rows' pokes (sharing rule 17)", async () => {
+    let changes = 0
+    service.listenUser(listener)
+    service.listenSharing(() => changes++)
+    TestBed.tick()
+    await answerToken('local')
+    stream.poke({ channel: 'user:u1' }, 'sharing')
+    stream.poke({ channel: 'user:u1' }, 'sharing')
+    stream.poke({ channel: 'user:someone' }, 'sharing')
+    await settle(POKE_DELAY_MS + 50)
+    expect(changes).toBe(1)
     expect(pokes).toBe(0)
   })
 
