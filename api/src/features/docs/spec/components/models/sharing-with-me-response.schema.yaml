@@ -12,9 +12,12 @@ properties:
         description: Pending invites to the caller's verified email
         items:
           type: object
-          required: [id, role, owner, wallets, expiresAt]
+          required: [id, book, role, owner, wallets, expiresAt]
           properties:
             id: { type: string, format: uuid }
+            book:
+              $ref: './sharing-book.schema.yaml'
+              description: The book the wallets belong to (named in the live toast, sharing rule 17)
             role: { $ref: './sharing-role.schema.yaml' }
             owner:
               type: object

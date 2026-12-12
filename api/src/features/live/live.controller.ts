@@ -1,4 +1,5 @@
 import { AppError } from '@/core/error'
+import { liveDataOf, liveEventOf } from '@/core/live'
 import { ERRORS, HttpStatus } from '@/shared/consts'
 import { createResponse } from '@/shared/utils'
 import { LIVE_MESSAGE, LIVE_STREAM } from './live.const'
@@ -25,12 +26,14 @@ export const createLiveController = (
     res.status(HttpStatus.OK).json(createResponse(LIVE_MESSAGE.TOKEN, data))
   }
 
-  /** `GET /live/events` (rule 9): server-sent `poke` events while the request stays open. */
+  /**
+   * `GET /live/events` (rule 9): server-sent `poke` and `sharing` events while the request stays
+   * open.
+   */
   const events = (req: Request, res: Response) => {
     const stop = liveService.listen(userIdOf(req), (message) => {
-      res.write(
-        `event: poke\ndata: ${JSON.stringify({ channel: message.channel, ...message.poke })}\n\n`
-      )
+      const data = { channel: message.channel, ...liveDataOf(message) }
+      res.write(`event: ${liveEventOf(message)}\ndata: ${JSON.stringify(data)}\n\n`)
     })
     res.status(HttpStatus.OK)
     res.set({

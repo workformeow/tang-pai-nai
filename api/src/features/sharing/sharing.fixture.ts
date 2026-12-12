@@ -10,6 +10,7 @@ import {
   wallets,
 } from '@/core/database/schema'
 import { openMigratedDatabase } from '@/core/database/test-database'
+import type { LiveMessage } from '@/core/live'
 import { makeTempDir, removeTempDir } from '@/shared/testing/temp-dir'
 import type { NotificationChannel } from '@/shared/types'
 import { createSharingRepository } from './sharing.repository'
@@ -183,6 +184,8 @@ export const setUpSharing = async (start = Date.UTC(2026, 10, 9)) => {
   await seed(created.db)
   const clock = { now: start }
   const sent: SentMail[] = []
+  /** Sharing rule 17: what the service asked live sync to publish. */
+  const pokes: LiveMessage[] = []
   const service = createSharingService({
     sharingRepo: createSharingRepository(created.db),
     notifier: {
@@ -192,11 +195,17 @@ export const setUpSharing = async (start = Date.UTC(2026, 10, 9)) => {
       },
     },
     config: { webOrigin: 'http://localhost:4200', emailDailyLimit: 100 },
+    live: {
+      publish: async (messages) => {
+        pokes.push(...messages)
+        await Promise.resolve()
+      },
+    },
     now: () => clock.now,
   })
   const close = () => {
     created.client.close()
     removeTempDir(dir)
   }
-  return { db: created.db, service, sent, clock, close }
+  return { db: created.db, service, sent, pokes, clock, close }
 }

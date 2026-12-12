@@ -1,6 +1,6 @@
 import { createHttpClient } from '@ably/pubsub-server'
 import { LiveProviderName } from '@/shared/types'
-import { bookChannel, userChannel } from './live.channel'
+import { bookChannel, liveDataOf, liveEventOf, userChannel } from './live.channel'
 import { LIVE_LIMITS } from './live.const'
 import type { LiveProvider } from './live.type'
 
@@ -22,8 +22,8 @@ export const createAblyLiveProvider = ({ apiKey }: { apiKey: string }): LiveProv
 
   return {
     name: LiveProviderName.ABLY,
-    publish: async ({ channel, poke }) => {
-      await rest.channels.get(channel).publish('poke', poke)
+    publish: async (message) => {
+      await rest.channels.get(message.channel).publish(liveEventOf(message), liveDataOf(message))
     },
     token: async ({ userId, bookIds }) => {
       const channels = [userChannel(userId), ...bookIds.map(bookChannel)]

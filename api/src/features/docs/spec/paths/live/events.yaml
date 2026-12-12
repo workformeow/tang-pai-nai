@@ -5,8 +5,10 @@ get:
   description: >-
     `LIVE_PROVIDER=local` only, else 404 (docs/features/live-sync.md rule 9). A server-sent event
     stream of `poke` events for the caller's own channel and the shared books they may hear
-    (checked on each poke). A poke carries no data, only `{ channel, seq, deviceId }`. Comment
-    lines keep it open; the API ends it after 10 minutes and the device opens a new one.
+    (checked on each poke). A poke carries no data, only `{ channel, seq, deviceId }`. A
+    `sharing` event (sharing rule 17: an invite or a membership changed) carries only
+    `{ channel }`. Comment lines keep it open; the API ends it after 10 minutes and the device
+    opens a new one.
   operationId: liveEvents
   security:
     - bearerAuth: []
@@ -20,6 +22,9 @@ get:
             example: |
               event: poke
               data: {"channel":"user:0199…","seq":42,"deviceId":"0199…"}
+
+              event: sharing
+              data: {"channel":"user:0199…"}
     '401':
       $ref: '../../components/responses/error.response.yaml'
     '404':
