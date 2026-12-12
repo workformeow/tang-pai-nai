@@ -51,7 +51,9 @@ they make their first book, then its first wallet.
    20).
 5. **No automatic book.** A new user (or a user whose books are all deleted) has none, and
    the app's data tabs show the "create book" step (Web screens). Creating the first book
-   makes it current; the next step is its first wallet (#6.2).
+   makes it current; the next step is its first wallet (#6.2). The switcher still shows (an
+   empty book icon, "เลือกสมุด"), so a book shared with them opens from its sheet (#31,
+   [sharing.md](sharing.md) rule 6).
 6. **Current book per device**: the id is kept in `localStorage` under `tpn-book:<userId>`
    (in `sessionStorage` only when the local database is kept in memory, offline-sync rule 1). It isn't synced, so two devices may show different books.
    Opening the app shows that book if it is still live, else the first by order (rule 7), else
@@ -102,6 +104,8 @@ Glossary: สมุด / Book (DESIGN.md §11).
   ▾, the same on every tab (owner, 2026-11; the name was there on the Wallets tab only, and the
   header changed shape between tabs). The Wallets tab shows its title in the centre. Tapping it opens a sheet: the books in order with a check on the current one, "จัดการ
   สมุด" as a header icon and "เพิ่มสมุด" (hidden at 20) as the sheet's button. The Account tab keeps its page title.
+  With no book yet (rule 5) the capsule holds a muted book icon instead (label "เลือกสมุด") and
+  opens the same sheet; it shows once the device knows its books, never during the first pull.
 - **Account › สมุด** `/account/books`: the list in order (icon, name, "รอ sync" on a
   pending row). Tap a row to edit it in the form, whose header trash icon ("ลบสมุด") opens
   the confirm view naming the book and how many wallets (and from #8 transactions) go with

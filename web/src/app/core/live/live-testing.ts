@@ -20,7 +20,12 @@ export const fakeLive = () => {
     connected: signal(false),
     listenUser: (listener: LiveListener) => listen('user', listener),
     listenBook: (bookId: string, listener: LiveListener) => listen(`book:${bookId}`, listener),
-  } satisfies Pick<LiveService, 'provider' | 'connected' | 'listenUser' | 'listenBook'>
+    listenSharing: (onPoke: () => void) =>
+      listen('sharing', { deviceId: () => null, cursor: () => -1, onPoke }),
+  } satisfies Pick<
+    LiveService,
+    'provider' | 'connected' | 'listenUser' | 'listenBook' | 'listenSharing'
+  >
   return {
     listeners,
     connected: value.connected,

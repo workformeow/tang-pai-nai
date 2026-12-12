@@ -39,6 +39,8 @@ export interface SharedWalletView {
 
 export interface InviteToMe {
   id: string
+  /** The book the wallets belong to (its name is in the live toast, rule 17). */
+  book: { id: string; name: string; icon: string; color: string }
   role: ShareRole
   owner: { displayName: string; email: string }
   wallets: { id: string; name: string }[]

@@ -62,7 +62,7 @@ describe('GET /live/events', () => {
     expect(res.status).toBe(HttpStatus.NOT_FOUND)
   })
 
-  it("streams the user's pokes as server-sent events, then ends at its max age", async () => {
+  it("streams the user's pokes and sharing changes as server-sent events, then ends at its max age", async () => {
     const provider = createLocalLiveProvider()
     const server = buildApp(provider, { heartbeatMs: 10_000, maxAgeMs: 300 }).listen(0)
     try {
@@ -72,11 +72,14 @@ describe('GET /live/events', () => {
       })
       expect(response.headers.get('content-type')).toContain('text/event-stream')
       await provider.publish({ channel: 'user:alice', poke: { seq: 4, deviceId: 'phone' } })
+      await provider.publish({ channel: 'user:alice', sharing: true })
       await provider.publish({ channel: 'user:bob', poke: { seq: 5, deviceId: 'phone' } })
       const body = await response.text()
       expect(body).toContain(
         'event: poke\ndata: {"channel":"user:alice","seq":4,"deviceId":"phone"}\n\n'
       )
+      // Sharing rule 17: its own event, carrying nothing but the channel.
+      expect(body).toContain('event: sharing\ndata: {"channel":"user:alice"}\n\n')
       expect(body).not.toContain('user:bob')
     } finally {
       server.close()

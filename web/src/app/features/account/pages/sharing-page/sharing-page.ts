@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core'
+import { Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
@@ -35,6 +36,7 @@ export class SharingPage {
   private walletService = inject(WalletService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
+  private router = inject(Router)
 
   walletIcon = WALLET_DEFAULT_ICON
   sheet = signal<ShareSheetState | null>(null)
@@ -94,15 +96,32 @@ export class SharingPage {
     try {
       if (accept) {
         await this.sharingService.accept(invite.id)
+        this.tellAccepted(invite)
       } else {
         await this.sharingService.decline(invite.id)
+        toast.success(this.transloco.translate('sharing.declined'))
       }
-      toast.success(this.transloco.translate(accept ? 'sharing.accepted' : 'sharing.declined'))
     } catch (error) {
       toast.error(this.transloco.translate(this.sharingService.failure(error)))
     } finally {
       this.busy.set(false)
     }
+  }
+
+  /** Accepted: "เปิดสมุด" opens the book at once, a first book or not (sharing rule 6). */
+  private tellAccepted(invite: InviteToMe): void {
+    const group = this.sharingService.withMe()?.shares.find((g) => g.bookId === invite.book.id)
+    toast.success(this.transloco.translate('sharing.accepted', { book: invite.book.name }), {
+      action: group
+        ? {
+            label: this.transloco.translate('sharing.openBook'),
+            onClick: () => {
+              void this.sharingService.openShared(group)
+              void this.router.navigateByUrl('/transactions')
+            },
+          }
+        : undefined,
+    })
   }
 
   private async load(bookId: string): Promise<void> {

@@ -26,9 +26,7 @@ rules and cursors. A lost poke costs nothing: the timed rounds still run and cat
   - waking a **closed** app: live sync works only while the app is open;
   - presence ("who is online") and typing indicators.
     Who did what in a share is [shared-activity.md](shared-activity.md) (#21) instead.
-- Live updates of sharing itself (an invite arriving, a member removed, a role changed): backlog
-  (ROADMAP). It would reuse the `user:` channel; until then they keep their current triggers
-  ([sharing.md](sharing.md) rules 6–7).
+- Live updates of sharing itself were added in #31 (rule 14, [sharing.md](sharing.md) rule 17).
 
 ## Providers
 
@@ -103,12 +101,22 @@ Chosen with `LIVE_PROVIDER` in the API's env (same pattern as `EMAIL_PROVIDER`, 
     SDK's own back-off (`ably`) or rule 11's delays of offline-sync (`local`). It shows in the
     sync sheet only (Web screens).
 
+**Sharing changes** (#31)
+
+14. A second kind of message on `user:<id>`: `sharing` (Ably's message name; the `local`
+    stream's `event: sharing` with `{ channel }`). It carries **nothing**, not even a
+    `seq` or `deviceId`: the device reads `GET /sharing/with-me` again and works out what
+    changed ([sharing.md](sharing.md) rule 17). The API sends it after an invite, cancel,
+    accept, decline, leave, role or wallet change, or removal is stored, never failing that
+    request (rule 7). The device hears it while it listens at all (rule 10), 300 ms counting as
+    one (rule 11); no new channel or token right is needed.
+
 ## Endpoints
 
-| Method | Path           | Auth           | What                                                                                        |
-| ------ | -------------- | -------------- | ------------------------------------------------------------------------------------------- |
-| POST   | `/live/token`  | `authenticate` | `{ provider: 'ably', tokenRequest }`, `{ provider: 'local' }` or `{ provider: 'disabled' }` |
-| GET    | `/live/events` | `authenticate` | `local` only (else `404`): an SSE stream of `poke` events `{ channel, seq, deviceId }`      |
+| Method | Path           | Auth           | What                                                                                           |
+| ------ | -------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| POST   | `/live/token`  | `authenticate` | `{ provider: 'ably', tokenRequest }`, `{ provider: 'local' }` or `{ provider: 'disabled' }`    |
+| GET    | `/live/events` | `authenticate` | `local` only (else `404`): SSE `poke` `{ channel, seq, deviceId }` and `sharing` `{ channel }` |
 
 `/sync/push` gains no field: the API reads `deviceId` from the push body it already gets.
 

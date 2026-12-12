@@ -11,10 +11,22 @@ export interface LivePoke {
   deviceId: string
 }
 
-/** One poke on one channel. */
-export interface LiveMessage {
+/** One poke on one channel: rows changed (`poke`), or the user's sharing did (`sharing`). */
+export type LiveMessage = LivePokeMessage | LiveSharingMessage
+
+/** Rules 4–6: rows changed after a push. */
+export interface LivePokeMessage {
   channel: LiveChannel
   poke: LivePoke
+}
+
+/**
+ * Sharing rule 17: an invite to the user, their membership or (as an owner) an answer to their
+ * invite changed. Carries nothing: the device reads `GET /sharing/with-me` again.
+ */
+export interface LiveSharingMessage {
+  channel: `user:${string}`
+  sharing: true
 }
 
 /** What a device may listen to (rule 3): its `user:` channel and these `book:` channels. */

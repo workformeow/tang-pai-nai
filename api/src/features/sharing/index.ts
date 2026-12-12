@@ -1,5 +1,6 @@
 import { env } from '@/core/config'
 import { db } from '@/core/database'
+import { livePublisher } from '@/core/live'
 import { notifier } from '@/core/notification'
 import { createSharingController } from './sharing.controller'
 import { createSharingRepository } from './sharing.repository'
@@ -10,6 +11,7 @@ const sharingRepo = createSharingRepository(db)
 const sharingService = createSharingService({
   sharingRepo,
   notifier,
+  live: livePublisher,
   config: { webOrigin: env.WEB_ORIGIN, emailDailyLimit: env.EMAIL_DAILY_LIMIT },
 })
 

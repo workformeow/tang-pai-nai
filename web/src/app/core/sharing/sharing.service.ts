@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal, untracked } from '@angular/core'
+import { Router } from '@angular/router'
 import { TranslocoService } from '@jsverse/transloco'
 import { toast } from '@spartan-ng/brain/sonner'
 import { ApiClient, isUnreachable, toApiError } from '@/core/api'
@@ -10,6 +11,7 @@ import { NetworkStatusService } from '@/core/network'
 import { deleteOp, listOps, OfflineService, putRow, SyncService } from '@/core/offline'
 import type { LocalDatabase, SyncRow } from '@/core/offline'
 import { ActivityService } from '@/core/transaction'
+import { joinedMembers, withMeChanges } from './sharing-changes'
 import type {
   OwnerSharing,
   ShareRole,
@@ -44,6 +46,10 @@ const ROWS_PAGE = 5000
 const REFRESH_MS = 60_000
 /** The same while live sync is connected: pokes bring the changes, this only catches a lost one. */
 const LIVE_REFRESH_MS = 5 * 60_000
+/** Sharing rule 17: where a live toast's "ดู" leads. */
+export const SHARING_ROUTE = '/account/sharing'
+/** Sharing rule 17: how long a live toast with "ดู" stays. */
+const LIVE_TOAST_MS = 8_000
 
 @Injectable({ providedIn: 'root' })
 export class SharingService {
@@ -56,6 +62,7 @@ export class SharingService {
   private activityService = inject(ActivityService)
   private transloco = inject(TranslocoService)
   private liveService = inject(LiveService)
+  private router = inject(Router)
   private window = inject(DOCUMENT).defaultView
 
   /** Invites to me and wallets shared with me; `null` until read once. */
@@ -120,6 +127,12 @@ export class SharingService {
         onPoke: () => void this.refreshShared(),
       })
       onCleanup(stop)
+    })
+    // Sharing rule 17: an invite, a membership or an answer to my invite changed.
+    effect((onCleanup) => {
+      if (this.authStore.user()) {
+        onCleanup(this.liveService.listenSharing(() => void this.onSharingPoke()))
+      }
     })
     // Timed reads: every minute, or every 5 while live sync is connected (live-sync decision 1).
     // A poke's read counts too, so a busy book is read less; half a tick of slack keeps the
@@ -340,6 +353,78 @@ export class SharingService {
   private endShared(): void {
     this.session = null
     this.bookService.leaveShared()
+  }
+
+  // ---------- Live updates (sharing rule 17) ----------
+
+  /**
+   * Reads what I'm invited to and share again, and every owner's view this device has read, then
+   * tells what changed. A first read has nothing to compare with, so it tells nothing.
+   */
+  private async onSharingPoke(): Promise<void> {
+    if (!this.canCall()) {
+      return
+    }
+    const before = this.withMe()
+    const owned = [...this.owners()]
+    const after = await this.loadWithMe().catch(() => null)
+    if (before && after) {
+      this.tellWithMe(before, after)
+    }
+    for (const [bookId, previous] of owned) {
+      const next = await this.loadOwner(bookId).catch(() => null)
+      for (const member of next ? joinedMembers(previous, next) : []) {
+        this.liveToast('sharing.live.joined', {
+          name: member.displayName,
+          book: this.bookService.byId(bookId)?.name ?? '',
+        })
+      }
+    }
+  }
+
+  private tellWithMe(before: SharedWithMe, after: SharedWithMe): void {
+    const changes = withMeChanges(before, after)
+    const first = changes.invited.at(0)
+    if (changes.invited.length > 1) {
+      this.liveToast('sharing.live.invitedMany', { count: changes.invited.length })
+    } else if (first) {
+      this.liveToast('sharing.live.invited', {
+        name: first.owner.displayName,
+        book: first.book.name,
+      })
+    }
+    for (const group of changes.roles) {
+      toast(
+        this.transloco.translate('sharing.live.role', {
+          book: group.book.name,
+          role: this.transloco.translate<string>(`sharing.${group.role}`),
+        })
+      )
+    }
+    const inUse = this.bookService.shared()?.book.id
+    // Removed from a book in use: back to an own book. From another: it only leaves the switcher.
+    const gone = changes.gone.find((group) => group.bookId === inUse)
+    if (gone) {
+      toast(this.transloco.translate('sharing.live.removed', { book: gone.book.name }))
+      this.endShared()
+    } else if (inUse && after.shares.some((group) => group.bookId === inUse)) {
+      // Its role or wallets may have changed: read it again.
+      void this.refreshShared()
+    }
+  }
+
+  /** A toast with "ดู" to the sharing page, unless it is already open. */
+  private liveToast(key: string, params: Record<string, unknown>): void {
+    const here = this.router.url.split('?')[0] === SHARING_ROUTE
+    toast(this.transloco.translate(key, params), {
+      duration: LIVE_TOAST_MS,
+      action: here
+        ? undefined
+        : {
+            label: this.transloco.translate('sharing.live.view'),
+            onClick: () => void this.router.navigateByUrl(SHARING_ROUTE),
+          },
+    })
   }
 
   owner(bookId: string): OwnerSharing | null {

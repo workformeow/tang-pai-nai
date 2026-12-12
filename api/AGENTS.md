@@ -149,7 +149,8 @@ New provider: a value in the provider enum (`@/shared/types`), `<channel>.<provi
 entry in `provider.registry.ts`.
 
 **Live** (spec [`live-sync.md`](../docs/features/live-sync.md)): after a push the API pokes
-other devices (`{ seq, deviceId }`, never data). `LIVE_PROVIDER` = `disabled` | `local` | `ably`
+other devices (`{ seq, deviceId }`, never data); after a sharing change, a `sharing` message
+with nothing in it (`sharingPokes`, sharing rule 17). `LIVE_PROVIDER` = `disabled` | `local` | `ably`
 (`@ably/pubsub-server` only). Failures only warn.
 
 **Deploy** ([`docs/deploy.md`](../docs/deploy.md)): Vercel runs `api/index.js` → `createApp()`

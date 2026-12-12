@@ -1,4 +1,6 @@
 import { BusinessRuleError, ConflictError, NotFoundError, TooManyRequestsError } from '@/core/error'
+import { sharingPokes } from '@/core/live'
+import type { LivePublisher } from '@/core/live'
 import { NotificationChannel } from '@/shared/types'
 import { SHARING_LIMITS as L, SHARING_MESSAGE, ShareErrorCode } from './sharing.const'
 import { buildInviteMail } from './sharing.mail'
@@ -27,6 +29,8 @@ export interface SharingServiceDeps {
     }): Promise<void>
   }
   config: { webOrigin: string; emailDailyLimit: number }
+  /** Rule 17: pokes the people a change concerns; none in specs that don't ask. */
+  live?: Pick<LivePublisher, 'publish'>
   now?: () => number
 }
 
@@ -95,8 +99,23 @@ export const createSharingService = ({
   sharingRepo,
   notifier,
   config,
+  live,
   now = () => Date.now(),
 }: SharingServiceDeps) => {
+  /** Rule 17: after the change is stored; a failed poke never fails the request (live rule 7). */
+  const poke = async (userIds: (string | null | undefined)[]) => {
+    const ids = userIds.filter((id): id is string => Boolean(id))
+    if (live && ids.length > 0) {
+      await live.publish(sharingPokes(ids))
+    }
+  }
+
+  /** The signed-up user an invite's email reaches (rule 6: verified only), if any. */
+  const inviteeOf = async (email: string): Promise<string | null> => {
+    const user = await sharingRepo.findUserByEmail(email)
+    return user?.emailVerified ? user.id : null
+  }
+
   const requireUser = async (userId: string): Promise<UserRef> => {
     const user = await sharingRepo.findUser(userId)
     if (!user) {
@@ -226,7 +245,9 @@ export const createSharingService = ({
       lastSentAt: at,
     }
     await sendInviteMail(fresh, lang, wallets)
-    return publicInvite(await sharingRepo.createInvite(fresh))
+    const created = await sharingRepo.createInvite(fresh)
+    await poke([await inviteeOf(created.email)])
+    return publicInvite(created)
   }
 
   const ownInvite = async (userId: string, inviteId: string) => {
@@ -257,6 +278,7 @@ export const createSharingService = ({
   const cancel = async (userId: string, inviteId: string) => {
     const found = await ownInvite(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
+    await poke([await inviteeOf(found.email)])
   }
 
   const updateMember = async (
@@ -278,11 +300,13 @@ export const createSharingService = ({
       wallets.map((w) => w.id),
       now()
     )
+    await poke([memberId])
   }
 
   const removeMember = async (userId: string, bookId: string, memberId: string) => {
     await requireOwner(userId, bookId)
     await sharingRepo.setMembership(bookId, memberId, 'viewer', [], now())
+    await poke([memberId])
   }
 
   // ---------- Member ----------
@@ -311,6 +335,7 @@ export const createSharingService = ({
       if (wallets.length > 0 && owner) {
         invites.push({
           id: found.id,
+          book: (await sharingRepo.findBook(found.bookId)) ?? noBook(found.bookId),
           role: found.role,
           owner: { displayName: owner.displayName, email: owner.email },
           wallets: wallets.map((w) => ({ id: w.id, name: w.name })),
@@ -364,15 +389,19 @@ export const createSharingService = ({
       await repo.setMembership(found.bookId, userId, found.role, ids, now())
       await repo.deleteInvite(found.id)
     })
+    await poke([found.ownerId, userId])
   }
 
   const decline = async (userId: string, inviteId: string) => {
     const found = await inviteToMe(userId, inviteId)
     await sharingRepo.deleteInvite(found.id)
+    await poke([found.ownerId, userId])
   }
 
   const leave = async (userId: string, bookId: string) => {
+    const share = (await sharingRepo.sharesOf(userId)).find((row) => row.wallet.bookId === bookId)
     await sharingRepo.setMembership(bookId, userId, 'viewer', [], now())
+    await poke([share?.wallet.ownerId, userId])
   }
 
   /** Rule 9: a shared book's rows for the member's in-memory view. */

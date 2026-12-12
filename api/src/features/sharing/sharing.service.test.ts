@@ -136,6 +136,7 @@ describe('withMe / accept / decline', () => {
     expect(mine.invites).toEqual([
       {
         id: invite.id,
+        book: { id: ID.pa, name: 'Family', icon: 'lucideHouse', color: '#000' },
         role: 'editor',
         owner: { displayName: 'Alice', email: EMAIL.alice },
         wallets: [
@@ -237,6 +238,72 @@ describe('owner view and members', () => {
     await join()
     await setup.service.leave(ID.bob, ID.pa)
     expect((await setup.service.ofBook(ID.alice, ID.pa)).members).toEqual([])
+  })
+})
+
+describe('live updates (rule 17)', () => {
+  /** The users poked since the last call, in order. */
+  const poked = () => setup.pokes.splice(0).map((message) => message.channel)
+  const joinBob = async () => {
+    const invite = await inviteBob()
+    await setup.service.accept(ID.bob, invite.id)
+    poked()
+  }
+
+  it('pokes the invitee on an invite and a cancel, never with data', async () => {
+    const invite = await inviteBob()
+    expect(setup.pokes).toEqual([{ channel: `user:${ID.bob}`, sharing: true }])
+    poked()
+    await setup.service.cancel(ID.alice, invite.id)
+    expect(poked()).toEqual([`user:${ID.bob}`])
+  })
+
+  it('pokes nobody for an invite to an unverified or unknown email, nor a resend', async () => {
+    await setup.service.invite(
+      ID.alice,
+      ID.pa,
+      { email: EMAIL.carol, role: 'viewer', walletIds: [ID.home] },
+      'th'
+    )
+    await setup.service.invite(
+      ID.alice,
+      ID.pa,
+      { email: 'nobody@example.com', role: 'viewer', walletIds: [ID.home] },
+      'th'
+    )
+    const invite = await inviteBob()
+    poked()
+    setup.clock.now += SHARING_LIMITS.RESEND_COOLDOWN_MS
+    await setup.service.resend(ID.alice, invite.id, 'th')
+    expect(poked()).toEqual([])
+  })
+
+  it('pokes the owner and the invitee when the invite is answered', async () => {
+    const invite = await inviteBob()
+    poked()
+    await setup.service.decline(ID.bob, invite.id)
+    expect(poked()).toEqual([`user:${ID.alice}`, `user:${ID.bob}`])
+    const again = await inviteBob()
+    poked()
+    await setup.service.accept(ID.bob, again.id)
+    expect(poked()).toEqual([`user:${ID.alice}`, `user:${ID.bob}`])
+  })
+
+  it('pokes the member when the owner changes or removes them', async () => {
+    await joinBob()
+    await setup.service.updateMember(ID.alice, ID.pa, ID.bob, {
+      role: 'viewer',
+      walletIds: [ID.home],
+    })
+    expect(poked()).toEqual([`user:${ID.bob}`])
+    await setup.service.removeMember(ID.alice, ID.pa, ID.bob)
+    expect(poked()).toEqual([`user:${ID.bob}`])
+  })
+
+  it('pokes the owner and the member when the member leaves', async () => {
+    await joinBob()
+    await setup.service.leave(ID.bob, ID.pa)
+    expect(poked()).toEqual([`user:${ID.alice}`, `user:${ID.bob}`])
   })
 })
 
