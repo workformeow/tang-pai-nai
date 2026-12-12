@@ -25,7 +25,7 @@
         class="truncate text-xl leading-tight font-bold tabular-nums"
         [class.text-income]="line().income > 0"
       >
-        {{ m.income }}
+        <app-rolling-number [value]="m.income" />
       </span>
     </div>
     <div class="flex min-w-0 flex-col rounded-xl bg-expense/10 px-3 py-2">
@@ -37,13 +37,13 @@
         class="truncate text-xl leading-tight font-bold tabular-nums"
         [class.text-expense]="line().expense > 0"
       >
-        {{ m.expense }}
+        <app-rolling-number [value]="m.expense" />
       </span>
     </div>
   </div>
   <div class="mt-3 flex items-baseline justify-between gap-2 px-1">
     <span class="text-sm text-muted-foreground">{{ 'reports.net' | transloco }}</span>
-    <span class="truncate text-base font-semibold tabular-nums">{{ m.net }}</span>
+    <app-rolling-number class="text-base font-semibold tabular-nums" [value]="m.net" />
   </div>
   @if (balances()) {
     <!-- One line (owner, 2026-12): start › end, and the daily average at its end. -->

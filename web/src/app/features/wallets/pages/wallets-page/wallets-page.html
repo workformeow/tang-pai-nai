@@ -35,7 +35,7 @@
             [class.text-right]="several"
             [class.text-expense]="line.amount < 0"
           >
-            {{ line.text }}
+            <app-rolling-number [value]="line.text" />
           </span>
         </p>
       }

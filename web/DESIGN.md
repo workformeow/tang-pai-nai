@@ -321,7 +321,10 @@ text-destructive`) and the action it blocks is disabled.
   `bg-brand/10` capsule with a `border-brand/30` line, a 28px `bg-brand` icon disc, the text cut
   to fit and either › (opens a sheet) or one small button.
 - **Hero card** (a debt, an event): the main figure large, a bar or the figures under it, facts
-  lines, a pencil to edit; its actions in one row under it (main, gold tint, outline).
+  lines, a pencil to edit; its actions in one row under it (main, gold tint, outline). A hero
+  about one category (a report's category page) is lit by that category's colour: a soft light
+  from the top, the badge in a ring of it, the share bar in it; small parts Liquid Glass should
+  restyle carry `tpn-hero-ring`, `tpn-hero-chip`, `tpn-hero-track` (report.md → Web screens).
 - **Charts** are plain elements with token colours and user colours, never a chart library;
   every bar a button with an `aria-label`. Identity is carried by badge and name, since user
   colours may repeat.
@@ -388,6 +391,11 @@ text-destructive`) and the action it blocks is disabled.
   - **Menus** (⋮) grow from their button's corner with a fade, 150ms in, 100ms out; a second
     level slides.
   - **Sheets and the keypad** slide up as they open and down as they close.
+  - **Big figures** (a page's balance or total, the Reports summary, a category's total) are
+    `app-rolling-number` (`shared/components/rolling-number`): when the value changes, the
+    changed digits roll up on a small drum with a bounce, left to right, 460ms (longer than
+    the range, owner 2026-12, so the bounce shows); the first value shows still. Reduced motion
+    leaves a 200ms cross-fade. Its glyphs are drawn in CSS, so the text is in the page once.
   - **Liquid Glass** adds a little iOS-like spring, only `transform` / `scale`: the tab lens
     slides in 450ms with a slight overshoot and squeezes as it goes; glass buttons shrink to 94%
     and keypad keys to 96% while pressed. All of it stops under reduced motion.

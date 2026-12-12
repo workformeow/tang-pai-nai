@@ -22,6 +22,7 @@ import { DEFAULT_CURRENCY, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { RollingNumber } from '@/shared/components/rolling-number'
 import { formatMoney } from '@/shared/utils'
 
 /**
@@ -38,6 +39,7 @@ import { formatMoney } from '@/shared/utils'
     HlmButton,
     IconBadge,
     CurrencyFlag,
+    RollingNumber,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,

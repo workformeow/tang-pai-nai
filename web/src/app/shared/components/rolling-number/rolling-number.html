@@ -1,0 +1,17 @@
+<!-- The glyphs are drawn from `data-char` in CSS, so the text is in the page once: the value
+     below, for screen readers, copying and `textContent`. -->
+<span class="roll" aria-hidden="true">
+  @for (cell of cells(); track cell.key) {
+    <span
+      class="roll-cell"
+      [class.is-rolling]="cell.rolling"
+      [style.--roll-delay]="cell.delay + 'ms'"
+    >
+      @if (cell.prev !== null) {
+        <span class="roll-out" [attr.data-char]="cell.prev"></span>
+      }
+      <span class="roll-in" [attr.data-char]="cell.char"></span>
+    </span>
+  }
+</span>
+<span class="sr-only">{{ value() }}</span>

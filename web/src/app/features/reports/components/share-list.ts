@@ -43,7 +43,6 @@ export class ReportShareList {
     const largest = Math.max(1, ...shares.map((share) => share.amount))
     return shares.map((share) => {
       const notes = [
-        share.direct ? this.transloco.translate('reports.directHint') : null,
         share.childCount > 0
           ? this.transloco.translate('reports.childCount', { count: share.childCount })
           : null,
@@ -52,7 +51,8 @@ export class ReportShareList {
       return {
         key: share.direct ? `${share.id}:direct` : share.id,
         link: `${this.base()}/${share.direct ? 'direct' : share.id}`,
-        name: share.direct ? this.transloco.translate('reports.direct') : share.name,
+        // Money on the parent itself goes by the parent's own name (owner, 2026-12).
+        name: share.name,
         icon: share.icon,
         color: userColor(share.color),
         amount: share.amount,
