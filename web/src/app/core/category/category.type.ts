@@ -1,0 +1,78 @@
+/** Income or expense (docs/features/category.md → Data model). */
+export type CategoryType = 'income' | 'expense'
+
+/** A category as the device stores it. */
+export interface Category {
+  id: string
+  bookId: string
+  type: CategoryType
+  /** Null for a top-level category (one level only, rule 3). */
+  parentId: string | null
+  name: string
+  /** A lucide or `tpn` icon name, e.g. `lucideCoffee`. */
+  icon: string
+  /** `#rrggbb`. */
+  color: string
+  /** Hidden in every wallet (rule 7); its children are hidden with it. */
+  isHidden: boolean
+  sortOrder: number
+  /** The category a merged tombstone went into (rule 15); null otherwise. */
+  mergedIntoId?: string | null
+  createdAt: number
+  updatedAt: number
+  deletedAt: number | null
+  /** Null until the server has seen the row. */
+  changeSeq: number | null
+}
+
+/** A top-level category with its children, both in order (rule 10). */
+export interface CategoryNode {
+  category: Category
+  children: Category[]
+}
+
+/** What the category form edits. */
+export interface CategoryValues {
+  name: string
+  icon: string
+  color: string
+  type: CategoryType
+  parentId: string | null
+}
+
+/**
+ * Which category sheet is open: create (in a type, maybe under a parent), edit, or "fix". A
+ * create with `copyOf` starts from that category's name, icon and colour ("สร้างหมวด…จากหมวดนี้").
+ */
+export type CategorySheetState =
+  | { mode: 'create'; type: CategoryType; parentId: string | null; copyOf?: string }
+  | { mode: 'edit'; id: string }
+  | { mode: 'fix'; opId: string; id: string; bookId: string; values: CategoryValues }
+
+/** What a top-level category's children do in a merge (rule 15). */
+export type CategoryMergeMode = 'move' | 'all'
+
+/** What a merge would do, for the confirm view (rule 15). */
+export interface CategoryMergePlan {
+  /** Transactions that land on the target (the source's, and merged children's). */
+  transactions: number
+  /** Children moved under `parentId` (the target, or the target's parent). */
+  moved: number
+  /** Of the moved ones, merged into a same-named child there instead. */
+  clashes: number
+  /** Children merged into the target ("all"). */
+  merged: number
+  /** Where moved children go. */
+  parentId: string
+}
+
+export const CATEGORY_TABLE = 'categories'
+
+export const CATEGORY_LIMITS = {
+  NAME_MAX: 40,
+  /** Live categories per book, hidden ones too (rule 11). */
+  PER_BOOK: 200,
+} as const
+
+/** A new category's icon (rule 9), also shown for an icon this build doesn't know. */
+export const CATEGORY_DEFAULT_ICON = 'lucideShapes'

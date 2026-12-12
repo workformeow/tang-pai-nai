@@ -1,0 +1,100 @@
+type: object
+description: >-
+  A row of the `categories` table (docs/features/category.md) as it travels in /sync/pull and in
+  /sync/push. Devices send the whole row on upsert; the server stamps changeSeq and updatedBy.
+  Rules (each answers `CONFLICT`): bookId is one of the user's live books and never changes;
+  parentId, when set, is a live top-level category of the same book and type (hidden or not); a
+  category with live children stays top-level and keeps its type, and one with live transactions
+  keeps its type; name is unique (case-insensitive) among its live siblings, hidden ones included
+  (same book, type and parentId); a book holds at most 200 live categories, hidden ones included.
+  A tombstone runs none of them.
+  Merge (rule 15): a tombstone with mergedIntoId (pushed as an upsert) moves the category's live
+  transactions, and its live children, to that category in the same write; a live category pushed
+  under a merged parent is stored merged into the parent's target instead.
+required:
+  [
+    id,
+    bookId,
+    type,
+    parentId,
+    name,
+    icon,
+    color,
+    isHidden,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    changeSeq,
+    updatedBy,
+  ]
+properties:
+  id:
+    type: string
+    format: uuid
+    description: UUIDv7 made on the device
+  bookId:
+    type: string
+    format: uuid
+  type:
+    type: string
+    enum: [income, expense]
+  parentId:
+    type: [string, 'null']
+    format: uuid
+    description: The parent category; null for a top-level one (one level only)
+  name:
+    type: string
+    minLength: 1
+    maxLength: 40
+  icon:
+    type: string
+    maxLength: 40
+    pattern: '^(lucide|tpn)[A-Z][A-Za-z0-9]*$'
+    description: A lucide export name or one of the web app's own `tpn` icons
+  color:
+    type: string
+    pattern: '^#[0-9a-f]{6}$'
+  isHidden:
+    type: boolean
+    description: >-
+      Hidden in every wallet (rule 7); its children are hidden with it. A device from before #27
+      may push isArchived instead, read as isHidden.
+  sortOrder:
+    type: integer
+    minimum: 0
+    maximum: 1000000
+    description: Order among siblings
+  createdAt:
+    type: integer
+  updatedAt:
+    type: integer
+  deletedAt:
+    type: [integer, 'null']
+    description: Set on a deleted category (a tombstone)
+  mergedIntoId:
+    type: [string, 'null']
+    format: uuid
+    description: >-
+      The category a merged tombstone went into (category rule 15). Always null on a live row; a
+      push without it means null.
+  changeSeq:
+    type: integer
+  updatedBy:
+    type: string
+example:
+  id: 0199b000-0000-7000-8000-000000000202
+  bookId: 0199b000-0000-7000-8000-000000000001
+  type: expense
+  parentId: 0199b000-0000-7000-8000-000000000201
+  name: กาแฟ
+  icon: lucideCoffee
+  color: '#a16207'
+  isHidden: false
+  sortOrder: 0
+  createdAt: 1767225600000
+  updatedAt: 1767225600000
+  deletedAt: null
+  mergedIntoId: null
+  changeSeq: 128
+  updatedBy: 0199b000-0000-7000-8000-0000000000aa

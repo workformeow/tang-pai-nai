@@ -1,0 +1,297 @@
+@let f = form.controls;
+<!-- A new category starts in its name, ready to type; an edit starts at ✕ as before. -->
+<hlm-drawer
+  [state]="open() ? 'open' : 'closed'"
+  [autoFocus]="state()?.mode === 'create' ? 'app-name-icon-field input' : 'first-tabbable'"
+  (closed)="finish()"
+>
+  <hlm-drawer-content
+    *hlmDrawerPortal
+    class="mx-auto h-[92dvh] w-full max-w-120 overflow-x-clip data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+  >
+    <div class="flex min-h-0 flex-1 flex-col" [appSlide]="depth()">
+      @switch (view()) {
+        @case ('form') {
+          <form [formGroup]="form" class="flex min-h-0 flex-1 flex-col" (ngSubmit)="save()">
+            <app-sheet-frame
+              [title]="heading() | transloco"
+              [leadingIcon]="copyOf() ? 'back' : 'close'"
+              [leadingLabel]="(copyOf() ? 'sheet.back' : 'sheet.close') | transloco"
+              (leading)="leading()"
+            >
+              <div class="flex flex-col gap-5">
+                @if (!categoryService.canWrite()) {
+                  <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                    {{
+                      (categoryService.serverDown()
+                        ? 'sync.serverDownWrite'
+                        : 'categories.needsOnline'
+                      ) | transloco
+                    }}
+                  </p>
+                }
+                <div class="flex flex-col gap-1">
+                  <app-name-icon-field
+                    [control]="f.name"
+                    [label]="'categories.name' | transloco"
+                    [icon]="f.icon.value"
+                    [color]="f.color.value"
+                    [fallback]="defaultIcon"
+                    [iconLabel]="'categories.changeIcon' | transloco"
+                    (iconClick)="view.set('icons')"
+                  />
+                  @if (f.name.touched && hiddenHolder(); as holder) {
+                    <button
+                      type="button"
+                      class="min-h-11 self-start text-sm font-semibold text-brand underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                      [disabled]="!categoryService.canWrite()"
+                      (click)="showHolder(holder)"
+                    >
+                      {{ 'categories.showHolder' | transloco: { name: holder.name } }}
+                    </button>
+                  }
+                </div>
+                <div class="flex flex-col gap-1">
+                  <app-segmented-field
+                    [control]="f.type"
+                    [label]="'categories.typeLabel' | transloco"
+                    [options]="typeOptions()"
+                  />
+                  @if (typeNote(); as note) {
+                    <p class="text-sm text-muted-foreground">{{ note | transloco }}</p>
+                  }
+                </div>
+                <div class="-mx-4 flex flex-col border-y border-border">
+                  <button
+                    type="button"
+                    class="flex min-h-12 items-center gap-3 px-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60"
+                    [disabled]="childCount() > 0"
+                    (click)="view.set('parent')"
+                  >
+                    <span class="text-muted-foreground">{{ 'categories.parent' | transloco }}</span>
+                    <span class="min-w-0 flex-1 truncate text-right">
+                      {{ parentName() ?? ('categories.parentNone' | transloco) }}
+                    </span>
+                    <ng-icon
+                      name="lucideChevronRight"
+                      size="20"
+                      class="text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  @if (walletItems().length > 0) {
+                    <button
+                      type="button"
+                      class="flex min-h-12 items-center gap-3 border-t border-border px-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      (click)="view.set('wallets')"
+                    >
+                      <span class="text-muted-foreground">{{
+                        'categories.usedIn' | transloco
+                      }}</span>
+                      <span class="min-w-0 flex-1 truncate text-right">
+                        @if (editing()?.isHidden) {
+                          {{ 'categories.hidden' | transloco }}
+                        } @else if (usedIn().used === usedIn().total) {
+                          {{ 'categories.usedInAll' | transloco }}
+                        } @else if (usedIn().used === 0) {
+                          {{ 'categories.usedInNone' | transloco }}
+                        } @else {
+                          {{ 'categories.usedInSome' | transloco: usedIn() }}
+                        }
+                      </span>
+                      <ng-icon
+                        name="lucideChevronRight"
+                        size="20"
+                        class="text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  }
+                </div>
+                @if (actions().length > 0) {
+                  <app-action-rows
+                    headingId="category-actions"
+                    [heading]="'categories.actionsHeading' | transloco"
+                    [actions]="actions()"
+                    (run)="run($event)"
+                  />
+                }
+              </div>
+              <div sheetFooter class="pt-3">
+                <button
+                  hlmBtn
+                  type="submit"
+                  class="h-11 w-full text-base"
+                  [disabled]="!categoryService.canWrite()"
+                >
+                  {{ 'categories.save' | transloco }}
+                </button>
+              </div>
+            </app-sheet-frame>
+          </form>
+        }
+        @case ('icons') {
+          <app-sheet-frame
+            [title]="'categories.iconHeading' | transloco"
+            leadingIcon="back"
+            [leadingLabel]="'sheet.back' | transloco"
+            (leading)="view.set('form')"
+          >
+            <div class="flex flex-col gap-6">
+              <app-color-field
+                [control]="f.color"
+                [label]="'categories.color' | transloco"
+                [colors]="colors"
+              />
+              <app-icon-field
+                [control]="f.icon"
+                [label]="'categories.icon' | transloco"
+                [groups]="iconGroups"
+                [color]="f.color.value"
+              />
+            </div>
+          </app-sheet-frame>
+        }
+        @case ('wallets') {
+          <app-sheet-frame
+            [title]="'categories.usedInHeading' | transloco"
+            leadingIcon="back"
+            [leadingLabel]="'sheet.back' | transloco"
+            (leading)="view.set('form')"
+          >
+            <app-toggle-list-field
+              [control]="f.unusedIn"
+              [label]="'categories.usedInHeading' | transloco"
+              [items]="walletItems()"
+              [allLabel]="'categories.usedInEvery' | transloco"
+              [allNote]="
+                (usedIn().used === 0 ? 'categories.usedInNone' : 'categories.usedInCount')
+                  | transloco: usedIn()
+              "
+            />
+          </app-sheet-frame>
+        }
+        @case ('parent') {
+          <app-sheet-frame
+            [title]="'categories.parent' | transloco"
+            leadingIcon="back"
+            [leadingLabel]="'sheet.back' | transloco"
+            (leading)="view.set('form')"
+          >
+            <div class="flex flex-col gap-3">
+              <p class="text-sm text-muted-foreground">
+                {{ 'categories.parentHint' | transloco }}
+              </p>
+              <ul
+                class="divide-y divide-border rounded-xl border border-border bg-card"
+                role="listbox"
+                [attr.aria-label]="'categories.parent' | transloco"
+              >
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    [attr.aria-selected]="f.parentId.value === ''"
+                    (click)="pickParent('')"
+                  >
+                    <app-icon-badge [icon]="defaultIcon" color="#475569" />
+                    <span class="flex-1">{{ 'categories.parentNoneOption' | transloco }}</span>
+                    @if (f.parentId.value === '') {
+                      <ng-icon name="lucideCheck" size="20" class="text-brand" aria-hidden="true" />
+                    }
+                  </button>
+                </li>
+                @for (parent of parentOptions(); track parent.id) {
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      class="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      [attr.aria-selected]="f.parentId.value === parent.id"
+                      (click)="pickParent(parent.id)"
+                    >
+                      <app-icon-badge
+                        [icon]="parent.icon"
+                        [color]="parent.color"
+                        [fallback]="defaultIcon"
+                      />
+                      <span class="min-w-0 flex-1 truncate">{{ parent.name }}</span>
+                      @if (f.parentId.value === parent.id) {
+                        <ng-icon
+                          name="lucideCheck"
+                          size="20"
+                          class="text-brand"
+                          aria-hidden="true"
+                        />
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          </app-sheet-frame>
+        }
+        @case ('move') {
+          @if (editing(); as category) {
+            <app-category-move [category]="category" (back)="view.set('form')" (moved)="finish()" />
+          }
+        }
+        @case ('merge') {
+          @if (editing(); as category) {
+            <app-category-merge
+              [category]="category"
+              [icon]="f.icon.value"
+              [color]="f.color.value"
+              (back)="view.set('form')"
+              (merged)="finish()"
+            />
+          }
+        }
+        @case ('confirmDelete') {
+          <app-sheet-frame
+            [title]="'categories.delete' | transloco"
+            leadingIcon="back"
+            [leadingLabel]="'sheet.back' | transloco"
+            (leading)="view.set('form')"
+          >
+            <div class="flex flex-col items-center gap-2 pt-6 text-center">
+              <app-icon-badge
+                [icon]="f.icon.value"
+                [color]="f.color.value"
+                [size]="52"
+                [fallback]="defaultIcon"
+              />
+              <p class="text-base font-semibold">
+                {{ 'categories.deleteHeading' | transloco: { name: editingName() } }}
+              </p>
+              <p class="text-sm text-muted-foreground">
+                {{ 'categories.deleteText' | transloco }}
+              </p>
+              @if (categoryService.ruleCount(editingId()); as count) {
+                <!-- Recurring rule 14: its rules go with it. -->
+                <p class="text-sm text-muted-foreground">
+                  {{
+                    'recurring.deleteLine'
+                      | transloco: { count: count, what: ('recurring.whatCategory' | transloco) }
+                  }}
+                </p>
+              }
+            </div>
+            <div sheetFooter class="pt-3">
+              <button
+                hlmBtn
+                variant="destructive"
+                type="button"
+                class="h-11 w-full text-base"
+                (click)="remove()"
+              >
+                {{ 'categories.deleteConfirm' | transloco }}
+              </button>
+            </div>
+          </app-sheet-frame>
+        }
+      }
+    </div>
+  </hlm-drawer-content>
+</hlm-drawer>

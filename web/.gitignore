@@ -47,6 +47,18 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+!.env.tunnel.example
 
 # Nx cache (spartan CLI)
 .nx/
+
+# Named Cloudflare tunnel for `npm run dev` (per machine)
+.env.tunnel
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/playwright/api.log

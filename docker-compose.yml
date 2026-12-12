@@ -1,0 +1,54 @@
+# Run the API and the web app together, built like they ship, to test on this PC before Vercel:
+#
+#   docker compose up --build    # http://localhost:8080
+#
+# The API reads api/.env, the same file `npm run dev` uses (`cp api/.env.example api/.env`): local
+# settings, or staging's values to try its real services (Turso, Resend, Turnstile). Migrations run
+# every time the API starts, so with staging's values in api/.env that migrates the staging
+# database. Commands: README → Docker.
+
+services:
+  api:
+    build:
+      context: ./api
+    restart: on-failure:3
+    env_file:
+      - path: ./api/.env
+        required: false
+    # These win over api/.env: the browser reaches the API only through the web's /api proxy, and
+    # containers log to stdout.
+    environment:
+      PORT: '3000'
+      BASE_URL: http://localhost:8080/api
+      WEB_ORIGIN: http://localhost:8080
+      LOG_FILE: 'false'
+    volumes:
+      # The local SQLite file (DATABASE_URL="file:./data/local.db"), kept between runs.
+      - api-data:/app/data
+    # Apply pending migrations, then start the API (`exec` so SIGTERM reaches node).
+    command: ['sh', '-c', 'node dist/core/database/migrate.js && exec node dist/main.js']
+    healthcheck:
+      # node's built-in fetch: the slim image has neither curl nor wget.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./web
+    restart: on-failure:3
+    environment:
+      API_UPSTREAM: http://api:3000
+    ports: ['8080:80']
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  api-data:

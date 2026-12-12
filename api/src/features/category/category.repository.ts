@@ -1,0 +1,355 @@
+import { and, asc, count, eq, gt, inArray, isNull, lt, max, ne, sql } from 'drizzle-orm'
+import type { Executor } from '@/core/database'
+import { findMergeTarget } from '@/core/database/category-merge'
+import { books } from '@/core/database/schema/book'
+import { categories } from '@/core/database/schema/category'
+import { debts } from '@/core/database/schema/debt'
+import { recurringRules } from '@/core/database/schema/recurring'
+import { transactions } from '@/core/database/schema/transaction'
+import type { SyncRow, SyncRowInput, SyncTableHandler } from '@/core/sync'
+import { CATEGORY_LIMITS, CATEGORY_MESSAGE } from './category.const'
+import { validateCategory } from './category.schema'
+import type { Category } from './category.entity'
+import type { SQL } from 'drizzle-orm'
+
+type CategoryRow = typeof categories.$inferSelect
+
+const toCategory = ({ userId: _userId, ...row }: CategoryRow): Category => row
+
+const findRow = async (executor: Executor, id: string) =>
+  (await executor.select().from(categories).where(eq(categories.id, id))).at(0)
+
+/** Other live categories (not `id`) matching `where`. */
+const countOthers = async (executor: Executor, id: string, where: SQL | undefined) => {
+  const [{ total }] = await executor
+    .select({ total: count() })
+    .from(categories)
+    .where(and(isNull(categories.deletedAt), ne(categories.id, id), where))
+  return total
+}
+
+/** The parent rules (category rule 3); the broken rule's message or null. */
+const checkParent = async (
+  executor: Executor,
+  userId: string,
+  row: SyncRowInput,
+  bookId: string,
+  parentId: string
+): Promise<string | null> => {
+  const parent = await findRow(executor, parentId)
+  if (!parent || parent.userId !== userId || parent.deletedAt !== null) {
+    return CATEGORY_MESSAGE.PARENT_GONE
+  }
+  if (parent.bookId !== bookId || parent.type !== row.type || parent.parentId !== null) {
+    return CATEGORY_MESSAGE.PARENT_INVALID
+  }
+  return null
+}
+
+/** Whether the category has live transactions (rule 4, #8), recurring rules (#12) or debts (#13). */
+const hasTransactions = async (executor: Executor, id: string) => {
+  const rows = await executor
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(and(eq(transactions.categoryId, id), isNull(transactions.deletedAt)))
+    .limit(1)
+  // Recurring rule 15: a live rule on it fixes its type too.
+  const rules = await executor
+    .select({ id: recurringRules.id })
+    .from(recurringRules)
+    .where(and(eq(recurringRules.categoryId, id), isNull(recurringRules.deletedAt)))
+    .limit(1)
+  // Debt rule 9: a live debt's instalments go to it, so its type is fixed too.
+  const owed = await executor
+    .select({ id: debts.id })
+    .from(debts)
+    .where(and(eq(debts.categoryId, id), isNull(debts.deletedAt)))
+    .limit(1)
+  return rows.length > 0 || rules.length > 0 || owed.length > 0
+}
+
+/** Rule 1: the owner's live book; whether `bookId` is one. */
+const isLiveBook = async (executor: Executor, userId: string, bookId: string) => {
+  const rows = await executor
+    .select({ id: books.id })
+    .from(books)
+    .where(and(eq(books.id, bookId), eq(books.userId, userId), isNull(books.deletedAt)))
+  return rows.length > 0
+}
+
+/** Rules 2 and 11: a free name among siblings, at most 200 live (hidden ones too, #27). */
+const checkNameAndLimit = async (
+  executor: Executor,
+  row: SyncRowInput,
+  bookId: string,
+  parentId: string | null
+): Promise<string | null> => {
+  const inBook = eq(categories.bookId, bookId)
+  const sameName = and(
+    inBook,
+    eq(categories.type, String(row.type) as Category['type']),
+    parentId === null ? isNull(categories.parentId) : eq(categories.parentId, parentId),
+    sql`lower(${categories.name}) = lower(${String(row.name)})`
+  )
+  if ((await countOthers(executor, row.id, sameName)) > 0) {
+    return CATEGORY_MESSAGE.NAME_TAKEN
+  }
+  if ((await countOthers(executor, row.id, inBook)) >= CATEGORY_LIMITS.PER_BOOK) {
+    return CATEGORY_MESSAGE.TOO_MANY
+  }
+  return null
+}
+
+/** Rules 3–4 for a stored category: what its children and transactions fix; the message or null. */
+const checkShape = async (
+  executor: Executor,
+  row: SyncRowInput,
+  stored: CategoryRow,
+  parentId: string | null
+): Promise<string | null> => {
+  // A parent with live children stays top-level and keeps its type.
+  const reshaped = parentId !== null || stored.type !== row.type
+  if (reshaped && (await countOthers(executor, row.id, eq(categories.parentId, row.id))) > 0) {
+    return parentId !== null ? CATEGORY_MESSAGE.HAS_CHILDREN : CATEGORY_MESSAGE.TYPE_FIXED
+  }
+  // A category with live transactions keeps its type (#8).
+  if (stored.type !== row.type && (await hasTransactions(executor, row.id))) {
+    return CATEGORY_MESSAGE.TYPE_USED
+  }
+  return null
+}
+
+/** Rules a device can't check offline (category rules 1–4, 11); the message or null. */
+const checkCategory = async (
+  executor: Executor,
+  userId: string,
+  row: SyncRowInput
+): Promise<string | null> => {
+  // A tombstone breaks no rule (offline-sync rule 10: deletes run no check).
+  if (row.deletedAt !== null) {
+    return null
+  }
+  const bookId = String(row.bookId)
+  const parentId = typeof row.parentId === 'string' ? row.parentId : null
+  const stored = await findRow(executor, row.id)
+  // Rule 1: one of the owner's live books, and a category never moves to another.
+  if (stored && stored.bookId !== bookId) {
+    return CATEGORY_MESSAGE.BOOK_FIXED
+  }
+  if (!(await isLiveBook(executor, userId, bookId))) {
+    return CATEGORY_MESSAGE.BOOK_GONE
+  }
+  const parentError =
+    parentId === null ? null : await checkParent(executor, userId, row, bookId, parentId)
+  if (parentError) {
+    return parentError
+  }
+  const shapeError = stored ? await checkShape(executor, row, stored, parentId) : null
+  if (shapeError) {
+    return shapeError
+  }
+  // Rules 2 and 11: a hidden category holds its name and counts toward the 200 (#27).
+  return checkNameAndLimit(executor, row, bookId, parentId)
+}
+
+/** Moves the live transactions of `fromIds` to `targetId`, each with its own `changeSeq`. */
+const moveTransactions = async (
+  executor: Executor,
+  userId: string,
+  fromIds: string[],
+  targetId: string,
+  updatedAt: number,
+  takeSeqs: (count: number) => Promise<number>
+) => {
+  const live = and(inArray(transactions.categoryId, fromIds), isNull(transactions.deletedAt))
+  const [{ total }] = await executor.select({ total: count() }).from(transactions).where(live)
+  if (total === 0) {
+    return
+  }
+  const first = await takeSeqs(total)
+  // One statement for any number of rows: each gets the next seq of the block, in id order.
+  const ids = sql.join(
+    fromIds.map((id) => sql`${id}`),
+    sql`, `
+  )
+  await executor.run(sql`
+    UPDATE transactions
+       SET category_id = ${targetId}, updated_at = ${updatedAt}, updated_by = ${userId},
+           change_seq = ${first - 1} + moved.rn
+      FROM (SELECT id, row_number() OVER (ORDER BY id) AS rn
+              FROM transactions
+             WHERE category_id IN (${ids}) AND deleted_at IS NULL) AS moved
+     WHERE transactions.id = moved.id`)
+}
+
+/** Recurring rule 13: live rules on `fromIds` follow the merge, each with its own `changeSeq`. */
+const moveRules = async (
+  executor: Executor,
+  userId: string,
+  fromIds: string[],
+  targetId: string,
+  updatedAt: number,
+  takeSeqs: (count: number) => Promise<number>
+) => {
+  const rules = await executor
+    .select({ id: recurringRules.id })
+    .from(recurringRules)
+    .where(and(inArray(recurringRules.categoryId, fromIds), isNull(recurringRules.deletedAt)))
+  if (rules.length === 0) {
+    return
+  }
+  const first = await takeSeqs(rules.length)
+  for (const [index, rule] of rules.entries()) {
+    await executor
+      .update(recurringRules)
+      .set({ categoryId: targetId, updatedAt, updatedBy: userId, changeSeq: first + index })
+      .where(eq(recurringRules.id, rule.id))
+  }
+}
+
+/** Debt rule 9: live debts on `fromIds` follow the merge, each with its own `changeSeq`. */
+const moveDebts = async (
+  executor: Executor,
+  userId: string,
+  fromIds: string[],
+  targetId: string,
+  updatedAt: number,
+  takeSeqs: (count: number) => Promise<number>
+) => {
+  const rows = await executor
+    .select({ id: debts.id })
+    .from(debts)
+    .where(and(inArray(debts.categoryId, fromIds), isNull(debts.deletedAt)))
+  if (rows.length === 0) {
+    return
+  }
+  const first = await takeSeqs(rows.length)
+  for (const [index, debt] of rows.entries()) {
+    await executor
+      .update(debts)
+      .set({ categoryId: targetId, updatedAt, updatedBy: userId, changeSeq: first + index })
+      .where(eq(debts.id, debt.id))
+  }
+}
+
+/**
+ * Rule 15: a merged category's tombstone moves what still points at it to the category it was
+ * merged into: its live children (another device's, or a move that was refused) are merged in
+ * too, and every live transaction of it and of them moves. A plain tombstone changes nothing.
+ */
+const followMerge = async (
+  executor: Executor,
+  userId: string,
+  row: SyncRow,
+  takeSeqs: (count: number) => Promise<number>
+) => {
+  if (row.deletedAt === null || row.deletedAt === undefined || !row.mergedIntoId) {
+    return
+  }
+  const target = await findMergeTarget(executor, userId, row.id)
+  if (!target) {
+    return
+  }
+  const children = await executor
+    .select({ id: categories.id })
+    .from(categories)
+    .where(and(eq(categories.parentId, row.id), isNull(categories.deletedAt)))
+  const childIds = children.map((child) => child.id)
+  if (childIds.length > 0) {
+    const first = await takeSeqs(childIds.length)
+    for (const [index, id] of childIds.entries()) {
+      await executor
+        .update(categories)
+        .set({
+          deletedAt: row.deletedAt,
+          mergedIntoId: target.id,
+          updatedAt: row.updatedAt,
+          updatedBy: userId,
+          changeSeq: first + index,
+        })
+        .where(eq(categories.id, id))
+    }
+  }
+  const fromIds = [row.id, ...childIds]
+  await moveTransactions(executor, userId, fromIds, target.id, row.updatedAt, takeSeqs)
+  await moveRules(executor, userId, fromIds, target.id, row.updatedAt, takeSeqs)
+  await moveDebts(executor, userId, fromIds, target.id, row.updatedAt, takeSeqs)
+}
+
+/**
+ * Rule 15: a live category pushed under a merged parent (a device that added it before it pulled
+ * the merge, since a round pushes first) is merged into the parent's target instead of refused,
+ * so the transactions that follow it aren't refused either.
+ */
+const followMergedParent = async (
+  executor: Executor,
+  userId: string,
+  row: SyncRowInput
+): Promise<SyncRowInput> => {
+  if (row.deletedAt !== null || typeof row.parentId !== 'string') {
+    return row
+  }
+  const target = await findMergeTarget(executor, userId, row.parentId)
+  return target ? { ...row, deletedAt: row.updatedAt, mergedIntoId: target.id } : row
+}
+
+/** The categories table's sync handler (docs/features/category.md rule 1). */
+export const categorySyncHandler: SyncTableHandler = {
+  table: 'categories',
+  pull: async (executor, userId, since, limit) => {
+    const rows = await executor
+      .select()
+      .from(categories)
+      .where(and(eq(categories.userId, userId), gt(categories.changeSeq, since)))
+      .orderBy(asc(categories.changeSeq))
+      .limit(limit)
+    return rows.map(toCategory)
+  },
+  push: {
+    validate: validateCategory,
+    find: async (executor, id) => {
+      const row = await findRow(executor, id)
+      return row ? { ownerId: row.userId, row: toCategory(row) } : null
+    },
+    resolve: async (executor, userId, row) => followMergedParent(executor, userId, row),
+    check: async (executor, userId, row) => checkCategory(executor, userId, row),
+    write: async (executor, userId, row) => {
+      const values = {
+        id: row.id,
+        userId,
+        bookId: String(row.bookId),
+        type: String(row.type) as Category['type'],
+        parentId: typeof row.parentId === 'string' ? row.parentId : null,
+        name: String(row.name),
+        icon: String(row.icon),
+        color: String(row.color),
+        isHidden: row.isHidden === true,
+        sortOrder: Number(row.sortOrder),
+        mergedIntoId:
+          row.deletedAt !== null && typeof row.mergedIntoId === 'string' ? row.mergedIntoId : null,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+        changeSeq: row.changeSeq,
+        updatedBy: row.updatedBy,
+      }
+      const [written] = await executor
+        .insert(categories)
+        .values(values)
+        .onConflictDoUpdate({ target: categories.id, set: values })
+        .returning()
+      return toCategory(written)
+    },
+    followUp: async (executor, userId, row, takeSeqs) =>
+      followMerge(executor, userId, row, takeSeqs),
+    purge: async (executor, before) => {
+      const old = lt(categories.deletedAt, before)
+      const [{ maxSeq }] = await executor
+        .select({ maxSeq: max(categories.changeSeq) })
+        .from(categories)
+        .where(old)
+      const removed = await executor.delete(categories).where(old).returning({ id: categories.id })
+      return { removed: removed.length, maxSeq: maxSeq ?? 0 }
+    },
+  },
+}

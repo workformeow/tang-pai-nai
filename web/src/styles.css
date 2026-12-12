@@ -4,14 +4,26 @@
 @import 'tailwindcss/utilities.css';
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
-/* You can add global styles to this file, and also import other style files */
+/* Loopless Thai + Latin, self-hosted so it works offline (the service worker prefetches it). */
+@import '@fontsource-variable/noto-sans-thai/wght.css';
+
+/* Colour palettes (DESIGN.md §3). Each file holds one palette's light and dark tokens; all are
+   bundled (a few KB) so switching is instant and works offline. midnight-gold is the default and
+   must come first. Keep the list in sync with PALETTES in core/theme/theme.service.ts. */
+@import './styles/themes/midnight-gold.css';
+@import './styles/themes/indigo-night.css';
+@import './styles/themes/gold-coin.css';
+@import './styles/themes/plum.css';
+/* The Liquid Glass style (data-style on <html>); Classic needs no file. */
+@import './styles/liquid-glass.css';
 
 :root {
   color-scheme: light;
 
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Noto Sans Thai Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
 
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -19,32 +31,6 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 :root.dark {
@@ -55,32 +41,26 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* spartan's sidebar tokens follow the palette's surfaces; the app has no sidebar of its own. */
+:root,
+[data-palette] {
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/* Our tokens on top of spartan's: brand-coloured text/icons and money direction. */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
 }
 
 @layer base {
@@ -89,5 +69,80 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Sub-categories under their parent (owner's choice in #8, "3+4"): a panel tinted with the
+   parent's colour and a soft bar in that colour on its left. Set --tree-color on the element. */
+.tpn-tree {
+  --tree-tint: 9%;
+  position: relative;
+  margin: 0 0.75rem 0.5rem;
+  padding: 0.125rem 0;
+  border-radius: 0.75rem;
+  background: color-mix(in oklch, var(--tree-color) var(--tree-tint), var(--card));
+}
+.tpn-tree::before {
+  content: '';
+  position: absolute;
+  left: 0.625rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--tree-color) 40%, transparent);
+}
+.dark .tpn-tree {
+  --tree-tint: 15%;
+}
+
+/* Drag to reorder (CDK drag-drop, DESIGN.md §8). The preview is moved to <body>, so it's styled
+   here rather than in the list's component. */
+.tpn-drag-preview {
+  @apply rounded-xl border border-border text-card-foreground shadow-lg;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}
+/* Sheets have no grab handle (owner, 2026-11): every sheet has ✕ or ‹ in its header and a swipe
+   down still closes it, so the bar only took 22px. spartan's generated drawer content draws it as
+   its first child (shared/ui is never edited by hand). The attribute lifts this above the utility
+   that shows it (`group-data-[…]/drawer-content:block`, two classes' worth). */
+hlm-drawer-content[data-slot='drawer-content'] > div:first-child {
+  display: none;
+}
+/* Glass for the controls that float over a screen's top edge (owner, 2026-11, iOS style): a sheet's
+   ✕ / ‹ and its header icons, the header's ‹, the date row's ‹ ›. A tinted, blurred disc with a
+   soft shadow, so they read as buttons. Theme tokens only, so every palette and dark mode follow.
+   The edge is transparent and the tint stays inside it, exactly as on a spartan `hlmBtn`
+   (`border-transparent bg-clip-padding`), so a plain element and a `hlmBtn` look the same. */
+@utility tpn-glass {
+  border-radius: calc(infinity* 1px);
+  /* Longhands: the build's color-mix fallback repeats this in an `@supports`, and a `background`
+     shorthand there would reset the clip. */
+  background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--background) 45%, transparent),
+    0 1px 3px color-mix(in oklch, var(--foreground) 8%, transparent);
+  backdrop-filter: blur(12px) saturate(1.6);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+}
+/* A 36px glass control still takes a 44px tap (DESIGN.md §8): the hit area reaches 4px past each
+   edge. Pair with `size-9` (or `h-9` on a pill). */
+@utility tpn-hit {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
   }
 }

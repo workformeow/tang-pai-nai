@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: NodeJS Template API
+  title: Tang Pai Nai API
   version: 1.0.0
-  description: API documentation for the Node.js template project
+  description: REST API of Tang Pai Nai (ตังค์ไปไหน), a personal income / expense tracker
 
 servers:
   - url: http://localhost:3000
@@ -10,31 +10,164 @@ servers:
 tags:
   - name: Health
     description: Service health checks
-  - name: Todo
-    description: Reference CRUD feature (in-memory, resets on restart)
+  - name: Auth
+    description: >-
+      Email code / magic-link / password / Google / phone (SMS) sign-in, sessions and Account ›
+      Security
+      (docs/features/auth.md)
+  - name: Currency
+    description: Master list of currencies (docs/features/currency.md)
+  - name: Sync
+    description: Offline sync, push then pull (docs/features/offline-sync.md)
+  - name: Sharing
+    description: Family sharing, invitations and shared books (docs/features/sharing.md)
+  - name: Live
+    description: Live sync pokes after a push (docs/features/live-sync.md)
 
 paths:
   /health:
     $ref: './paths/health/health.yaml'
-  /todos:
-    $ref: './paths/todo/todos.yaml'
-  /todos/{id}:
-    $ref: './paths/todo/todo-by-id.yaml'
-  /todos/{id}/toggle:
-    $ref: './paths/todo/todo-toggle.yaml'
+  /auth/email/start:
+    $ref: './paths/auth/email-start.yaml'
+  /auth/email/verify:
+    $ref: './paths/auth/email-verify.yaml'
+  /auth/password/sign-in:
+    $ref: './paths/auth/password-sign-in.yaml'
+  /auth/password:
+    $ref: './paths/auth/password.yaml'
+  /auth/reauth/start:
+    $ref: './paths/auth/reauth-start.yaml'
+  /auth/reauth/verify:
+    $ref: './paths/auth/reauth-verify.yaml'
+  /auth/phone/start:
+    $ref: './paths/auth/phone-start.yaml'
+  /auth/phone/verify:
+    $ref: './paths/auth/phone-verify.yaml'
+  /auth/phone:
+    $ref: './paths/auth/phone.yaml'
+  /auth/phone/confirm:
+    $ref: './paths/auth/phone-confirm.yaml'
+  /auth/cleanup:
+    $ref: './paths/auth/cleanup.yaml'
+  /auth/refresh:
+    $ref: './paths/auth/refresh.yaml'
+  /auth/sign-out:
+    $ref: './paths/auth/sign-out.yaml'
+  /auth/me:
+    $ref: './paths/auth/me.yaml'
+  /auth/providers:
+    $ref: './paths/auth/providers.yaml'
+  /auth/account/deletion:
+    $ref: './paths/auth/account-deletion.yaml'
+  /auth/account:
+    $ref: './paths/auth/account.yaml'
+  /auth/demo:
+    $ref: './paths/auth/demo.yaml'
+  /auth/google/start:
+    $ref: './paths/auth/google-start.yaml'
+  /auth/google/callback:
+    $ref: './paths/auth/google-callback.yaml'
+  /auth/google/link:
+    $ref: './paths/auth/google-link.yaml'
+  /auth/sessions:
+    $ref: './paths/auth/sessions.yaml'
+  /auth/sessions/{id}:
+    $ref: './paths/auth/session.yaml'
+  /currencies:
+    $ref: './paths/currency/currencies.yaml'
+  /sync/pull:
+    $ref: './paths/sync/pull.yaml'
+  /sync/push:
+    $ref: './paths/sync/push.yaml'
+  /sync/cleanup:
+    $ref: './paths/sync/cleanup.yaml'
+  /sharing/books/{bookId}:
+    $ref: './paths/sharing/book.yaml'
+  /sharing/books/{bookId}/invites:
+    $ref: './paths/sharing/invites.yaml'
+  /sharing/books/{bookId}/members/{userId}:
+    $ref: './paths/sharing/member.yaml'
+  /sharing/invites/{id}:
+    $ref: './paths/sharing/invite.yaml'
+  /sharing/invites/{id}/resend:
+    $ref: './paths/sharing/invite-resend.yaml'
+  /sharing/invites/{id}/accept:
+    $ref: './paths/sharing/invite-accept.yaml'
+  /sharing/invites/{id}/decline:
+    $ref: './paths/sharing/invite-decline.yaml'
+  /sharing/with-me:
+    $ref: './paths/sharing/with-me.yaml'
+  /sharing/with-me/{bookId}:
+    $ref: './paths/sharing/leave.yaml'
+  /sharing/with-me/{bookId}/rows:
+    $ref: './paths/sharing/rows.yaml'
+  /live/token:
+    $ref: './paths/live/token.yaml'
+  /live/events:
+    $ref: './paths/live/events.yaml'
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from sign-in or refresh (10 minutes)
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-rt
+      description: Opaque refresh token, set by the API; never readable by the web app
+    cronSecret:
+      type: http
+      scheme: bearer
+      description: '`CRON_SECRET`, sent by Vercel Cron (scheduled cleanups only)'
+    googleFlowCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-goidc
+      description: Sealed state, nonce and PKCE verifier of one Google round trip (10 minutes)
   schemas:
     HealthResponse:
       $ref: './components/models/health.schema.yaml'
     Error:
       $ref: './components/models/error.schema.yaml'
-    Todo:
-      $ref: './components/models/todo.schema.yaml'
-    CreateTodoRequest:
-      $ref: './components/models/todo-create.schema.yaml'
+    AuthUser:
+      $ref: './components/models/auth-user.schema.yaml'
+    AuthSessionResponse:
+      $ref: './components/models/auth-session-response.schema.yaml'
+    AuthIdentity:
+      $ref: './components/models/auth-identity.schema.yaml'
+    Currency:
+      $ref: './components/models/currency.schema.yaml'
+    SyncRow:
+      $ref: './components/models/sync-row.schema.yaml'
+    SyncPushRequest:
+      $ref: './components/models/sync-push.schema.yaml'
+    SyncBookRow:
+      $ref: './components/models/sync-book-row.schema.yaml'
+    SyncWalletRow:
+      $ref: './components/models/sync-wallet-row.schema.yaml'
+    SyncCategoryRow:
+      $ref: './components/models/sync-category-row.schema.yaml'
+    SyncTransactionRow:
+      $ref: './components/models/sync-transaction-row.schema.yaml'
+    SyncTransferRow:
+      $ref: './components/models/sync-transfer-row.schema.yaml'
+    SyncRecurringRuleRow:
+      $ref: './components/models/sync-recurring-rule-row.schema.yaml'
+    SyncDebtRow:
+      $ref: './components/models/sync-debt-row.schema.yaml'
+    SyncDebtEntryRow:
+      $ref: './components/models/sync-debt-entry-row.schema.yaml'
+    SyncEventRow:
+      $ref: './components/models/sync-event-row.schema.yaml'
+    SyncTagRow:
+      $ref: './components/models/sync-tag-row.schema.yaml'
   responses:
     SuccessResponse:
       $ref: './components/responses/success.response.yaml'
     ErrorResponse:
       $ref: './components/responses/error.response.yaml'
+    TooManyRequests:
+      $ref: './components/responses/too-many-requests.response.yaml'

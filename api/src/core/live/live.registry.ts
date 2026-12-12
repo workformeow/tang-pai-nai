@@ -1,0 +1,22 @@
+import type { Env } from '@/core/config'
+import { AppError } from '@/core/error'
+import { ERRORS, HttpStatus } from '@/shared/consts'
+import { LiveProviderName } from '@/shared/types'
+import { createAblyLiveProvider } from './live.ably'
+import { createDisabledLiveProvider } from './live.disabled'
+import { createLocalLiveProvider } from './live.local'
+import type { LiveProvider } from './live.type'
+
+// LIVE_PROVIDER picks one entry (docs/features/live-sync.md → Providers).
+const liveProviders: Record<LiveProviderName, (env: Env) => LiveProvider> = {
+  [LiveProviderName.DISABLED]: () => createDisabledLiveProvider(),
+  [LiveProviderName.LOCAL]: () => createLocalLiveProvider(),
+  [LiveProviderName.ABLY]: (env) => {
+    if (!env.ABLY_API_KEY) {
+      throw new AppError(ERRORS.requiredField('ABLY_API_KEY'), HttpStatus.INTERNAL_SERVER_ERROR)
+    }
+    return createAblyLiveProvider({ apiKey: env.ABLY_API_KEY })
+  },
+}
+
+export const createLiveProvider = (env: Env): LiveProvider => liveProviders[env.LIVE_PROVIDER](env)

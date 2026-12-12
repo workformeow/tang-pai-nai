@@ -1,9 +1,17 @@
+# Dependencies (reinstalled by npm ci)
 node_modules
+
+# Build output and test coverage
+dist
+coverage
+
+# Secrets and env files: inject at runtime instead
+.env*
+
+# Logs and the local SQLite database
+logs
+data
+
+# Git
 .git
 .gitignore
-.env.example
-.env
-.env.dev
-.env.prod
-dist
-logs

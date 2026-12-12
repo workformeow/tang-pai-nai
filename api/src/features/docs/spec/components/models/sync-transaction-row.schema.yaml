@@ -1,0 +1,115 @@
+type: object
+description: >-
+  A row of the `transactions` table (docs/features/transaction.md) as it travels in /sync/pull
+  and in /sync/push. Devices send the whole row on upsert; the server stamps changeSeq and
+  updatedBy. The sign comes from the category's type and the currency from the wallet; neither
+  is stored. Rules (each answers `CONFLICT`): bookId is one of the user's live books and
+  never changes; walletId and categoryId are the user's live rows of that book (archived ones
+  are accepted); moving to a wallet with another currency is refused. A tombstone runs none of
+  them. A live row whose categoryId is a merged category (category rule 15) is moved to the
+  category it was merged into before the checks, and answered `applied` with that row.
+required:
+  [
+    id,
+    bookId,
+    walletId,
+    categoryId,
+    amount,
+    occurredOn,
+    note,
+    excludeFromReport,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    changeSeq,
+    updatedBy,
+  ]
+properties:
+  id:
+    type: string
+    format: uuid
+    description: UUIDv7 made on the device
+  bookId:
+    type: string
+    format: uuid
+  walletId:
+    type: string
+    format: uuid
+  categoryId:
+    type: string
+    format: uuid
+  amount:
+    type: integer
+    minimum: 1
+    maximum: 1000000000000000
+    description: Minor units of the wallet's currency (satang for THB), always positive
+  occurredOn:
+    type: string
+    format: date
+    description: >-
+      The device's local date (YYYY-MM-DD), from 2000-01-01 to one year (and a day) after the
+      server's today
+  note:
+    type: string
+    maxLength: 500
+    description: Trimmed; '' when empty (a push without it means '')
+  excludeFromReport:
+    type: boolean
+    description: Left out of income / expense totals and reports, still in the wallet's balance
+  recurringId:
+    type: [string, 'null']
+    format: uuid
+    description: >-
+      The recurring rule this row is an occurrence of (docs/features/recurring.md), null
+      otherwise (a push without it means null). An occurrence's id is made from its rule and day,
+      so two devices record one occurrence under one id: a create (baseSeq null) of an id the
+      server already has answers `overridden` with the stored row and no notice.
+  debtId:
+    type: [string, 'null']
+    format: uuid
+    description: >-
+      The debt this counted row belongs to (docs/features/debt.md: an instalment of a `repaid`
+      debt, interest, a forgiven rest), null otherwise (a push without it means null). It must be
+      a debt of the same book whose currency the wallet has (`CONFLICT`); a link to a debt
+      that is gone is cleared, not refused.
+  eventId:
+    type: [string, 'null']
+    format: uuid
+    description: >-
+      The event / trip this row is tagged to (docs/features/event.md), null otherwise (a push
+      without it means null). It must be an event of the same book, finished ones too
+      (`CONFLICT`); a link to an event that is gone is cleared, not refused.
+  tagIds:
+    type: array
+    maxItems: 5
+    items:
+      type: string
+      format: uuid
+    description: >-
+      Its tags (docs/features/tag.md), in the order chosen, no repeats; `[]` when none and for a
+      push without it. Ids that are gone or of another book are dropped, not refused.
+  createdAt:
+    type: integer
+  updatedAt:
+    type: integer
+  deletedAt:
+    type: [integer, 'null']
+    description: Set on a deleted transaction (a tombstone)
+  changeSeq:
+    type: integer
+  updatedBy:
+    type: string
+example:
+  id: 0199b000-0000-7000-8000-000000000301
+  bookId: 0199b000-0000-7000-8000-000000000001
+  walletId: 0199b000-0000-7000-8000-000000000101
+  categoryId: 0199b000-0000-7000-8000-000000000202
+  amount: 6500
+  occurredOn: '2026-11-02'
+  note: ลาเต้เย็น
+  excludeFromReport: false
+  createdAt: 1793600000000
+  updatedAt: 1793600000000
+  deletedAt: null
+  changeSeq: 812
+  updatedBy: 0199b000-0000-7000-8000-00000000a001

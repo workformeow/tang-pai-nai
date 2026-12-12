@@ -1,0 +1,113 @@
+type: object
+description: >-
+  A row of the `wallets` table (docs/features/wallet.md) as it travels in /sync/pull and in
+  /sync/push. Devices send the whole row on upsert; the server stamps changeSeq and updatedBy.
+  Rules (each answers `CONFLICT`): bookId is one of the user's live books and never changes;
+  currencyCode is active when the wallet is created or its currency changes, and can't change
+  while the wallet has live transactions; name is unique
+  (case-insensitive) among the book's live, non-archived wallets; a book holds at most 20
+  of those. A tombstone runs none of them. unusedCategoryIds (category rule 13) is checked for
+  its shape only; a push without it means none unused (a device from before #27 may send it as
+  hiddenCategoryIds). isCreditCard (docs/features/credit-card.md) requires excludeFromTotal
+  (`VALIDATION`); a push without it means not a card.
+required:
+  [
+    id,
+    bookId,
+    name,
+    currencyCode,
+    initialBalance,
+    icon,
+    color,
+    excludeFromTotal,
+    isCreditCard,
+    isArchived,
+    sortOrder,
+    unusedCategoryIds,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    changeSeq,
+    updatedBy,
+  ]
+properties:
+  id:
+    type: string
+    format: uuid
+    description: UUIDv7 made on the device
+  bookId:
+    type: string
+    format: uuid
+  name:
+    type: string
+    minLength: 1
+    maxLength: 50
+  currencyCode:
+    type: string
+    pattern: '^[A-Z]{3}$'
+  initialBalance:
+    type: integer
+    minimum: -1000000000000000
+    maximum: 1000000000000000
+    description: Minor units of the currency (satang for THB), may be negative
+  icon:
+    type: string
+    maxLength: 40
+    pattern: '^(lucide|tpn)[A-Z][A-Za-z0-9]*$'
+    description: A lucide export name or one of the web app's own `tpn` icons
+  color:
+    type: string
+    pattern: '^#[0-9a-f]{6}$'
+  excludeFromTotal:
+    type: boolean
+  isCreditCard:
+    type: boolean
+    default: false
+    description: >-
+      A credit card: out of the total (needs excludeFromTotal) but counted in "all wallets"
+      (credit-card rules 1–2).
+  isArchived:
+    type: boolean
+  sortOrder:
+    type: integer
+    minimum: 0
+    maximum: 1000000
+  unusedCategoryIds:
+    type: array
+    maxItems: 200
+    items:
+      type: string
+      format: uuid
+    default: []
+    description: >-
+      Categories this wallet doesn't use (category rule 13). A parent's id covers its children.
+      Ids a device doesn't know (deleted, another book's) are ignored there.
+  createdAt:
+    type: integer
+  updatedAt:
+    type: integer
+  deletedAt:
+    type: [integer, 'null']
+    description: Set on a deleted wallet (a tombstone)
+  changeSeq:
+    type: integer
+  updatedBy:
+    type: string
+example:
+  id: 0199b000-0000-7000-8000-000000000101
+  bookId: 0199b000-0000-7000-8000-000000000001
+  name: บัตรเครดิต
+  currencyCode: THB
+  initialBalance: -1825075
+  icon: tpnCardChip
+  color: '#dc2626'
+  excludeFromTotal: true
+  isCreditCard: true
+  isArchived: false
+  sortOrder: 0
+  unusedCategoryIds: [0199b000-0000-7000-8000-000000000301]
+  createdAt: 1793462516289
+  updatedAt: 1793462516289
+  deletedAt: null
+  changeSeq: 16
+  updatedBy: 01a192b2-0d2a-76a3-a2c6-cefb54a89217

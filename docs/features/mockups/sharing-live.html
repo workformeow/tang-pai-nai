@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live updates of sharing mock-up, round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Gold Coin theme tokens (web/src/styles/themes/gold-coin.css), light and dark. */
+:root {
+  --background: oklch(0.975 0.008 80); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 265); --border: oklch(0.91 0.014 265);
+  --brand: oklch(0.53 0.12 75); --tint: oklch(0.75 0.12 45); --destructive: oklch(0.58 0.22 27);
+  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
+  --shadow: 0 4px 16px -4px oklch(0 0 0 / 18%), 0 1px 3px oklch(0 0 0 / 8%);
+  --lg-glass: color-mix(in oklch, var(--card) 55%, transparent);
+  --lg-glass-thick: color-mix(in oklch, var(--card) 80%, transparent);
+  --lg-lens: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --lg-rim-hi: rgb(255 255 255 / 0.85); --lg-rim-lo: rgb(255 255 255 / 0.25);
+  --lg-glow: inset 0 1px 6px rgb(255 255 255 / 0.45);
+  --lg-drop: 0 10px 30px -10px color-mix(in oklch, var(--foreground) 28%, transparent), 0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
+  --lg-card: linear-gradient(170deg, var(--card) 35%, color-mix(in oklab, var(--card) 93%, var(--tint)) 100%);
+  --lg-card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --lg-card-drop: 0 6px 20px -12px color-mix(in oklch, var(--foreground) 35%, transparent);
+  --lg-wall-a: 30%; --lg-wall-b: 24%;
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.012 70); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.017 70); --muted: oklch(0.29 0.02 70); --muted-fg: oklch(0.75 0.03 70);
+  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.18 0.02 70); --border: oklch(1 0 0 / 10%);
+  --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.1 45); --destructive: oklch(0.7 0.19 22);
+  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
+  --shadow: 0 6px 20px -4px oklch(0 0 0 / 60%), 0 1px 3px oklch(0 0 0 / 30%);
+  --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
+  --lg-lens: rgb(255 255 255 / 0.12); --lg-rim-hi: rgb(255 255 255 / 0.3); --lg-rim-lo: rgb(255 255 255 / 0.06);
+  --lg-glow: inset 0 1px 8px rgb(255 255 255 / 0.06);
+  --lg-drop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.3);
+  --lg-card: linear-gradient(170deg, color-mix(in oklab, var(--card) 92%, white) 0%, var(--card) 45%, color-mix(in oklab, var(--card) 88%, var(--tint)) 100%);
+  --lg-card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --lg-card-drop: 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --lg-wall-a: 40%; --lg-wall-b: 32%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1560px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p, .lead { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 1040px; }
+header.page b, .lead b { color: var(--foreground); }
+.toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+section.sc { max-width: 1560px; margin: 0 auto; padding: 20px 16px 4px; }
+section.sc h2 { font-size: 17px; margin: 0 0 4px; }
+.grid { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 10px; align-items: flex-start; }
+figure { margin: 0; width: 340px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 60px; line-height: 1.5; }
+figcaption b { color: var(--foreground); }
+.arrow { align-self: center; font-size: 28px; color: var(--muted-fg); }
+
+/* Phone. */
+.phone { position: relative; height: 640px; border: 1px solid var(--border); border-radius: 28px; overflow: hidden; background: var(--background); display: flex; flex-direction: column; isolation: isolate; }
+.hdr { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; flex: none; font-weight: 700; font-size: 17px; }
+.hdr .back { font-size: 22px; color: var(--muted-fg); font-weight: 400; }
+.hdr .bk { display: inline-flex; align-items: center; gap: 6px; }
+.hdr .bk small { font-weight: 500; color: var(--muted-fg); font-size: 12px; }
+.hdr .sp { flex: 1; }
+.pill { font-size: 12px; font-weight: 500; color: var(--muted-fg); background: var(--muted); border-radius: 999px; padding: 3px 10px; }
+.scroll { flex: 1; overflow: hidden; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+.card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted-fg); }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border); }
+.card .row:first-of-type { border-top: 0; }
+.av { width: 36px; height: 36px; border-radius: 999px; flex: none; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #fff; }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.body b { font-size: 15px; font-weight: 500; }
+.body small { font-size: 12px; color: var(--muted-fg); }
+.amt { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--expense); white-space: nowrap; }
+.btns { display: flex; gap: 8px; margin-top: 10px; }
+.btn { flex: 1; height: 40px; border-radius: 10px; display: grid; place-items: center; font-weight: 600; font-size: 14px; border: 1px solid var(--border); background: var(--card); }
+.btn.pri { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+.flash { animation: flash 1.6s ease-out 1; outline: 2px solid color-mix(in oklch, var(--primary) 70%, transparent); outline-offset: 2px; }
+@keyframes flash { from { outline-color: var(--primary); } to { outline-color: color-mix(in oklch, var(--primary) 70%, transparent); } }
+.banner { font-size: 13px; color: var(--muted-fg); background: var(--muted); border-radius: 10px; padding: 8px 12px; }
+.tag { font-size: 11px; font-weight: 600; color: var(--muted-fg); background: var(--muted); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.tag.new { background: color-mix(in oklch, var(--primary) 28%, transparent); color: var(--foreground); }
+
+/* Tab bar with ➕ in the middle and the Account dot. */
+.tabbar { height: 60px; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; color: var(--muted-fg); font-size: 11px; flex: none; background: var(--card); }
+.tabbar > span { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 60px; }
+.tabbar > span i { font-style: normal; font-size: 18px; line-height: 1; }
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.tabbar .add { width: 46px; height: 46px; border-radius: 999px; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; font-size: 26px; font-weight: 400; }
+.tabbar .add.off { opacity: .35; }
+.tabbar .dot::after { content: ""; position: absolute; top: -2px; left: calc(50% + 6px); width: 9px; height: 9px; border-radius: 999px; background: var(--destructive); box-shadow: 0 0 0 2px var(--card); }
+
+/* Toast (sonner, top-center). */
+.toast { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); font-size: 14px; line-height: 1.45; }
+.toast .ic { font-size: 18px; flex: none; }
+.toast .tx { flex: 1; }
+.toast .tx b { font-weight: 600; }
+.toast .act { flex: none; height: 32px; padding: 0 14px; border-radius: 8px; background: var(--foreground); color: var(--background); font-weight: 600; font-size: 13px; display: grid; place-items: center; }
+.toast.fade { opacity: .35; }
+.hint { position: absolute; z-index: 6; font-size: 11px; font-weight: 600; background: var(--destructive); color: #fff; border-radius: 6px; padding: 2px 6px; }
+
+/* Switcher sheet. */
+.scrim { position: absolute; inset: 0; background: oklch(0 0 0 / 35%); z-index: 3; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 16px 20px; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 9px; background: var(--border); margin: 0 auto 10px; }
+.sheet h4 { margin: 8px 0 2px; font-size: 13px; color: var(--muted-fg); font-weight: 600; }
+
+/* Liquid Glass (scoped to .lg phones). */
+.lg::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 40% at 8% 4%, color-mix(in oklch, var(--primary) var(--lg-wall-a), transparent), transparent 70%),
+    radial-gradient(55% 45% at 100% 40%, color-mix(in oklch, var(--tint) var(--lg-wall-b), transparent), transparent 70%),
+    radial-gradient(70% 40% at 20% 100%, color-mix(in oklch, var(--brand) 16%, transparent), transparent 70%); }
+.lg .card { background: var(--lg-card); border-color: transparent; border-radius: 1.25rem; box-shadow: var(--lg-card-edge), var(--lg-card-drop); }
+.lg .tabbar { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 60px; border: 0; border-radius: 999px;
+  background: var(--lg-glass); box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 .5px var(--lg-rim-lo), var(--lg-glow), var(--lg-drop);
+  backdrop-filter: blur(16px) saturate(1.9); -webkit-backdrop-filter: blur(16px) saturate(1.9); }
+.lg .tabbar .dot::after { box-shadow: 0 0 0 2px color-mix(in oklch, var(--card) 70%, transparent); }
+.lg .scroll { padding-bottom: 86px; }
+.lg .toast { background: var(--lg-glass-thick); border-color: transparent; border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 .5px var(--lg-rim-lo), var(--lg-drop); backdrop-filter: blur(16px) saturate(1.9); -webkit-backdrop-filter: blur(16px) saturate(1.9); }
+.lg .sheet { background: var(--lg-glass-thick); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); }
+
+/* Flow diagram + notes. */
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; font-size: 13px; }
+.flow span { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+.flow i { font-style: normal; color: var(--muted-fg); }
+.notes { max-width: 1560px; margin: 0 auto; padding: 12px 16px 40px; font-size: 14px; line-height: 1.65; color: var(--muted-fg); }
+.notes h2 { font-size: 17px; margin: 18px 0 4px; color: var(--foreground); }
+.notes b { color: var(--foreground); }
+.notes table { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.notes td, .notes th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.notes th { color: var(--foreground); background: var(--muted); }
+.q { background: color-mix(in oklch, var(--primary) 14%, transparent); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>แจ้งเตือนการแชร์แบบทันที (Live updates of sharing) · รอบ 1</h1>
+  <p>เมื่อมีคนเชิญเข้าสมุด หรือมีการเปลี่ยนแปลงในการแชร์ API จะส่ง <b>poke</b> ไปที่ channel <b>user:&lt;id&gt;</b> ของคนที่เกี่ยวข้อง
+    แอปที่เปิดอยู่จะโหลด <b>GET /sharing/with-me</b> (หรือหน้าของเจ้าของ) ใหม่ทันที แล้วแสดง <b>จุดบนแท็บบัญชี</b> และ <b>toast ที่มีปุ่ม "ดู"</b>
+    แอปไม่เปิดหน้าให้เอง และไม่มี web push ตอนปิดแอป (ถ้าแอปปิดอยู่ จะเห็นตอนเปิดแอปครั้งถัดไปเหมือนเดิม)</p>
+  <p>ตัวอย่าง: <b>แม่</b> เป็นเจ้าของสมุด <b>กองกลาง</b> และเชิญ <b>บี</b> (ลูก) เข้ามา ทุกหน้าจอใช้ธีม Gold Coin เลือกดูแบบ Classic / Liquid Glass และสว่าง / มืดได้</p>
+  <div class="toggles">
+    <div class="toggle" id="theme"><button type="button" aria-pressed="true" data-v="light">สว่าง</button><button type="button" aria-pressed="false" data-v="dark">มืด</button></div>
+    <div class="toggle" id="style"><button type="button" aria-pressed="false" data-v="classic">Classic</button><button type="button" aria-pressed="true" data-v="lg">Liquid Glass</button></div>
+  </div>
+  <div class="flow">
+    <span>แม่กด "ส่งคำเชิญ"</span><i>→</i>
+    <span>API บันทึกคำเชิญ</span><i>→</i>
+    <span>poke <code>user:บี</code> · <code>sharing</code> (ไม่มีข้อมูลในตัว)</span><i>→</i>
+    <span>แอปของบีโหลด /sharing/with-me</span><i>→</i>
+    <span>เทียบกับของเดิม เจอคำเชิญใหม่</span><i>→</i>
+    <span>จุดบนแท็บบัญชี + toast "ดู"</span>
+  </div>
+</header>
+
+<!-- ============ A: an invite arrives ============ -->
+<section class="sc">
+  <h2>A · บีได้รับคำเชิญ ขณะเปิดแอปอยู่</h2>
+  <p class="lead">บีอยู่หน้าไหนก็ได้ (ตัวอย่างคือแท็บธุรกรรม) toast ขึ้นด้านบนประมาณ 8 วินาที จุดบนแท็บบัญชีขึ้นทันทีและอยู่จนกว่าจะตอบคำเชิญ (เหมือนตอนนี้)</p>
+  <div class="grid">
+    <figure>
+      <figcaption><b>A1 · ก่อน</b> บีกำลังดูรายการของสมุดตัวเอง ไม่มีจุดบนแท็บบัญชี</figcaption>
+      <div class="phone" data-screen="tx"></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>A2 · poke มาถึง</b> toast "<b>แม่</b> เชิญคุณเข้าสมุด <b>กองกลาง</b>" พร้อมปุ่ม <b>ดู</b> และจุดแดงบนแท็บบัญชี หน้าจอเดิมไม่เปลี่ยน</figcaption>
+      <div class="phone" data-screen="tx" data-dot data-toast="invite"></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>A3 · กด "ดู"</b> ไปที่ บัญชี › แชร์กระเป๋า คำเชิญใหม่อยู่บนสุดและกะพริบกรอบครั้งเดียว บีเลือกรับหรือปฏิเสธเอง</figcaption>
+      <div class="phone" data-screen="sharing-me" data-dot></div>
+    </figure>
+    <figure>
+      <figcaption><b>A4 · ถ้าไม่กด "ดู"</b> toast หายไปเอง จุดยังอยู่บนแท็บบัญชี (และ badge บนแถว "แชร์กระเป๋า") จนกว่าจะตอบ</figcaption>
+      <div class="phone" data-screen="tx" data-dot></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ B: owner sees the answer ============ -->
+<section class="sc">
+  <h2>B · แม่ (เจ้าของ) เห็นว่าบีตอบรับแล้ว</h2>
+  <p class="lead">poke ไปที่ <b>user:แม่</b> เมื่อบีรับ ปฏิเสธ หรือออกจากการแชร์ ถ้าแม่เปิดหน้าแชร์กระเป๋าอยู่ รายการจะอัปเดตเอง ส่วน toast ให้เลือก (คำถามที่ 1 ด้านล่าง)</p>
+  <div class="grid">
+    <figure>
+      <figcaption><b>B1 · ก่อน</b> แม่เปิด บัญชี › แชร์กระเป๋า บีอยู่ใน "รอตอบรับ"</figcaption>
+      <div class="phone" data-screen="owner-pending"></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>B2 · บีกดรับ</b> บีย้ายไปอยู่ "สมาชิก (2)" เอง พร้อม toast "<b>บี</b> รับคำเชิญเข้าสมุด <b>กองกลาง</b> แล้ว" (ไม่มีปุ่ม เพราะอยู่ที่หน้านั้นแล้ว)</figcaption>
+      <div class="phone" data-screen="owner-joined" data-toast="joined-here"></div>
+    </figure>
+    <figure>
+      <figcaption><b>B3 · ถ้าแม่อยู่หน้าอื่น</b> toast เดียวกันแต่มีปุ่ม <b>ดู</b> ไปหน้าแชร์กระเป๋า <b>ไม่มีจุดบนแท็บบัญชี</b> (จุดมีไว้สำหรับสิ่งที่ต้องตอบเท่านั้น)</figcaption>
+      <div class="phone" data-screen="tx" data-toast="joined"></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ C: role changed ============ -->
+<section class="sc">
+  <h2>C · แม่เปลี่ยนสิทธิ์ของบีจากผู้แก้ไขเป็นผู้ดู</h2>
+  <p class="lead">poke ไปที่ <b>user:บี</b> แอปของบีโหลด /sharing/with-me ใหม่ ตัวสลับสมุดแสดงสิทธิ์ใหม่ทันที ถ้าบีกำลังใช้สมุดกองกลางอยู่ ปุ่ม ➕ และการบันทึกจะปิด</p>
+  <div class="grid">
+    <figure>
+      <figcaption><b>C1 · ก่อน</b> บีใช้สมุดกองกลาง (ของแม่) เป็นผู้แก้ไข เพิ่มรายการได้</figcaption>
+      <div class="phone" data-screen="shared-tx"></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>C2 · หลัง poke</b> toast "สิทธิ์ของคุณในสมุด <b>กองกลาง</b> เปลี่ยนเป็น<b>ผู้ดู</b>" ➕ จาง มีแถบ "ดูได้อย่างเดียว" ไม่มีปุ่ม "ดู" เพราะเห็นผลอยู่แล้ว</figcaption>
+      <div class="phone" data-screen="shared-tx" data-viewer data-toast="role"></div>
+    </figure>
+    <figure>
+      <figcaption><b>C3 · ถ้าบีอยู่สมุดตัวเอง</b> toast เดียวกัน และในตัวสลับสมุด แถวกองกลางเป็น "ผู้ดู" แล้ว (เปลี่ยนแค่กระเป๋าที่แชร์ ไม่เปลี่ยนสิทธิ์ = เงียบ ไม่มี toast)</figcaption>
+      <div class="phone" data-screen="switcher" data-toast="role"></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ D: removed ============ -->
+<section class="sc">
+  <h2>D · แม่นำบีออกจากการแชร์ (หรือเอากระเป๋าออกจนหมด)</h2>
+  <p class="lead">ถ้าบีกำลังใช้สมุดกองกลาง แอปพากลับไปสมุดของบีเอง (เหมือนตอนนี้ที่ได้ NOT_SHARED แต่เร็วกว่า ไม่ต้องรอบันทึกหรือรอบอ่านถัดไป)</p>
+  <div class="grid">
+    <figure>
+      <figcaption><b>D1 · ก่อน</b> บีใช้สมุดกองกลางอยู่</figcaption>
+      <div class="phone" data-screen="shared-tx"></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>D2 · หลัง poke</b> กลับไปสมุดของบี พร้อม toast "คุณไม่ได้เป็นสมาชิกของสมุด <b>กองกลาง</b> แล้ว" สมุดนี้หายจากตัวสลับสมุด</figcaption>
+      <div class="phone" data-screen="tx" data-toast="removed"></div>
+    </figure>
+    <figure>
+      <figcaption><b>D3 · ถ้าบีอยู่สมุดตัวเอง</b> แถวกองกลางหายจากตัวสลับสมุดเงียบ ๆ หรือมี toast เดียวกัน (คำถามที่ 2)</figcaption>
+      <div class="phone" data-screen="switcher-gone"></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ E: invite withdrawn ============ -->
+<section class="sc">
+  <h2>E · แม่ยกเลิกคำเชิญก่อนบีจะตอบ</h2>
+  <p class="lead">จุดบนแท็บบัญชีหายไปเงียบ ๆ ถ้าบีเปิดหน้าแชร์กระเป๋าอยู่ การ์ดคำเชิญจะหายไปเอง ไม่มี toast (ไม่มีอะไรให้บีทำ)</p>
+  <div class="grid">
+    <figure>
+      <figcaption><b>E1 · ก่อน</b> มีคำเชิญรออยู่</figcaption>
+      <div class="phone" data-screen="sharing-me" data-dot data-noflash></div>
+    </figure>
+    <div class="arrow">→</div>
+    <figure>
+      <figcaption><b>E2 · หลัง poke</b> การ์ดคำเชิญหาย จุดหาย</figcaption>
+      <div class="phone" data-screen="sharing-empty"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="notes">
+  <h2>ส่ง poke เมื่อไหร่ และไปหาใคร</h2>
+  <table>
+    <tr><th>เหตุการณ์</th><th>poke ไปที่</th><th>ผู้รับเห็นอะไร</th></tr>
+    <tr><td>เจ้าของเชิญ / ส่งคำเชิญอีกครั้ง</td><td>ผู้รับเชิญ (ถ้ามีบัญชีที่ยืนยันอีเมลนั้นแล้ว)</td><td>A: จุด + toast "… เชิญคุณเข้าสมุด …" [ดู] (ส่งอีกครั้ง = ไม่มี toast ซ้ำ เพราะเป็นคำเชิญเดิม)</td></tr>
+    <tr><td>เจ้าของยกเลิกคำเชิญ</td><td>ผู้รับเชิญ</td><td>E: จุดหาย เงียบ</td></tr>
+    <tr><td>ผู้รับเชิญ รับ / ปฏิเสธ</td><td>เจ้าของ (และอุปกรณ์อื่นของผู้รับเชิญ)</td><td>B: หน้าแชร์อัปเดต + toast "… รับคำเชิญ …" (ปฏิเสธ: คำถามที่ 1)</td></tr>
+    <tr><td>เจ้าของเปลี่ยนสิทธิ์</td><td>สมาชิกคนนั้น</td><td>C: toast "สิทธิ์ของคุณ … เปลี่ยนเป็น…"</td></tr>
+    <tr><td>เจ้าของเปลี่ยนกระเป๋าที่แชร์ (ยังเหลืออย่างน้อย 1)</td><td>สมาชิกคนนั้น</td><td>เงียบ: ตัวสลับสมุดและสมุดที่เปิดอยู่อัปเดตเอง</td></tr>
+    <tr><td>เจ้าของนำออก / เอากระเป๋าออกหมด</td><td>สมาชิกคนนั้น</td><td>D: กลับสมุดตัวเอง + toast</td></tr>
+    <tr><td>สมาชิกออกจากการแชร์เอง</td><td>เจ้าของ</td><td>หน้าแชร์อัปเดต เงียบ (คำถามที่ 1)</td></tr>
+  </table>
+
+  <h2>ทำงานอย่างไร (ฝั่งเทคนิค)</h2>
+  <ul>
+    <li><b>poke ไม่มีข้อมูล</b> ตามกฎของ live sync: ส่งเป็นข้อความชื่อ <code>sharing</code> บน channel <code>user:&lt;id&gt;</code> เดิม (แยกจาก <code>poke</code> ของการ sync) ชื่อคน ชื่อสมุด และสิทธิ์ในตัว toast มาจากการโหลด <code>/sharing/with-me</code> ใหม่ ซึ่งผ่านการตรวจสิทธิ์ตามปกติ</li>
+    <li>แอปเทียบผลโหลดใหม่กับของเดิมในหน่วยความจำเพื่อรู้ว่าเกิดอะไร (คำเชิญใหม่, สิทธิ์เปลี่ยน, สมุดหายไป) ถ้ามีคำเชิญใหม่หลายรายการพร้อมกัน toast เดียว "มีคำเชิญใหม่ 2 รายการ" [ดู]</li>
+    <li>ใช้ได้กับทั้ง <code>ably</code> (staging) และ <code>local</code> (dev) ไม่ต้องเพิ่ม channel หรือสิทธิ์ใหม่ เพราะทุกเครื่องฟัง <code>user:&lt;id&gt;</code> อยู่แล้ว</li>
+    <li>poke หาย = ไม่เสียอะไร แอปยังโหลด /sharing/with-me ตอนเปิดแอป และตอนกลับมาออนไลน์ เหมือนตอนนี้ ตอนนั้นจะ<b>ไม่มี toast</b> (มีแค่จุด) เพื่อไม่ให้ toast เด้งทุกครั้งที่เปิดแอป</li>
+    <li>อุปกรณ์ที่กดเอง (เช่น บีกดรับบนมือถือ) ไม่มี toast ซ้ำ ใช้ <code>deviceId</code> แบบเดียวกับ poke ของ sync</li>
+    <li>ส่ง poke หลังบันทึกเสร็จ ส่งไม่สำเร็จไม่ทำให้คำขอล้ม (กฎ 7 ของ live sync)</li>
+  </ul>
+
+  <h2>คำถามสำหรับเจ้าของ</h2>
+  <div class="q"><b>1. toast ฝั่งเจ้าของ (B)</b>: ก) toast เฉพาะตอน<b>รับคำเชิญ</b> ส่วนปฏิเสธ/ออกเอง อัปเดตเงียบ (เสนอ) · ข) toast ทุกกรณี · ค) ไม่มี toast เลย อัปเดตเงียบอย่างเดียว</div>
+  <div class="q"><b>2. ถูกนำออกขณะอยู่สมุดตัวเอง (D3)</b>: ก) เงียบ แค่หายจากตัวสลับสมุด (เสนอ) · ข) toast "คุณไม่ได้เป็นสมาชิกของสมุด … แล้ว"</div>
+  <div class="q"><b>3. ระยะเวลา toast</b> ที่มีปุ่ม "ดู": 8 วินาที (เสนอ) หรือค้างจนกดปิด</div>
+</section>
+
+<script>
+const TABS = [['🧾', 'ธุรกรรม', 'tx'], ['👛', 'กระเป๋า', 'w'], ['+', '', 'add'], ['📊', 'รายงาน', 'r'], ['👤', 'บัญชี', 'acc']];
+const toasts = {
+  invite: ['✉️', '<b>แม่</b> เชิญคุณเข้าสมุด <b>กองกลาง</b>', 'ดู'],
+  'joined-here': ['👋', '<b>บี</b> รับคำเชิญเข้าสมุด <b>กองกลาง</b> แล้ว', null],
+  joined: ['👋', '<b>บี</b> รับคำเชิญเข้าสมุด <b>กองกลาง</b> แล้ว', 'ดู'],
+  role: ['🔒', 'สิทธิ์ของคุณในสมุด <b>กองกลาง</b> เปลี่ยนเป็น<b>ผู้ดู</b>', null],
+  removed: ['ℹ️', 'คุณไม่ได้เป็นสมาชิกของสมุด <b>กองกลาง</b> แล้ว', null],
+};
+const txRows = (rows) => `<section class="card">${rows.map(([ic, c, name, sub, amt]) =>
+  `<div class="row"><div class="av" style="background:${c}">${ic}</div><div class="body"><b>${name}</b><small>${sub}</small></div><span class="amt">${amt}</span></div>`).join('')}</section>`;
+const own = [['🍜', '#f59e0b', 'อาหาร', 'กระเป๋าเงินสด', '-฿120'], ['🚌', '#3b82f6', 'เดินทาง', 'กระเป๋าเงินสด', '-฿45'], ['🛍️', '#ec4899', 'ช้อปปิ้ง', 'บัตรนักเรียน', '-฿390'], ['🍜', '#f59e0b', 'อาหาร', 'กระเป๋าเงินสด', '-฿85']];
+const shared = [['🛒', '#10b981', 'ของใช้ในบ้าน', 'เงินกองกลาง · เพิ่มโดย แม่', '-฿640'], ['🍜', '#f59e0b', 'อาหาร', 'เงินกองกลาง · เพิ่มโดย บี', '-฿210'], ['💡', '#8b5cf6', 'ค่าไฟ', 'เงินกองกลาง · เพิ่มโดย แม่', '-฿1,280']];
+const inviteCard = (flash) => `<section class="card ${flash ? 'flash' : ''}"><h3>คำเชิญถึงฉัน (1) <span class="tag new">ใหม่</span></h3>
+  <div class="row"><div class="av" style="background:#e11d48">แ</div><div class="body"><b>สมุด กองกลาง</b><small>แม่ เชิญคุณเป็นผู้แก้ไขของกระเป๋า: เงินกองกลาง, ค่าบ้าน</small><small>หมดอายุ 25 ธ.ค. 2026</small></div></div>
+  <div class="btns"><span class="btn">ปฏิเสธ</span><span class="btn pri">รับคำเชิญ</span></div></section>`;
+const screens = {
+  tx: { head: `<span class="bk">สมุดของบี ▾</span><span class="sp"></span><span class="pill">ซิงก์แล้ว</span>`, tab: 'tx',
+    body: `<div class="banner" style="background:none;padding:0 4px">วันนี้ · 11 ธ.ค. 2026</div>${txRows(own)}` },
+  'shared-tx': { head: `<span class="bk">กองกลาง <small>ของแม่</small> ▾</span><span class="sp"></span><span class="pill">ออนไลน์</span>`, tab: 'tx',
+    body: (p) => `${p.viewer ? '<div class="banner">คุณเป็นผู้ดูของสมุดนี้ ดูได้อย่างเดียว</div>' : ''}${txRows(shared)}` },
+  'sharing-me': { head: `<span class="back">‹</span>แชร์กระเป๋า`, tab: 'acc',
+    body: (p) => `${inviteCard(!p.noflash)}<section class="card"><h3>สมาชิก (0)</h3><div class="banner" style="background:none;padding:4px 0">ยังไม่ได้แชร์กระเป๋ากับใคร</div></section>` },
+  'sharing-empty': { head: `<span class="back">‹</span>แชร์กระเป๋า`, tab: 'acc',
+    body: `<section class="card"><h3>สมาชิก (0)</h3><div class="banner" style="background:none;padding:4px 0">ยังไม่ได้แชร์กระเป๋ากับใคร</div></section>` },
+  'owner-pending': { head: `<span class="back">‹</span>แชร์กระเป๋า`, tab: 'acc', body: ownerPage(false) },
+  'owner-joined': { head: `<span class="back">‹</span>แชร์กระเป๋า`, tab: 'acc', body: ownerPage(true) },
+  switcher: { head: `<span class="bk">สมุดของบี ▾</span>`, tab: 'tx', body: txRows(own), sheet: switcher('ผู้ดู') },
+  'switcher-gone': { head: `<span class="bk">สมุดของบี ▾</span>`, tab: 'tx', body: txRows(own), sheet: switcher(null) },
+};
+function ownerPage(joined) {
+  const member = (name, c, sub) => `<div class="row"><div class="av" style="background:${c}">${name[0]}</div><div class="body"><b>${name}</b><small>${sub}</small></div><span class="tag">ผู้แก้ไข</span></div>`;
+  return `<div class="banner" style="background:none;padding:0 4px">สมุด กองกลาง · สมาชิกเห็นเฉพาะกระเป๋าที่คุณแชร์</div>
+    <section class="card ${joined ? 'flash' : ''}"><h3>สมาชิก (${joined ? 2 : 1})</h3>${member('พ่อ', '#2563eb', '2 กระเป๋า · เข้าร่วม 3 พ.ย. 2026')}${joined ? member('บี', '#0d9488', '2 กระเป๋า · เข้าร่วม 11 ธ.ค. 2026') : ''}</section>
+    ${joined ? '' : `<section class="card"><h3>รอตอบรับ (1)</h3><div class="row"><div class="av" style="background:var(--muted-fg)">@</div><div class="body"><b>b.kid@example.com</b><small>ส่งเมื่อ 11 ธ.ค. 2026</small></div><span class="tag">ผู้แก้ไข</span></div></section>`}
+    <span class="btn pri" style="flex:none">เชิญสมาชิก</span>`;
+}
+function switcher(role) {
+  return `<div class="grab"></div><h4>สมุดของฉัน</h4>
+    <div class="row"><div class="av" style="background:#0d9488">บ</div><div class="body"><b>สมุดของบี</b><small>3 กระเป๋า</small></div><span>✓</span></div>
+    <h4>แชร์กับฉัน</h4>
+    ${role ? `<div class="row"><div class="av" style="background:#e11d48">ก</div><div class="body"><b>กองกลาง</b><small>ของ แม่ · 2 กระเป๋า</small></div><span class="tag new">${role}</span></div>` : ''}
+    <div class="row"><div class="av" style="background:#7c3aed">ท</div><div class="body"><b>ทริปเชียงใหม่</b><small>ของ พ่อ · 1 กระเป๋า</small></div><span class="tag">ผู้แก้ไข</span></div>`;
+}
+document.querySelectorAll('.phone').forEach((el) => {
+  const s = screens[el.dataset.screen];
+  const p = { viewer: 'viewer' in el.dataset, noflash: 'noflash' in el.dataset };
+  const body = typeof s.body === 'function' ? s.body(p) : s.body;
+  const tabs = TABS.map(([i, label, key]) => key === 'add'
+    ? `<span><span class="add ${p.viewer ? 'off' : ''}">+</span></span>`
+    : `<span class="${key === s.tab ? 'on' : ''} ${key === 'acc' && 'dot' in el.dataset ? 'dot' : ''}"><i>${i}</i>${label}</span>`).join('');
+  const t = el.dataset.toast && toasts[el.dataset.toast];
+  el.innerHTML = `<div class="hdr">${s.head}</div><div class="scroll">${body}</div><div class="tabbar">${tabs}</div>
+    ${t ? `<div class="toast"><span class="ic">${t[0]}</span><span class="tx">${t[1]}</span>${t[2] ? `<span class="act">${t[2]}</span>` : ''}</div>` : ''}
+    ${s.sheet ? `<div class="scrim"></div><div class="sheet">${s.sheet}</div>` : ''}`;
+});
+function bind(id, apply) {
+  const g = document.getElementById(id);
+  g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply(b.dataset.v);
+  });
+}
+bind('theme', (v) => document.documentElement.dataset.theme = v);
+const setStyle = (v) => document.querySelectorAll('.phone').forEach((p) => p.classList.toggle('lg', v === 'lg'));
+bind('style', setStyle);
+setStyle('lg');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+delete:
+  tags:
+    - Sharing
+  summary: 'Leave a book’s sharing'
+  description: >-
+    The member leaves every wallet of that owner’s book.
+  operationId: sharingLeave
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: bookId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: 'Done'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/message-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'

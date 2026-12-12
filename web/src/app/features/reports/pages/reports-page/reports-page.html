@@ -1,0 +1,101 @@
+<app-period-strip
+  class="pt-2"
+  [chips]="periodService.chips()"
+  [selected]="periodService.tab()"
+  [label]="'transactions.periods' | transloco"
+  (chosen)="periodService.select($event)"
+/>
+<div class="flex flex-col gap-3 px-4 pt-1 pb-4" appSwipe (swiped)="periodService.move($event)">
+  @if (reportService.tagOptions().length > 0 || reportService.activeTag()) {
+    <!-- Tag filter (tag.md → Reports, R1): the whole page counts only the chosen tag's rows. -->
+    <app-report-tag-filter
+      [options]="reportService.tagOptions()"
+      [active]="reportService.activeTag()"
+      (chosen)="reportService.tagFilter.set($event)"
+    />
+  }
+  @if (reportService.hasData()) {
+    @if (reportService.currencies().length > 1) {
+      <!-- Q6, B in #23: the whole page is one currency at a time, chosen on top. -->
+      <div
+        class="flex flex-wrap gap-2"
+        role="tablist"
+        [attr.aria-label]="'reports.currency' | transloco"
+      >
+        @for (code of reportService.currencies(); track code) {
+          <button
+            type="button"
+            role="tab"
+            class="flex min-h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-foreground"
+            [attr.aria-selected]="code === reportService.currencyCode()"
+            (click)="reportService.chosenCurrency.set(code)"
+          >
+            <app-currency-flag class="h-3.5 w-5" [code]="code" />
+            {{ code }}
+          </button>
+        }
+      </div>
+    }
+    @if (summary(); as line) {
+      <app-report-summary-card
+        [line]="line"
+        [period]="view.period()"
+        [balances]="!reportService.activeTag()"
+      />
+    }
+    <!-- Net view (N3): no heading, the summary above already says the totals; the switch says
+         what the list is. -->
+    <section
+      class="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground"
+      [attr.aria-label]="'reports.byCategory' | transloco"
+    >
+      <app-report-view-switch
+        [view]="reportService.view()"
+        (viewChosen)="reportService.setView($event)"
+      />
+      @if (reportService.view() === 'net') {
+        @if (reportService.netBreakdown().length > 0) {
+          <app-report-net-list
+            [shares]="reportService.netBreakdown()"
+            [minorUnit]="reportService.minorUnit()"
+          />
+        } @else {
+          <p class="pb-3 text-center text-sm text-muted-foreground">
+            {{ 'reports.noneOfType' | transloco }}
+          </p>
+        }
+      } @else if (reportService.breakdown().length > 0) {
+        <app-report-share-list
+          base="/reports/category"
+          [shares]="reportService.breakdown()"
+          [total]="typeTotal()"
+          [minorUnit]="reportService.minorUnit()"
+        />
+      } @else {
+        <p class="pb-3 text-center text-sm text-muted-foreground">
+          {{ 'reports.noneOfType' | transloco }}
+        </p>
+      }
+    </section>
+    @if (reportService.trend(); as trend) {
+      <!-- Rule 7: only a period longer than a month, split into its own months. -->
+      <app-report-trend [trend]="trend" [minorUnit]="reportService.minorUnit()" />
+    }
+  } @else {
+    <app-empty-state
+      [heading]="'reports.emptyHeading' | transloco"
+      [description]="'reports.emptyText' | transloco"
+    >
+      <ng-icon name="lucideChartPie" />
+    </app-empty-state>
+    <button
+      hlmBtn
+      type="button"
+      class="-mt-10 h-11 self-center px-5 text-base"
+      [disabled]="!transactionService.canWrite()"
+      (click)="transactionService.open({ mode: 'create' })"
+    >
+      {{ 'transactions.add' | transloco }}
+    </button>
+  }
+</div>

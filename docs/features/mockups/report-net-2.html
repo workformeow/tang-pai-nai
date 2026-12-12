@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report net view mock-up, round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
+  --shadow: 0 1px 2px oklch(0 0 0 / 8%), 0 2px 6px oklch(0 0 0 / 6%);
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
+  --shadow: 0 1px 2px oklch(0 0 0 / 40%), 0 2px 8px oklch(0 0 0 / 30%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 980px; }
+header.page b { color: var(--foreground); }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; margin-top: 6px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1400px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 24px; }
+figure { margin: 0; width: 360px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 118px; line-height: 1.5; }
+figcaption b { color: var(--foreground); }
+.phone { height: 800px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; }
+.hdr { height: 52px; display: flex; align-items: center; padding: 0 16px; flex: none; font-weight: 700; font-size: 17px; }
+.strip { display: flex; gap: 6px; padding: 4px 12px 8px; flex: none; }
+.strip span { font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted-fg); }
+.strip span.on { background: var(--foreground); color: var(--background); font-weight: 600; }
+.scroll { flex: 1; overflow: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px 16px; }
+.ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted-fg); font-weight: 500; }
+.ch b { color: var(--foreground); font-variant-numeric: tabular-nums; font-weight: 600; }
+.cur { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); font-weight: 600; }
+.flag { width: 20px; height: 14px; border-radius: 2px; background: linear-gradient(#a51931 0 17%, #f4f5f8 17% 33%, #2d2a4a 33% 67%, #f4f5f8 67% 83%, #a51931 83%); box-shadow: 0 0 0 1px var(--border); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tile { all: unset; box-sizing: border-box; cursor: pointer; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; border: 2px solid transparent; min-width: 0; }
+.tile small { font-size: 14px; color: var(--muted-fg); display: flex; align-items: center; gap: 4px; }
+.tile b { font-size: 20px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tile .off { font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; margin-top: 1px; }
+.tile.i { background: color-mix(in oklch, var(--income) 10%, transparent); } .tile.i b { color: var(--income); }
+.tile.e { background: color-mix(in oklch, var(--expense) 10%, transparent); } .tile.e b { color: var(--expense); }
+.tile.i.on { border-color: var(--income); } .tile.e.on { border-color: var(--expense); }
+.tile.i.on small { color: var(--income); font-weight: 600; } .tile.e.on small { color: var(--expense); font-weight: 600; }
+.netline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding: 0 4px; font-size: 14px; }
+.netline > span:first-child { color: var(--muted-fg); } .netline b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.bal { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; font-variant-numeric: tabular-nums; }
+.bal small { display: block; font-size: 12px; color: var(--muted-fg); } .bal b { font-size: 16px; font-weight: 600; }
+.bal .r { text-align: right; } .bal .m { color: var(--muted-fg); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { font-size: 12px; color: var(--muted-fg); background: var(--muted); border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+
+/* The three placements of the new switch. */
+.swrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--muted); font-size: 14px; }
+.sw { width: 36px; height: 20px; border-radius: 999px; background: var(--border); position: relative; flex: none; transition: background .15s; }
+:root[data-theme="dark"] .sw { background: oklch(1 0 0 / 22%); }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: oklch(1 0 0); box-shadow: var(--shadow); transition: left .15s; }
+[aria-checked="true"] .sw { background: var(--brand); } [aria-checked="true"] .sw::after { left: 18px; }
+.pill { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted-fg); white-space: nowrap; }
+.pill[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); color: var(--background); font-weight: 600; }
+.seg2 { display: inline-flex; background: var(--muted); border-radius: 999px; padding: 2px; }
+.seg2 button { all: unset; cursor: pointer; font-size: 12px; padding: 3px 10px; border-radius: 999px; color: var(--muted-fg); white-space: nowrap; }
+.seg2 button[aria-pressed="true"] { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: var(--shadow); }
+
+.stack { display: flex; height: 12px; gap: 2px; border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.rows .row:first-child { border-top: 0; }
+.dot { width: 36px; height: 36px; border-radius: 999px; flex: none; display: grid; place-items: center; font-size: 17px; }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 500; }
+.top .a { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a.pos { color: var(--income); }
+.bar { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; margin-top: 6px; }
+.bar span { display: block; height: 100%; border-radius: 999px; }
+.sub { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.chev { color: var(--muted-fg); font-size: 18px; }
+.tabbar { height: 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; color: var(--muted-fg); font-size: 11px; flex: none; }
+.tabbar .on { color: var(--brand); font-weight: 600; }
+.notes { max-width: 1400px; margin: 0 auto; padding: 0 16px 32px; font-size: 14px; line-height: 1.6; color: var(--muted-fg); }
+.notes h2 { font-size: 16px; margin: 8px 0 4px; color: var(--foreground); }
+.notes b { color: var(--foreground); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Net view ใน Reports · รอบ 2</h1>
+  <p>สิ่งที่ตัดสินใจแล้วจากรอบแรก: รายการใช้แบบ <b>C</b> (ดูทีละประเภทเหมือนเดิม แต่หักกลบกับหมวดชื่อเดียวกันของอีกประเภท)
+  และปุ่มเปิด/ปิดอยู่ในการ์ดสรุป ใกล้ช่องรายรับ/รายจ่าย รอบนี้เทียบ<b>ตำแหน่งปุ่ม 3 แบบ</b> ส่วนรายการด้านล่างเหมือนกันทุกแบบ</p>
+  <p>ข้อมูลตัวอย่าง: อาหาร <b>จ่าย 3,000 · รับ 1,000</b> (เพื่อนคืน) · เดินทาง จ่าย 2,000 · รับ 500 (เบิกบริษัท) · ช้อปปิ้ง 2,500 · บิล 1,800 ·
+  เงินเดือน 38,000 · ขายของ 4,000 ลองเปิดสวิตช์ดู อาหารจะลดจาก 3,000 เหลือ 2,000 และหล่นไปอยู่หลังช้อปปิ้ง</p>
+  <p>หน้าตาเป็น<b>แบบประมาณ</b>ตามสไตล์ Classic ของการ์ดจริง ตอนทำจริงจะใช้ component เดิมของแอป ทั้งสไตล์ Classic และ Liquid Glass</p>
+  <div class="toggle" id="theme">
+    <button type="button" aria-pressed="true" data-t="light">สว่าง</button>
+    <button type="button" aria-pressed="false" data-t="dark">มืด</button>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<section class="notes">
+  <h2>กติกาที่ใช้ใน mock-up (ทั้ง 3 แบบเหมือนกัน)</h2>
+  <ul>
+    <li><b>จับคู่ด้วยชื่อ</b>: เทียบเฉพาะหมวดระดับบนสุด ไม่สนตัวพิมพ์เล็กใหญ่และช่องว่างหัวท้าย หมวดที่ไม่มีคู่แสดงยอดเดิม</li>
+    <li><b>คำอธิบายใต้รายการ</b>: "จ่าย ฿3,000 · รับ ฿1,000" แสดงเฉพาะหมวดที่มีทั้งสองฝั่ง ถ้าฝั่งไหนเป็น 0 จะไม่แสดง</li>
+    <li><b>ช่องรายรับ/รายจ่ายด้านบน</b>: เมื่อเปิดสวิตช์ ตัวเลขจะหักกลบตามไปด้วย (รายจ่าย 9,300 → 7,800) และมีบรรทัดเล็ก "หักกลบ ฿1,500"
+      เพื่อให้ตรงกับยอดรวมของรายการด้านล่าง ส่วน<b>สุทธิ</b>ไม่เปลี่ยน เพราะหักออกทั้งสองฝั่งเท่ากัน</li>
+    <li><b>หมวดที่จับคู่อยู่ฝั่งที่ยอดสุทธิตกอยู่</b>: อาหาร จ่าย 3,000 รับ 1,000 = จ่ายสุทธิ 2,000 จึงอยู่ในรายจ่ายอย่างเดียว ไม่แสดงในรายรับ
+      ถ้ารับมากกว่าจ่าย (จ่าย 500 รับ 800) จะย้ายไปอยู่รายรับ +300 ถ้าเท่ากันพอดีจะหายไปจากทั้งสองฝั่ง
+      ยอดรวมของสองฝั่งจึงตรงกับช่องด้านบนเสมอ (รายรับ 42,000 − รายจ่าย 7,800 = สุทธิ 34,200)</li>
+    <li><b>แตะรายการ</b>: เปิดหน้าหมวดหมู่ของประเภทที่ดูอยู่ และในหน้านั้นมีบรรทัด "รับคืน ฿1,000 ในหมวด อาหาร (รายรับ) ›" ให้กดไปดูอีกฝั่งได้</li>
+    <li><b>จำค่า</b>: จำทั้งรายรับ/รายจ่ายที่เลือกและสวิตช์ไว้ในเครื่อง ครั้งแรกเป็นรายจ่ายและปิดสวิตช์ (ตอนนี้แอปยังไม่จำว่าเลือกรายรับหรือรายจ่าย)</li>
+  </ul>
+</section>
+
+<template id="phone">
+  <div class="phone">
+    <div class="hdr">รายงาน</div>
+    <div class="strip"><span>เดือนก่อน</span><span class="on">เดือนนี้</span><span>ทั้งปี</span></div>
+    <div class="scroll">
+      <section class="card summary"></section>
+      <section class="card list"></section>
+    </div>
+    <div class="tabbar"><span>รายการ</span><span class="on">รายงาน</span><span>กระเป๋าเงิน</span><span>บัญชี</span></div>
+  </div>
+</template>
+
+<script>
+const cats = {
+  'อาหาร': { c: '#f59e0b', i: '🍜' }, 'เดินทาง': { c: '#3b82f6', i: '🚌' }, 'ช้อปปิ้ง': { c: '#ec4899', i: '🛍' },
+  'บิล': { c: '#8b5cf6', i: '🧾' }, 'เงินเดือน': { c: '#10b981', i: '💼' }, 'ขายของ': { c: '#14b8a6', i: '🏷' },
+};
+const income = { 'เงินเดือน': 38000, 'ขายของ': 4000, 'อาหาร': 1000, 'เดินทาง': 500 };
+const expense = { 'อาหาร': 3000, 'ช้อปปิ้ง': 2500, 'เดินทาง': 2000, 'บิล': 1800 };
+const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const fmt = (n) => '฿' + Math.abs(n).toLocaleString('en-US');
+const I = sum(income), E = sum(expense), N = I - E;
+const paired = Object.keys(expense).filter((n) => income[n]).reduce((a, n) => a + Math.min(income[n], expense[n]), 0);
+const START = 52300;
+
+function rowsFor(type, netted) {
+  const own = type === 'income' ? income : expense; const other = type === 'income' ? expense : income;
+  // Netted, a pair lives on the side its net falls on; a net of 0 drops off both.
+  const rows = Object.entries(own).map(([n, v]) => ({ n, own: v, other: other[n] || 0, v: netted ? v - (other[n] || 0) : v }))
+    .filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
+  const total = rows.reduce((a, r) => a + r.v, 0);
+  const pos = rows.filter((r) => r.v > 0); const max = Math.max(...pos.map((r) => r.v));
+  const pt = pos.reduce((a, r) => a + r.v, 0);
+  const html = `<div class="stack">${pos.map((r) => `<span style="flex-grow:${r.v};background:${cats[r.n].c}"></span>`).join('')}</div>` +
+    '<div class="rows">' + rows.map((r) => {
+      const note = netted && r.other ? (type === 'expense' ? `จ่าย ${fmt(r.own)} · รับ ${fmt(r.other)}` : `รับ ${fmt(r.own)} · จ่าย ${fmt(r.other)}`) : '';
+      return `<div class="row"><span class="dot" style="background:color-mix(in oklch, ${cats[r.n].c} 22%, transparent)">${cats[r.n].i}</span>
+        <div class="body"><div class="top"><span>${r.n}</span><span class="a ${r.v < 0 ? 'pos' : ''}">${r.v < 0 ? '+' : ''}${fmt(r.v)}</span></div>
+        <div class="bar"><span style="width:${(Math.max(r.v, 0) / max) * 100}%;background:${cats[r.n].c}"></span></div>
+        <div class="sub"><span>${r.v > 0 ? Math.round((r.v / pt) * 100) + '%' : ''}</span><span>${note}</span></div></div>
+        <span class="chev">›</span></div>`;
+    }).join('') + '</div>';
+  return { total, html };
+}
+
+const LABEL = 'หักกลบรายรับ-รายจ่ายในหมวดเดียวกัน';
+const frames = [
+  { id: 'P1', title: 'P1 · แถวสวิตช์ใต้ช่องรายรับ/รายจ่าย',
+    text: 'เพิ่มแถวเต็มความกว้างใต้ช่องทั้งสอง มีข้อความ "' + LABEL + '" กับสวิตช์ อ่านแล้วเข้าใจทันทีและเห็นชัดที่สุด แต่การ์ดสูงขึ้นหนึ่งแถว' },
+  { id: 'P2', title: 'P2 · ปุ่มเล็กบนบรรทัด "สุทธิ"',
+    text: 'บรรทัด "สุทธิ" มีอยู่แล้วใต้ช่องทั้งสอง ใส่ปุ่มเล็ก <b>"หักกลบตามหมวด"</b> ไว้ข้างคำว่าสุทธิ กดแล้วปุ่มเป็นสีทึบ การ์ดไม่สูงขึ้นเลย แต่ปุ่มเล็กจึงสังเกตยากกว่า P1' },
+  { id: 'P3', title: 'P3 · ตัวเลือกสองทางบนหัวการ์ด',
+    text: 'บนหัวการ์ดข้างชื่อเดือนมีตัวเลือก <b>[แยก | หักกลบ]</b> แบบเดียวกับตัวเลือกอื่นในแอป เห็นทั้งสองสถานะ แต่ต้องแชร์พื้นที่กับชื่อเดือนและธง THB' },
+];
+
+const grid = document.getElementById('grid'); const tpl = document.getElementById('phone');
+for (const f of frames) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption><b>${f.title}</b><br>${f.text}</figcaption>`;
+  fig.append(tpl.content.cloneNode(true));
+  const st = { type: 'expense', net: false };
+  const summary = fig.querySelector('.summary'); const list = fig.querySelector('.list');
+  const render = () => {
+    const iv = st.net ? I - paired : I, ev = st.net ? E - paired : E;
+    const off = st.net ? `<span class="off">หักกลบ ${fmt(paired)}</span>` : '';
+    const tile = (k, cls, icon, label, v) => `<button type="button" class="tile ${cls} ${st.type === k ? 'on' : ''}" data-type="${k}" aria-pressed="${st.type === k}">
+      <small>${icon} ${label}</small><b>${fmt(v)}</b>${off}</button>`;
+    const head = f.id === 'P3'
+      ? `<div class="ch"><span>ธ.ค. 2026</span><span style="display:flex;gap:8px;align-items:center"><span class="seg2"><button type="button" data-net="0" aria-pressed="${!st.net}">แยก</button><button type="button" data-net="1" aria-pressed="${st.net}">หักกลบ</button></span><span class="cur"><span class="flag"></span>THB</span></span></div>`
+      : `<div class="ch"><span>ธันวาคม 2026</span><span class="cur"><span class="flag"></span>THB</span></div>`;
+    const sw = f.id === 'P1' ? `<button type="button" class="swrow" role="switch" aria-checked="${st.net}"><span>${LABEL}</span><span class="sw"></span></button>` : '';
+    const netLabel = f.id === 'P2'
+      ? `<span style="display:flex;align-items:center;gap:8px">สุทธิ <button type="button" class="pill" aria-pressed="${st.net}">${st.net ? '✓ ' : ''}หักกลบตามหมวด</button></span>`
+      : '<span>สุทธิ</span>';
+    summary.innerHTML = head +
+      `<div class="tiles">${tile('income', 'i', '↙', 'รายรับ', iv)}${tile('expense', 'e', '↗', 'รายจ่าย', ev)}</div>` + sw +
+      `<div class="netline">${netLabel}<b>${fmt(N)}</b></div>` +
+      `<div class="bal"><div><small>ยอดเริ่มต้น</small><b>${fmt(START)}</b></div><span class="m">—›</span><div class="r"><small>ยอดสุดท้าย</small><b>${fmt(START + N)}</b></div></div>` +
+      `<div class="chips"><span class="chip">เฉลี่ย/วัน ${fmt(Math.round((st.net ? E - paired : E) / 11))}</span><span class="chip">โอน ฿5,000</span></div>`;
+    const r = rowsFor(st.type, st.net);
+    list.innerHTML = `<div class="ch"><span>ตามหมวดหมู่ · ${st.type === 'income' ? 'รายรับ' : 'รายจ่าย'}${st.net ? ' (หักกลบ)' : ''}</span><b>${fmt(r.total)}</b></div>` + r.html;
+    summary.querySelectorAll('.tile').forEach((b) => b.addEventListener('click', () => { st.type = b.dataset.type; render(); }));
+    summary.querySelector('.swrow, .pill')?.addEventListener('click', () => { st.net = !st.net; render(); });
+    summary.querySelectorAll('.seg2 button').forEach((b) => b.addEventListener('click', () => { st.net = b.dataset.net === '1'; render(); }));
+  };
+  render();
+  grid.append(fig);
+}
+document.querySelectorAll('#theme button').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll('#theme button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+}));
+</script>
+</body>
+</html>

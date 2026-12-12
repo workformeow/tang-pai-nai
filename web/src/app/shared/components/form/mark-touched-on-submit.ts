@@ -15,7 +15,7 @@ import { FormGroupDirective } from '@angular/forms'
 export class MarkTouchedOnSubmit {
   private formGroupDirective = inject(FormGroupDirective)
 
-  protected markAllAsTouched(): void {
+  markAllAsTouched(): void {
     this.formGroupDirective.form.markAllAsTouched()
   }
 }

@@ -1,12 +1,29 @@
 import { Router } from 'express'
+import { authRouter } from '@/features/auth'
+import { currencyRouter } from '@/features/currency'
 import { docsRouter } from '@/features/docs'
 import { healthRouter } from '@/features/health'
-import { todoRouter } from '@/features/todo'
+import { liveRouter } from '@/features/live'
+import '@/features/book'
+import '@/features/category'
+import '@/features/wallet'
+import '@/features/transaction'
+import '@/features/transfer'
+import '@/features/recurring'
+import '@/features/debt'
+import '@/features/event'
+import '@/features/tag'
+import { sharingRouter } from '@/features/sharing'
+import { syncRouter } from '@/features/sync'
 
 const router = Router()
 
 router.use('/health', healthRouter)
-router.use('/todos', todoRouter)
+router.use('/auth', authRouter)
+router.use('/currencies', currencyRouter)
+router.use('/sync', syncRouter)
+router.use('/sharing', sharingRouter)
+router.use('/live', liveRouter)
 router.use('/docs', docsRouter)
 
 export const mainRoutes = router

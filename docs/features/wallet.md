@@ -1,72 +1,203 @@
 # Wallet
 
-> Status: Spec — not built yet. Code will live in `src/features/wallet/`.
+> Status: **Built** in #6.2; `hiddenCategoryIds` and the "หมวดหมู่ที่ใช้" row in 7.2. API:
+> `api/src/features/wallet/` (sync handler only; tables `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets` (Wallets tab),
+> `layout/` (wallet sheet, first-wallet step). Rules 4's and 6's "has transactions" and the
+> real balance came with #8.1 (device + server check for the currency); members (#16).
+> #27 (archive cleanup): archiving only hides a wallet, its money still counts in the total
+> (rules 6–7); `hiddenCategoryIds` became `unusedCategoryIds`; the form's archive and delete
+> became action rows.
 
 ## Purpose
 
-A wallet is where money sits: cash, a bank account, a credit card, an e-wallet. Like Money Lover,
-every transaction belongs to exactly one wallet, and the app shows each wallet's balance plus a
-total.
+A wallet is where money sits: cash, a bank account, a credit card, an e-wallet. Every wallet
+belongs to one **book** ([book.md](book.md)), every transaction belongs to exactly one
+wallet, and the Wallets tab shows the current book's wallets with their balances and a total
+per currency, like Money Lover.
 
 ## Out of scope
 
-- Sharing a wallet with family members (#16, design TBD).
-- Savings goals and credit-card statement cycles (Money Lover has these; we can add them later if
-  missed).
-- Bank sync.
+- Sharing (inviting members, roles) lives in [sharing.md](sharing.md) (#16, Account ›
+  แชร์กระเป๋า). The `wallet_members` table exists from this feature on (offline-sync rules
+  13–16).
+- A wallet **type** (cash / bank / card / …). Dropped at the start of #6: the icon says what the
+  wallet is.
+- Bank or brand logos, and letter badges. Icons are drawings of what the wallet is (rule 8).
+- Savings goals, credit-card statement cycles, bank sync.
+- Moving a wallet to another book.
 
 ## Data model
 
-`src/core/database/schema/wallet.ts`
+`api/src/core/database/schema/wallet.ts`
 
-- **wallets** — `id`, `userId`, `name`, `type` (`cash` | `bank` | `credit_card` | `e_wallet` |
-  `other`), `currencyCode` (FK currencies), `initialBalance` (integer, minor units, may be
-  negative), `icon`, `color`, `excludeFromTotal` (default `false`), `isArchived` (default
-  `false`), `sortOrder`, `createdAt`, `updatedAt`.
+- **wallets** (synced, like `books`): `id` (UUIDv7 from the device), `userId` (the
+  **owner**), `bookId` (FK books), `name`, `currencyCode` (FK currencies),
+  `initialBalance` (integer, minor units, may be negative), `icon` (rule 8), `color`
+  (`#rrggbb`), `excludeFromTotal` (default `false`), `isCreditCard` (default `false`, #18:
+  [credit-card.md](credit-card.md)), `isArchived` (default `false`),
+  `sortOrder`, `unusedCategoryIds` (7.2: a JSON array of category ids the wallet doesn't use,
+  at most 200, default `[]`; category rule 13; `hiddenCategoryIds` before #27), plus the sync columns (`createdAt`,
+  `updatedAt`, `deletedAt?`, `changeSeq`, `updatedBy`). Indexes (`userId`, `changeSeq`),
+  (`changeSeq`), (`bookId`).
+- **wallet_members**: `walletId` (FK), `userId` (FK), `role` (`editor` | `viewer`), `addedAt`.
+  PK (`walletId`, `userId`). The owner isn't listed here. Server only (not synced) and empty
+  until #16.
+- The device keeps `wallets` (snake_case, a new local schema step + `SYNC_TABLES` entry).
 
-**Balance isn't stored.** It's computed as `initialBalance + Σ income − Σ expense ± transfers` for
-the wallet. Add a cached column only if this gets slow.
+**Balance isn't stored.** It's computed as `initialBalance + Σ income − Σ expense − Σ transfers
+out + Σ transfers in` for the wallet, from the local database (one aggregate for all wallets,
+transaction rule 12; built in #8.1, transfers in #9).
 
 ## Business rules
 
-1. Every query is scoped to the signed-in user. Another user's wallet id returns `404`, never `403`.
-2. `name` is 1–50 chars after trimming, and unique per user among non-archived wallets
-   (case-insensitive).
-3. `currencyCode` must be active when the wallet is created, and **can't change once the wallet has
-   any transaction**.
-4. `initialBalance` is an integer within ±10¹⁵.
-5. A wallet with transactions can't be deleted, only **archived**. Archived wallets are hidden from
-   pickers and from the total, but their history stays in reports. A wallet with no transactions can
-   be deleted.
-6. The total balance ("ยอดรวม") sums non-archived wallets with `excludeFromTotal = false`, **grouped
-   by currency**.
-7. A new user starts with one wallet: "เงินสด" (cash, THB, balance 0).
+1. Wallets are synced own data, scoped to the owner (another user's id is `ID_TAKEN` on push).
+   Members reach shared wallets through online endpoints in #16.
+2. **Book**: `bookId` must be one of the owner's **live** books when the wallet is
+   created or edited (server check, `CONFLICT`; e.g. the book was deleted on another device
+   while this one added a wallet offline). A wallet never moves to another book.
+3. `name` is 1–50 characters after trimming, unique among the **book's** non-archived wallets
+   (case-insensitive; server check, `CONFLICT`). The same name may exist in another book
+   (decided before 6.2). A book holds at most **20 non-archived wallets** (server check,
+   `CONFLICT`; the web hides "add" at 20, and unarchiving at 20 is refused; decided at the start
+   of 6.2). Archiving frees a place.
+4. **Currency** (decided at the start of #6, with its message): `currencyCode` must be active
+   when the wallet is created. It may change only while the wallet has **no live transactions**
+   (the server checks it too since #8.1, `CONFLICT`), nor transfers on either side (#9). Once
+   it has some (or debt entries, #13), the form shows the currency read-only with a line saying why ("เปลี่ยนสกุลเงิน
+   ไม่ได้เพราะกระเป๋านี้มีธุรกรรมแล้ว สร้างกระเป๋าใหม่สำหรับสกุลเงินอื่นแทน" / "This wallet has
+   transactions, so its currency can't change. Create a new wallet for another currency."). The
+   picker (a flag chip opening the "สกุลเงิน" view, #23, currency.md → Web screens) shows
+   whenever the currency may change; a new wallet starts at THB.
+5. `initialBalance` is an integer within ±10¹⁵, entered in the currency's major unit and stored in
+   minor units (no floats). It may be negative (a card's debt): phone decimal keypads have no
+   minus key, so the field has a **+/− button** on its left that flips the sign (decided at the
+   start of 6.2).
+6. **Archive and delete** (built in 6.2, decided before it): a wallet with transactions can't be
+   deleted, only archived (the device
+   enforces this, because the server runs no check on a delete: offline-sync rule 10).
+   **Archiving only hides** (#27, owner): an archived wallet is out of the list and the pickers
+   but its money **still counts in the total** (rule 7), and its history stays in reports. Its
+   recurring rules stop (recurring rule 12), and members of a shared book don't see it
+   (sharing rule 8). A wallet
+   with no transactions is deleted as a tombstone, after a confirm sheet. Only the owner can
+   archive or delete (rule 13 of offline-sync, from #16).
+7. **Total** ("ยอดรวม") sums the current book's wallets with `excludeFromTotal = false`,
+   archived ones too (#27: only "ไม่รวมในยอดรวม" takes a wallet out of it), **grouped by
+   currency**.
+8. **Icons** (decided at the start of #6, refined before 6.2: no letter badges): `icon` is
+   either a curated **lucide** export name (`lucideWallet`, …) or a name from our own **`tpn`
+   SVG set** (`tpn` + PascalCase, e.g. `tpnBankColumns`), drawn where lucide has no clear
+   picture. Icons say **what the thing is at a glance** (a bank, a card, cash, a coffee cup, a
+   buffet), never a bank's or brand's logo. Because there are no logos, the set offers **several
+   bank and card drawings** (and the user's colour), so someone with debit cards at three banks
+   can tell them apart. A new wallet starts with a default icon (`lucideWallet`) and colour; the
+   user picks another from the catalogue at any time. Since 2026-11 each of the 10 colours has 4
+   shades (DESIGN.md §3 Shades), e.g. four greens for a bank's debit and credit cards and two
+   delivery apps, and the digital group has a delivery scooter.
+
+   The server checks only the shape (`^(lucide|tpn)[A-Z][A-Za-z0-9]*$`, ≤ 40 characters); a name
+   the web doesn't know shows the default icon, as for books.
+
+9. **No automatic wallet** (replaces "a new user starts with เงินสด"). After creating a book,
+   the user creates its first wallet (rule 12).
+10. **Order**: `sortOrder` ascending, then `createdAt`, then `id`, within the book. Reordering
+    uses the same order mode and drag handle as books (DESIGN.md §8).
+11. **Deleting a book** tombstones its wallets in the same local write (book rule 8); the
+    book's confirm sheet says how many wallets go with it. A device only tombstones the
+    wallets it knows, so a wallet another device synced that this one hadn't pulled yet would
+    stay live under a deleted book. Therefore **a device that pulls a book's tombstone
+    tombstones its own live wallets of that book** too (decided at the start of 6.2; a
+    delete of a row already deleted is `applied` and changes nothing, so devices doing it twice
+    is harmless).
+12. **First wallet step**: while the current book has no live wallet, the Transactions tab
+    shows "เพิ่มกระเป๋าใบแรก" with a button that opens the wallet form (replacing the 6.1
+    placeholder), the Wallets tab shows the same, and ➕ leads there.
 
 ## Endpoints
 
-| Method | Path             | Auth   | What                                                                        |
-| ------ | ---------------- | ------ | --------------------------------------------------------------------------- |
-| GET    | `/wallets`       | Bearer | List (with computed balance); `?archived=true` includes archived            |
-| GET    | `/wallets/:id`   | Bearer | Detail with balance                                                         |
-| POST   | `/wallets`       | Bearer | Create                                                                      |
-| PATCH  | `/wallets/:id`   | Bearer | Update name/type/icon/color/flags/sortOrder (+ currency if no transactions) |
-| DELETE | `/wallets/:id`   | Bearer | Delete (only if no transactions, else 409)                                  |
-| PUT    | `/wallets/order` | Bearer | Reorder: `{ ids: [...] }`                                                   |
+None in 6.2: wallets travel through `/sync/push` and `/sync/pull` as table `wallets`, like
+books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arrive with #16
+(offline-sync rule 15).
 
 ## Web screens
 
-- **Wallets tab**: the total per currency at the top, then the wallet list (icon, name, balance).
-  Tapping a wallet opens its transactions, and long-press/drag reorders.
-- **Wallet form** (bottom sheet): name, type, icon, colour, starting balance, currency (only if more
-  than one is active), and an "exclude from total" toggle.
-- **Wallet switcher** in the header of the Transactions tab: "all wallets" or one wallet.
+- **Wallets tab** (current book): the total per currency ("ยอดรวม", ฿0.00 while nothing
+  counts; with more than one currency each line starts with its flag and code, in wallet
+  order, #23), 12px above the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list (40px icon
+  badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ sync"
+  under it, balance on the right, negative in the expense
+  colour), "เพิ่มกระเป๋า" (a line saying why at 20), then a folded "เก็บถาวร (n)" group
+  (#27, owner's choice W2): while folded its header shows what the archived wallets add to the
+  total on the right ("นับในยอดรวม ฿x", per currency joined with " · ", nothing when none
+  counts); open, its rows show their balances like the others, "ไม่รวมในยอดรวม" on an
+  excluded one.
+  Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
+  switcher, #8).
+  "จัดลำดับ" = the drag-handle order mode (open wallets only).
+- **Wallet form** (a compact sheet, DESIGN.md §6; decided with the owner while building 6.2,
+  from mock-ups): row 1 the icon on its colour (a button) and the name; row 2 the +/− button, the
+  starting balance in large figures and the currency chip (flag, code, › : it opens the
+  "สกุลเงิน" view, #23; read-only flag and code with rule 4's line once there are
+  transactions); row 3 the
+  "ไม่รวมในยอดรวม" switch; row 4 (7.2) "หมวดหมู่ที่ใช้", opening a view of the book's
+  categories with a switch each (category.md → Web screens, rule 13). No labels above fields and no hints. Tapping the icon opens the
+  "ไอคอนและสี" view: colour swatches, then the catalogue grouped by meaning (ที่เก็บเงิน, บัตร,
+  เงินสดและของมีค่า, ดิจิทัล, อื่น ๆ; lucide and `tpn` mixed); picking an icon goes back. Save
+  is the one button at the bottom. In edit mode a "จัดการกระเป๋า" group of **action rows**
+  (#27, like the category form's, DESIGN.md §6) sits under the fields: **archive**
+  "เก็บถาวร" ("ซ่อนจากรายการและการเลือก ยอดเงินยังนับในยอดรวมตามเดิม") or "เลิกเก็บถาวร"
+  ("กลับมาอยู่ในรายการกระเป๋าและให้เลือกได้อีกครั้ง"), acting at once with "เลิกทำ" in the
+  toast (coming back may be refused, rule 3, said under the header); then **delete**, last and
+  red (a confirm view), faded with "ลบไม่ได้: กระเป๋านี้มีธุรกรรมแล้ว เก็บถาวรแทนได้" while the
+  wallet has transactions (rule 6). The header holds only ✕. "Fix" of a rejected op opens it on the Wallets tab
+  (`FIX_ROUTES`).
+- **First wallet step** (rule 12): "เพิ่มกระเป๋าใบแรก", one line on what a wallet is, and
+  "เพิ่มกระเป๋า".
 
 ## Interactions
 
-- Transaction requires `walletId` and inherits the wallet's currency.
-- Reports and budgets can filter by wallet.
+- **Book**: `wallets.bookId`; deleting a book takes its wallets (rule 11).
+- **Category (#7)**: one set per book; a wallet can turn off categories it doesn't use (ไม่ใช้), as a
+  `unusedCategoryIds` column on `wallets` (decided at the start of #7; built in 7.2, category
+  rule 13); the category form can also choose its wallets, writing their lists.
+- **Transaction (#8)**: requires `walletId` and inherits the wallet's currency; rule 4's
+  "has transactions" and rule 6 are real since #8.1, and a pulled wallet tombstone takes its
+  live transactions (transaction rule 10).
+- Reports and budgets filter by wallet.
+
+## Offline
+
+The owner's wallets live in the local database and change through sync (offline-sync rules
+8–12). Shared wallets follow offline-sync rules 13–16 from #16.
 
 ## Open questions
 
-- If family sharing (#16) means "shared wallet", `wallets.userId` becomes the owner and a
-  `wallet_members` table is added. Nothing here blocks that.
+Settled before 6.2 (owner, in the 6.1 session):
+
+- **Icons**: no letter badge; lucide where it fits, our own `tpn` SVGs where it doesn't (rule 8).
+  `tpn` style: lucide's (24 × 24 grid, 2px round stroke, no fill), so both mix in one grid.
+  First wallet set, to draw in 6.2 (lucide covers piggy bank `lucidePiggyBank`, card
+  `lucideCreditCard`, cash `lucideBanknote`, coins `lucideCoins`, phone `lucideSmartphone`,
+  safe `lucideVault`, columns `lucideLandmark`): `tpn` adds several **bank** buildings
+  (columns with ฿, modern tower, branch with awning, ATM), several **cards** (debit with chip,
+  contactless, two stacked cards), a **baht coin** and **baht note**, **e-wallet with QR**,
+  **gold bar**, **savings jar**, **envelope of cash**. The same catalogue grows for categories
+  in #7 (food, buffet, coffee cup, …). Kept as SVG strings in code beside the picker
+  (`shared/components/icon-badge`), registered like lucide's.
+- **Name scope**: unique within the book (rule 3).
+- **Decided while building 6.2** (owner, from mock-ups): every sheet is the same near-full
+  height with a header bar (close / back left, title centred, icon actions right) and one main
+  button pinned at the bottom; the wallet and book forms are compact (icon + name on one row,
+  the icon opening an icon-and-colour view); archive and delete are header icons (action rows
+  since #27), and archiving offers undo in its toast. Recorded in DESIGN.md §6.
+- **Settled at the start of 6.2** (owner): at most 20 non-archived wallets per book (rule 3);
+  a +/− button for a negative starting balance (rule 5); a device that pulls a book's
+  tombstone also tombstones that book's wallets it holds (rule 11).
+- **Archive**: built in 6.2 (rule 6). The `isArchived` column must exist from the first
+  migration anyway, so the toggle and the "เก็บถาวร" group cost little now; the "has
+  transactions, so no delete" gate becomes real in #8.
+- **Wallet filter and time range on the Transactions tab** (#8, owner's direction, Money
+  Lover style): the wallet switcher sits at the **header centre**, and a **⋮ menu** at the
+  header right holds the filters: view by day / month (default, the current month) / quarter /
+  year / all / custom range. Layout to confirm at the start of #8 (see transaction.md → Open
+  questions).

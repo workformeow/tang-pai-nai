@@ -1,0 +1,87 @@
+<section class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-2">
+    <h3 class="text-sm font-medium text-muted-foreground">
+      {{ 'tags.field' | transloco }}
+    </h3>
+    <p class="text-sm text-muted-foreground" aria-live="polite">
+      {{ 'tags.chosenCount' | transloco: { count: chosen().length, max: max } }}
+    </p>
+  </div>
+  <div class="flex flex-col gap-4">
+    <ul class="flex flex-wrap gap-2" [attr.aria-label]="'tags.field' | transloco">
+      @for (tag of choices(); track tag.id) {
+        @let on = isOn(tag.id);
+        <li>
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+            [class.font-semibold]="on"
+            [class.border-border]="!on"
+            [style.border-color]="on ? tag.color : null"
+            [style.background-color]="on ? tint(tag.color) : null"
+            [attr.aria-pressed]="on"
+            [disabled]="!on && full()"
+            (click)="toggle(tag.id)"
+          >
+            <span
+              class="size-2.5 shrink-0 rounded-full"
+              [style.background-color]="tag.color"
+            ></span>
+            <span class="max-w-48 truncate">{{ tag.name }}</span>
+            @if (on) {
+              <ng-icon name="lucideCheck" size="16" aria-hidden="true" />
+            }
+          </button>
+        </li>
+      }
+      @if (!creating() && !tagService.atLimit()) {
+        <li>
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-2 rounded-full border-2 border-dashed border-border px-4 text-base text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            (click)="startCreate()"
+          >
+            <ng-icon name="lucidePlus" size="16" aria-hidden="true" />
+            {{ 'tags.create' | transloco }}
+          </button>
+        </li>
+      }
+    </ul>
+    @if (choices().length === 0 && !creating()) {
+      <p class="text-sm text-muted-foreground">{{ 'tags.emptyHint' | transloco }}</p>
+    }
+    @if (tagService.atLimit() && !creating()) {
+      <p class="text-sm text-muted-foreground">
+        {{ 'tags.limit' | transloco: { max: 50 } }}
+      </p>
+    }
+    @if (creating()) {
+      <form
+        class="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
+        [formGroup]="form"
+        (ngSubmit)="create()"
+      >
+        <app-input-field
+          [control]="form.controls.name"
+          [label]="'tags.newName' | transloco"
+          [hint]="form.controls.name.value.length + ' / ' + nameMax"
+        />
+        <app-color-field
+          [control]="form.controls.color"
+          [label]="'tags.color' | transloco"
+          [colors]="colors"
+        />
+        <div class="grid grid-cols-3 gap-2">
+          <button hlmBtn variant="secondary" type="button" (click)="creating.set(false)">
+            {{ 'tags.cancel' | transloco }}
+          </button>
+          <button hlmBtn type="submit" class="col-span-2">
+            {{ 'tags.createAndPick' | transloco }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="text-sm text-muted-foreground">{{ 'tags.manageHint' | transloco }}</p>
+    }
+  </div>
+</section>

@@ -1,298 +1,342 @@
 # AGENTS.md
 
-Guidance for AI assistants (and humans) working in `web/`. Read this **before** creating or
-modifying a feature.
+Rules for AI assistants (and humans) writing code in `web/`. The code is the source of truth:
+this file states the rules and the _why_ the code can't show, and points at real files. If the
+two disagree, fix this file in the same change.
 
-If anything here conflicts with the actual code, the code wins — update this file in the same change.
+- _What_ to build and in what order: [`ROADMAP.md`](../ROADMAP.md). What a feature does:
+  [`docs/features/`](../docs/features/README.md) (read it before building its screens). How
+  screens look and read: [`DESIGN.md`](DESIGN.md).
+- Run every npm command from this folder (`cd web`).
+- A set of wallets and categories is a **book** (`BookService`, `bookId`; สมุด in the UI), never a
+  profile; "profile" is the user (`AuthUser`). See the root `CLAUDE.md` → Naming.
 
-> **Project context:** this folder is the web app of **Tang Pai Nai (เงินไปไหน)**, a personal income /
-> expense tracker modelled on Money Lover, for the owner and their family. _What_ to build and in what
-> order lives in [`ROADMAP.md`](../ROADMAP.md); what each feature does (data, rules, endpoints)
-> lives in [`docs/features/`](../docs/features/README.md). Read the feature doc before building its
-> screens. This file only covers _how_ to write the code here. Run every npm command from this folder
-> (`cd web`).
+## 1. Project
 
----
+**Angular 22** (standalone, zoneless, signals), **Tailwind CSS 4** and **spartan/ui**: a
+mobile-first, app-like PWA, client-side only (no SSR, no SEO: the app is private).
 
-## 1. What this project is
+It should feel like a native app: a fixed bottom tab bar, bottom sheets instead of centred
+modals, safe-area insets, touch targets ≥ 44px, no hover-only actions. Design for 375px first;
+wider screens centre the same layout (max ~480px).
 
-A **mobile-first, app-like PWA**: Angular 22 (standalone, zoneless, signals), Tailwind CSS v4 and
-spartan/ui. It is client-side only. There is no SSR and no SEO, because the app is private.
+**Offline-first**: screens read and write a local SQLite database (§3); own data reaches the API
+only through sync. Direct API calls are for auth, sharing and sync itself (§6).
 
-Pattern references: **kixly-deck-admin** (Angular: feature layout, typed reactive forms, shared
-`*-field` components) and **tripsurance-fe** (latest field API and payload rules), adapted to Angular
-and spartan.
-
-UX target: it should feel like a native mobile app. That means a fixed **bottom tab bar**, bottom
-sheets instead of centred modals, safe-area insets (`env(safe-area-inset-*)`), large touch targets
-(≥ 44px), and no hover-only interactions. Design for a 375px-wide screen first; wider screens just
-centre the same layout (max width ~480px).
-
-### Testing
-
-Same policy as the API: **do not write tests while building a feature unless the developer asks.**
-When asked, put `<name>.spec.ts` beside the file under test (Vitest via `ng test`, globals enabled).
-
-## 2. Folder structure
+## 2. Layout
 
 ```
 src/app/
-  core/        # App-wide singletons: API client, auth/session, interceptors, guards, config
-  layout/      # App shell: bottom tab bar, page header, sheet host
-  features/    # One folder per feature (transactions, wallets, categories, budgets, ...)
+  core/       # services and state (one folder per domain: book, wallet, offline, ...), no UI
+  layout/     # the shell around every page: header, tab bar, banners, first-run steps
+  sheets/     # app-wide sheets, opened from any screen through a core service's open()
+  features/   # routed pages and the parts only they use, one folder per feature
   shared/
-    ui/                # spartan helm components: GENERATED, don't edit (see §3 UI)
-    components/form/   # our *-field wrappers + form helpers (see §3 Forms)
-    components/<group>/  # other shared components, one flat folder per group
+    ui/                 # spartan helm: GENERATED, never edited (§5 UI)
+    components/form/    # the *-field wrappers + form helpers (§5 Forms)
+    components/<group>/ # other shared components, each group with its own barrel
     types/  utils/  pipes/
-  app.ts       # Root component
-  app.config.ts
-  app.routes.ts  # Lazy-loads each feature's routes
+  app.ts  app.config.ts  app.routes.ts   # app.routes lazy-loads every feature
 ```
 
-Dependency direction (same as the API):
+Imports flow one way: `features → core → shared` and `layout → sheets → core → shared`. Lint
+enforces it (`layerConfigs` in `eslint.config.mjs`; specs are exempt). Features never import
+another feature's internals, only `@/features/<name>` (its `index.ts`); shared logic goes to
+`core/` or `shared/`.
 
-```
-features  ->  core  ->  shared
-features  ->  shared
-layout    ->  core, shared
-```
+**How a sheet opens.** Its service in `core/` holds a typed state signal and `open()`
+(`TransactionService.sheet` + `open(state)`); `AppShell` mounts the sheet once with
+`@defer (when ….sheet() !== null)`. A sheet can't live in `shared/` (it needs `core/`) or `core/`
+(no UI). Chosen over one generic `SheetService.open(Component)` on purpose: "Go to definition" on
+`open()` leads to the sheet and each state is typed. A sheet only one feature opens stays in that
+feature (`debt-sheet`, `event-sheet`). Its content reads the state through
+`keepWhileClosing(service.sheet)` (`@/shared/components/sheet`), so the title and rows don't
+change while the drawer animates closed.
 
-- Features never import other features' internals. Go through `@/features/<name>` (its `index.ts`),
-  and prefer lifting shared logic into `core/` or `shared/`. This is enforced by ESLint.
-- `shared/` imports nothing from `core/`, `layout/` or `features/`.
+**Where a component's files go**
+
+| Place                              | Shape                                                          |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `layout/`, `sheets/`               | **one folder per component**: `<root>/<name>/<name>.ts`        |
+| `shared/components/form/`          | **one folder per component**: `form/<name>/<name>.ts`          |
+| `features/<f>/pages/`              | one folder per page: `pages/<name>/<name>.ts` (+ its children) |
+| `features/<f>/components/`         | flat files in the folder                                       |
+| other `shared/components/<group>/` | flat files in the group's folder (one to three components)     |
+
+- A file only one component uses (its `<x>-form.type.ts`, `category-move-rows.ts`) lives in that
+  component's folder; a helper several use stays at the root (`layout/book-routes.ts`,
+  `form/field-error.ts`, `form/amount-keypad.ts`).
+- They import each other by `@/layout/<name>/<name>`, `@/sheets/<name>/<name>`,
+  `@/shared/components/form/<file>` (`../` is banned). Elsewhere only the barrels are used.
+- Lint enforces the folder (`local/component-folder`). Create with `npx ng g c <path>/<name>`,
+  which makes the folder and the file shape (§5 Component files).
+
+**Shared components** (owner's rule): a component used in more than one place (two features,
+or a feature and `layout/` / `sheets/`) lives in `shared/components/<group>/`, never as a copy.
+Only components that do the same job are shared. `shared/` can't read `core/`: data comes in
+through `input()` already formatted (`MoneySummaryLine`, `WalletPickItem`), actions go out
+through `output()`. When you find a copy, don't add a third: move it, or list it in ROADMAP.
+
+**Bundle.** A module exported from a barrel the shell imports lands in the initial bundle even
+when only a lazy screen uses it. Never add a lazy screen's component to such a barrel, keep
+lazy-only services out of the shell (`ReportService`, `DebtService`, `EventService`;
+`SharingService` and `RecurringService` are loaded with `import()` after the first render), and
+check the build's initial total after a move.
 
 ### Inside a feature
 
 ```
-features/transactions/
-  transactions.routes.ts     # lazy route config (default export Routes)
-  transactions.api.ts        # HTTP calls for this feature only (uses core API client)
-  transactions.store.ts      # signal-based state for the feature (when needed)
-  transactions.type.ts       # response/request types mirroring the API contract
-  transactions-form.type.ts  # typed reactive form: <Name>FormGroup + <Name>FormValue (see §3 Forms)
-  pages/                     # routed components (one folder per page), orchestration only
-  components/                # feature-only presentational components (no HTTP)
-  index.ts                   # public API (routes + anything other features may use)
+features/<name>/
+  <name>.routes.ts        # lazy routes (default export)
+  <name>-form.type.ts     # typed reactive form (§5 Forms)
+  <name>-view.ts          # pure helpers for its screens (debt-view.ts, report-view.ts)
+  pages/<page>/           # routed components, orchestration only
+  components/             # feature-only components
+  index.ts                # public API: routes + what others may use
 ```
 
-Skip files you don't need. Keep the naming when you add them.
+Skip files you don't need; keep the names when you add them. A page imports its own feature's
+files by `@/features/<name>/...` (lint allows it only inside that feature, `ownFeatureConfigs`).
+Barrels are **single level**: an `index.ts` re-exports only files directly inside it. Folders
+inside a feature get no barrel.
 
-Barrels (`index.ts`) are **single level**. A folder's `index.ts` re-exports only the files directly
-inside it, never another barrel. Import from the folder that holds the file
-(`@/shared/components/form`, not `@/shared/components`). Folders inside a feature get no barrel,
-except the feature's own `index.ts`.
+## 3. Local database and sync
 
-## 3. Hard conventions
+Spec: [offline-sync.md](../docs/features/offline-sync.md). Code: `core/offline`.
 
-### Imports & formatting
+- `LocalDatabase` is SQLite WASM **in memory**; the vault (IndexedDB `tpn-vault`) keeps one
+  AES-GCM snapshot of it. Every signed-in device keeps its data; the PIN is optional and off by
+  default. `shellGuard` creates and opens the database, even offline.
+- **Schema** changes are appended to `MIGRATIONS` (`local-database.ts`, applied by
+  `PRAGMA user_version`); never edit a step that shipped. A new column on a shipped table is an
+  `ALTER TABLE` step with a default; specs that rebuild an older snapshot undo newer steps first
+  (`UNDO_STEP_*` in `local-database.spec.ts`).
+- **A synced table** = a schema step (snake_case, nullable `change_seq`) + an entry in
+  `SYNC_TABLES` (`sync-tables.ts`: columns, booleans, `json` columns, `readOnly`). `putRow` /
+  `getRow` / `fromSql` map rows. A JSON column is text (`'[]'` when empty) and its reader still
+  checks the shape. A new table also needs its `sync.table<name>` key (the sync sheet's label).
+- **Every write** goes through `OfflineService.write(db => …)` (one transaction, then the
+  snapshot is saved), and every own-data row through `queueWrite(db, table, op, row)`
+  (`outbox.ts`) inside it. Spread the current row so its `changeSeq` becomes the op's `baseSeq`.
+  Ids are `uuidv7()`. Delete = a tombstone (`deletedAt`); screens list `WHERE deleted_at IS NULL`.
+- **An empty write isn't free**: it bumps `changes()` and re-runs every reader. Code that runs on
+  changes (the recurring pass) opens no write when nothing changes, or it loops forever.
+- **Reads** in a `computed()`: read `offlineService.changes()`, then `isOpen()`, then query
+  `db()`. `BookService.current()` is a new object after every write or pull; an effect that
+  should run only when the book changes reads `currentId()`.
+- **Dependencies between cores**: a lower core reads a higher one's table **by name**
+  (`TRANSACTION_TABLE`, `RECURRING_TABLE`, `core/wallet/debt-tables.ts`, `EVENT_TABLE`), never by
+  importing it. Deleting a parent tombstones its children in the **same write** (a book's
+  `BOOK_CHILD_TABLES`, a wallet's rules); effects tombstone children of a parent that arrived as
+  a tombstone.
+- **Outbox order**: a row that points at another is pushed after it (`moveOpLast()`). After a
+  category merge, `followMerges` runs before any sweep, so rows follow the merge instead of being
+  deleted.
+- `SyncService` runs push-then-pull rounds by itself; screens never call the API for own data.
+  A round that can't reach the server sets `NetworkStatusService.serverReachable` false and
+  retries (`RETRY_DELAYS_MS`). A failed round toasts once per streak from `markFailed`, never
+  from the sync pill (the header renders it in several branches).
+- **Rejected ops**: the local row is already the server's; "Fix" opens the form with
+  `?fix=<opId>` (`FIX_ROUTES` in `sheets/sync-sheet`), saving queues a new op and drops the
+  rejected one.
+- **Sign-out / revoked / another user**: `OfflineService.wipe()`. An expired session keeps the
+  data and goes to sign-in once the server refuses it.
 
-- Use the `@/` alias (→ `src/app/*`) for anything outside the current folder. `../` imports are
-  banned by lint. Same-folder imports use `./`.
-- Import order is enforced (`import/order`, alphabetized, no blank lines between groups):
-  `@angular/**` → `rxjs` → other external → `@/...` → `./...` → `import type`.
-- Type-only imports use `import type`. Don't turn an injected class into a type import. We use
-  `inject()`, so lint auto-fix is safe.
-- Prettier: 2 spaces, single quotes, **no semicolons**, trailing commas `es5`, width 100. Tailwind
-  classes are auto-sorted by `prettier-plugin-tailwindcss`.
-- Run `npm run fix` when unsure.
+## 4. Subsystems
 
-### TypeScript
+Read the spec before touching one. Only what the code doesn't make obvious is listed.
 
-- `strict` + `noUnusedLocals` / `noUnusedParameters`. No `any`, so use `unknown` and narrow it. Prefix
-  intentionally unused params with `_`.
-- Every Promise is awaited or handled (`no-floating-promises`).
-- No `console.log` (only `console.warn` / `console.error`).
+| Subsystem    | Code                                                                    | Spec                                                                                             | Watch for                                                                                                                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell & PWA  | `layout/app-shell`, `core/routing`, `core/pwa`                          | [loading](../docs/features/loading.md)                                                           | Route `title` is a translation key. ‹ is `NavHistory.back()`, never `navigate([parent])`. The window scrolls, not `<main>`. The service worker caches the shell only: never add `dataGroups`. Keep `index.html`'s splash in sync with `BootSplash`.                              |
+| Books        | `core/book`, `layout/book-*`, `sheets/book-sheet`                       | [book](../docs/features/book.md)                                                                 | Data pages can assume `current()`; queries filter by it. A new book writes the default categories in the same write.                                                                                                                                                             |
+| Wallets      | `core/wallet`, `sheets/wallet-sheet`                                    | [wallet](../docs/features/wallet.md), [credit-card](../docs/features/credit-card.md)             | `core/wallet` never imports `core/category` (a wallet's unused categories live in `unused-categories.ts`). A credit card stays out of the total.                                                                                                                                 |
+| Currencies   | `core/wallet`, `shared/components/currency-flag`                        | [currency](../docs/features/currency.md)                                                         | Sort per-currency lists with `WalletService.compareCurrency`. A new currency needs its `CURRENCY_GROUPS` / `CURRENCY_FLAGS` entry and SVGs in `public/flags`. Never an emoji flag.                                                                                               |
+| Categories   | `core/category`, `sheets/category-*`                                    | [category](../docs/features/category.md)                                                         | Merge and move rewrite pending ops (`category-merge.ts`); move helpers sit beside the sheet to stay out of the initial bundle.                                                                                                                                                   |
+| Transactions | `core/transaction`, `sheets/transaction-sheet`, `sheets/transfer-sheet` | [transaction](../docs/features/transaction.md), [transfer](../docs/features/transfer.md)         | `PeriodService` is the one period of Transactions and Reports. A list mixes kinds (`transaction` / `transfer` / `debt`): check `kind`. Who did it: `latestAction`, never `addedBy` alone ([shared-activity](../docs/features/shared-activity.md)).                               |
+| Reports      | `core/report`, `features/reports`                                       | [report](../docs/features/report.md), [currency-overview](../docs/features/currency-overview.md) | Read only, nothing stored. Charts are plain elements with token colours, every bar a button with an `aria-label`. `view` (รายรับ / รายจ่าย / สุทธิ) is a device setting; สุทธิ pairs categories by name only (`netShares`).                                                            |
+| Recurring    | `core/recurring`                                                        | [recurring](../docs/features/recurring.md)                                                       | An occurrence's id is `occurrenceId(ruleId, day)`: never write one twice. The pass waits for the first sync round (`SyncService.rounds()`).                                                                                                                                      |
+| Debts        | `core/debt`, `features/debts`                                           | [debt](../docs/features/debt.md)                                                                 | Figures are computed in one query, never stored. A sheet's validators run while the form is built: read the control's parent.                                                                                                                                                    |
+| Events       | `core/event`, `features/events`                                         | [event](../docs/features/event.md)                                                               | `remove()` is the tombstone only: rows keep `eventId`. The transaction sheet's event is a signal, not a form control.                                                                                                                                                            |
+| Tags         | `core/tag`, `sheets/tag-pick`, `features/account` (tags page)           | [tag](../docs/features/tag.md)                                                                   | `remove()` is the tombstone only: rows keep their `tagIds`. A row's `tag_ids` is JSON: filter with `json_each` (`tagFilterSql`). Tags are own data: hide them in a shared book.                                                                                                  |
+| Export       | `features/account/pages/export-page`                                    | [export](../docs/features/export.md)                                                             | ASCII file names, BOM + CRLF, the formula guard (`csvText`).                                                                                                                                                                                                                     |
+| Sharing      | `core/sharing`                                                          | [sharing](../docs/features/sharing.md)                                                           | Online REST, held in signals only. A shared book lives in TEMP tables shadowing `SHARED_TABLES`, never in the snapshot; own rounds wait meanwhile. Screens hide what isn't shared. Live toasts come from comparing two reads (`sharing-changes.ts`): a first read tells nothing. |
+| Live         | `core/live`                                                             | [live-sync](../docs/features/live-sync.md)                                                       | Load Ably only with `import('@ably/pubsub-device')`; never `@ably/pubsub-server` or `ably`. Failures are quiet. `user:` carries two events: `poke` (`listenUser`) and `sharing` (`listenSharing`).                                                                               |
+| Demo         | `features/auth/pages/demo-page`, `layout/demo-*`                        | [demo](../docs/features/demo.md)                                                                 | `AuthUser.isDemo`; routes that can't run in a demo carry `notInDemo`.                                                                                                                                                                                                            |
 
-### Angular
+## 5. Conventions
 
-- Standalone components only. Don't set `standalone: true` (it's the default). Don't set
-  `ChangeDetectionStrategy.OnPush` either (the default in v22).
-- Signals for state: `signal()`, `computed()`, `linkedSignal()`; `update`/`set`, never `mutate`.
-- `input()`, `output()`, `model()`, `viewChild()`, never the decorator forms. `inject()`, never
-  constructor injection.
-- Host bindings go in the `host` object, never `@HostBinding` / `@HostListener`.
-- Native control flow (`@if`, `@for`, `@switch`). Use `class`/`style` bindings, never `ngClass` /
-  `ngStyle`. Don't import `CommonModule`.
-- Lazy-load every feature route from `app.routes.ts`.
+**Imports** — `./x` only inside the same folder, otherwise `@/` (→ `src/app/*`); `../` is banned.
+Order (`@angular/**` → `rxjs` → external → `@/` → `./` → `import type`) and `import type` are
+enforced and auto-fixed by `npm run fix`. Don't turn an injected class into a type import.
 
-### Members & naming (same as kixly-deck-admin)
+**Formatting** — Prettier: 2 spaces, single quotes, no semicolons, trailing commas `es5`, width
+100; Tailwind classes sorted by `prettier-plugin-tailwindcss`.
 
-- Don't write `public`, because it's the default. Use `private` for internals and `protected` for
-  members only the template reads.
-- **No `readonly` on `inject()` results or on `signal()` / `computed()` / `input()` fields.**
-  `readonly` is only for const-like values: `private readonly STORAGE_KEY = 'tpn-theme'`.
-- Injected project services are named `<name>Service` (`authService`, `walletService`). Angular APIs
-  have no suffix (`router`, `http`, `document`, `destroyRef`). `NonNullableFormBuilder` is `nnfb`.
+**TypeScript** — `strict`; no `any` (`unknown` + narrowing); unused params start with `_`; every
+Promise awaited or handled; only `console.warn` / `console.error`. A pure function's doc shows
+what it returns with real calls (owner's rule), checked by its spec:
 
 ```ts
-private nnfb = inject(NonNullableFormBuilder)
-private walletService = inject(WalletService)
-private readonly MAX_NAME = 50
-isProcessing = signal(false)
+/** The amount field's text. e.g. `amountText(150000, 2)` → `'1500'`, `amountText(0, 2)` → `''` */
 ```
 
-### UI: Tailwind for layout, spartan for components
+Not for functions that take `db` or write, build a large object, or are plain from the doc.
 
-- **Tailwind is the base for layout and spacing**: flex/grid, gaps, padding, sizing, safe areas,
-  responsive tweaks. Write it in templates. Add custom CSS only when Tailwind can't express it.
-- **spartan/ui is the base for how controls look**: buttons, inputs, fields, switches, sheets
-  (drawer), dialogs, toasts (sonner), tabs. Use the helm directive or component (`hlmBtn`,
-  `hlmInput`, `<hlm-switch>`, …) instead of styling raw elements yourself.
-- Colours come from **theme tokens**: `bg-background`, `text-foreground`, `text-muted-foreground`,
-  `bg-primary`, `text-destructive`, `border-border`, …, defined in `src/styles.css`. Never use raw
-  palette classes (`bg-slate-50`, `text-red-500`), so dark mode and re-theming keep working. The
-  only exceptions are user-chosen colours (wallet/category colour), which arrive as data.
-- `src/app/shared/ui/**` is **generated by the spartan CLI** (style `maia`, theme `neutral`, config
-  in `components.json`) and is excluded from ESLint. Don't edit it by hand: wrap it, or regenerate
-  it. To add a primitive, run `npx ng g @spartan-ng/cli:ui <name>` (e.g. `drawer`, `sonner`,
-  `tabs`). It adds `@spartan-ng/helm/<name>` to `tsconfig.json`. Delete the `.nx/` cache folder it
-  leaves behind.
-- Icons: `@ng-icons/lucide` via `NgIcon` + `provideIcons({ ... })` in the component.
+**Angular** — standalone (don't write `standalone: true` or `OnPush`, both default); signals
+(`signal`, `computed`, `linkedSignal`; never `mutate`); `input()` / `output()` / `model()` /
+`viewChild()` and `inject()`, never decorators or constructor injection; `host: {}`, never
+`@HostBinding` / `@HostListener`; `@if` / `@for` / `@switch`, `class` / `style` bindings, no
+`CommonModule`. New singleton services: `@Service()`.
 
-### Forms: Reactive Forms only, through shared fields
+**Component files** — every component is split as `ng g c` writes it: `<name>.ts`,
+`<name>.html`, `<name>.css` only when Tailwind can't express it, `<name>.spec.ts`. No inline
+`template:` or `styles:` (lint; spec test hosts are exempt).
 
-One pattern for every form in the app (adapted from kixly-deck-admin):
+**Readability first** (owner's rule) — the goal of a split is code a first-time reader can
+follow, not short files. Line counts (~400 component, ~300 template, ~600 service) are a signal
+to look. Split when a file does several nameable jobs, a part reads on its own, or plain logic
+sits in a component (move it beside, as functions). Don't split when the child would need ~5+
+inputs/outputs, or one behavior would need five files open. Member order: `inject()` → inputs /
+outputs → state → `computed()` → effects → template methods → private helpers. A refactor is one
+component at a time: proposal, owner's OK, behavior unchanged, one commit.
 
-- **Always `NonNullableFormBuilder`** (`private nnfb = inject(NonNullableFormBuilder)`). **Never
-  `new FormControl()` / `new FormGroup()`, and never Signal Forms or template-driven forms.** A
-  form is always a typed `FormGroup` built by `nnfb.group`. A lone control outside a form (e.g. a
-  list filter) is `nnfb.control(...)`, bridged to signals with `toSignal(control.valueChanges, {
-initialValue })`.
-- **Typed form model** in `<feature>-form.type.ts`:
+**Members** (owner's rule, lint) — a member is `private` (only the class) or has no modifier
+(template, parent, spec). No `protected`, no `public`. `readonly` only on a `CONST_CASE`
+constant (`private readonly STORAGE_KEY = 'tpn-theme'`); `readonly` in a type stays. Angular's
+style guide suggests `protected` and `readonly` signals; we leave both out on purpose. Injected
+project services are `<name>Service`; Angular APIs have no suffix (`router`, `destroyRef`);
+`NonNullableFormBuilder` is `nnfb`.
 
-  ```ts
-  export interface WalletFormControls {
-    name: FormControl<string>
-    type: FormControl<WalletType | ''>
-    excludeFromTotal: FormControl<boolean>
-  }
-  export type WalletFormGroup = FormGroup<WalletFormControls>
-  export type WalletFormValue = ReturnType<WalletFormGroup['getRawValue']>
-  ```
+**UI**
 
-- **Render fields with the shared wrappers** in `@/shared/components/form`. Never hand-build
-  `<label>` + input + error markup in a feature:
+- Tailwind for layout and spacing; spartan for how controls look (`hlmBtn`, `<hlm-switch>`,
+  drawer, sonner). Colours only from theme tokens (`bg-background`, `text-income`, …,
+  `src/styles/themes/*.css`), never palette classes; user-chosen colours arrive as data.
+- **Two styles** ([`DESIGN.md`](DESIGN.md) §3 → Styles): build for Classic with tokens as
+  always; Liquid Glass (the default) restyles known classes from `src/styles/liquid-glass.css`
+  only. Mark the summary card at the top of a page `tpn-hero` and every segmented track
+  `tpn-segmented` (tabs above a list are `app-tab-row`, which carries it; an option tinted with
+  its own colour adds `data-tint` and `--tpn-tint`, as the Reports view switch); never branch a
+  template on the style except the tab bar.
+- `shared/ui/**` is generated by the spartan CLI (`components.json`) and not linted. Never edit
+  it: wrap it, or regenerate (`npx ng g @spartan-ng/cli:ui <name>`; remove its path from
+  `tsconfig.json` first, delete the `.nx/` it leaves). Helm merges classes with `cn` (the `cn`
+  package, through `hlm` in `@spartan-ng/helm/utils`).
+- Text in a focusable control is ≥ 16px (iOS zooms otherwise); never `maximum-scale=1`.
+- Icons: `@ng-icons/lucide` with `provideIcons` in the component; our own `tpn` icons are SVG
+  strings in lucide's style (`tpn-icons.ts`). Brand marks: `shared/components/brand`.
+- Toasts: `toast.success(text)` from `@spartan-ng/brain/sonner`, one `<hlm-toaster>` in `app.ts`
+  (moved beside `<body>`; `usePopover: false` in `app.config.ts`, so a sheet never covers it).
+- Sheets ([`DESIGN.md`](DESIGN.md) §6): a drawer holding one `app-sheet-frame`; more steps are
+  views in the same drawer under `[appSlide]="depth()"` (see `sheets/wallet-sheet`). Closing
+  never asks; unsaved input goes. Header icons are `tpn-hit size-9`, `size="18"`.
+- Accessibility: AXE and WCAG AA; `templateAccessibility` rules stay on.
 
-  | Field                | Control type           | Use for                                        |
-  | -------------------- | ---------------------- | ---------------------------------------------- |
-  | `app-input-field`    | `FormControl<string>`  | text / email / tel / url / search              |
-  | `app-password-field` | `FormControl<string>`  | password with show/hide                        |
-  | `app-textarea-field` | `FormControl<string>`  | multi-line note                                |
-  | `app-select-field`   | `FormControl<T \| ''>` | short fixed list (native picker on phones)     |
-  | `app-otp-field`      | `FormControl<string>`  | 6-digit email code (`one-time-code` auto-fill) |
-  | `app-switch-field`   | `FormControl<boolean>` | on/off setting row                             |
+**Forms** — Reactive Forms only, always `NonNullableFormBuilder` (`nnfb.group`, a lone control
+`nnfb.control` + `toSignal`); never `new FormControl()`, Signal Forms or template-driven. The
+typed model is `<Name>FormControls` / `<Name>FormGroup` / `<Name>FormValue` in
+`<name>-form.type.ts`. Render with the `*-field` wrappers from `@/shared/components/form`, never
+hand-built label + input + error:
 
-  Every field takes `[control]` (the typed control, so templates are type-checked) plus `label`,
-  and optionally `hint` / `placeholder`. Labels are linked to the control automatically, so there's
-  no `id` input. Add a new `*-field` here (flat file, inline template, `HlmFieldImports` +
-  `fieldErrorMessage`) when a control type repeats, e.g. an amount field for money.
+| Field                   | Control                 | For                                                          |
+| ----------------------- | ----------------------- | ------------------------------------------------------------ |
+| `app-input-field`       | `FormControl<string>`   | text / email / tel / url / search                            |
+| `app-password-field`    | `FormControl<string>`   | password with show/hide                                      |
+| `app-textarea-field`    | `FormControl<string>`   | multi-line note (`autofocus`, `doneOnEnter`)                 |
+| `app-select-field`      | `FormControl<T \| ''>`  | short fixed list (native picker)                             |
+| `app-otp-field`         | `FormControl<string>`   | 6-digit code, on helm's `<hlm-input-otp>`                    |
+| `app-switch-field`      | `FormControl<boolean>`  | on/off row                                                   |
+| `app-icon-field`        | `FormControl<string>`   | a curated icon (radio grid, groups)                          |
+| `app-color-field`       | `FormControl<string>`   | a user colour (swatches)                                     |
+| `app-name-icon-field`   | `FormControl<string>`   | compact sheet: icon button + name                            |
+| `app-amount-field`      | text + `negative` bool  | money in major units, +/−, currency                          |
+| `app-segmented-field`   | `FormControl<string>`   | two or three short options                                   |
+| `app-toggle-list-field` | `FormControl<string[]>` | rows with a switch each (holds the ids off; `allLabel`)      |
+| `app-calc-amount-field` | `FormControl<string>`   | the keypad's number, with `app-calc-keypad` + `AmountKeypad` |
 
-- **Validation messages**: Angular's built-in `Validators.*` already show a Thai default message
-  (`field-error.ts`). For a custom message, wrap the validator:
-  `withMessage(Validators.required, 'กรุณาใส่ชื่อกระเป๋าเงิน')`. A custom validator returns its message
-  as the error value (`{ sameAsEmail: 'รหัสผ่านต้องไม่ซ้ำกับอีเมล' }`). Errors appear once a field is
-  touched, or for all fields on submit.
-- **Form component shape:**
+- Every field takes `[control]` plus `label` (linked automatically, no `id`), optionally `hint` /
+  `placeholder`. A control type that repeats gets a new field: `form/<name>-field/`, with
+  `HlmFieldImports` + `fieldErrorMessage`.
+- `FORM_IMPORTS` (`ReactiveFormsModule` + `MarkTouchedOnSubmit`) on every `<form [formGroup]>`:
+  submit marks all fields touched, so `onSubmit` just returns when invalid.
+- Messages are translation keys: built-in validators have defaults (`field-error.ts`);
+  `withMessage(Validators.required, 'wallets.nameRequired')`; a custom validator returns its key.
+- A control's own `valueChanges` fires **before** the form's: inside it read
+  `form.getRawValue()`, not a signal fed by the form (`dropUnfit` in `transaction-sheet`).
+- Payloads are fresh object literals naming only the fields the target takes, empty optional
+  text → `null`. Form components hold no HTTP; the page or sheet owns `isProcessing`.
 
-  ```ts
-  @Component({
-    selector: 'app-wallet-form',
-    imports: [FORM_IMPORTS, InputField, SelectField, SwitchField, HlmButton],
-    template: `
-      @let f = form.controls;
-      <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="onSubmit()">
-        <app-input-field [control]="f.name" label="ชื่อกระเป๋าเงิน" />
-        <app-select-field [control]="f.type" label="ประเภท" [options]="typeOptions" />
-        <app-switch-field [control]="f.excludeFromTotal" label="ไม่รวมในยอดรวม" />
-        <button hlmBtn type="submit" [disabled]="isProcessing()">บันทึก</button>
-      </form>
-    `,
-  })
-  export class WalletForm {
-    private nnfb = inject(NonNullableFormBuilder)
+**Money & dates**
 
-    wallet = input<Wallet | null>(null)
-    isProcessing = input(false)
-    submitted = output<WalletFormValue>()
+- Amounts are integers in minor units with a currency code; never float maths. `parseMajor`,
+  `toMajorText`, `formatMoney`, `formatAmount` (`@/shared/utils`), shown with
+  `LanguageService.locale()` (`th-TH-u-ca-gregory` / `en-GB`) and `narrowSymbol`.
+- The amount keypad has no operators: `pressKey`, `addQuickAmount`, `groupDigits` (`calc.ts`); a
+  sheet wires `app-calc-amount-field` + `app-calc-keypad` to `AmountKeypad` and validates with
+  `amountValidator`. Keypads get `[minorUnit]` and `QuickAmountsService.forCurrency(code)`.
+- Calendar days are local `YYYY-MM-DD` (`toDay`, `fromDay`, `addDays`, `addMonths`); both
+  languages show the Gregorian year.
 
-    form: WalletFormGroup = this.nnfb.group({
-      name: ['', [Validators.required, Validators.maxLength(50)]],
-      type: this.nnfb.control<WalletType | ''>('', Validators.required),
-      excludeFromTotal: [false],
-    })
+**UI text** — Thai (default) and English, switched at runtime (`@jsverse/transloco`,
+`core/i18n`). Never inline: every string is a key in `th.json` **and** `en.json`
+(`translations.spec.ts` checks both). Templates use the pipe (`'wallets.name' | transloco`,
+params `{{ name }}`); TypeScript translates inside a `computed()` that reads
+`languageService.language()`. Not translated: the app name, theme names, TH / EN, user data.
+Wording rules: [`DESIGN.md`](DESIGN.md) §11.
 
-    protected onSubmit(): void {
-      if (this.form.invalid) {
-        return // FORM_IMPORTS already marked every field touched, so errors are showing
-      }
-      this.submitted.emit(this.form.getRawValue())
-    }
-  }
-  ```
+## 6. API and session
 
-  `FORM_IMPORTS` = `ReactiveFormsModule` + `MarkTouchedOnSubmit`, which attaches to every
-  `<form [formGroup]>` by itself.
+- **`ApiClient`** (`@/core/api`) for every call (`api.get<T>('/wallets')`); never `HttpClient`
+  in a feature, never a base URL. Paths are under `/api`: `ng serve` proxies it to
+  `localhost:3000` (`proxy.conf.json`), production's `middleware.js` sends it to the API project,
+  so the refresh cookie stays first-party.
+- **Envelope** `{ message, timestamp, data?, code? }`: read `data`. `toApiError(error)` gives
+  `{ status, code?, message?, retryAfterSeconds? }`; `isUnreachable()` = no network or a proxy
+  answering for a dead API. Pick UI text from `code`, never `message`; `authErrorMessage`
+  (`core/auth/auth-error.ts`) maps the auth codes.
+- **Session** ([auth.md](../docs/features/auth.md)): the access token lives in memory only
+  (`AuthStore`), the refresh token in the httpOnly `__Host-rt` cookie. `authInterceptor`
+  refreshes once on a `401`. `AuthService.refresh()` runs under a Web Lock, so two tabs never
+  present the same refresh token (the API treats reuse as theft). Auth calls pass
+  `skipAuthRefresh()`.
+- Calls that change credentials take the UI language as `lang`. A `403 REAUTH_REQUIRED` runs the
+  confirm step (`ReauthFlow`) and sends the request again.
+- Sign-out: `SyncService.flush()` (ask if ops would be lost) → `AuthService.signOut()` →
+  `OfflineService.wipe()` → sign-in.
+- The bot check (`app-bot-check`, Turnstile) gives a token before each sign-in request;
+  `providers().botCheckSiteKey` null = off. Phone stays behind `PHONE_FEATURE` until finished.
 
-- **Form value → API payload**: build the payload as a **fresh object literal** naming only the fields
-  the endpoint takes (`{ name: value.name, type: value.type }`). Never forward the form value object
-  itself, because a UI-only field would silently leak into the request body. Map empty optional
-  text to **`null`**, not `''` (null-first, as in kixly).
-- The presentational form component holds no HTTP. The page (or the sheet opener) calls the service
-  and owns `isProcessing`.
-- `NgOptimizedImage` for static images.
-- Prefer `@Service()` for new singleton services (v22+). Otherwise use `@Injectable({ providedIn: 'root' })`.
-- Prefer inline templates for small components. External template/style paths are relative to the
-  component file.
+## 7. Testing
 
-### Accessibility
+- **Feature first, tests once it's settled** (same as the API): build, check in the browser, the
+  owner confirms, then the tests in the same PR. Existing tests keep passing; guard-rail specs
+  (`translations.spec.ts`, `user-icons.spec.ts`) apply always.
+- `<name>.spec.ts` beside the file (Vitest via `ng test`, globals on). `vi.mock` doesn't work
+  with Angular's runner: inject seams and fakes instead.
+- Real SQL: `openTestDatabase()` (`core/offline/testing-db.ts`). Set-ups that seed real services:
+  `setUpDebts`, `setUpEvents`, `setUpReports`, `setUpSharing`. Its database has no pulled
+  currencies: `putRow` the ones you need.
+- jsdom has no IndexedDB, `matchMedia` or `/sqlite/`. A drawer renders into `document.body`;
+  find icon buttons and radios by `aria-label`.
+- Toasts are module state shared across files in a worker: `toastState.dismiss()` in
+  `beforeEach` (and `afterEach` when the component toasts).
+- A TestBed that builds `SyncService` or `SharingService` for real needs `provideNoLive()`. A
+  `SyncService` stub for anything reaching `RecurringService` has `rounds`, `canSync`,
+  `isSyncing`; a `NetworkStatusService` stub has `isOnline` and `serverReachable`.
+- HTTP: `provideHttpClient(withInterceptors([authInterceptor]))` + `provideHttpClientTesting()`,
+  flush envelopes. A spec rendering the shell sets a session on `AuthStore` and stubs
+  `DeviceStorageService` (`app.spec.ts`).
+- **E2E**: Playwright against the real API (`npx playwright test`), plan and rules in
+  [`tests/README.md`](tests/README.md).
 
-Must pass AXE checks and WCAG AA (focus management, contrast, ARIA). `templateAccessibility` lint rules
-are on, so don't disable them.
+## 8. Done, commits, reporting
 
-### Money & dates
-
-- Amounts arrive from the API as **integers in minor units** (satang for THB) together with a currency
-  code. Never do float maths on amounts. Format them for display only, with `Intl.NumberFormat`
-  (locale `th-TH`, the currency's minor-unit digits).
-- Dates: the API sends ISO strings. Display them in Thai with `Intl.DateTimeFormat('th-TH')`, or a
-  shared pipe once one exists.
-
-### UI text
-
-The UI is in **Thai**. Write strings inline in templates for now. No i18n layer until the roadmap asks
-for one.
-
-## 4. API & session contract
-
-- All calls go through the core API client and use **relative URLs under `/api`**. In production,
-  Vercel rewrites `/api/*` on the web project to the API project, so the browser sees one origin.
-  That keeps the refresh-token cookie first-party (`*.vercel.app` is a public suffix, so cross-project
-  cookies would be third-party and blocked). In dev, `ng serve` proxies `/api` to `http://localhost:3000`.
-- Response envelope: `{ message, timestamp, data? }` — read `data`.
-- Access token lives **in memory only** (a signal in the auth store), never in `localStorage`. The
-  refresh token is an httpOnly cookie the app can't read. On a 401, the interceptor calls
-  `/api/auth/refresh` once, then retries; if refresh fails, it goes to sign-in.
-- Details land with the Auth feature (see [`docs/features/auth.md`](../docs/features/auth.md)). Update this
-  section then.
-
-## 5. Definition of done
-
-1. Build the screen(s) against the feature doc.
-2. Try it on a phone-sized viewport (375×812) and check touch targets, safe areas and the bottom bar.
-3. Run:
-
-```bash
-npm run fix
-npm run typecheck
-npm test     # whenever spec files exist for the touched code
-npm run build
-```
-
-CI (`.github/workflows/web.yml` at the repo root) runs lint, typecheck, test and build on every PR and every push to `main`.
-
-## 6. Commit messages & git
-
-Same as the API (`../api/AGENTS.md` §10–11): Conventional Commits (`feat(<scope>): ...`) with a bullet
-body, one logical change per commit. **Do NOT run `git commit` or `git push` unless the user
-explicitly asks.** When the user wants to commit themselves, suggest a message instead.
+- **Done** = the screen matches the spec and [`DESIGN.md`](DESIGN.md), tried at 375×812 in
+  light and dark, Thai and English (`DESIGN.md` §12), and `npm run fix`, `npm run typecheck`,
+  `npm test`, `npm run build` pass (CI: `.github/workflows/web.yml`; `e2e.yml` runs the
+  end-to-end tests).
+- **Commits:** `<type>(<scope>): <summary>` with a bullet body, one logical change each (as
+  `../api/AGENTS.md` §10). Local sessions don't commit or push unless asked; suggest a message.
+- **Reporting back:** short and complete. What changed (with file links), what was checked and
+  the result, what was _not_ checked, anything that changes the plan, and what's next.

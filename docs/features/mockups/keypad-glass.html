@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amount keypad in Liquid Glass, mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Palettes (same tokens as web/src/styles/themes/*.css, trimmed) ---------- */
+:root, [data-palette="midnight-gold"] {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --tint: oklch(0.7 0.12 265);
+}
+[data-palette="indigo-night"] {
+  --background: oklch(0.975 0.007 268); --foreground: oklch(0.2 0.03 268);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 268); --muted-fg: oklch(0.48 0.03 268);
+  --primary: oklch(0.52 0.2 275); --primary-fg: oklch(0.985 0 0);
+  --border: oklch(0.91 0.014 268); --brand: oklch(0.52 0.2 275); --tint: oklch(0.72 0.12 230);
+}
+[data-palette="plum"] {
+  --background: oklch(0.975 0.007 315); --foreground: oklch(0.2 0.03 315);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 315); --muted-fg: oklch(0.48 0.03 315);
+  --primary: oklch(0.53 0.18 330); --primary-fg: oklch(0.985 0 0);
+  --border: oklch(0.91 0.014 315); --brand: oklch(0.53 0.18 330); --tint: oklch(0.72 0.12 290);
+}
+.dark, .dark[data-palette="midnight-gold"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.14 265);
+}
+.dark[data-palette="indigo-night"] {
+  --background: oklch(0.16 0.03 268); --foreground: oklch(0.97 0.01 268);
+  --card: oklch(0.22 0.035 268); --muted: oklch(0.29 0.04 268); --muted-fg: oklch(0.75 0.04 268);
+  --primary: oklch(0.7 0.16 275); --primary-fg: oklch(0.16 0.03 268);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.72 0.15 275); --tint: oklch(0.45 0.13 230);
+}
+.dark[data-palette="plum"] {
+  --background: oklch(0.16 0.025 315); --foreground: oklch(0.97 0.01 315);
+  --card: oklch(0.22 0.03 315); --muted: oklch(0.29 0.035 315); --muted-fg: oklch(0.75 0.035 315);
+  --primary: oklch(0.74 0.14 330); --primary-fg: oklch(0.16 0.025 315);
+  --border: oklch(1 0 0 / 10%); --brand: oklch(0.76 0.13 330); --tint: oklch(0.42 0.13 290);
+}
+:root { --expense: oklch(0.55 0.2 25); }
+.dark { --expense: oklch(0.72 0.17 22); }
+
+/* ---------- Liquid Glass tokens (copied from web/src/styles/liquid-glass.css) ---------- */
+:root {
+  --lg-glass: color-mix(in oklch, var(--card) 55%, transparent);
+  --lg-glass-thick: color-mix(in oklch, var(--card) 80%, transparent);
+  --lg-sheet: color-mix(in oklch, var(--background) 90%, transparent);
+  --lg-lens: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --lg-rim-hi: rgb(255 255 255 / 0.85);
+  --lg-rim-lo: rgb(255 255 255 / 0.25);
+  --lg-drop: 0 10px 30px -10px color-mix(in oklch, var(--foreground) 28%, transparent),
+             0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
+  --lg-action-strong: color-mix(in oklab, var(--primary) 35%, var(--lg-glass-thick));
+  --lg-card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --wall-a: 30%; --wall-b: 24%;
+}
+.dark {
+  --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
+  --lg-sheet: color-mix(in oklch, var(--card) 88%, transparent);
+  --lg-lens: rgb(255 255 255 / 0.12);
+  --lg-rim-hi: rgb(255 255 255 / 0.3);
+  --lg-rim-lo: rgb(255 255 255 / 0.06);
+  --lg-drop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.3);
+  --lg-card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --wall-a: 40%; --wall-b: 32%;
+}
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans Thai", system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+header.bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+  padding: 12px 16px; background: color-mix(in oklch, var(--background) 85%, transparent); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); }
+header.bar h1 { font-size: 16px; margin: 0; flex: 1 1 100%; }
+.toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--muted); }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+.grid { max-width: 1500px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
+figure { margin: 0; width: 330px; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 10px; min-height: 120px; line-height: 1.55; }
+figcaption b { color: var(--foreground); font-size: 15px; }
+.notes { max-width: 1500px; margin: 0 auto; padding: 0 16px 40px; font-size: 14px; line-height: 1.7; color: var(--muted-fg); }
+.notes h2 { color: var(--foreground); font-size: 16px; margin: 18px 0 6px; }
+.notes b { color: var(--foreground); }
+svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Phone + sheet ---------- */
+.phone { height: 700px; border-radius: 42px; overflow: hidden; position: relative; isolation: isolate;
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--foreground) 85%, transparent); }
+.wall { position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(60% 40% at 10% 6%, color-mix(in oklch, var(--primary) var(--wall-a), transparent), transparent 70%),
+  radial-gradient(55% 45% at 100% 45%, color-mix(in oklch, var(--tint) var(--wall-b), transparent), transparent 70%),
+  radial-gradient(70% 40% at 20% 100%, color-mix(in oklch, var(--brand) 18%, transparent), transparent 70%),
+  var(--background); }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.3); }
+.sheet { position: absolute; left: 8px; right: 8px; top: 64px; bottom: 8px; border-radius: 36px; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--lg-sheet);
+  backdrop-filter: blur(28px) saturate(1.8); -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 0.5px var(--lg-rim-lo), var(--lg-drop); }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: color-mix(in oklch, var(--foreground) 20%, transparent); margin: 8px auto 4px; }
+.sh-top { display: flex; justify-content: space-between; align-items: center; padding: 4px 14px 8px; font-size: 15px; }
+.sh-top b { font-size: 16px; }
+.sh-top .x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--lg-lens); }
+.form { margin: 0 12px; border-radius: 22px; background: var(--card); box-shadow: var(--lg-card-edge); }
+.f-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 15px; }
+.f-row + .f-row { border-top: 1px solid var(--border); }
+.f-row .k { color: var(--muted-fg); font-size: 13px; width: 52px; }
+.amount { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; flex: 1; text-align: right; color: var(--expense); }
+.amount::after { content: ""; display: inline-block; width: 2px; height: 28px; margin-left: 2px; vertical-align: -4px; background: var(--brand); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: oklch(0.65 0.17 40); }
+.dot svg { width: 16px; height: 16px; }
+.spacer { flex: 1; }
+
+/* ---------- Keypad (shared layout = the app's) ---------- */
+.kp { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; gap: 6px; }
+.chips button, .keys button { font: inherit; color: var(--foreground); border: 0; cursor: pointer; position: relative;
+  -webkit-tap-highlight-color: transparent; transition: background-color .3s, color .3s, transform .3s var(--spring, ease), box-shadow .3s; }
+.chips button { flex: 1; height: 36px; border-radius: 999px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 54px); gap: 6px; }
+.keys button { font-size: 24px; font-variant-numeric: tabular-nums; display: grid; place-items: center; }
+.keys .op { font-weight: 600; color: var(--brand); font-size: 20px; }
+.keys .done { grid-row: span 2; }
+.keys button.p, .chips button.p { transition-duration: 0s; }
+:root { --spring: cubic-bezier(0.3, 1.3, 0.5, 1); }
+
+/* NOW: what the app draws today. */
+.v-now .kp { background: var(--lg-sheet); }
+.v-now .chips button { background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+.v-now .keys button { background: var(--card); border-radius: 12px; }
+.v-now .keys .done { background: var(--lg-action-strong); box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 0.5px var(--lg-rim-lo); }
+.v-now .p { background: var(--primary) !important; color: var(--primary-fg) !important; }
+
+/* A: glass keys. Each key a small piece of glass: rim light on top, a hairline edge, a soft drop. */
+.v-a .kp { background: color-mix(in oklch, var(--foreground) 4%, transparent); box-shadow: inset 0 0.5px 0 color-mix(in oklch, var(--foreground) 10%, transparent); }
+.v-a .keys button, .v-a .chips button {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 96%, transparent), color-mix(in oklch, var(--card) 72%, transparent));
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 12%, transparent),
+              0 1px 2px color-mix(in oklch, var(--foreground) 12%, transparent), 0 4px 10px -6px color-mix(in oklch, var(--foreground) 25%, transparent); }
+.v-a .keys button { border-radius: 16px; }
+.v-a .keys .op { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 10%, var(--card)), color-mix(in oklab, var(--primary) 16%, color-mix(in oklch, var(--card) 75%, transparent))); }
+.v-a .keys .done { color: var(--primary-fg);
+  background: radial-gradient(120% 80% at 30% 0%, color-mix(in oklch, var(--primary) 70%, white), var(--primary) 60%, color-mix(in oklch, var(--primary) 88%, black));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), 0 8px 18px -8px color-mix(in oklch, var(--primary) 80%, transparent); }
+.v-a .p { transform: scale(0.94); background: var(--primary) !important; color: var(--primary-fg) !important; }
+.dark .v-a .keys button:not(.done), .dark .v-a .chips button {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 80%, white 12%), color-mix(in oklch, var(--card) 85%, white 3%)); }
+.dark .v-a .keys .op { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 20%, var(--card)), color-mix(in oklab, var(--primary) 12%, var(--card))); }
+.dark .v-a .kp { background: rgb(0 0 0 / 0.18); }
+
+/* B: a recessed tray, solid raised keys (iOS keyboard). The tray is darker than the sheet, the keys lighter. */
+.v-b .kp { background: color-mix(in oklch, var(--foreground) 9%, transparent); }
+.v-b .keys button, .v-b .chips button { background: var(--card); box-shadow: 0 1px 0 color-mix(in oklch, var(--foreground) 28%, transparent); }
+.v-b .keys button { border-radius: 10px; }
+.v-b .keys .op { background: color-mix(in oklch, var(--foreground) 6%, var(--muted)); color: var(--foreground); }
+.v-b .keys .done { background: var(--primary); color: var(--primary-fg); }
+.v-b .p { background: var(--primary) !important; color: var(--primary-fg) !important; }
+.dark .v-b .kp { background: rgb(0 0 0 / 0.28); }
+.dark .v-b .keys button:not(.done):not(.op), .dark .v-b .chips button { background: color-mix(in oklch, var(--card) 80%, white 14%); box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.dark .v-b .keys .op { background: color-mix(in oklch, var(--card) 92%, white 5%); }
+
+/* C: round glass buttons (phone dialer): light glass discs, ✓ a tall capsule. */
+.v-c .kp { background: transparent; padding: 10px 14px 14px; }
+.v-c .keys { gap: 8px 14px; grid-template-rows: repeat(4, 56px); }
+.v-c .keys button { border-radius: 999px; background: var(--lg-lens);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--lg-rim-hi) 80%, transparent), inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 10%, transparent); }
+.v-c .chips button { background: var(--lg-lens); box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 10%, transparent); }
+.v-c .keys .op { background: color-mix(in oklab, var(--primary) 18%, transparent); }
+.v-c .keys .done { background: var(--primary); color: var(--primary-fg); box-shadow: inset 0 1px 1px rgb(255 255 255 / .5), 0 8px 18px -8px color-mix(in oklch, var(--primary) 80%, transparent); }
+.v-c .p { background: var(--primary) !important; color: var(--primary-fg) !important; transform: scale(0.92); }
+
+/* ---------- Round 2: between A (glass) and B (tray) ---------- */
+
+/* D: B's tray and solid keys, with A's light: a white rim on top, a faint top-down sheen, a crisp 1px foot.
+   ⌫ / C a pale tint of the accent instead of grey, ✓ the accent with a glossy top. */
+.v-d .kp { background: color-mix(in oklch, var(--foreground) 8%, transparent); box-shadow: inset 0 0.5px 0 color-mix(in oklch, var(--foreground) 12%, transparent); }
+.v-d .keys button, .v-d .chips button {
+  background: linear-gradient(180deg, var(--card) 40%, color-mix(in oklch, var(--card) 94%, var(--foreground)));
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), 0 1px 0 color-mix(in oklch, var(--foreground) 24%, transparent), 0 2px 6px -3px color-mix(in oklch, var(--foreground) 18%, transparent); }
+.v-d .keys button { border-radius: 12px; }
+.v-d .keys .op { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 12%, var(--card)) 40%, color-mix(in oklab, var(--primary) 18%, var(--card))); }
+.v-d .keys .done { color: var(--primary-fg);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 80%, white) 0%, var(--primary) 45%, color-mix(in oklch, var(--primary) 92%, black));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 1px 0 color-mix(in oklch, var(--primary) 60%, black), 0 4px 10px -5px color-mix(in oklch, var(--primary) 70%, transparent); }
+.v-d .p { background: var(--primary) !important; color: var(--primary-fg) !important; transform: scale(0.96); }
+.dark .v-d .kp { background: rgb(0 0 0 / 0.26); }
+.dark .v-d .keys button:not(.done), .dark .v-d .chips button {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 80%, white 15%), color-mix(in oklch, var(--card) 86%, white 8%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 0 rgb(0 0 0 / .55); }
+.dark .v-d .keys .op { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 22%, var(--card)), color-mix(in oklab, var(--primary) 15%, var(--card))); }
+
+/* E: a glass tray (a panel of lens inside the sheet, its own rim), B's solid keys on it. */
+.v-e .kp { margin: 0 8px 8px; border-radius: 26px; padding: 8px;
+  background: color-mix(in oklch, var(--foreground) 7%, transparent);
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 10%, transparent),
+              inset 0 8px 16px -10px color-mix(in oklch, var(--foreground) 20%, transparent); }
+.v-e .keys button, .v-e .chips button { background: var(--card);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 8%, transparent), 0 1px 0 color-mix(in oklch, var(--foreground) 20%, transparent); }
+.v-e .keys button { border-radius: 14px; }
+.v-e .keys button:first-child { border-top-left-radius: 20px; }
+.v-e .keys button:nth-child(4) { border-top-right-radius: 20px; }
+.v-e .keys button:nth-child(13) { border-bottom-left-radius: 20px; }
+.v-e .keys .done { border-bottom-right-radius: 20px; }
+.v-e .keys .op { background: color-mix(in oklch, var(--card) 55%, transparent); }
+.v-e .keys .done { background: var(--primary); color: var(--primary-fg); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45); }
+.v-e .p { background: var(--primary) !important; color: var(--primary-fg) !important; }
+.dark .v-e .kp { background: rgb(0 0 0 / 0.22); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / .12), inset 0 0 0 0.5px rgb(255 255 255 / .06); }
+.dark .v-e .keys button:not(.done):not(.op), .dark .v-e .chips button { background: color-mix(in oklch, var(--card) 80%, white 14%); box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.dark .v-e .keys .op { background: color-mix(in oklch, var(--card) 85%, white 5%); }
+
+/* F: crisp glass. Translucent keys like A but flat (no soft blur shadow): a sharp gradient rim
+   (light top-left and bottom-right, as on the tab bar), a 1px foot. ⌫ / C on the lens, ✓ tinted glass. */
+.v-f .kp { background: color-mix(in oklch, var(--foreground) 6%, transparent); }
+.v-f .keys button, .v-f .chips button { background: color-mix(in oklch, var(--card) 82%, transparent);
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--foreground) 18%, transparent); }
+.v-f .keys button::after, .v-f .chips button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(160deg, var(--lg-rim-hi), color-mix(in oklch, var(--foreground) 10%, transparent) 40%, color-mix(in oklch, var(--foreground) 10%, transparent) 70%, var(--lg-rim-lo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.v-f .keys button { border-radius: 14px; }
+.v-f .keys .op { background: color-mix(in oklch, var(--card) 45%, transparent); }
+.v-f .keys .done { background: color-mix(in oklch, var(--primary) 85%, transparent); color: var(--primary-fg); }
+.v-f .keys .done::after { background: linear-gradient(160deg, rgb(255 255 255 / .8), transparent 40%, transparent 70%, rgb(255 255 255 / .3)); }
+.v-f .p { background: var(--primary) !important; color: var(--primary-fg) !important; transform: scale(0.96); }
+.dark .v-f .kp { background: rgb(0 0 0 / 0.2); }
+.dark .v-f .keys button:not(.done), .dark .v-f .chips button { background: color-mix(in oklch, var(--card) 70%, white 12%); box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.dark .v-f .keys .op { background: color-mix(in oklch, var(--card) 75%, white 4%); }
+.dark .v-f .keys button::after, .dark .v-f .chips button::after { background: linear-gradient(160deg, rgb(255 255 255 / .35), rgb(255 255 255 / .06) 40%, rgb(255 255 255 / .04) 70%, rgb(255 255 255 / .14)); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Keypad จำนวนเงิน ในสไตล์ Liquid Glass — เทียบแบบ (แตะปุ่มได้)</h1>
+  <div class="toggle" id="mode">
+    <button aria-pressed="true" data-v="light">สว่าง</button><button aria-pressed="false" data-v="dark">มืด</button>
+  </div>
+  <div class="toggle" id="pal">
+    <button aria-pressed="true" data-v="midnight-gold">Midnight Gold</button><button aria-pressed="false" data-v="indigo-night">Indigo Night</button><button aria-pressed="false" data-v="plum">Plum</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="notes">
+  <h2>ทำไมตอนนี้ปุ่มหาย</h2>
+  พื้นของ keypad คือ <code>--lg-sheet</code> ส่วนปุ่มคือ <code>bg-card</code> โดยไม่มีเส้นขอบหรือเงา
+  โหมดมืด: sheet = card 88% → ปุ่มกับพื้นสีเดียวกันแทบเป๊ะ · โหมดสว่าง: background 0.975 กับ card 1.0 → ต่างกันแค่นิดเดียว
+  <h2>ข้อแตกต่าง</h2>
+  <b>A · ปุ่มกระจก</b> — ใกล้ภาษา Liquid Glass ที่สุด (rim สว่างด้านบน + เส้นขอบบาง + เงานุ่ม), กดแล้วยุบเล็กน้อยแบบ spring, ✓ เป็นกระจกสีหลักแบบปุ่ม ➕<br>
+  <b>B · ถาดลึก ปุ่มนูน</b> — แบบคีย์บอร์ด iOS: ถาดเข้มกว่า sheet ปุ่มทึบสว่างกว่าพร้อมเงาล่าง 1px, ⌫ / C สีเทา อ่านง่ายที่สุด คอนทราสต์สูงสุด<br>
+  <b>C · ปุ่มกลม (dialer)</b> — ตัดออกแล้ว (เจ้าของ: ไม่เหมาะ)<br>
+  <h2>รอบ 2: A + B</h2>
+  เจ้าของ: A นุ่มไป, B สบายตาสุดแต่เหมือน Classic → D / E / F เอาความชัดของ B มาเป็นฐาน แล้วเติมความเป็นกระจกคนละที่<br>
+  <b>D</b> เติมแสงที่ตัวปุ่ม · <b>E</b> เติมกระจกที่ถาด · <b>F</b> ทำปุ่มเป็นกระจกแต่ขอบคมแทนเงาฟุ้ง<br>
+  ทุกแบบใช้ token สีของธีมเท่านั้น (ทุกธีม ทั้งสว่าง/มืด) และกระทบแค่ <code>liquid-glass.css</code> — Classic เหมือนเดิม
+</div>
+
+<template id="phone">
+  <div class="phone">
+    <div class="wall"></div><div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="sh-top"><span class="x"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M18 6 6 18M6 6l12 12"/></svg></span><b>เพิ่มรายการ</b><span style="width:34px"></span></div>
+      <div class="form">
+        <div class="f-row"><span class="k">จำนวน</span><span class="amount">1,250</span></div>
+        <div class="f-row"><span class="dot"><svg class="i" viewBox="0 0 24 24"><path d="M3 11h18M5 11V7a7 7 0 0 1 14 0v4M4 11l1 9h14l1-9"/></svg></span><span>อาหาร</span></div>
+        <div class="f-row"><span class="k">วันที่</span><span>วันนี้ 12 ธ.ค.</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="kp">
+        <div class="chips"><button>100</button><button>500</button><button>1,000</button></div>
+        <div class="keys">
+          <button>7</button><button>8</button><button>9</button>
+          <button class="op" aria-label="ลบ"><svg class="i" viewBox="0 0 24 24"><path d="M10 5h11v14H10l-7-7z"/><path d="m13 9 5 6M18 9l-5 6"/></svg></button>
+          <button>4</button><button>5</button><button>6</button><button class="op">C</button>
+          <button>1</button><button>2</button><button>3</button>
+          <button class="done" aria-label="เสร็จ"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px;stroke-width:2.6"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button>0</button><button>000</button><button>.</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+const variants = [
+  ['v-now', 'ตอนนี้ (ปัญหา)', 'ปุ่ม bg-card บนพื้น lg-sheet ไม่มีขอบ ไม่มีเงา → ในโหมดมืดปุ่มหายไปกับพื้นเลย เหลือแค่ตัวเลขลอย ๆ'],
+  ['v-a', 'A · ปุ่มกระจก', 'แต่ละปุ่มเป็นกระจกชิ้นเล็ก: แสง rim ด้านบน เส้นขอบ 0.5px เงานุ่ม ⌫/C อมสีหลักนิด ๆ ✓ เป็นกระจกสีหลักไล่แสงแบบปุ่ม ➕ กดแล้วยุบ 6% แบบ spring'],
+  ['v-b', 'B · ถาดลึก ปุ่มนูน', 'แบบคีย์บอร์ด iPhone: ถาดเข้มกว่า sheet ปุ่มตัวเลขทึบสว่างพร้อมเงาล่าง 1px, ⌫/C เป็นปุ่มเทา, ✓ สีหลักทึบ — ชัดสุด อ่านง่ายสุด'],
+  ['v-d', 'D · B + แสงกระจก', 'โครง B (ถาดเข้ม ปุ่มทึบ ขอบล่าง 1px คม) เพิ่มแสง rim ขาวด้านบนและเงาไล่จางของ A, ⌫/C อมสีหลักอ่อน ๆ แทนสีเทา, ✓ สีหลักเงา ๆ ด้านบน กดแล้วยุบนิดเดียว'],
+  ['v-e', 'E · ถาดกระจก ปุ่มทึบ', 'ตัวถาดเป็นแผ่นกระจกมุมโค้งลอยใน sheet (มี rim ของตัวเอง เงาด้านในเหมือนเว้าลง) ปุ่มทึบแบบ B วางบนนั้น มุมนอกสุดโค้งตามถาด, ⌫/C เป็นกระจกใส'],
+  ['v-f', 'F · กระจกคม', 'ปุ่มโปร่งแสงแบบ A แต่ไม่มีเงาฟุ้ง: ขอบ rim ไล่แสงคม ๆ (สว่างมุมบนซ้าย/ล่างขวา แบบ tab bar) + ขอบล่าง 1px, ⌫/C เป็นเลนส์ใสกว่า, ✓ กระจกสีหลัก'],
+];
+const grid = document.getElementById('grid');
+const tpl = document.getElementById('phone');
+for (const [cls, title, text] of variants) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption><b>${title}</b><br>${text}</figcaption>`;
+  const phone = tpl.content.firstElementChild.cloneNode(true);
+  phone.classList.add(cls);
+  fig.append(phone);
+  grid.append(fig);
+}
+// Press feedback like the app: lights up at once, fades back over 300ms.
+grid.addEventListener('pointerdown', (e) => { const b = e.target.closest('.keys button, .chips button'); if (b) b.classList.add('p'); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerout']) {
+  grid.addEventListener(ev, (e) => { const b = e.target.closest('.keys button, .chips button'); if (b) b.classList.remove('p'); });
+}
+function wire(id, apply) {
+  const g = document.getElementById(id);
+  g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply(b.dataset.v);
+  });
+}
+wire('mode', (v) => document.documentElement.classList.toggle('dark', v === 'dark'));
+wire('pal', (v) => document.documentElement.dataset.palette = v);
+</script>
+</body>
+</html>
