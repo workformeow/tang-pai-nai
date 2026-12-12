@@ -2,12 +2,15 @@
 
 How **ตังค์ไปไหน** looks, reads and behaves on screen. Read it before building or changing a screen.
 
-- **What** a screen contains comes from its feature doc (`docs/features/<feature>.md` → Web screens).
-- **How it looks and behaves** is this file.
+- **What** a screen contains, and how that one screen looks, comes from its feature doc
+  (`docs/features/<feature>.md` → Web screens).
+- **The rules and patterns every screen shares** are this file.
 - **How to write the code** (folders, Angular, forms, lint) is [`AGENTS.md`](AGENTS.md).
+- **Why and when** a choice was made is in [`docs/history.md`](../docs/history.md).
 
 If the app and this file disagree, the app wins: fix this file in the same change. A new design
-choice that isn't decided yet is marked **Proposal** until the owner confirms it.
+choice that isn't decided yet is marked **Proposal** until the owner confirms it. A pattern a
+new screen needs that isn't here is added here in the same PR.
 
 ---
 
@@ -15,65 +18,58 @@ choice that isn't decided yet is marked **Proposal** until the owner confirms it
 
 1. **Feels like a native phone app.** Fixed tab bar, bottom sheets, big touch targets, no page
    reloads, no web-isms (hover menus, tiny links, centred modals).
-2. **Familiar to a Money Lover user.** The owner and family use Money Lover today, so keep its
-   layout and flows (tabs, ➕ in the centre, day-grouped list, category grid) unless there's a reason
-   to differ.
-3. **One hand, one thumb.** Primary actions sit in the bottom half of the screen. The thing you do
-   most (add a transaction) is one tap from anywhere.
+2. **Familiar to a Money Lover user.** The owner and family came from Money Lover, so its
+   layout and flows stay (tabs, one ➕ to add, a day-grouped list, a category grid) unless
+   there's a reason to differ.
+3. **One hand, one thumb.** Primary actions sit in the bottom half of the screen. The thing you
+   do most (add a transaction) is one tap from anywhere.
 4. **Calm by default; colour carries meaning.** The UI is neutral. Colour is reserved for money
-   direction (income / expense), status (offline, error) and the user's own wallet/category colours.
-5. **Honest about offline.** The app works offline, so never block a screen on the network. When
-   something only works online (sign-in, shared wallets as a member), say so in place.
+   direction (income / expense), status (offline, error), "you are here / do this" (the accent)
+   and the user's own book, wallet and category colours.
+5. **Honest about offline.** The app works offline, so never block a screen on the network.
+   When something only works online (sign-in, sharing), say so in place.
 
 ## 2. Layout
 
 - **Design for 375 × 812 first.** Wider screens centre the same column at **max 480px**
   (`mx-auto max-w-120`). There's no tablet or desktop layout.
-- **App shell** (`layout/`, built in #3):
+- **App shell** (`layout/`):
 
-  | Part           | Size                                     | Notes                                       |
-  | -------------- | ---------------------------------------- | ------------------------------------------- |
-  | Header         | 56px (`h-14`) + `safe-area-inset-top`    | Page title left, status right, sticky       |
-  | Page           | fills the rest                           | Bottom padding = tab bar height + safe area |
-  | Bottom tab bar | 64px (`h-16`) + `safe-area-inset-bottom` | Hidden while the on-screen keyboard is open |
+  | Part    | Liquid Glass (default)                                      | Classic                                                               |
+  | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
+  | Header  | no bar: its buttons float, the top edge fades               | 56px bar (`h-14`) + `safe-area-inset-top`, sticky                     |
+  | Tab bar | 56px capsule floating 8px above the safe area, ➕ beside it | 64px bar (`h-16`) + `safe-area-inset-bottom`, ➕ raised in the centre |
+  | Page    | bottom padding `5.5rem` + safe area                         | bottom padding = tab bar + safe area                                  |
 
-  In Liquid Glass (§3 → Styles) the header has no bar (its buttons float, the top edge fades)
-  and the tab bar is a 56px capsule floating 8px above the safe area; the page's bottom padding
-  grows to match (`5.5rem` + safe area).
+  The tab bar hides while the on-screen keyboard is open.
 
-- **Transactions tab header** (#8, Money Lover style; the Reports tab uses it too since #10,
-  its ⋮ holding only "ดูตาม"): three columns of which the outer two
-  are equal, so the **wallet switcher** (a pill: wallet badge, name, ▾) sits in the very
-  centre; the **book switcher** left, the sync icon and the ⋮ menu right. The book
-  switcher is the same on every data tab (owner, 2026-11): a glass capsule with the book's
-  28px icon and a ▾, no name (it lives in the switch sheet). The Wallets tab uses the same
-  three columns with its title in the centre, so the header never changes shape between tabs. The ⋮ menu (#9,
-  owner's choice B, so later items fit) is a two-level nav list: rows with an icon ("โอนเงิน",
-  "ดูตาม" with the current unit and ›); a row with › turns the menu into its options, headed
-  by "‹ ดูตาม" to go back; ← / → move between the levels. Under it
-  the balance (ยอดรวม / ยอดเงิน) large and centred, then the period tabs as chips (`09/2026 ·
-เดือนที่แล้ว · เดือนนี้ · อนาคต`), swipeable; a sideways swipe over the list changes period.
-- **Outside the shell** (no tab bar): sign-in, enter code, PIN lock. These are
-  full-screen flows with their own simple header: the app name on the left and the
-  **TH | EN** switch on the right (the account page isn't reachable before sign-in), and a
-  ghost back button with a label inside the page when there's a step to go back to.
-- **Spacing**: page padding `p-4`. Sections are `gap-6` apart; items inside a section are `gap-3`.
-  Use Tailwind's scale only, never arbitrary pixel values, except for safe-area `env()` values.
-- **Section heading**: `text-sm font-medium text-muted-foreground`, above a group of rows or fields.
-- **Cards and grouped rows** (summaries, settings, details): a surface on the page, so it uses the
-  card token: `rounded-xl border border-border bg-card text-card-foreground`, with `divide-y` rows,
-  each `px-4 py-3`, label left, value or control right.
+- **Tab header**: every data tab (Transactions, Reports, Wallets) uses the same three columns,
+  the outer two of equal width, so the header never changes shape between tabs: the **book
+  switcher** left (a glass capsule: the book's 28px icon and ▾, no name), the centre (the
+  **wallet switcher** pill on Transactions and Reports, the title on Wallets), and the sync
+  status and ⋮ right. Under it on Transactions and Reports, the period chips (`app-period-strip`),
+  swipeable; a sideways swipe over the content changes period (transaction.md → Web screens).
+- **Outside the shell** (no tab bar): sign-in, enter code, PIN lock. Full-screen flows with
+  their own simple header: the app name left and the **TH | EN** switch right, and a ghost back
+  button with a label inside the page when there's a step to go back to.
+- **Spacing**: page padding `p-4`. Sections are `gap-6` apart; items inside a section `gap-3`.
+  Use Tailwind's scale; an arbitrary value (`text-[11px]`, a `grid-rows-[…]` template) only
+  where the scale has no step for it, and safe-area `env()` values.
+- **Section heading**: `text-sm font-medium text-muted-foreground`, above a group of rows or
+  fields.
+- **Cards and grouped rows** (summaries, settings, details): `rounded-xl border border-border
+bg-card text-card-foreground`, `divide-y` rows, each `px-4 py-3`, label left, value or
+  control right. Liquid Glass draws them with a faint gradient and rounder corners.
 
 ## 3. Colour
 
-All colour comes from theme tokens. Never use raw palette classes (`bg-slate-50`, `text-red-500`).
-Only tokens keep dark mode and the themes below working.
+All colour comes from theme tokens. Never use raw palette classes (`bg-slate-50`,
+`text-red-500`): only tokens keep dark mode, the themes and the styles working.
 
 ### Themes
 
-The user picks a **theme** (ธีม) and, separately, a **mode** (light / dark / system), both on the
-account page. Every theme has a light and a dark version, so there are 8 looks. All of them
-share the layout below; only the colours change.
+The user picks a **theme** (ธีม), a **mode** (light / dark / system) and a **style** (below),
+all on Account › การแสดงผล. Every theme has a light and a dark version.
 
 | Id (`data-palette`)       | Name (every language) | Character                                                  |
 | ------------------------- | --------------------- | ---------------------------------------------------------- |
@@ -82,53 +78,47 @@ share the layout below; only the colours change.
 | `gold-coin`               | Gold Coin             | warm black page, gold accent ("ตังค์" = coins)               |
 | `plum`                    | Plum                  | deep plum page, orchid accent                              |
 
-Theme names are names, not descriptions, so they stay English in both languages (§11).
+Theme names are names, so they stay English in both languages (§11). **In code a theme is a
+_palette_** (`data-palette`, `PALETTES`, `PaletteId`, `tpn-palette`), because `ThemeService`
+covers both the mode and the palette; users only ever see "theme" / "ธีม".
 
-**In code a theme is called a _palette_** (`data-palette`, `PALETTES`, `PaletteId`, `tpn-palette`),
-because `ThemeService` covers both the mode and the palette. Users only ever see "theme" / "ธีม".
-
-- **One file per theme** in `src/styles/themes/<id>.css`, holding its light and dark tokens.
-  `styles.css` imports all of them (a few KB together), so switching is instant and works
-  offline. `midnight-gold` is the fallback on `:root` / `.dark` and must be imported first.
-- Tokens are scoped by attribute (`[data-palette='plum']`, `.dark [data-palette='plum']`), not
-  only on `<html>`, so any element with `data-palette` shows that palette. The picker's swatches
-  use this to preview each theme in the current mode.
-- `ThemeService` (`core/theme`) owns both choices (`tpn-theme`, `tpn-palette` in localStorage;
-  absent = default) and sets `.dark` + `data-palette` on `<html>` and the `theme-color` meta. The
-  inline script in `index.html` does the same before boot. **Adding a theme** = a new CSS file,
-  its import, an entry in `PALETTES` (id, English name, theme colours), and the id + colours in the
-  `index.html` script.
-- Every text/background pair in every theme must pass WCAG AA (4.5:1; 3:1 for the focus ring).
-  Check a new theme's numbers before adding it. The gold `primary` on a light page is the one
-  allowed exception (1.8:1 for the ➕ fill): the glyph on it is 9.6:1, and the ring uses the darker
-  `brand` gold.
-- **The app icon doesn't follow the theme** (it's fixed at install). It's the default's look:
-  navy, white wallet, gold ฿.
+- **One file per theme** in `src/styles/themes/<id>.css`, its light and dark tokens.
+  `styles.css` imports all of them, so switching is instant and works offline; `midnight-gold`
+  is the fallback on `:root` / `.dark` and is imported first.
+- Tokens are scoped by attribute (`[data-palette='plum']`, `.dark [data-palette='plum']`), so
+  any element with `data-palette` shows that palette: the picker's swatches preview each theme
+  this way.
+- `ThemeService` (`core/theme`) owns mode, palette and style (`tpn-theme`, `tpn-palette`,
+  `tpn-style` in localStorage; absent = default) and sets `.dark`, `data-palette`,
+  `data-style` and the `theme-color` meta on `<html>`; the inline script in `index.html` does
+  the same before boot. **Adding a theme** = a CSS file, its import, an entry in `PALETTES`
+  (id, English name, theme colours) and the id + colours in the `index.html` script.
+- Every text/background pair in every theme passes WCAG AA (4.5:1; 3:1 for the focus ring).
+  The one exception is the gold `primary` as a fill on a light page (1.8:1): the glyph on it
+  is 9.6:1 and the ring uses the darker `brand` gold.
+- **The app icon doesn't follow the theme** (it's fixed at install): navy, white wallet, gold ฿.
 
 ### Styles
 
-The third look choice (#29, [style.md](../docs/features/style.md)): the **style** (สไตล์),
-**Liquid Glass** (default) or **Classic**, how controls and surfaces are drawn. Themes and modes
-work in both. Names stay English in both languages, like theme names.
+The **style** (สไตล์, #29, [style.md](../docs/features/style.md)) is how controls and surfaces
+are drawn: **Liquid Glass** (default) or **Classic**. Every theme and mode works in both. Names
+stay English, like theme names. Code: `StyleId`, `STYLES`, `DEFAULT_STYLE`,
+`ThemeService.style` / `setStyle`.
 
-- **Code**: `StyleId`, `STYLES` (picker order: Classic, Liquid Glass), `DEFAULT_STYLE`,
-  `ThemeService.style` / `setStyle`, `tpn-style` (absent = default), `data-style` on `<html>`
-  (also set by the `index.html` script).
-- **Classic is this file as written before #29**, the reference for every other section. All of
-  Liquid Glass lives in `src/styles/liquid-glass.css`, every rule under
-  `:root[data-style='liquid-glass']`, unlayered so it beats the utilities it restyles. Write
-  screens for Classic with tokens as always; Liquid Glass follows through the classes it knows:
-  `bg-card border-border` (cards: a faint gradient, 20–24px corners, no hard border),
-  `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, `hlmBtn` variants (default,
-  outline, `bg-brand/10`) and the keypad.
-- **Markers** (no look in Classic): `tpn-hero` on the one summary card at the top of a page
-  (a little more of the theme), `tpn-segmented` on every segmented track and tab row. A new
-  summary card takes its marker; a new tab row is `app-tab-row`, which carries it.
-- **Layers** (Apple): glass for controls floating over content (header buttons, tab bar,
-  segmented, chips, menus, sheets, keypad); solid gradient cards for content; the page gets a
-  soft glow from `--primary`, `--brand` and `--tint` (each theme defines `--tint` for this).
+- **Write screens once, with tokens and the usual classes.** Liquid Glass lives only in
+  `src/styles/liquid-glass.css`, every rule under `:root[data-style='liquid-glass']`, unlayered
+  so it beats the utilities it restyles. It follows the classes it knows: `bg-card
+border-border` (cards), `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, `hlmBtn`
+  variants (default, outline, `bg-brand/10`) and `app-calc-keypad`. Never branch a template on
+  the style; the tab bar is the one exception.
+- **Markers** (no look in Classic): `tpn-hero` on the one summary card at the top of a page,
+  `tpn-segmented` on every segmented track (`app-tab-row` carries it).
+- **Layers** (Apple's guidance): glass for controls floating over content (header buttons, tab
+  bar, segmented, chips, menus, sheets, the keypad's panel); solid cards with a faint gradient
+  for content; a soft glow on the page from `--primary`, `--brand` and `--tint` (a token each
+  theme defines for this style).
 - **Actions** are glass tinted with `--primary`: 20% for ➕ and accent buttons, 35% for primary
-  buttons and the keypad's ✓, text in `--foreground` (the accent on the accent fails AA).
+  buttons, text in `--foreground` (the accent on the accent fails AA).
 - **Readability**: sheets are thicker glass (the dimmed screen would turn thin glass grey);
   `prefers-reduced-transparency` makes the glass nearly solid. Check new screens in both styles.
 
@@ -142,47 +132,38 @@ work in both. Names stay English in both languages, like theme names.
 | Subtle fills (chips, pills) | `bg-muted`                                                         |
 | Primary action (one/screen) | `bg-primary text-primary-foreground` (via `hlmBtn`)                |
 | Brand text / icons (active) | `text-brand` (the accent, darkened where needed for text contrast) |
+| Secondary accent action     | `bg-brand/10 text-brand` ("gold tint")                             |
 | Error, offline, destructive | `text-destructive`, `bg-destructive/10`                            |
 | Lines                       | `border-border`                                                    |
 | Income / expense amounts    | `text-income` / `text-expense`                                     |
 
-**Money and status colours are the same green / red in every theme**, so their meaning never
-changes with the look. `--income` / `--expense` pass 4.5:1 on both `--background` and `--card`.
-Don't reuse `destructive` for expenses: an expense isn't an error.
+- **Money and status colours are the same green / red in every theme**, so their meaning never
+  changes with the look; `--income` / `--expense` pass 4.5:1 on `--background` and `--card`.
+  Don't reuse `destructive` for expenses: an expense isn't an error.
+- **The accent is for "you are here" and "do this", nothing else**: the ➕, the one primary
+  button, the active tab, the selected option, the focus ring. Never decoration, headings or
+  amounts.
 
-**User colours** (book, wallet and category `color`) arrive as data and are the only raw colours
-allowed. Use them for the icon circle's background with a **white glyph** (owner's choice in #7):
-every colour in `USER_COLORS` gives white at least 4.5:1, so a new colour must too (a test
-checks). Five colours were darkened one step in #7; a row saved with an old one is drawn with the
-new one (`userColor`) and saved with it on its next edit. Never use them for text on the page
-background.
+**User colours** (book, wallet and category `color`) arrive as data and are the only raw
+colours allowed: the icon circle's background, always with a **white glyph**. Never text on
+the page background.
 
-**Shades** (2026-11, owner's option A of three mock-ups): each of the 10 `USER_COLORS` is a
-**tone** with four shades in `COLOR_SHADES` (light to dark, the tone's own colour among them), 40
-colours in all, so similar wallets (a debit and a credit card at one bank, two delivery apps) can
-stay apart. `app-color-field` still shows the 10 swatches first; picking one picks its own colour,
-and a strip of its shades opens under them (`colorTone(hex)` finds the tone of a stored colour).
-The chosen tone's swatch shows the chosen shade. Every shade passes white at 4.5:1 too.
-`USER_COLORS` itself stays the 10 (the shared-activity avatars hash into it), and a shipped shade
-is never removed.
-
-**The accent is for "you are here" and "do this", nothing else**: the ➕, the one primary button,
-the active tab, the selected option, the focus ring. Don't use it for decoration, headings or
-amounts. That keeps it meaningful, and it's what makes the app look like itself rather than Money
-Lover's black and green.
+- **Shades**: each of the 10 `USER_COLORS` is a **tone** with four shades in `COLOR_SHADES`
+  (light to dark), 40 colours in all, so similar wallets can stay apart. `app-color-field`
+  shows the 10 swatches; picking one picks its own colour and opens a strip of its shades
+  (`colorTone(hex)` finds the tone of a stored colour).
+- Every colour and shade gives white at least 4.5:1 (a test checks a new one). A shipped colour
+  is never removed; a row saved with a retired one is drawn with its successor (`userColor`).
+  `USER_COLORS` stays the 10 (shared-activity avatars hash into it).
 
 ## 4. Typography
 
-- **Font: Noto Sans Thai** (variable, weights 100–900), a **loopless** Thai face (ไม่มีหัว), with
-  Latin and digits in the same family. It's self-hosted from `@fontsource-variable/noto-sans-thai`
-  (imported in `styles.css`, ~75 KB for Thai + Latin + Latin-ext), so the service worker prefetches
-  it and it works offline. `--font-sans` puts it first, with the system stack as a fallback. Don't
-  add a second family; use weights (`font-medium`, `font-semibold`) for hierarchy.
-  Alternatives the owner saw: Anuphan, IBM Plex Sans Thai. Switching is the import plus
-  `--font-sans`.
-- **Never tighten Thai line height.** Thai stacks vowels and tone marks above and below the line, so
-  `leading-none` / `leading-tight` clip them. Keep the default line height for anything that can
-  hold Thai.
+- **Font: Noto Sans Thai** (variable), a **loopless** Thai face with Latin and digits in the
+  same family, self-hosted from `@fontsource-variable/noto-sans-thai` so it works offline.
+  `--font-sans` puts it first, the system stack after. Don't add a second family; use weights
+  (`font-medium`, `font-semibold`) for hierarchy.
+- **Never tighten Thai line height.** Thai stacks vowels and tone marks above and below the
+  line, so `leading-none` / `leading-tight` clip them.
 
 | Role                 | Classes                                       |
 | -------------------- | --------------------------------------------- |
@@ -192,467 +173,279 @@ Lover's black and green.
 | Row title / body     | `text-base` (rows) or `text-sm` (dense lists) |
 | Secondary / caption  | `text-sm text-muted-foreground`               |
 | Section heading      | `text-sm font-medium text-muted-foreground`   |
-| Tab bar label        | `text-[11px]`, the only text below 12px       |
+| Tab bar label        | `text-[11px]` (Classic), the only text < 12px |
+
+Text in a focusable control is at least 16px (iOS zooms otherwise).
 
 ## 5. Money and dates
 
-- **Formats follow the UI language**: Thai uses `th-TH`, English uses `en-GB` (day-month order,
-  like Thai). Both show ฿ for baht (`currencyDisplay: 'narrowSymbol'`).
-- **Amounts** are integer minor units in data. Format them only with `Intl.NumberFormat(locale, …)`
-  and the currency's digits (see `AGENTS.md` → Money & dates). Always use `tabular-nums`, and
-  right-align amounts in lists.
-- **Direction is shown by sign and colour together**, never by colour alone (colour-blind users,
-  dark mode): expense `-฿120.00` in expense colour, income `+฿25,000.00` in income colour.
-  **Transfers** (#9, owner's choice Q5, replacing "neutral") follow the money in each wallet: a
-  transfer is two rows, the outgoing side `-1,000.00` in the expense colour ("โอนไปยัง X"), then
-  the incoming side `+1,000.00` in the income colour ("ได้รับจาก X"), on a muted ⇄ badge. They
-  never count in รายรับ / รายจ่าย / สุทธิ or a day's net; the summary card adds a "โอน" line
-  with their signed net when the view's transfers don't cancel out.
-- **The Transactions tab's summary card stays second to the list** (owner, 2026-11): people come
-  for the rows. Two columns: รายรับ | รายจ่าย on top, then how the expense was paid (เงินสด /
-  โอน, บัตรเครดิต; `text-xs`, muted, regular weight, a three-column grid so the amounts align
-  next to their words) | สุทธิ (semibold). No bars or charts there: Reports has them. A credit
-  card shows as a small chip in the card's own colour with a white card glyph, the same in the
-  summary and before a row's amount; the word stays in a text colour (a user colour is never
-  text). Several currencies get one table (a row per currency: flag and code, รายรับ, รายจ่าย,
-  สุทธิ) instead of stacked cards; no chips over it, which read as a filter of the list.
-- **Totals in different currencies** are shown one line per currency, never added together,
-  in the book's wallet order, each line led by the currency's **flag and code** (`app-currency-flag`,
-  a static SVG; never an emoji flag) because "$" and "¥" are shared (currency.md rules 6, 8).
-  A screen that is one currency at a time (Reports) names it the same way, even with one.
-  Picking a currency is a grid of round flags with the code under each, per continent
-  (`sheets/currency-pick`, like the icon picker), never a dropdown or a search.
+- **Formats follow the UI language**: Thai `th-TH-u-ca-gregory`, English `en-GB` (day-month
+  order, like Thai), from `LanguageService.locale()`. Both show ฿ (`narrowSymbol`).
+- **Amounts** are integer minor units in data, formatted only with `Intl.NumberFormat` and the
+  currency's digits (`AGENTS.md` → Money & dates). Always `tabular-nums`, right-aligned in lists.
+- **Direction is sign and colour together**, never colour alone: expense `-฿120.00` in the
+  expense colour, income `+฿25,000.00` in the income colour. A transfer, a debt entry and any
+  other move of money follow the money in each wallet (out = −, red; in = +, green) on a muted
+  badge (⇄, a hand), and never count in รายรับ / รายจ่าย / สุทธิ (transfer.md, debt.md).
+- **A list whose rows share one currency drops the symbol** (the balance above shows it); it
+  comes back when rows mix currencies.
+- **Totals in different currencies** are one line per currency, never added together, in the
+  book's wallet order, each led by the currency's **flag and code** (`app-currency-flag`, a
+  static SVG; never an emoji flag), because "$" and "¥" are shared. A one-currency-at-a-time
+  screen (Reports) names it the same way. Picking a currency is a grid of round flags per
+  continent (`sheets/currency-pick`), never a dropdown or a search.
 - **Dates**: relative words for recent days (วันนี้ / Today, เมื่อวาน / Yesterday), then a short
-  date such as `จ. 14 ต.ค.` / `Mon 14 Oct`. Day headers in the transaction list show the date on the left and the day total on
-  the right.
-- **Era: ค.ศ. everywhere** (owner's choice at the start of #8, replacing พ.ศ. in Thai): both
-  languages show the Gregorian year (2026), so nobody converts between eras. Thai formats with
-  `th-TH-u-ca-gregory` (`LanguageService.locale()`). Stored dates stay ISO / `YYYY-MM-DD`.
-- **Transaction list** (#8): a card per day with the date large on the left (`02`), the
-  weekday (or วันนี้ / เมื่อวาน) over the month and year beside it, and the day's net on the
-  right. Rows: the category badge, the category name, the user's note under it (nothing when
-  there is none), the signed amount right **without the currency symbol** while every row
-  shares one currency (the balance above shows it). On "ทุกกระเป๋า" a 20px wallet badge sits
-  on the category badge's corner; with one wallet chosen there is none. "รอ sync" is a small
-  cloud line.
+  date (`จ. 14 ต.ค.` / `Mon 14 Oct`). Both languages show the **Gregorian year** (ค.ศ.), so
+  nobody converts eras. Stored dates stay `YYYY-MM-DD`.
 
 ## 6. Components and patterns
 
 Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inventing new ones.
 
-- **Buttons**: at most **one** `default` (filled) button per screen, the main action. `outline` is
-  for secondary actions, `ghost` for header and toolbar icons, `destructive` for delete. Icon-only
-  buttons always have an `aria-label`.
-- **Forms**: always the shared `*-field` wrappers (`AGENTS.md` → Forms). Fields stack vertically,
-  full width, `gap-4`. Inside a field the label sits 12px above the input, and the hint and the
-  error 4px under it, so a message reads as part of its field. In a sheet, the Save button stays
-  fixed at the bottom, above the keyboard.
-- **Compact sheet forms** (owner's choice in #6.2, Money Lover style): a create / edit sheet for
-  a named thing with an icon (wallet, book, later category) has no labels above its fields
-  and no hints. Row 1 is the icon on its colour (a 52px button with a small pencil) and the name
-  across the rest (`app-name-icon-field`, the label read by screen readers and shown as the
-  placeholder); tapping the icon opens an "ไอคอนและสี" view in the same sheet (colours, then the
-  icon grid). Picking a colour or an icon only selects it, both alike: the view stays open
-  and ‹ takes the choice back to the form (owner, 2026-11: going back on the icon read as "OK"
-  while the colour didn't, which confused people). Further rows are one line each (an amount with its +/−
-  button and currency, a switch). Errors still show under their row, one at a time. Long forms
+### Actions and feedback
+
+- **Buttons**: at most **one** `default` (filled) button per screen, the main action. `outline`
+  for secondary actions, the gold tint (`bg-brand/10 text-brand`) for a second secondary
+  action beside an outline one (two side by side must not look the same), `ghost` for toolbar
+  icons, `destructive` for delete. Icon-only buttons always have an `aria-label`.
+- **Glass buttons**: a header's ✕ / ‹ sits in a glass disc and its right-hand icons share one
+  glass capsule (`tpn-glass`); so do the page header's ‹, the "‹ ตั้งค่า" pills, the wallet
+  pill, ⋮ and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
+  with an 18px icon, the tap area still 44px (`tpn-hit`).
+- **Delete**: act at once, then offer **undo** in a toast. Confirm first only when undo is
+  impossible (wiping local data, removing a shared member, deleting a book or a wallet, which
+  go as tombstones other devices act on). The confirm is a view in the same sheet (‹ back, a
+  line on what goes with it, a destructive button). **Archive** (a wallet) and **hide** (a
+  category) act at once and offer undo in their toast.
+- **Toasts** (spartan `sonner`) sit at the **top** of the screen, above an open sheet, so they
+  never cover the keypad or a sheet's main button; about 4s, one short thing, at most one
+  action (เลิกทำ), which works over a sheet without closing it.
+  - **No toast on a frequent save the screen already shows**: adding or editing a transaction
+    or a transfer, or paying a card, closes the sheet onto the list that shows the row.
+    "บันทึกแล้วเพิ่มต่อ" keeps the sheet open, so it still toasts.
+  - Rare saves (a wallet, a category, a book, a debt, an event, security settings) keep a short
+    "saved" toast. Undo, errors and things that happen away from the screen (a rule recorded,
+    a failed sync, an invite) always toast.
+- **Loading**: local reads are instant, so no spinner for them. A network action puts a spinner
+  in the button that started it and disables it. Skeletons only for online-only lists.
+- **Errors from the server** show as one line, `role="alert"`, `text-sm text-destructive`,
+  right under the field (`-mt-2`, 8px below it) or above the button they're about; one at a
+  time, cleared once the user edits the form. Field validation stays in the `*-field`. An
+  "only works online" notice is a tinted block (`rounded-xl bg-destructive/10
+text-destructive`) and the action it blocks is disabled.
+- **Empty states**: `app-empty-state` (icon in a muted circle, one heading, one line of help),
+  plus one button for the obvious next step where it makes sense ("เพิ่มกระเป๋า").
+
+### Sheets and forms
+
+- **Bottom sheet** (spartan `drawer`) for every create / edit / pick, never a centred dialog.
+  **Every sheet is the same near-full height** (`92dvh`), so its main action is always in the
+  same place. Dismiss by swiping down, the backdrop or ✕; no grab handle. Closing never asks,
+  even with unsaved input: the forms are short. Inside, `app-sheet-frame`: **✕ left** (or
+  **‹ back** in a later view), the **title centred**, at most two **icon buttons right** (each
+  with an `aria-label`), a scrolling body, **one main button pinned at the bottom** (no "ปิด");
+  a view with nothing to confirm (the icon picker) has none. More steps are views in the same
+  sheet (§8). A sheet not needed at start loads with `@defer`.
+- **Forms**: always the shared `*-field` wrappers (`AGENTS.md` → Forms), stacked full width,
+  `gap-4`; the label 12px above the input, the hint and the error 4px under it. Long forms
   (password, phone) keep labels.
-- **Transaction form** (owner's choice in #8, from the Money Lover screenshot): **one card of
-  rows told apart by their icons, no labels above them** (labels stay for screen readers):
-  wallet, amount (the currency's flag and code (#23) and the figures large, each number grouped in thousands as
-  typed, `8,500`, after #12; a small "จำนวนเงิน" over them since it has no icon), category, note, date (‹ › a day, the middle opens the date
-  picker; `app-date-row`, the same row in the transfer, debt and event sheets), and less used
-  options folded under "เพิ่มเติม". The amount is typed on an
-  **on-screen number keypad** (`app-calc-keypad`: digits, 000, ., ⌫, C and a ✓ that closes it
-  ("เสร็จ" to a screen reader), no operators, four rows that grow to reach just under the date row, keys at least 44px, so
-  the rows above it stay in view on any screen height) that
-  slides up by itself when adding, slides down on ✓ and closes when any other control is used
-  (it belongs to the amount row); it covers the main button while it shows (✓, then save;
-  nothing moves), with "บันทึกแล้วเพิ่มต่อ" as an outline icon beside the main button when
-  adding. **Quick amounts** (8.2) are a chip row on top of the keypad's panel (`20 · 50 · 100 ·
-500 · 1,000`, a tap adds; THB wallets only, #23), switched off in Account › การแสดงผล; with
-  a 0-digit currency the "." key is off. A key or chip lights up in the theme's primary colour
-  while the finger is on it and fades back over 300ms when let go, like a phone's calculator. The note is its own view
-  (‹ back keeps the text), so it can be long. It opens with the text focused and the keyboard
-  up, and the keyboard's return key reads "done" and goes back to the form (so does leaving
-  the text, e.g. the iOS keyboard's ✓): one tap in, one tap out (owner, 2026-11). There are no type tabs on the form (2026-11): the
-  category picker holds รายจ่าย / รายรับ tabs and the category sets the type, Money Lover
-  style. Editing shows copy and delete in the header. The category picker starts with a "ใช้บ่อย" row (up to 4 badges with names, in a card) over the
-  tree.
-- **Create / edit / pick = bottom sheet** (spartan `drawer`), never a centred dialog. Dismiss by
-  swiping down or tapping the backdrop. No grab handle (owner, 2026-11): the header's ✕ or ‹
-  and the swipe are enough, and the bar took 22px (`src/styles.css` hides it for every sheet).
-  The header's ✕ / ‹ sits in a **glass disc** and its right-hand icons share one glass capsule
-  (`tpn-glass`, iOS style, owner 2026-11), as do the page header's ‹, the in-page "‹ ตั้งค่า"
-  pills, the Transactions header's wallet pill and ⋮, and the date row's ‹ ›, so they read as
-  buttons. **One size for all of them**: a 36px disc (`size-9`, a pill `h-9`) with an 18px icon,
-  its tap area still 44px (`tpn-hit`).
-  Closing never asks, even with unsaved input (owner, 2026-11): the forms are short, so typing
-  them again costs less than a question on every close.
-- **Delete**: act at once, then offer **undo** in a toast (spartan `sonner`). Confirm first only
-  when undo is impossible (wiping local data, removing a shared member, deleting a book or a
-  wallet, which go as tombstones other devices act on). The confirm is a view in the same sheet
-  (‹ back, a line on what goes with it, a destructive button). **Archive** (a wallet) and
-  **hide** (a category) act at once and offer undo in their toast.
-- **Toasts** sit at the **top** of the screen (owner's choice in 8.2, so they never cover the
-  keypad or a sheet's main button), above an open sheet, last about 4s, say one short thing, and
-  have at most one action (เลิกทำ), which works over a sheet without closing it.
-  **No toast on a frequent save the screen already shows** (owner, 2026-11): adding or editing
-  a transaction or a transfer, or paying a card, closes the sheet onto the list that shows the
-  row, many times a day, so it gets none (it only covered the header). "บันทึกแล้วเพิ่มต่อ" keeps
-  the sheet open, so it still toasts. Saves done now and then (a wallet, a category, a book,
-  a debt, an event, security settings) keep a short "saved" toast: rare enough not to annoy,
-  and the confirmation reassures, since a local save is silent. Undo, errors and things that
-  happen away from the screen (a rule recorded, a sync that failed, an invite sent) always toast.
-- **Account tab** (owner's choice A1 in #7): who is signed in on top, then titled groups of
-  rows (ข้อมูลของฉัน, บัญชีและความปลอดภัย, การตั้งค่า), each row a link with a 40px muted icon
-  square, its name, one muted line on what's there and a chevron; settings live on their own
-  pages (การแสดงผล, ติดตั้งลงหน้าจอ, อุปกรณ์นี้), never inline. A page inside the tab shows ‹ in the header.
-  การแสดงผล has no dropdowns. It is two grouped cards like the iPhone's Settings (owner,
-  2026-12, both styles): **หน้าตา** holds the style (a small preview of each), the theme (one
-  row: the chosen name, then a 44px swatch per theme, each radio named) and the mode
-  (segmented); **ทั่วไป** holds the language (segmented, TH / EN) and the quick-amounts switch.
-- **Segmented control** (`app-segmented-field`): two or three short choices in a `bg-muted` track,
-  the chosen one a `bg-card` chip with `font-semibold` (รายจ่าย / รายรับ). The same look serves
-  as tabs above a list: **`app-tab-row`** (`shared/components/tab-row`), a `role="tablist"` of
-  buttons with an `aria-label`, options in (the label carries any count, "ยืมมา (2)"), the chosen
-  id out. It switches a view, so it isn't a form control; used by ยืม-คืน, Account › หมวดหมู่,
-  the wallet's "หมวดหมู่ที่ใช้" and the export picker. Every track carries `tpn-segmented`,
-  which Liquid Glass draws as a capsule with a glass thumb.
-- **Category tree** (owner's choice "3+4" in #8): a parent's sub-categories sit in a panel
-  tinted with the parent's colour (`color-mix`, 9% light / 15% dark) with a soft 3px bar in
-  that colour on its left (`.tpn-tree` in `styles.css`, `--tree-color` on the element). Used by
-  the transaction form's picker, Account › หมวดหมู่ and the wallet's "หมวดหมู่ที่ใช้".
-- **Switch list** (`app-toggle-list-field`, #7.2): a card of rows (40px badge, name, a switch
-  on the right; children 32px and indented), the whole row is the switch (`role="switch"`). A
-  row that follows something else (a child of a parent that is off) shows off, dimmed and
-  disabled, with one muted line saying why ("ไม่ใช้ตามหมวดหมู่หลัก"). It sits in a sheet's later view, opened
-  from a form row drawn like "หมวดหมู่หลัก" (label left, value right, ›), and saves with the
-  form. Used for the wallet's "หมวดหมู่ที่ใช้" and the category's "ใช้ในกระเป๋า".
-- **List rows**: at least 56px tall. A 40px icon circle on the left (category/wallet colour), title
-  and a muted subtitle (note) in the middle, amount on the right. Tap opens; there are no swipe-only
-  actions.
-- **Empty states**: `app-empty-state` (icon in a muted circle, one heading, one line of help).
-  Where it makes sense, add one button that does the obvious next thing (e.g. "เพิ่มกระเป๋า").
-- **Loading**: local reads are instant, so show no spinner for them. Network actions (sign-in, send
-  code, sync) put a spinner in the button that started them and disable it. Use skeletons only for
-  online-only lists (shared wallets as a member).
-- **Errors from the server** (a wrong code, a rate limit, no connection) show as one line,
-  `role="alert"`, `text-sm text-destructive`, right under the field or above the button they're
-  about (`-mt-2` under a field, so it sits 8px below it, not the form's 16px). One message at a
-  time: a server error clears once the user edits the form. Field-level validation stays in the field (`*-field` wrappers). An "only works online"
-  notice is a tinted block (`rounded-xl bg-destructive/10 text-destructive`), and the action it
-  blocks is disabled.
-- **PIN entry** (`app-pin-pad`, `shared/components/pin`): six dots over an on-screen 3×4 keypad
-  of 72px round `bg-muted` keys (`text-3xl` digits, 16px dots), so the phone keyboard never opens; Backspace bottom right, a
-  hardware keyboard works too. The sixth digit submits. Choosing a PIN is `app-pin-setup` (type,
-  then type again; a mismatch starts over with one error line). Errors and the attempts warning
-  sit in one `role="alert"` line between the heading and the dots. Used by the lock screen and
-  Account › PIN (the PIN is optional since after 16.2). Keypads take
-  `touch-manipulation`, so tapping one key twice fast ("33") never zooms the page; pinch zoom
-  still works.
-- **Tab bar**: the active tab is shown by colour alone: icon and label in `text-brand`, the label
-  `font-semibold` and the icon stroke 2.4 (so it doesn't rely on colour only), no pill, fill or
-  border (owner's choice in #6.1, so the gold ➕ stays the bar's one strong shape). Inactive tabs
-  are `text-muted-foreground`. Focus shows a ring around the icon. A page opened from another
-  tab (the Transactions ⋮ → รายการซ้ำ, which lives in Settings) keeps the tab it came from lit,
-  so the bar never jumps (owner, 2026-11).
-  **Liquid Glass** (option E, owner 2026-12): a glass capsule of the four tabs as icons only
-  (24px; each link named by `aria-label`), the lit one `text-brand` with stroke 2.4 over a glass
-  **lens** that slides to it, and ➕ as a 56px glass disc tinted 20% on the right of the capsule,
-  not in the centre. Without labels the icons carry the meaning: keep them distinct.
-- **Strip under the header**: the update banner: `bg-muted px-4 py-2 text-sm`, the text left
-  and one 44px button right. (The expired-session banner went after 16.2: an expired session
-  goes to sign-in.)
-- **Status**: the header's right side holds the **sync status** (`layout/sync-status`, #4a.2),
-  the same 44px icon on **every tab** (owner's choice in #8 for the Transactions tab, every tab
-  since #9): a green cloud with a tick (synced), a cloud with the waiting count, a red crossed
-  cloud with a count (offline, server not answering), a red cloud with an alert and the count of
-  refused items (errors), a spinning arrow while syncing. Shape and colour together, never
-  colour alone. The words ("sync แล้ว", "รอ sync 3", "ออฟไลน์ · รอ 2", "เซิร์ฟเวอร์ไม่ตอบ · รอ
-  2", "บันทึกไม่สำเร็จ 1") are its label, announced politely (`role="status"`), and the sync
-  sheet it opens (last sync, "sync ตอนนี้", rejected items with fix / discard, conflict
-  notices) says them in full.
-- **Reports tab** (#10, owner's choices from a three-round mock-up; report.md → Web screens):
-  the Transactions tab's header and period chips (the same chosen period, "อนาคต" too), then, in the order a report is read, the
-  summary, the breakdown, the trend (owner, 2026-11). The **summary card (H1)**: the period's
-  name small, then รายรับ / รายจ่าย as the headline (`text-xl` bold) in two tiles tinted with
-  the money colours (`bg-income/10`, `bg-expense/10`; ↙ / ↗ beside the word, the amount
-  coloured only when not zero; figures only, never buttons, since #30); "สุทธิ" and the net on
-  one line under them; ยอดเริ่มต้น →
-  ยอดสุดท้าย on one line under a rule; then small `bg-muted` chips only when they say
-  something (average per day, โอนเงิน, "ไม่รวมในรายงาน n รายการ ›" as a link). The **trend**,
-  only for a period longer than a month: a pair of bars per month (quarter, year) of the chosen
-  period in the money colours (4px rounded tops), a three-line compact scale, a line above the
-  bars with the muted hint or the tapped pair's figures; the tapped pair outlined in
-  `ring-brand`, the others at 40%; each pair is a button that never changes the period. The
-  **split list** (by category,
-  a parent's sub-categories): a thin bar split by category (2px gaps), then rows largest
-  first: 40px badge, name and amount, a 6px bar of its size in the category's colour, the
-  share and one muted note ("2 หมวดย่อย", "เก็บถาวร", "บันทึกที่หมวดหลักโดยตรง"), › ; the badge and
-  name carry identity, since user colours may repeat. Charts are drawn with plain elements and
-  tokens, never a chart library. The **by category card** has no heading since #30 (owner: the
-  summary says the totals and the heading went unread); its top right holds the **view
-  switch**, a `tpn-segmented` capsule of three 52×36px ovals with icons only (↙ รายรับ, ↗
-  รายจ่าย, ± สุทธิ): each icon in its colour (`text-income`, `text-expense`,
-  `text-foreground`), the chosen one filled with it and the icon in `text-background`, so the
-  row reads as pressable; Liquid Glass tints its glass thumb from the option's `--tpn-tint`
-  (`label[data-tint]`). The **net list** (สุทธิ): "← จ่ายสุทธิ · รับสุทธิ →" in the money
-  colours, rows like the split list with the signed amount in its money colour and a 6px track
-  with a mid line, the bar growing left (`bg-expense`) or right (`bg-income`) from it, and a
-  muted "จ่าย … · รับ …" line only for a row with both sides.
-- **Transfer form** (#9): the transaction form's frame and rows without type tabs or category:
-  from wallet and to wallet (each with its balance on the right, a small "จาก" / "ไปยัง" over
-  the name) with a round ⇅ swap button on the line between them, then amount (keypad), note,
-  date. Opened from the ⋮ menu and from a gold-tinted "โอนเงิน" on the Wallets tab
-  (`bg-brand/10 text-brand`, beside the outline "เพิ่มกระเป๋า": two secondary actions side by
-  side must not look the same).
-- **Recurring** (#12, owner's choices from a mock-up; recurring.md → Web screens):
-  - **"ทำซ้ำ" row**: in the transaction form under "เพิ่มเติม" (the transfer form: a card of its
-    own under the date row), the repeat icon, "ไม่ทำซ้ำ" or the rule in `text-brand`
-    semibold ("ทุกเดือน วันที่ 1") with its end and how it records in a muted line; the date
-    row then reads "เริ่ม" over the date, and a muted line under the card names the next date.
-    On a recorded occurrence the same row reads "จากรายการซ้ำ" and opens the rule.
-  - **"ทำซ้ำ" view** (a later view of the same sheet, ‹ back keeps the choice): a card of
-    radio rows (ไม่ทำซ้ำ, ทุกวัน, ทุกสัปดาห์ / ทุกเดือน / ทุกปี each with the date's weekday,
-    day or day and month under it, กำหนดเอง with a −/+ stepper and unit chips), then "สิ้นสุด"
-    and "เมื่อถึงกำหนด" as titled cards of radio rows with a muted line each.
-  - **Due card**: at the top of the Transactions tab in every period, a 44px+ button tinted
-    `bg-brand/10` with a `border-brand/30` line, a round `bg-brand` bell, "ถึงกำหนด n รายการ"
-    and which ones; it opens the due sheet (rows with a tinted "บันทึก" and an outline "ข้าม",
-    a tap on a row opens the form to edit it first, "บันทึกทั้งหมด (n)" pinned).
-  - **Upcoming rows** ("อนาคต" only, never counted): the list's row at 65% opacity, the badge
-    in a dashed `outline-muted-foreground` ring, the repeat icon and "ยังไม่บันทึก" in the muted
-    line; a tap opens the rule. A recorded occurrence carries a small repeat icon after its
-    category name.
-  - **Rules page** (Account › รายการซ้ำ): titled groups ("ใช้อยู่ (n)", "หยุดไว้ (n)",
-    "สิ้นสุดแล้ว (n)" folded), rows like the list's with the schedule and next date in the
-    muted line, a small "ถามก่อน" tag (`bg-brand/10 text-brand`), a stopped rule's reason in
-    `text-destructive` with an alert icon; the add buttons under the list (outline + the
-    gold-tinted transfer one, as on the Wallets tab).
-- **Debts** (#13, owner's choices from a mock-up; debt.md → Web screens):
-  - **Wallets tab card "ยืม-คืน"** under the total: two link rows (a muted hand badge, ยืมมา
-    / ให้ยืม, "ต้องคืน · n รายการ" with "เลยกำหนด n" in `text-destructive`, the left amount in
-    the expense / income colour, ›). ยอดรวม doesn't change.
-  - **Debts page**: ยืมมา | ให้ยืม as a `bg-muted` tab track, a card with the total left, then
-    rows: badge (the category's for an instalment debt, else the muted hand), the person and a
-    gold "ผ่อน" tag, the note, "คืนแล้ว x จาก y" (`text-xs`, no symbol), a 6px bar (brand gold
-    for borrowed, income green for lent), the left amount and the due date (red when overdue);
-    "ปิดแล้ว (n)" folded, rows at 65% opacity; an outline button under the list that says which way: "เพิ่มรายการยืม" /
-    "เพิ่มรายการให้ยืม" (owner 2026-11: "บันทึกหนี้" on the ให้ยืม tab read as my own debt).
-  - **Debt page**: a hero card (what is left large, the bar, facts lines, a pencil to edit),
-    the instalment rule's row, then **คืนเงิน / รับคืน / จ่ายงวด** (main), **ยืมเพิ่ม /
-    ให้ยืมเพิ่ม** (gold tint) and **ปิดหนี้** (outline) in one row; the history with an
-    "รายจ่าย" / "รายรับ" tag on counted rows and a muted note on what is uncounted.
-  - **Entry rows on the Transactions tab** look like transfer sides (a muted hand badge, the
-    action as title, the person under it); a counted row of a debt carries a small hand after
-    its category name; the summary card gets "หนี้ (ยืม/คืน)" like "โอน", the report summary a
-    "หนี้ ±x" chip.
-- **Events** (#14, event.md → Web screens, mock-up `event.html`):
-  - **Events page** (⋮ menu and Account): "ยังไม่จบ (n)" rows (badge, name, a gold-tint
-    "กำลังใช้" tag while today is in its dates, the dates as a range "7–12 พ.ย. 2026", expense
-    and row count on the right), "จบแล้ว (n)" folded, "เพิ่มอีเวนต์" outline under the list.
-  - **Event page**: the debt page's hero (expense large in the expense colour, "รับ / สุทธิ"
-    under it, facts, a pencil), "จบอีเวนต์" / "เปิดอีกครั้ง" (outline) and "เพิ่มรายการ" (gold
-    tint) in one row, "ตามหมวดหมู่" bars, then the rows by day as on the Transactions tab.
-  - **Transaction form**: an "อีเวนต์" row under the date (label over the value, the value in
-    the brand colour when set, × to clear); a tagged row on the Transactions tab carries a small
-    gold-tint tag (plane + name) after its category name.
-- **Family sharing** (16.1, sharing.md → Web screens, mock-up `sharing.html`): managed from
-  **Account › แชร์กระเป๋า** for the current book, never from the wallet sheet. People are
-  list rows with an initial in a muted circle and a role tag (`bg-muted`, `text-xs`); an invite
-  to me is a `brand/10` card with ปฏิเสธ (outline) and รับคำเชิญ (filled); wallets shared with
-  nobody are `brand/10` cards too. The invite / member sheet: email, a segmented role with one
-  hint line under it, then the wallets as a switch list (all on for an invite). Everything is
-  online: offline, a `destructive/10` line says so and every action is disabled. Pending
-  invitations to me put a small `destructive` dot on the Account tab icon.
-- **A book shared with me** (16.2, mock-up `sharing-16.2.html`): a "แชร์กับฉัน" group under
-  my books in the switch sheet (badge, name, a role tag, "ของ <owner> · n กระเป๋า" with a
-  users icon); offline the group is dimmed and disabled under a `destructive/10` line. In use,
-  every screen is the **same as an own book's** (no special page, one ➕, the same sheet):
-  the header's book switcher wears a small people badge (its label says "ของ <owner>"), and what isn't shared is simply not
-  there. Where nothing can show (offline, Reports, the book's own setup pages) an empty state
-  says why with an outline "กลับไปสมุดของฉัน". A row an editor added carries a muted
-  "เพิ่มโดย <name>" line (users icon, `text-xs`) under its note, on both sides.
-- **Bottom sheet** (owner's choice in #6.2): **every sheet is the same near-full height**
-  (`92dvh`, the page's header still showing above it), so its main action always sits in the same
-  place. Inside, `app-sheet-frame`: a header bar with **close (X) on the left** (or **‹ back** in
-  a sheet's later view), the **title centred**, and at most one or two other actions as 44px **icon
-  buttons on the right** (e.g. archive, delete in red, manage), each with an `aria-label`; the
-  body scrolls; **one main button is pinned at the bottom** (no "ปิด" button: X closes). A view
-  with nothing to confirm (the icon picker) has no bottom button. Load a sheet that isn't needed
-  at start with `@defer` (see `sheets/sync-sheet`).
-- **Action rows** (#26, owner's choice E2, mock-up `category-copy.html`): when a form has more
-  than two things to do besides saving, they leave the header (which keeps only ✕) and become
-  labelled rows in a titled group at the end of the form ("จัดการหมวดหมู่"): an icon, the label,
-  one muted line on what it does, and a chevron. A row that can't apply is **hidden**; delete is
-  always the **last** row, red, and when it can't run it stays **faded with the reason** as its
-  line, instead of a separate note. One component, `app-action-rows`
-  (`shared/components/sheet`): the sheet builds the rows and acts on `run`. Used by the
-  category form ("จัดการหมวดหมู่") and, since #27, the wallet form ("จัดการกระเป๋า": archive,
-  delete); other sheets follow (backlog). A row
-  that acts at once (hide, archive) keeps the form open and toasts with undo.
-- **Hidden in place** (#27, owner's choice L1): a list that shows hidden items too (Account ›
-  หมวดหมู่) keeps each one in its own place, its badge faded, its name muted and a muted line
-  ("ซ่อนอยู่", "ซ่อนตามหมวดหมู่หลัก"), rather than moving them to a folded group. A folded
-  group's header may carry what it still adds (the Wallets tab's "เก็บถาวร (n)" with "นับใน
-  ยอดรวม ฿x", W2).
+- **Compact sheet forms** (a named thing with an icon: book, wallet, category; also the
+  transaction-like forms): **one card of rows told apart by their icons, no labels above them
+  and no hints** (labels stay for screen readers). A named thing's row 1 is its icon on its
+  colour (a 52px button with a small pencil) and the name across the rest
+  (`app-name-icon-field`); the icon opens an "ไอคอนและสี" view (colours, then the icon grid)
+  where a pick only selects and ‹ takes it back to the form. Further rows are one line each;
+  errors show under their row, one at a time. Less used options fold under "เพิ่มเติม".
+- **Form rows that open a view** (wallet, category, repeat, a switch list): label or value left,
+  ›, the view slides in and ‹ keeps the choice. Pick views list items like list rows
+  (`app-wallet-pick`: badge, name, an optional note and balance).
+- **Date row** (`app-date-row`, every form with a date): ‹ › a day, the middle opens the native
+  date picker.
+- **Amount keypad** (`app-calc-keypad`, every sheet with an amount; behaviour in
+  transaction.md → Web screens): numbers only, 7 8 9 ⌫ / 4 5 6 C / 1 2 3 ✓ / 0 000 ., keys at
+  least 44px growing to just under the date row; quick-amount chips on top (THB only). A key
+  or chip lights up in `--primary` while the finger is on it and fades back over 300ms. It
+  covers the main button while open (✓, then save; nothing moves). Liquid Glass (style.md
+  rule 9): a recessed tray, solid keys lit like glass, ⌫ / C a pale accent tint, ✓ the solid
+  accent, a held key dips to 96%.
+- **Action rows** (`app-action-rows`, `shared/components/sheet`): when a form has more than two
+  things to do besides saving, they leave the header (which keeps ✕) and become rows in a
+  titled group at the end of the form ("จัดการหมวดหมู่"): icon, label, one muted line, ›. A row
+  that can't apply is hidden; delete is always the **last** row, red, and when it can't run it
+  stays faded with the reason as its line. A row that acts at once (hide, archive) keeps the
+  form open and toasts with undo.
+- **Switch list** (`app-toggle-list-field`): a card of rows (40px badge, name, a switch right;
+  children 32px and indented), the whole row is the switch (`role="switch"`). A row that
+  follows something else shows off, dimmed and disabled, with one muted line saying why. It sits
+  in a later view, opened from a form row, and saves with the form.
+- **Segmented control** (`app-segmented-field`): two or three short choices in a `bg-muted`
+  track, the chosen one a `bg-card` chip, `font-semibold`. As tabs above a list it is
+  **`app-tab-row`** (`role="tablist"`, the label carries any count, "ยืมมา (2)"), which switches
+  a view and isn't a form control. Every track carries `tpn-segmented` (a capsule with a glass
+  thumb in Liquid Glass; an option with `data-tint` + `--tpn-tint` tints the thumb).
+
+### Lists and content
+
+- **List rows**: at least 56px tall: a 40px icon badge on the left (`app-icon-badge`, the user
+  colour, white glyph), title and a muted subtitle in the middle, amount right. Tap opens; no
+  swipe-only actions. A badge can carry a 20px badge on its corner (the wallet, on "ทุกกระเป๋า").
+  A row's small marks after its title (↻ from a rule, a hand for a debt, an event tag) are
+  muted icons or gold-tint tags, never colour alone.
+- **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
+  40px muted icon square, its name, one muted line on what's there and ›; settings live on
+  their own pages, never inline, and use no dropdowns. A page inside a tab shows ‹ in the header.
+- **Category tree**: a parent's sub-categories sit in a panel tinted with the parent's colour
+  (`color-mix`, 9% light / 15% dark) with a soft 3px bar in that colour on its left
+  (`.tpn-tree` in `styles.css`, `--tree-color` on the element).
+- **Hidden in place**: a list that also shows hidden items keeps each in its own place, its
+  badge faded, its name muted and a muted line ("ซ่อนอยู่"), rather than moving it to a folded
+  group. A folded group's header may say what it still adds ("เก็บถาวร (n) · นับในยอดรวม ฿x").
+- **Summary card** (`app-money-summary-card`): second to the list, people come for the rows. รายรับ
+  | รายจ่าย on top, สุทธิ semibold, small muted lines only when they say something; no charts
+  (Reports has them). Several currencies make one table, a row per currency.
+- **Hero card** (a debt, an event): the main figure large, a bar or the figures under it, facts
+  lines, a pencil to edit; its actions in one row under it (main, gold tint, outline).
+- **Charts** are plain elements with token colours and user colours, never a chart library;
+  every bar a button with an `aria-label`. Identity is carried by badge and name, since user
+  colours may repeat.
+
+### Shell parts
+
+- **Tab bar**: four tabs and ➕. The lit tab is `text-brand` with icon stroke 2.4 (not colour
+  alone); the others `text-muted-foreground`; focus shows a ring around the icon. A page opened
+  from another tab keeps the tab it came from lit, so the bar never jumps.
+  - **Liquid Glass**: a glass capsule of the four tabs as 24px icons only (each named by
+    `aria-label`, so keep them distinct), a glass **lens** under the lit one that slides to the
+    next, and ➕ a 56px glass disc tinted 20% on the capsule's right.
+  - **Classic**: labelled tabs, no pill or fill under the lit one, ➕ raised in the centre.
+- **Status**: the header's sync status (`layout/sync-status`), the same 44px icon on every tab:
+  a green cloud with a tick (synced), a cloud with the waiting count, a red crossed cloud with a
+  count (offline, server not answering), a red cloud with an alert and the refused count
+  (errors), a spinning arrow while syncing. Shape and colour together. Its words ("รอ sync 3")
+  are its label, announced politely (`role="status"`); the sync sheet says them in full.
+- **Strip under the header**: the update banner, `bg-muted px-4 py-2 text-sm`, text left, one
+  44px button right.
+- **PIN entry** (`app-pin-pad`): six 16px dots over a 3×4 keypad of 72px round `bg-muted` keys
+  (`text-3xl`), Backspace bottom right, a hardware keyboard works too; the sixth digit submits.
+  Errors and the attempts warning sit in one `role="alert"` line between the heading and the
+  dots. Choosing a PIN types it twice (`app-pin-setup`).
+- Keypads take `touch-manipulation`, so tapping one key twice fast never zooms the page; pinch
+  zoom still works.
 
 ## 7. Icons
 
-- **lucide**, through its Angular package `@ng-icons/lucide` (`NgIcon` + `provideIcons`),
-  outline style, plus **our own `tpn` SVGs** (from #6.2) where lucide has no clear picture. A
-  `tpn` icon is drawn in lucide's style (24 × 24, 2px round stroke, no fill) so the two mix.
-  Don't add another icon library, and never use a bank's or brand's logo. Sizes: 20px in the tab bar and rows, 24px in
-  headers, larger only inside empty-state circles.
-- Decorative icons get `aria-hidden="true"`. An icon that is the whole label of a control needs an
+- **lucide** (`@ng-icons/lucide`, `NgIcon` + `provideIcons`), outline, plus **our own `tpn`
+  SVGs** (`tpn-icons.ts`) where lucide has no clear picture, drawn in lucide's style (24 × 24,
+  2px round stroke, no fill). No other icon library, and never a bank's or brand's logo
+  (brand marks for sign-in: `shared/components/brand`).
+- Sizes: 20px in rows, 24px in headers and the Liquid Glass tab bar, 18px in glass buttons,
+  larger only in empty-state circles.
+- Decorative icons get `aria-hidden="true"`; an icon that is a control's whole label needs an
   `aria-label` on the control.
-- **Book icons** (#6.1): 16 curated lucide icons in `shared/components/icon-badge/user-icons.ts`
-  (`BOOK_ICONS`), on a user colour (§3: 10 tones, 4 shades each), shown by `app-icon-badge` (40px in rows, 28px
-  in the header switcher). Never rename or remove a shipped icon; an unknown name shows
-  `lucideUser`.
-- **Category and wallet icons**: the user picks from one curated catalogue (lucide + `tpn`),
-  grouped by meaning (money places, cards, cash, food, transport, home, …) and shown as a grid in
-  the picker. Icons say what the thing is at a glance (a buffet, a coffee cup, a bank); there are
-  several bank and card drawings so similar wallets stay apart, and no letter badges. Stored as
-  the export name (`lucideCoffee`, `tpnBankColumns`), so there's no image upload. Each new wallet
-  or category starts with a default icon the user can change (#6.2 / #7).
-- **Wallet icons** (#6.2): `WALLET_ICON_GROUPS` (ที่เก็บเงิน, บัตร, เงินสดและของมีค่า, ดิจิทัล,
-  อื่น ๆ), default `lucideWallet` (also shown for an unknown name). The first `tpn` set
-  (`tpn-icons.ts`): banks (columns with ฿, tower, branch with awning, ATM), cards (chip,
-  contactless, two stacked), baht coin, baht note, e-wallet QR, gold bar, savings jar, cash
-  envelope.
-- **Category icons** (#7.1): `CATEGORY_ICON_GROUPS` (คน, สัตว์เลี้ยง, สุขภาพและความงาม,
-  อาหารและเครื่องดื่ม, การเดินทาง, บ้านและค่าใช้จ่าย, ช้อปปิ้ง, บันเทิงและงานอดิเรก,
-  ครอบครัวและชีวิต, รายรับ, อื่น ๆ; each icon in one group only), default
-  `lucideShapes`. `tpn` adds buffet, bubble tea, noodle bowl, tuk-tuk, water tap, temple and
-  payslip; in 7.2 the buffet became a chafing dish (owner's pick), and the first drawing
-  (`tpnServingDomes`), a buffet line and "all you can eat" joined the food group. In 2026-11
-  (mock-up: `docs/features/mockups/category-icons.html`) 82 icons joined: the people, pets and
-  health-and-beauty groups, and more food, transport, home, shopping and hobby icons. `tpn` adds
-  seven **faces** (glasses and moustache, hair bun, older, fringe, cap, beard, long hair), so a
-  category for one family member (shopping paid for a brother who pays it back: two plain
-  categories, not a debt) shows a face of its own, plus a barber's pole, tooth, lipstick, spa
-  lotus, delivery scooter (also in the wallets' digital group), toll gate, gas cylinder, sneaker
-  and grill pan. Sub-categories
-  show a 32px badge indented under their parent's 40px one. A new `tpn` icon is checked at 20px in a 40px badge beside lucide's
-  before it ships.
+- **User icons** (`shared/components/icon-badge/user-icons.ts`): curated sets for books
+  (`BOOK_ICONS`), wallets (`WALLET_ICON_GROUPS`) and categories (`CATEGORY_ICON_GROUPS`),
+  grouped by meaning and shown as a grid; each icon in one group. Stored by export name
+  (`lucideCoffee`, `tpnBankColumns`), no uploads; an unknown name shows the set's default.
+  Icons say what the thing is at a glance (several banks and cards, faces for family members),
+  no letter badges. **Never rename or remove a shipped icon.** A new `tpn` icon is checked at
+  20px in a 40px badge beside lucide's before it ships.
 
 ## 8. Interaction and motion
 
 - **Touch targets ≥ 44 × 44px.** Pad small icons out to that size instead of making them bigger.
-- **No hover-only behaviour.** Every hover style also needs a visible `focus-visible` style and must
-  work by tap.
-- **Long-press is a shortcut, never the only way.** Reordering a list is an order mode (a
-  "จัดลำดับ" button) where each row has one grip handle (`lucideGripVertical`, CDK drag-drop):
-  press and hold it for ~0.3 s on touch (at once with a mouse), then drag; the same handle moves
-  its row with ↑ / ↓ for keyboards (the place is read at key press, so quick presses add up).
-  Books (Account › สมุด) are the reference; wallets
-  follow.
-- **Motion**: 150–250 ms, ease-out. Sheets slide up, toasts fade and slide. Nothing bounces or
-  loops. Honour `prefers-reduced-motion` by dropping the movement and keeping a fade.
-  Content that changes along an ordered row (period tabs) slides in from the side it moved to,
-  like a carousel page: a later period from the right, an earlier one from the left
-  (`appSlide`, `shared/components/slide`; the Transactions tab first). The views inside a sheet
-  do the same by depth, like a navigation stack (owner, 2026-11): opening a picker or a step
-  (wallet, category, note, a confirm) slides it in from the right, and ‹ or a pick that goes
-  back slides the earlier view in from the left. The one exception is a view whose text field
-  takes the focus as it opens (the note): it shows in place and the keyboard coming up is the
-  motion, because iOS draws the caret where the field ends up and a sliding field flickers
-  (`appSlideStill`); going back from it still slides. Pages work the same way (owner, 2026-11): the
-  header's ‹ goes back to the page it was opened from (not always its parent), a page opened
-  deeper inside the tab slides in from the right, and ‹ brings the earlier one back from the
-  left. Switching bottom tabs has
-  no order to show, so the page fades in with an 8px rise, 250 ms, CSS `ease-out` (`appFadeIn`
-  on the shell's `<main>`, keyed on the tab; pages inside a tab don't fade). A dropdown menu
-  (the header's ⋮, owner 2026-11) grows from its button's corner with a fade, 150 ms in and
-  100 ms out (`animate.enter` / `animate.leave`, a fade only under reduced motion); its second
-  level ("ดูตาม ›") slides in from the right and ‹ brings the first back from the left
-  (`appSlide`).
-  **Liquid Glass** adds a little iOS-like spring, kept cheap (only `transform` / `scale`,
-  owner 2026-12): the tab bar's lens slides to the lit tab in 450 ms with a slight overshoot and
-  squeezes sideways as it goes (Web Animations, only when the tab changes), and glass buttons
-  shrink to 94% while pressed. All of it stops under `prefers-reduced-motion`.
+- **No hover-only behaviour.** Every hover style has a visible `focus-visible` twin and works by
+  tap.
+- **Long-press is a shortcut, never the only way.** Reordering is an order mode ("จัดลำดับ")
+  where each row has one grip handle (`lucideGripVertical`, CDK drag-drop): hold ~0.3s on touch
+  (at once with a mouse), then drag; the handle also moves its row with ↑ / ↓.
+- **Motion**: 150–250ms, ease-out. Nothing loops. Under `prefers-reduced-motion` the movement
+  goes and a fade stays.
+  - **Along an order** (`appSlide`, `shared/components/slide`): content that changes along a
+    row (period tabs) slides in from the side it moved to; a sheet's views slide by depth like a
+    navigation stack (a step in from the right, ‹ brings the earlier one from the left); pages
+    likewise, and the header's ‹ goes back to the page it was opened from (`NavHistory`), not
+    always its parent. A view whose text field takes the focus as it opens (the note) shows in
+    place (`appSlideStill`): iOS draws the caret where the field ends up.
+  - **No order** (switching tabs): the page fades in with an 8px rise, 250ms (`appFadeIn` on
+    `<main>`, keyed on the tab).
+  - **Menus** (⋮) grow from their button's corner with a fade, 150ms in, 100ms out; a second
+    level slides.
+  - **Sheets and the keypad** slide up as they open and down as they close.
+  - **Liquid Glass** adds a little iOS-like spring, only `transform` / `scale`: the tab lens
+    slides in 450ms with a slight overshoot and squeezes as it goes; glass buttons shrink to 94%
+    and keypad keys to 96% while pressed. All of it stops under reduced motion.
 - **Keyboard**: numeric fields use `inputmode="decimal"` or `"numeric"`. Keep the focused field
-  visible above the keyboard. The tab bar hides itself while the keyboard is open.
+  visible above the keyboard. A one-line view's return key reads "done" and goes back.
 
 ## 9. Dark mode
 
-- Light, dark, or follow the system (default). The choice is on the account page. `ThemeService`
-  sets `.dark` on `<html>`.
-- **Dark = very dark page, lighter surfaces, white text**, tinted by the theme (navy for the
-  default). The page (`--background`, L 0.16) is the darkest layer. Cards and sheets (`--card`,
-  L 0.22) sit one step lighter, and chips/pills (`--muted`, L 0.29) one more. In the dark,
-  elevation reads as "lighter" because shadows don't show, the same as iOS and Material. A very
-  dark page also saves battery on OLED phones. The owner chose this over "grey page, black cards".
-- Tokens handle almost everything. Check each new screen in light and dark at 375 × 812 with the
-  default theme, and flip through the other themes on the account page before the PR. Pay most
-  attention to user colours, shadows (nearly invisible in dark) and borders.
+- Light, dark, or follow the system (default).
+- **Dark = very dark page, lighter surfaces, white text**, tinted by the theme. The page
+  (`--background`, L 0.16) is the darkest layer, cards and sheets (`--card`, L 0.22) one step
+  lighter, chips (`--muted`, L 0.29) one more: in the dark, elevation reads as lighter because
+  shadows don't show (iOS, Material).
+- Tokens handle almost everything. Look hardest at user colours, shadows (nearly invisible) and
+  borders, and at controls that rely on a fill to stand off their surface (a plain `bg-card`
+  key on a `bg-card` sheet vanishes).
 
 ## 10. Accessibility
 
-WCAG 2.2 AA, as in `AGENTS.md`:
+WCAG 2.2 AA (AXE, `AGENTS.md`):
 
-- Text contrast is at least 4.5:1 (3:1 for large text and icons). `muted-foreground` on
-  `background` passes in both themes. Don't put it on `muted`.
-- Every control has a visible label or an `aria-label`. The current tab has `aria-current="page"`.
-- Focus is always visible. When a sheet opens, focus moves into it, and it returns to the opener on
-  close.
-- `<html lang="th">` is set. Don't hard-code English in templates, because screen readers would
-  read it with Thai rules.
+- Text contrast at least 4.5:1 (3:1 for large text and icons). `muted-foreground` passes on
+  `background`; don't put it on `muted`.
+- Every control has a visible label or an `aria-label`. The current tab has
+  `aria-current="page"`.
+- Focus is always visible. A sheet takes focus as it opens and gives it back to the opener.
+- `<html lang>` follows the UI language. Never hard-code text in templates (§11).
 
 ## 11. Writing (UI text)
 
-- **Two languages: Thai (default) and English**, switched on the account page with no reload. Every
-  string exists in both (`core/i18n/th.json`, `en.json`; how in `AGENTS.md` → UI text). Write the
-  Thai first, then an English line that says the same thing naturally. It doesn't have to be a
-  literal translation.
-- **Keep English where Thai would sound odd.** Names and terms with no natural Thai form stay in
-  English in both languages, rather than a forced translation: theme names (Midnight Gold, …),
-  PWA, PIN, OTP, email. The app name stays ตังค์ไปไหน in both. Languages are shown as **TH / EN**
-  everywhere (Account and the switch before sign-in): the codes read the same in either
-  language, so someone stuck in the wrong one can still find theirs. The label is just the UI
-  language's own word (ภาษา / Language), no brackets.
-- **Thai: formal but easy to understand** (owner, 2026-12). Standard written Thai in short
-  sentences: no colloquial words (ใช่ไหม, เลิกทำไม่ได้, เอา…ออก, ติ๊ก), no ครับ/ค่ะ (the user may be
-  anyone in the family), and no stiff official register either. Prefer `บันทึกแล้ว` over
-  `ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว`. Address the user as คุณ, never ท่าน. Quote names and
+- **Two languages: Thai (default) and English**, switched with no reload. Every string exists
+  in both (`core/i18n/th.json`, `en.json`; `AGENTS.md` → UI text). Write the Thai first, then
+  an English line that says the same thing naturally, not literally.
+- **Keep English where Thai would sound odd**: theme and style names, PWA, PIN, OTP, email. The
+  app name stays ตังค์ไปไหน in both. Languages show as **TH / EN** everywhere (the codes read
+  the same in either language); the label is just ภาษา / Language.
+- **Thai: formal but easy to understand.** Standard written Thai in short sentences: no
+  colloquial words (ใช่ไหม, เลิกทำไม่ได้, เอา…ออก, ติ๊ก), no ครับ/ค่ะ (the user may be anyone in
+  the family), no stiff official register (`บันทึกแล้ว`, not
+  `ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว`). Address the user as คุณ, never ท่าน. Quote names and
   button labels with curly quotes “…” in both languages.
-- **Set phrases** (use the same wording each time):
+- **Set phrases** (the same wording each time):
   - A confirm asks with "…หรือไม่": `ลบหมวดหมู่ “ค่าอาหาร” หรือไม่`, never "ใช่ไหม".
-  - Something that can't be undone: `การลบนี้ย้อนกลับไม่ได้ และ…จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วยหลัง sync`.
+  - Can't be undone: `การลบนี้ย้อนกลับไม่ได้ และ…จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วยหลัง sync`.
   - Online only: `ต้องออนไลน์ก่อนจึงจะ…ได้`.
   - A taken name: `ชื่อซ้ำกับหมวดหมู่อื่น` / `ชื่อซ้ำกับกระเป๋าอื่นในสมุดนี้`.
-  - Input: `กรอก…` (never ใส่ or กรุณา); taps: `แตะ` (`กดค้าง` for a long press), with the button's
-    name quoted: `แตะ “ส่งรหัสอีกครั้ง”`. Edit is `แก้ไข`, retry is `ลองใหม่อีกครั้ง`.
-- **English: plain and short, sentence case** ("Add wallet", not "Add Wallet"), no exclamation
-  marks.
-- **Buttons are verbs**: บันทึก / Save, ยกเลิก / Cancel, ลบ / Delete, เพิ่มกระเป๋า / Add wallet,
-  โหลดใหม่ / Reload.
-- **Errors say what happened and what to do**: `ส่งรหัสไม่สำเร็จ ลองใหม่อีกครั้ง`, not just
+  - Input: `กรอก…` (never ใส่ or กรุณา); taps: `แตะ` (`กดค้าง` for a long press), with the
+    button's name quoted: `แตะ “ส่งรหัสอีกครั้ง”`. Edit is `แก้ไข`, retry `ลองใหม่อีกครั้ง`.
+- **English: plain and short, sentence case** ("Add wallet"), no exclamation marks.
+- **Buttons are verbs**: บันทึก / Save, ยกเลิก / Cancel, ลบ / Delete, เพิ่มกระเป๋า / Add wallet.
+- **Errors say what happened and what to do**: `ส่งรหัสไม่สำเร็จ ลองใหม่อีกครั้ง`, not
   `เกิดข้อผิดพลาด`.
-- **Glossary**: use these words everywhere, so the same thing is never called two names.
+- **Glossary**: one word per thing, everywhere (root `CLAUDE.md` → Naming for the code side).
+  A feature's own words are in its doc (Web screens → Glossary).
 
   | Concept          | Thai                              | English                   | Note                                         |
   | ---------------- | --------------------------------- | ------------------------- | -------------------------------------------- |
   | Transaction      | ธุรกรรม                            | Transaction               |                                              |
-  | Book             | สมุด                               | Book                      | #6.1; a separate area of money (code: book)  |
+  | Book             | สมุด                               | Book                      | A separate area of money (code: book)        |
   | Profile          | โปรไฟล์                            | Profile                   | The user: name, email (code: user)           |
   | Wallet           | กระเป๋า                            | Wallet                    | Not กระเป๋าเงิน (only in icon names)           |
   | Category         | หมวดหมู่                            | Category                  |                                              |
-  | Hide / show      | ซ่อน / แสดง                        | Hide / Show               | #27; a category, off in every wallet         |
-  | Not used         | ไม่ใช้                              | Off / Not used            | #27; a category off in one wallet only       |
+  | Hide / show      | ซ่อน / แสดง                        | Hide / Show               | A category, off in every wallet              |
+  | Not used         | ไม่ใช้                              | Off / Not used            | A category off in one wallet only            |
   | Archive          | เก็บถาวร / เลิกเก็บถาวร              | Archive / Unarchive       | A wallet only; still counted in the total    |
-  | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | #7; "Parent category" in English             |
+  | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | "Parent category" in English                 |
   | Income / expense | รายรับ / รายจ่าย                    | Income / Expense          |                                              |
   | Balance          | คงเหลือ (summary), ยอดเงิน (wallet) | Balance                   |                                              |
-  | Transfer         | โอนเงิน                            | Transfer                  | #9                                           |
-  | Budget           | งบประมาณ                          | Budget                    | backlog (was #11)                            |
-  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | #10, a period's balances (not ต้นงวด)         |
+  | Transfer         | โอนเงิน                            | Transfer                  |                                              |
+  | Budget           | งบประมาณ                          | Budget                    | Backlog                                      |
+  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | A period's balances (not ต้นงวด)              |
   | Report           | รายงาน                            | Report                    |                                              |
-  | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | #12; ถึงกำหนด / Due, ข้าม / Skip               |
-  | Event            | อีเวนต์                             | Event                     | #14; not ทริป (a trip is one kind of event)   |
-  | Tag              | แท็ก / เพิ่มแท็ก                      | Tag / Add tag             | #28; not Tag in Thai text, not สร้างแท็กใหม่    |
+  | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | ถึงกำหนด / Due, ข้าม / Skip                    |
+  | Event            | อีเวนต์                             | Event                     | Not ทริป (a trip is one kind of event)        |
+  | Tag              | แท็ก / เพิ่มแท็ก                      | Tag / Add tag             | Not Tag in Thai text, not สร้างแท็กใหม่         |
   | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
   | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
   | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)       |
@@ -660,15 +453,16 @@ WCAG 2.2 AA, as in `AGENTS.md`:
   | Sync             | sync                              | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
   | Undo             | เลิกทำ                             | Undo                      |                                              |
   | Theme / mode     | ธีม / โหมดสี                        | Theme / Mode              | Theme names themselves stay English          |
+  | Style            | สไตล์                              | Style                     | Classic / Liquid Glass stay English          |
 
 ## 12. Before opening a PR with UI changes
 
-1. Screenshot the screen at **375 × 812, in light and dark** (default theme), and look at it.
-   Then switch through the other themes once on a phone-sized window.
-2. Switch to **English** and check that nothing overflows (English labels are often longer) and
-   no raw key (`wallets.emptyHeading`) shows anywhere.
-3. Check touch targets, safe areas (header and tab bar), and that the keyboard doesn't cover the
-   focused field or the Save button.
-4. Check the screen offline if it reads local data. It must still render.
-5. Use only tokens, translation keys, lucide icons, spartan controls and glossary words, with no new one-off patterns.
-   If you need a new pattern, add it here in the same PR.
+1. Screenshot the screen at **375 × 812, light and dark**, in **Liquid Glass and Classic**
+   (default theme), and look at it. Then flip through the other themes once.
+2. Switch to **English**: nothing overflows (English labels are often longer) and no raw key
+   (`wallets.emptyHeading`) shows.
+3. Touch targets, safe areas (header and tab bar), and the keyboard never covers the focused
+   field or the Save button.
+4. Offline, if it reads local data: it still renders.
+5. Only tokens, translation keys, lucide / `tpn` icons, spartan controls and glossary words. A
+   new pattern is added here in the same PR.

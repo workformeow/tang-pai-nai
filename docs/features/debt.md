@@ -209,6 +209,13 @@ Mock-up frames in brackets. Where (Q9): the Wallets tab's card and the ⋮ menu 
   opens the debt page (`FIX_ROUTES`).
 - **Delete confirms**: a wallet can't be deleted with entries (rule 9); a category says it is
   used by n debts; the book's counts "หนี้ n รายการ".
+- **Look** (moved from DESIGN.md, 2026-12-12): the Wallets tab card's rows have a muted hand
+  badge, "เลยกำหนด n" in `text-destructive`, the left amount in the expense / income colour; the
+  debts page's tabs are `app-tab-row`, "คืนแล้ว x จาก y" `text-xs` with no symbol over a 6px bar
+  (brand gold for borrowed, income green for lent), the due date red when overdue, closed rows
+  at 65% opacity; the debt page is a hero card (DESIGN.md §6) with its actions in one row
+  (main, gold tint, outline), history rows tagged "รายจ่าย" / "รายรับ" when counted and a muted
+  note when not.
 
 Glossary: ยืม-คืน / Loans (the section: the card, the ⋮ row, the page title; owner 2026-11,
 after หนี้สิน, หนี้ / เงินกู้ and ยืมมา | ให้ยืม read as three names for one thing), หนี้ / debt (one

@@ -127,7 +127,7 @@ None. The tab reads the local database only.
 
 ## Web screens
 
-Owner's choices in #10 (mock-up rounds 1–3; DESIGN.md → Reports):
+Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** at the end.
 
 - **Reports tab** (`features/reports`, lazy):
   - header: the Transactions tab's (book icon, the **wallet switcher** in the centre, sync
@@ -182,6 +182,21 @@ Owner's choices in #10 (mock-up rounds 1–3; DESIGN.md → Reports):
   to the parent's page. The header reads "อาหาร · ไม่ระบุหมวดย่อย" for `direct`.
 - **Left out page** (`/reports/excluded`, "ไม่รวมในรายงาน"): one line on what the switch does,
   then the period's left-out rows in day cards.
+- **Look** (moved from DESIGN.md, 2026-12-12):
+  - summary: the period's name small; รายรับ / รายจ่าย `text-xl` bold in tiles tinted
+    `bg-income/10` / `bg-expense/10`, the amount coloured only when not zero; สุทธิ on one line
+    under them, ยอดเริ่มต้น → ยอดสุดท้าย under a rule, then `bg-muted` chips;
+  - trend: a pair of bars per part in the money colours (4px rounded tops), a three-line
+    compact scale, the line above the bars a muted hint or the tapped pair's figures; the tapped
+    pair outlined in `ring-brand`, the others at 40%;
+  - split list: the thin bar split by category with 2px gaps; rows a 40px badge, name and
+    amount, a 6px bar of its size in the category's colour, the share, one muted note, ›;
+  - view switch: a `tpn-segmented` capsule of three 52×36px ovals with icons only, each icon in
+    its colour (`text-income`, `text-expense`, `text-foreground`), the chosen one filled with
+    it and the icon in `text-background`; Liquid Glass tints the thumb from `--tpn-tint`
+    (`label[data-tint]`);
+  - net list: "← จ่ายสุทธิ · รับสุทธิ →" in the money colours, a 6px track with a mid line, the
+    bar growing left (`bg-expense`) or right (`bg-income`).
 
 Glossary: รายงาน / Report, รายรับ / รายจ่าย, สุทธิ / Net, ยอดเริ่มต้น / ยอดสุดท้าย (Starting /
 Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md §11).

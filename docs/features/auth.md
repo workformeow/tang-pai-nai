@@ -7,9 +7,9 @@
 > [history](../history.md#done-auth-4).
 > Code lives in `src/features/auth/`, token helpers in
 > `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`.
-> Reference implementation to adapt: `tripsurance-be/src/features/auth/` (refresh rotation, sessions,
-> httpOnly cookie, dummy-hash timing guard). The differences are listed under
-> [Changes vs tripsurance](#changes-vs-tripsurance).
+> Adapted from `tripsurance-be/src/features/auth/` (refresh rotation, sessions, httpOnly cookie,
+> dummy-hash timing guard); what changed from it and why is in
+> [history](../history.md#done-docs-refactor-designmd-and-auth-2026-12-12).
 
 ## Purpose
 
@@ -544,19 +544,6 @@ REAUTH_REQUIRED` opens a confirm step in place: the current password (if one is 
 - Google sign-in is off unless `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set: its endpoints
   return `404` and the web hides the button. Local dev runs without them (ROADMAP "Local-first").
 
-## Changes vs tripsurance
-
-| tripsurance-be                               | Here                                                         | Why                                                  |
-| -------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| `User.password` column (bcrypt, cost 10)     | `password_credentials` table, Argon2id                       | User holds no secrets; OWASP's preferred algorithm   |
-| Password: 8+ chars, upper/lower/digit/symbol | Same rule, plus a breach check and "not the email"           | Owner's choice (rule 11); breach check per OWASP     |
-| Refresh token is a JWT                       | Opaque random token                                          | Nothing to decode; it's only ever looked up by hash  |
-| Rotation rejects a reused token              | Reuse **revokes the whole family**                           | Stops the thief as well as the replay                |
-| `SameSite=Lax` + shared `COOKIE_DOMAIN`      | `__Host-` cookie, `SameSite=Strict`, same origin via rewrite | `*.vercel.app` is a public suffix                    |
-| No limit on sign-in; in-memory limits        | DB-backed limits on sign-in, OTP start/verify                | Brute force; serverless instances don't share memory |
-| Forgot/reset-password token flow             | Sign in with email code, then set a password                 | One fewer token type to secure                       |
-| `setInterval` cleanup                        | Vercel Cron                                                  | Serverless                                           |
-
 ## Offline & trusted devices
 
 Signing in is always online. What happens on the device afterwards (the trusted-device choice, PIN
@@ -578,4 +565,3 @@ lets the web app decide whether to wipe or keep local data.
 - **Google email ownership** (4.3): automatic linking trusts `email_verified`. Google is
   authoritative for `@gmail.com` and for Workspace domains, which covers the family; revisit
   (e.g. confirm with an email code before linking) if the app opens to strangers.
-- **Notify on credential change**: decided at the start of 4.4 (rule 31), built in 4.4a.

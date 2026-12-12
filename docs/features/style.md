@@ -15,7 +15,8 @@ Mock-ups (decisions round by round): [liquid-glass.html](mockups/liquid-glass.ht
 look), [liquid-glass-2.html](mockups/liquid-glass-2.html) (icon-only tab bar, gradient cards),
 [liquid-glass-3.html](mockups/liquid-glass-3.html) (➕ options D / E / F; E chosen; its settings
 frame became the การแสดงผล layout), [liquid-glass-4.html](mockups/liquid-glass-4.html) (every
-tab in E, the ➕ tint compared).
+tab in E, the ➕ tint compared), [keypad-glass.html](mockups/keypad-glass.html) (the amount
+keypad, options A–F; D chosen, 2026-12-12).
 
 ## Out of scope
 
@@ -54,7 +55,15 @@ the inline script in `index.html` (no flash of the other style).
    glass disc on the right (option E), tinted 20% with the accent. Classic keeps the labelled
    bar with the raised ➕ in the centre.
 6. **Actions are tinted glass**, never a solid fill: ➕ and accent buttons (โอนเงิน, ชำระ) at
-   20%, primary buttons and the keypad's ✓ at 35%, their text in the foreground colour.
+   20%, primary buttons at 35%, their text in the foreground colour. The keypad's ✓ is the
+   exception (rule 9).
+9. **The amount keypad** (option D, owner 2026-12-12): its glass panel carries a recessed tray
+   (a little darker than the sheet), and the keys on it are solid, lit like glass: a white rim
+   on top, a faint sheen and a crisp 1px foot, so they stand off the tray in every theme and
+   mode (plain `bg-card` keys vanished into the sheet in dark mode). ⌫ / C are a pale tint of
+   the accent, ✓ the solid accent with a glossy top (`--primary-foreground` text), and a held
+   key or chip turns the accent and dips to 96%. Tokens `--lg-tray`, `--lg-key`,
+   `--lg-key-op`, `--lg-key-sheen`, `--lg-key-edge`.
 7. **Motion is light** (owner: smooth like iOS, not all of it): only `transform` / `scale`
    (the lens slide and squeeze, a press shrink); none under `prefers-reduced-motion`.
 8. **Readable first**: text on glass keeps WCAG AA; sheets use thick glass so the dimmed screen

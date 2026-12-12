@@ -61,7 +61,7 @@ interface Entry {
 
 /**
  * The app's own copy of the browser history, so the header's ‹ works like a navigation stack
- * (DESIGN.md §7, owner 2026-11): it goes back to the page it was opened from (the debts from the
+ * (DESIGN.md §8, owner 2026-11): it goes back to the page it was opened from (the debts from the
  * Transactions tab's ⋮ go back there, not to the Wallets tab), and only a page opened directly
  * (a link, a reload) goes up to `parentOf`. A page opened from another tab keeps that tab lit
  * in the bottom bar (`tab`), and `step` tells the shell which way a page slides in.

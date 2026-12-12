@@ -9,6 +9,55 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Docs refactor: DESIGN.md and auth (2026-12-12)
+
+Docs only. `web/DESIGN.md` had grown to 678 lines by being added to feature by feature: it still
+read as Classic with Liquid Glass as a footnote (➕ "in the centre", a 64px tab bar), about 40%
+of it was one screen at a time (Reports, Recurring, Debts, Events, Sharing, the transaction and
+transfer forms), and its rules carried their history ("owner's choice in #8", dates, mock-up
+names). Rewritten to 468 lines with the same twelve sections, so the `DESIGN.md §n` references
+in the code and the specs still hold: rules and shared patterns only, both styles side by side
+(the shell, the tab bar, motion), screen-by-screen looks moved to a **Look** item in each
+feature's Web screens (report, recurring, debt, event, sharing, transfer, transaction), the
+`tpn` icon catalogue left to `user-icons.ts` / `tpn-icons.ts`, history left here. Two rules
+changed with it: an arbitrary Tailwind value is allowed where the scale has no step (the
+keypad's grid, the tab bar label), and the PR checklist checks both styles. `nav-history.ts`
+pointed at §7 for back navigation, which is §8.
+
+`docs/features/auth.md` lost its "Changes vs tripsurance" table (what the auth design changed
+from the project it was adapted from, kept below) and an open question settled in 4.4a (mail on
+credential change, rule 31). The other docs were checked and stay as they are: `web/AGENTS.md`
+and `api/AGENTS.md` were refactored before, `ROADMAP.md` was trimmed on 2026-12-11, and this
+file is append-only by design.
+
+| tripsurance-be                               | Here                                                         | Why                                                  |
+| -------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
+| `User.password` column (bcrypt, cost 10)     | `password_credentials` table, Argon2id                       | User holds no secrets; OWASP's preferred algorithm   |
+| Password: 8+ chars, upper/lower/digit/symbol | Same rule, plus a breach check and "not the email"           | Owner's choice (rule 11); breach check per OWASP     |
+| Refresh token is a JWT                       | Opaque random token                                          | Nothing to decode; it's only ever looked up by hash  |
+| Rotation rejects a reused token              | Reuse **revokes the whole family**                           | Stops the thief as well as the replay                |
+| `SameSite=Lax` + shared `COOKIE_DOMAIN`      | `__Host-` cookie, `SameSite=Strict`, same origin via rewrite | `*.vercel.app` is a public suffix                    |
+| No limit on sign-in; in-memory limits        | DB-backed limits on sign-in, OTP start/verify                | Brute force; serverless instances don't share memory |
+| Forgot/reset-password token flow             | Sign in with email code, then set a password                 | One fewer token type to secure                       |
+| `setInterval` cleanup                        | Vercel Cron                                                  | Serverless                                           |
+
+---
+
+## Done: Amount keypad in Liquid Glass (2026-12-12)
+
+Web only, a fix to #29. In Liquid Glass the keypad's keys were plain `bg-card` on the sheet's
+glass, with no edge or shadow: in dark mode the sheet is the card colour itself, so the keys
+vanished and only the figures floated. The owner chose from a mock-up
+([keypad-glass.html](features/mockups/keypad-glass.html)): A (glass keys) felt too soft, B
+(iOS-keyboard tray) the easiest on the eye but close to Classic, C (round dialer keys) didn't
+fit; **D** keeps B's tray and solid keys and lights them like glass (white rim on top, faint
+sheen, crisp 1px foot), ⌫ / C a pale accent tint, ✓ the solid accent with a glossy top, a held
+key dips to 96% (style.md rule 9; `liquid-glass.css` only). After trying it the owner found the
+keys a little tight: the gaps between keys and chips went from 6 to 8px, in both styles.
+Checked in the app (Demo, 375×812, light and dark, Midnight Gold) with Playwright.
+
+---
+
 ## Done: #31 Live updates of sharing (2026-12-12)
 
 API + web, from the Backlog. Invites and changes to a share now reach an open app at once instead
