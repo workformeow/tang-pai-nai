@@ -113,6 +113,7 @@ One line per feature; the details are in its spec and its section of
 | 28  | Tags                           | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, a CSV column. [spec](docs/features/tag.md)                                   |
 | 29  | Style (Liquid Glass)           | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                    |
 | 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
+| 31  | Live updates of sharing        | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
@@ -125,9 +126,9 @@ are the MVP; after #8 the app could replace Money Lover for daily use.
 ## Next
 
 Every feature the owner queued is done (the last order of work, owner 2026-11 / 12: #22 → #20 →
-#21 → #23 → #24 → #25 → #26 → #27 → #28 → #29, then the end-to-end tests; #30 from the Backlog,
-2026-12). The next one is picked with the owner from the [Backlog](#backlog--open-questions):
-the owner's next pick is **live updates of sharing** as a toast (see its entry).
+#21 → #23 → #24 → #25 → #26 → #27 → #28 → #29, then the end-to-end tests; #30 and #31 from the
+Backlog, 2026-12). The next one is picked with the owner from the
+[Backlog](#backlog--open-questions).
 
 ---
 
@@ -256,11 +257,10 @@ Agreed with the user. Do not re-propose alternatives unless asked.
   state, so edits between pulls would be lost, each device would differ and a member keeps
   nothing (shared-activity.md → Out of scope). Restoring a row someone else deleted could come
   with it.
-- **Live updates of sharing** (after #20): poke the `user:` channel when an invite arrives or a
-  member's role or wallets change, so the Account tab's dot and the switcher update at once.
-  Invites are rare, so the next app open is enough for now. Owner (2026-12): never open the
-  invite by itself; show the dot and a toast ("… เชิญคุณเข้าสมุด …" with "ดู") that leads to it.
-  No web push while the app is closed.
+- **Audit the web's initial bundle** (owner, 2026-12, with #31): the build passed its 850 kB
+  warning at #30 (851 kB; `main` ≈ 794 kB raw), so the warning moved to 900 kB (error stays
+  1 MB). Look at what sits in `main` that only a lazy screen needs (web/AGENTS.md → Bundle) and
+  load it with `import()`, then bring the warning back down.
 - **More end-to-end tests** (after E2E, owner 2026-11-26): one journey through the UI end to end
   (`test.step`), and UI text read from `th.json` / `en.json` with an English run
   ([web/tests/README.md](web/tests/README.md) → Status).

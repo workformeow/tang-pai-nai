@@ -1,10 +1,11 @@
 # Family sharing
 
-> Status: **Built (16.1, 16.2)** — API `src/features/sharing/`, sync push
+> Status: **Built (16.1, 16.2, live updates #31)** — API `src/features/sharing/`, sync push
 > (`core/database/wallet-access`); web `core/sharing`, `features/account` (Account › แชร์กระเป๋า),
 > the book switcher and `layout/shared-book-step`.
 > Mock-ups: [mockups/sharing.html](mockups/sharing.html) (16.1, round 2),
-> [mockups/sharing-16.2.html](mockups/sharing-16.2.html) (16.2, round 2).
+> [mockups/sharing-16.2.html](mockups/sharing-16.2.html) (16.2, round 2),
+> [mockups/sharing-live.html](mockups/sharing-live.html) (#31, round 1).
 
 ## Purpose
 
@@ -58,7 +59,9 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
 6. A signed-in user sees the pending invites addressed to their **verified** email (exact,
    case-insensitive), wherever they signed in from. Nothing joins until they **accept**; decline
    deletes the invite. Accepting adds the invite's wallets that are still open and live (none
-   left → `409`, invite deleted).
+   left → `409`, invite deleted). The web's "รับคำเชิญเข้าสมุด … แล้ว" toast has "เปิดสมุด",
+   which opens that book at once; a user with no own book also reaches it from the switcher
+   (book.md rule 5, #31).
 7. The owner can change a member's role and wallets (an empty set removes them) or remove them;
    the member can **leave** all wallets of that owner's book at once. Every change takes
    effect on the member's next request (rule 16 of offline-sync).
@@ -94,6 +97,31 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
     book's members once read online (`GET /sharing/books/:id`), else "อดีตสมาชิก" (was
     "สมาชิก" until #21). #21 widened this to everyone in the share and added "แก้ไขโดย", plus
     an activity page: [shared-activity.md](shared-activity.md) rule 6.
+16. A member removed while using the book is told and goes back to an own book: on a push
+    answered `NOT_SHARED` (rule 13), a read answered `404` (rule 8), or a live update (rule 17).
+17. **Live updates** (#31, owner 2026-12): after a sharing change is stored, the API sends a
+    `sharing` message on the `user:<id>` live channel of each person it concerns
+    ([live-sync.md](live-sync.md) rule 14). It carries nothing; an open app reads
+    `GET /sharing/with-me` again (and the owner's view of every book it has read this
+    session), compares, and says what changed:
+
+    | Change                               | Poked              | The open app                                                  |
+    | ------------------------------------ | ------------------ | ------------------------------------------------------------- |
+    | Invite (a verified, signed-up email) | invitee            | Account tab dot; toast "<owner> เชิญคุณเข้าสมุด <book>" + ดู   |
+    | Cancel                               | invitee            | the dot and the card go, no toast                             |
+    | Accept                               | owner, invitee     | owner: toast "<name> รับคำเชิญเข้าสมุด <book> แล้ว" (+ ดู)      |
+    | Decline, leave                       | owner, the member  | the owner's page updates, no toast                            |
+    | Role changed                         | member             | toast "สิทธิ์ของคุณในสมุด <book> เปลี่ยนเป็น<role>"; book re-read |
+    | Wallets changed (some left)          | member             | the switcher and the book in use update, no toast             |
+    | Removed (or every wallet taken off)  | member             | in that book: back to an own book + toast; else no toast      |
+
+    A toast with ดู stays 8 s and leads to Account › แชร์กระเป๋า (no ดู while it is open); it
+    never opens anything by itself. Several new invites at once are one toast ("มีคำเชิญใหม่ 2
+    รายการ"). A first read of the session (app opened, back online) has nothing to compare and
+    tells nothing: the dot is enough. The device that made the change already read the result,
+    so it shows no second toast. The owner hears of an accepted invite only from a book whose
+    sharing this device has read this session. A resend pokes nobody; no web push while the app
+    is closed.
 
 ## Endpoints
 
@@ -107,7 +135,7 @@ All behind `authenticate`; anything the caller may not see is `404`.
 | DELETE | `/sharing/invites/:id`                         | Owner: cancel                                     |
 | PUT    | `/sharing/books/:bookId/members/:userId` | Owner: `{ role, walletIds }` (empty = remove)     |
 | DELETE | `/sharing/books/:bookId/members/:userId` | Owner: remove                                     |
-| GET    | `/sharing/with-me`                             | Member: invites to me + shares grouped by book |
+| GET    | `/sharing/with-me`                             | Member: invites to me (with their book) + shares grouped by book |
 | POST   | `/sharing/invites/:id/accept`                  | Member: accept                                    |
 | POST   | `/sharing/invites/:id/decline`                 | Member: decline                                   |
 | DELETE | `/sharing/with-me/:bookId`                  | Member: leave that owner's book                |
@@ -125,7 +153,7 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
   wallets), pending invites, a card per wallet shared with nobody, "แชร์กับฉัน" grouped by owner
   (⋮ leave), and "เชิญสมาชิก". Sheets: invite (email, role, wallet checklist) and member /
   pending invite (role, wallets, save; ⋮ remove, or resend / cancel). A badge on the row and a
-  dot on the Account tab while invites to me are pending.
+  dot on the Account tab while invites to me are pending. Live updates and their toasts: rule 17.
 - **Book switcher** (16.2): the own books, then "แชร์กับฉัน": one row per owner's book
   (name · ของ <owner> · how many wallets · role). Picking one makes every tab show it:
   Transactions (the shared wallets), Wallets (their balances, no wallet actions or debts),

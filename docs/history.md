@@ -9,6 +9,30 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: #31 Live updates of sharing (2026-12-12)
+
+API + web, from the Backlog. Invites and changes to a share now reach an open app at once instead
+of on its next open. The API sends a second kind of live message, `sharing`, on the existing
+`user:<id>` channel after an invite, cancel, accept, decline, leave, role or wallet change, or
+removal (`sharingPokes`; Ably's message name, the `local` stream's `event: sharing`). Like a
+poke it carries nothing, not even a `seq`: the device reads `GET /sharing/with-me` again (and
+the owner's view of each book it read this session) and compares the two reads
+(`core/sharing/sharing-changes.ts`). The Account tab's dot follows; a toast says a new invite
+("… เชิญคุณเข้าสมุด …", ดู for 8 s), an accepted invite on the owner's side, a new role, or a
+removal from the book in use (back to an own book). Decline, leave, cancel, wallet changes and a
+removal from a book not in use update quietly (owner's picks from the mock-up,
+`sharing-live.html`). Never opens a page by itself, no web push. `/sharing/with-me` invites now
+carry their `book`, for the toast's name.
+
+Found while testing: a new user with no book who accepted an invite couldn't reach the shared
+book, because the switcher showed only once there was a book. It now shows an empty book icon
+("เลือกสมุด") that opens the usual sheet (owner: in the switcher, not a second button on the
+create step), and the accept toast has "เปิดสมุด". Checked in the app with Playwright on fresh
+accounts (`local` provider). Also: the web's initial bundle warning moved from 850 to 900 kB,
+with a Backlog item to audit `main`.
+
+---
+
 ## Done: #30 Net view in Reports (2026-12-11)
 
 Web only, from the Backlog. Users didn't see that the summary's income / expense tiles chose
