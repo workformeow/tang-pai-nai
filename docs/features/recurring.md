@@ -225,6 +225,18 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
 - **Wallet, category and book delete confirms** count the rules that go with them
   ("รายการซ้ำ n รายการที่ใช้กระเป๋านี้จะถูกลบด้วย"). Account › ข้อมูลของฉัน has the row
   "รายการซ้ำ · n รายการใน <book>".
+- **Look** (moved from DESIGN.md, 2026-12-12):
+  - the form's "ทำซ้ำ" row: the repeat icon, "ไม่ทำซ้ำ" or the rule in `text-brand` semibold,
+    its end and how it records in a muted line; the "ทำซ้ำ" view is a card of radio rows
+    (กำหนดเอง with a −/+ stepper and unit chips), "สิ้นสุด" and "เมื่อถึงกำหนด" titled cards of
+    radio rows with a muted line each;
+  - the due card: a 44px+ button tinted `bg-brand/10` with a `border-brand/30` line, a round
+    `bg-brand` bell, "ถึงกำหนด n รายการ" and which ones; the due sheet's rows have a tinted
+    "บันทึก" and an outline "ข้าม", "บันทึกทั้งหมด (n)" pinned;
+  - upcoming rows ("อนาคต"): the list's row at 65% opacity, the badge in a dashed
+    `outline-muted-foreground` ring, the repeat icon and "ยังไม่บันทึก" in the muted line;
+  - the rules page: "ถามก่อน" a small `bg-brand/10 text-brand` tag, a stopped rule's reason in
+    `text-destructive` with an alert icon; the add buttons outline and gold tint.
 
 Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถึงกำหนด / Due, ข้าม / Skip,
 หยุดชั่วคราว / Pause.

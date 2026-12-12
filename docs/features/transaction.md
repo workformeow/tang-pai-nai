@@ -191,7 +191,11 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
     currency: **one table**, a row per currency (flag + code · รายรับ · รายจ่าย · สุทธิ), no
     chips and no link to Reports (owner, 2026-11, mock-up `summary-period.html` A: five stacked
     cards pushed the list off the screen, and chips over the summary read as a filter of the
-    list; the Reports tab is one tap away);
+    list; the Reports tab is one tap away). Look (moved from DESIGN.md, 2026-12-12): the
+    payment lines `text-xs`, muted, regular weight, in a three-column grid so the amounts
+    align; สุทธิ semibold; a credit card shows as a small chip in the card's own colour with a
+    white card glyph, the same here and before a row's amount, the word staying in a text
+    colour; the ⋮ menu's levels move with ← / →;
   - a card per day, newest first: the date large (`02`), วันนี้ / เมื่อวาน / the weekday over
     the month and year (ค.ศ.), the day's net right; rows: the category badge (with the wallet's
     20px badge on its corner on "ทุกกระเป๋า" only, and a credit card's mark before the amount,

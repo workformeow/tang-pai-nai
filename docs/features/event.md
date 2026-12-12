@@ -89,6 +89,11 @@ not settings); the plan is to show an event as a view of the Transactions tab.
 4. **Transaction form**: an "อีเวนต์" row (rule 5), × clears it; transfer and debt sheets have
    none. Since #28 it sits first under "เพิ่มเติม", which opens by itself when the row has an
    event (the keypad covered it under the date; tag.md → Web screens). Rows with an event show a small tag with its name in the Transactions tab.
+5. **Look** (moved from DESIGN.md, 2026-12-12; mock-up `event.html`): "กำลังใช้" a gold-tint
+   tag, the dates as a range ("7–12 พ.ย. 2026"); the event page is a hero card (DESIGN.md §6:
+   the expense large in the expense colour, "รับ / สุทธิ" under it) with "จบอีเวนต์" /
+   "เปิดอีกครั้ง" (outline) and "เพิ่มรายการ" (gold tint) in one row; the form's row shows the
+   value in `text-brand` when set; a tagged row's tag is gold tint, a plane and the name.
 
 ## Volume
 

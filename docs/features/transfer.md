@@ -112,6 +112,8 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   - Editing (either row opens it) shows copy (a new transfer dated today) and delete (both rows,
     at once with undo); save and add another when adding.
   - Opened from the Transactions tab's ⋮ menu and from the Wallets tab (below).
+  - Look: each wallet row has a small "จาก" / "ไปยัง" over the name and its balance on the
+    right, the round ⇅ swap button sits on the line between them.
 - **The ⋮ menu** of the Transactions tab (Q4, owner's choice B: more items will join it) becomes
   a two-level nav list: level one "โอนเงิน" (opens the transfer sheet) and "ดูตาม · เดือน ›";
   "ดูตาม" turns the menu into the units (‹ back, the 8.1 list: day … custom range).

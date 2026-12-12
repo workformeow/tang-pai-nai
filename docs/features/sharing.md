@@ -166,6 +166,18 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
   are put in **TEMP tables** of the in-memory database that shadow the synced ones while it is
   in use: the screens read them unchanged, and the saved snapshot (the `main` schema only) never
   holds them (offline-sync rule 15). Own sync rounds wait while a shared book is in use.
+- **Look** (moved from DESIGN.md, 2026-12-12; mock-ups `sharing.html`, `sharing-16.2.html`):
+  people are list rows with an initial in a muted circle and a role tag (`bg-muted`, `text-xs`);
+  an invite to me is a `bg-brand/10` card with ปฏิเสธ (outline) and รับคำเชิญ (filled); wallets
+  shared with nobody are `bg-brand/10` cards too; the invite / member sheet has a segmented role
+  with one hint line under it, then the wallets as a switch list. Offline a `bg-destructive/10`
+  line says so and every action is disabled; pending invites put a small `bg-destructive` dot on
+  the Account tab icon. In the switch sheet a shared book's row has a role tag and "ของ <owner> ·
+  n กระเป๋า" with a users icon, the group dimmed offline. In use, every screen is the **same as an
+  own book's**: the header's book switcher wears a small people badge (its label says "ของ
+  <owner>"), what isn't shared is simply not there, and where nothing can show an empty state
+  says why with an outline "กลับไปสมุดของฉัน". A row an editor added carries a muted "เพิ่มโดย
+  <name>" line (users icon, `text-xs`).
 
 ## Interactions
 
