@@ -9,6 +9,21 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Amount keypad in Liquid Glass (2026-12-12)
+
+Web only, a fix to #29. In Liquid Glass the keypad's keys were plain `bg-card` on the sheet's
+glass, with no edge or shadow: in dark mode the sheet is the card colour itself, so the keys
+vanished and only the figures floated. The owner chose from a mock-up
+([keypad-glass.html](features/mockups/keypad-glass.html)): A (glass keys) felt too soft, B
+(iOS-keyboard tray) the easiest on the eye but close to Classic, C (round dialer keys) didn't
+fit; **D** keeps B's tray and solid keys and lights them like glass (white rim on top, faint
+sheen, crisp 1px foot), ⌫ / C a pale accent tint, ✓ the solid accent with a glossy top, a held
+key dips to 96% (style.md rule 9; `liquid-glass.css` only). After trying it the owner found the
+keys a little tight: the gaps between keys and chips went from 6 to 8px, in both styles.
+Checked in the app (Demo, 375×812, light and dark, Midnight Gold) with Playwright.
+
+---
+
 ## Done: #31 Live updates of sharing (2026-12-12)
 
 API + web, from the Backlog. Invites and changes to a share now reach an open app at once instead

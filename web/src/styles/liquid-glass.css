@@ -40,6 +40,19 @@
   --lg-wall-a: 30%;
   --lg-wall-b: 24%;
   --lg-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+  /* The amount keypad (mock-up docs/features/mockups/keypad-glass.html, option D): a recessed tray,
+     solid keys lit by a white rim on top, a faint sheen down and a crisp 1px foot. */
+  --lg-tray: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --lg-key: var(--card);
+  --lg-key-op: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --lg-key-sheen: linear-gradient(
+    180deg,
+    transparent 40%,
+    color-mix(in oklch, var(--foreground) 6%, transparent)
+  );
+  --lg-key-edge:
+    inset 0 1px 0 var(--lg-rim-hi), 0 1px 0 color-mix(in oklch, var(--foreground) 24%, transparent),
+    0 2px 6px -3px color-mix(in oklch, var(--foreground) 18%, transparent);
 }
 :root.dark[data-style='liquid-glass'] {
   --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
@@ -66,6 +79,11 @@
   --lg-card-drop: 0 8px 24px -12px rgb(0 0 0 / 0.7);
   --lg-wall-a: 40%;
   --lg-wall-b: 32%;
+  --lg-tray: rgb(0 0 0 / 0.26);
+  --lg-key: color-mix(in oklch, var(--card) 86%, white);
+  --lg-key-op: color-mix(in oklab, var(--primary) 16%, var(--lg-key));
+  --lg-key-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 60%);
+  --lg-key-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 0 rgb(0 0 0 / 0.55);
 }
 /* "Reduce transparency" in the OS: the glass turns nearly solid. */
 @media (prefers-reduced-transparency: reduce) {
@@ -280,24 +298,55 @@
     -webkit-backdrop-filter: blur(28px) saturate(1.8);
   }
 
-  /* The amount keypad: glass across the sheet's foot, keys on it; ✓ is a tinted glass key. */
+  /* The amount keypad (option D): glass across the sheet's foot with a recessed tray on it; solid
+     keys lit like glass, so they stand off the tray in every theme and mode. ⌫ / C are a pale
+     tint of the accent, ✓ the accent with a glossy top. A held key lights up and dips a little. */
   & app-calc-keypad {
     inset-inline: -0.5rem;
     bottom: -0.5rem;
     border-radius: 0 0 2.25rem 2.25rem;
     background-color: var(--lg-sheet);
+    background-image: linear-gradient(var(--lg-tray), var(--lg-tray));
+    box-shadow: inset 0 0.5px 0 color-mix(in oklch, var(--foreground) 12%, transparent);
     backdrop-filter: blur(28px) saturate(1.8);
     -webkit-backdrop-filter: blur(28px) saturate(1.8);
   }
+  & app-calc-keypad button {
+    transition-property: color, background-color, border-color, scale;
+  }
+  /* `.border-border` too: the quick chips, which the content-card rule above would restyle. */
+  & app-calc-keypad button.bg-card,
+  & app-calc-keypad button.bg-card.border-border {
+    border-color: transparent;
+    background-color: var(--lg-key);
+    background-image: var(--lg-key-sheen);
+    box-shadow: var(--lg-key-edge);
+  }
+  & app-calc-keypad button.bg-card.font-semibold {
+    background-color: var(--lg-key-op);
+  }
   & app-calc-keypad button.bg-primary {
-    background-color: var(--lg-action-strong);
-    color: var(--foreground);
+    background-image: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.4),
+      transparent 45%,
+      rgb(0 0 0 / 0.08)
+    );
     box-shadow:
-      inset 0 1px 0 var(--lg-rim-hi),
-      inset 0 0 0 0.5px var(--lg-rim-lo);
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 1px 0 color-mix(in oklch, var(--primary) 60%, black),
+      0 4px 10px -5px color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+  & app-calc-keypad button[data-pressed] {
+    scale: 0.96;
+  }
+  & app-calc-keypad button.bg-card[data-pressed],
+  & app-calc-keypad button.bg-card.border-border[data-pressed] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
   & app-calc-keypad button.bg-primary[data-pressed] {
-    background-color: color-mix(in oklab, var(--primary) 55%, var(--lg-glass-thick));
+    background-color: color-mix(in oklch, var(--primary) 80%, black);
   }
 
   /* Sheets: thick glass floating inside the screen's edge (spartan draws the surface as ::before).
@@ -318,5 +367,8 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-style='liquid-glass'] .tpn-lg-lens {
     transition: none;
+  }
+  :root[data-style='liquid-glass'] app-calc-keypad button[data-pressed] {
+    scale: none;
   }
 }

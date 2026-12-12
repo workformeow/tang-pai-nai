@@ -128,7 +128,11 @@ work in both. Names stay English in both languages, like theme names.
   segmented, chips, menus, sheets, keypad); solid gradient cards for content; the page gets a
   soft glow from `--primary`, `--brand` and `--tint` (each theme defines `--tint` for this).
 - **Actions** are glass tinted with `--primary`: 20% for ➕ and accent buttons, 35% for primary
-  buttons and the keypad's ✓, text in `--foreground` (the accent on the accent fails AA).
+  buttons, text in `--foreground` (the accent on the accent fails AA).
+- **Keypad** (option D): a recessed tray on the sheet's glass, solid keys lit like glass (white
+  rim on top, faint sheen, 1px foot), ⌫ / C a pale accent tint, ✓ the solid accent with
+  `--primary-foreground` text; a held key dips to 96% ([style.md](../docs/features/style.md)
+  rule 9).
 - **Readability**: sheets are thicker glass (the dimmed screen would turn thin glass grey);
   `prefers-reduced-transparency` makes the glass nearly solid. Check new screens in both styles.
 
