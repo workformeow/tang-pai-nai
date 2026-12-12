@@ -286,7 +286,7 @@
                 </div>
                 @if (keypad.open()) {
                   <app-calc-keypad
-                    class="absolute -inset-x-4 -bottom-4 z-10 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+                    class="absolute -inset-x-4 bottom-[calc(var(--tpn-sheet-pb)*-1)] z-10 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
                     fitBelow="app-date-row"
                     [quickAmounts]="quickAmounts()"
                     [minorUnit]="minorUnit()"

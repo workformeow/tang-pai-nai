@@ -245,7 +245,10 @@ text-destructive`) and the action it blocks is disabled.
   **‹ back** in a later view), the **title centred**, at most two **icon buttons right** (each
   with an `aria-label`), a scrolling body, **one main button pinned at the bottom** (no "ปิด");
   a view with nothing to confirm (the icon picker) has none. More steps are views in the same
-  sheet (§8). A sheet not needed at start loads with `@defer`.
+  sheet (§8). A sheet not needed at start loads with `@defer`. The sheet's bottom padding is
+  `--tpn-sheet-pb` (`styles.css`): 16px, or the safe area + 8px where there is one, so the main
+  button never sits on the iPhone home indicator; whatever covers the footer (the keypad)
+  reaches the bottom edge with `bottom: calc(var(--tpn-sheet-pb) * -1)`.
 - **Forms**: always the shared `*-field` wrappers (`AGENTS.md` → Forms), stacked full width,
   `gap-4`; the label 12px above the input, the hint and the error 4px under it. Long forms
   (password, phone) keep labels.
@@ -461,7 +464,7 @@ WCAG 2.2 AA (AXE, `AGENTS.md`):
    (default theme), and look at it. Then flip through the other themes once.
 2. Switch to **English**: nothing overflows (English labels are often longer) and no raw key
    (`wallets.emptyHeading`) shows.
-3. Touch targets, safe areas (header and tab bar), and the keyboard never covers the focused
+3. Touch targets, safe areas (header, tab bar, a sheet's footer), and the keyboard never covers the focused
    field or the Save button.
 4. Offline, if it reads local data: it still renders.
 5. Only tokens, translation keys, lucide / `tpn` icons, spartan controls and glossary words. A
