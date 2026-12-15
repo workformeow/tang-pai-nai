@@ -76,7 +76,7 @@ describe('authInterceptor', () => {
     await expect(result).resolves.toEqual({ ok: true })
   })
 
-  it('goes to sign-in, remembering the page, when the refresh fails too', async () => {
+  it('says the device was signed out, remembering the page, when the refresh is revoked', async () => {
     const router = TestBed.inject(Router)
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true)
     const result = firstValueFrom(client.get('/api/wallets'))
@@ -85,11 +85,13 @@ describe('authInterceptor', () => {
     http.expectOne('/api/auth/refresh').flush({ code: 'SESSION_REVOKED' }, unauthorized)
 
     await expect(result).rejects.toMatchObject({ status: 401 })
-    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in'], { queryParams: { returnUrl: '/' } })
+    expect(navigate).toHaveBeenCalledWith(['/auth/session-ended'], {
+      queryParams: { returnUrl: '/' },
+    })
     expect(store.status()).toBe('signedOut')
   })
 
-  it('goes to sign-in when the session only expired too, the local data kept (offline-sync rule 7)', async () => {
+  it('says the session expired when it only expired, the local data kept (offline-sync rule 7)', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     const result = firstValueFrom(client.get('/api/wallets'))
 
@@ -97,8 +99,22 @@ describe('authInterceptor', () => {
     http.expectOne('/api/auth/refresh').flush({ code: 'SESSION_EXPIRED' }, unauthorized)
 
     await expect(result).rejects.toMatchObject({ status: 401 })
-    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in'], { queryParams: { returnUrl: '/' } })
+    expect(navigate).toHaveBeenCalledWith(['/auth/session-ended'], {
+      queryParams: { returnUrl: '/' },
+    })
     expect(store.endedBy()).toBe('expired')
+  })
+
+  it('goes straight to sign-in when the API gives no reason', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+    const result = firstValueFrom(client.get('/api/wallets'))
+
+    http.expectOne('/api/wallets').flush({}, unauthorized)
+    http.expectOne('/api/auth/refresh').flush({}, unauthorized)
+
+    await expect(result).rejects.toMatchObject({ status: 401 })
+    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in'], { queryParams: { returnUrl: '/' } })
+    expect(store.endedBy()).toBeNull()
   })
 
   it('leaves a request marked skipAuthRefresh alone on a 401', async () => {
