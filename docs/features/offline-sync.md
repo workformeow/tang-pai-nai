@@ -195,19 +195,21 @@ status: pending | rejected, error? }`. It keeps **one pending op per row**: a ne
    survives only when the PWA is **installed to the home screen**; in Safari itself it may be
    cleared, and what was synced comes back with the next pull.
 6. The access token stays **in memory only** (auth spec). Offline, no token is needed, because the
-   app reads the local database. Online, it refreshes as usual.
+   app reads the local database. Online, it refreshes as usual; a device that remembers its user
+   opens at once and refreshes in the background (auth spec → Interactions, the optimistic start).
 
 **Server is the authority**
 
 7. On every return online, the app first calls `/auth/refresh`, then syncs.
    - **Revoked session** (signed out on another device, "sign out other devices", or a disabled
-     user): the device **wipes** its local database and goes to sign-in. Unsynced changes are lost.
+     user): the device **wipes** its local database and goes to the session-ended page (auth
+     spec → Web screens), then sign-in. Unsynced changes are lost.
      That's intended, because revocation is a security action.
    - **Expired session** (idle > 30 days or past the 180-day cap): as soon as the server says so
-     (the app opens online, or comes back online), the app goes to **sign-in**; the local data is
-     kept (decided after #16.2; before that the app kept working with a banner). While the server
-     can't be asked (offline, or down), the app keeps working on its local data, because signing
-     in isn't possible then anyway. When the **same user** signs in, the app opens on the same data
+     (the app opens online, or comes back online), the app goes to the **session-ended page**,
+     then sign-in; the local data is kept (decided after #16.2; before that the app kept working
+     with a banner). While the server can't be asked (offline, or down), the app keeps working on
+     its local data, because signing in isn't possible then anyway. When the **same user** signs in, the app opens on the same data
      and syncs at once (push, then pull from its cursor; rule 9 starts over by itself past the
      tombstone retention, keeping the outbox). If a **different** user signs in, the local data is
      wiped first, unsynced changes included, so the sign-in page says whose data the device holds

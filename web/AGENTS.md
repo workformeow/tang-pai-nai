@@ -140,7 +140,8 @@ Spec: [offline-sync.md](../docs/features/offline-sync.md). Code: `core/offline`.
   `?fix=<opId>` (`FIX_ROUTES` in `sheets/sync-sheet`), saving queues a new op and drops the
   rejected one.
 - **Sign-out / revoked / another user**: `OfflineService.wipe()`. An expired session keeps the
-  data and goes to sign-in once the server refuses it.
+  data. Either goes to `/auth/session-ended` (`signedOutUrl(endedBy)`) once the server refuses
+  it, then sign-in.
 
 ## 4. Subsystems
 
@@ -297,7 +298,9 @@ Wording rules: [`DESIGN.md`](DESIGN.md) §11.
   (`core/auth/auth-error.ts`) maps the auth codes.
 - **Session** ([auth.md](../docs/features/auth.md)): the access token lives in memory only
   (`AuthStore`), the refresh token in the httpOnly `__Host-rt` cookie. `authInterceptor`
-  refreshes once on a `401`. `AuthService.refresh()` runs under a Web Lock, so two tabs never
+  refreshes once on a `401`. **Optimistic start**: `restore()` answers `signedIn` at once for the
+  user remembered in `tpn-auth-user` (profile only) and refreshes in the background, so a guard
+  that awaited it reads `AuthStore.status()` again before deciding (`shellGuard`). `AuthService.refresh()` runs under a Web Lock, so two tabs never
   present the same refresh token (the API treats reuse as theft). Auth calls pass
   `skipAuthRefresh()`.
 - Calls that change credentials take the UI language as `lang`. A `403 REAUTH_REQUIRED` runs the

@@ -29,7 +29,8 @@ anything that is already fast.
 2. After **1 s** the splash adds a bar under the name and one line on what it waits for:
    - `app`: กำลังโหลดแอป / Loading the app (until Angular starts the first navigation);
    - `auth`: กำลังตรวจสอบการเข้าสู่ระบบ / Checking your sign-in (the shell guard's
-     `/auth/refresh`);
+     `/auth/refresh`; skipped when the device remembers its user, which refreshes in the
+     background: auth spec → Interactions);
    - `data`: กำลังเปิดข้อมูลในเครื่อง / Opening your data (opening or making the local
      database).
 

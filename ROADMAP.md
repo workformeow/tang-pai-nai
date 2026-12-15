@@ -115,6 +115,7 @@ One line per feature; the details are in its spec and its section of
 | 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
 | 31  | Live updates of sharing        | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17) |
 | DP  | Design polish                  | —   | ✅  | balance chips, one-line notices, square card corners, the Reports filter in the card, several tags. [mock-ups](docs/features/mockups/design-polish-2.html) |
+| 32  | Optimistic start               | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions) |
 | NA  | Rolling numbers + category hero | —   | ✅  | big figures roll when they change; a report category's card lit by its colour; its own money by its name. [design](web/DESIGN.md) §8 |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
