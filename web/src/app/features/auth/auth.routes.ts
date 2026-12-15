@@ -1,7 +1,7 @@
 import { inject } from '@angular/core'
 import { Router } from '@angular/router'
 import type { Params, Routes } from '@angular/router'
-import { guestGuard } from '@/core/auth'
+import { AuthService, AuthStore, guestGuard } from '@/core/auth'
 import { lockGuard, otherTabGuard } from '@/core/offline'
 import { AuthFlowStore } from './auth-flow.store'
 import { AuthLayout } from './components/auth-layout'
@@ -10,6 +10,17 @@ import { AuthLayout } from './components/auth-layout'
 const hasPendingSignIn = () => {
   const { email, phone } = inject(AuthFlowStore).pending()
   return email || phone ? true : inject(Router).parseUrl('/auth/sign-in')
+}
+
+/**
+ * The session-ended page only right after the API ended one (a reload forgets why: sign-in). A
+ * demo that ran out is told on the sign-in page instead (demo rule 14).
+ */
+const hasEndedSession = () => {
+  const endedBy = inject(AuthStore).endedBy()
+  return endedBy && !inject(AuthService).isDemoExpired()
+    ? true
+    : inject(Router).parseUrl('/auth/sign-in')
 }
 
 const signInTab =
@@ -86,6 +97,14 @@ export default [
         title: 'title.lock',
         canActivate: [lockGuard],
         loadComponent: async () => import('./pages/lock-page/lock-page').then((m) => m.LockPage),
+      },
+      {
+        // Expired or revoked, said before signing in again (auth spec rule 15).
+        path: 'session-ended',
+        title: 'title.sessionEnded',
+        canActivate: [hasEndedSession],
+        loadComponent: async () =>
+          import('./pages/session-ended-page/session-ended-page').then((m) => m.SessionEndedPage),
       },
       {
         // One tab at a time (offline-sync rule 2).

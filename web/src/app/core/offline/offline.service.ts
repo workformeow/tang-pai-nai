@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core'
 import { Router } from '@angular/router'
-import { AuthService, AuthStore, SIGN_IN_URL } from '@/core/auth'
+import { AuthService, AuthStore, SESSION_ENDED_URL, signedOutUrl } from '@/core/auth'
 import { DeviceStorageService } from '@/core/pwa'
 import { LocalDatabase } from './local-database'
 import { createDataKey, seal, unseal, unwrapDataKey, wrapDataKey } from './vault-crypto'
@@ -546,12 +546,14 @@ export class OfflineService {
     if (this.router.url.startsWith('/auth/')) {
       return
     }
-    await this.router.navigate([SIGN_IN_URL], { queryParams: { returnUrl: this.returnUrl() } })
+    await this.router.navigate([signedOutUrl(this.authStore.endedBy())], {
+      queryParams: { returnUrl: this.returnUrl() },
+    })
   }
 
   private async wipeAndSignIn(): Promise<void> {
     await this.wipe()
-    await this.router.navigateByUrl(SIGN_IN_URL, { replaceUrl: true })
+    await this.router.navigateByUrl(SESSION_ENDED_URL, { replaceUrl: true })
   }
 
   /** Another tab asked to take over: save, lock, let go of the tab lock. */

@@ -22,6 +22,7 @@
     "phone": "Phone number",
     "lock": "Locked",
     "otherTab": "Open in another tab",
+    "sessionEnded": "Sign in again",
     "pin": "PIN",
     "books": "Books",
     "categories": "Categories",
@@ -659,6 +660,13 @@
     "heading": "The app is open in another tab",
     "text": "It runs in one tab at a time, so the data on this device stays in step",
     "useHere": "Use here"
+  },
+  "sessionEnded": {
+    "expiredHeading": "Your session has ended",
+    "expiredText": "For your security, please sign in again. Your data on this device is all still here, including anything not synced yet.",
+    "revokedHeading": "This device was signed out",
+    "revokedText": "Your account was signed out here from another device, or its password was changed. The data on this device was deleted for privacy. Everything synced is still in your account.",
+    "signInAgain": "Sign in again"
   },
   "sync": {
     "synced": "Synced",

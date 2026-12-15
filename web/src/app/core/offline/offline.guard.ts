@@ -1,7 +1,7 @@
 import { inject } from '@angular/core'
 import { Router } from '@angular/router'
 import type { CanActivateFn } from '@angular/router'
-import { AuthService, AuthStore, SIGN_IN_URL } from '@/core/auth'
+import { AuthService, AuthStore, signedOutUrl } from '@/core/auth'
 import { BootSplash } from '@/core/boot'
 import { LOCK_URL, OfflineService, OTHER_TAB_URL } from './offline.service'
 
@@ -10,8 +10,8 @@ import { LOCK_URL, OfflineService, OTHER_TAB_URL } from './offline.service'
  * offline-sync.md rules 1–3 and 7).
  *
  * - Local data here: wiped first when the session was revoked or someone else signed in. A session
- *   the server refused (expired) goes to sign-in, the data kept; offline or with the server down
- *   it opens anyway. It opens once this tab holds the app (and, with the PIN on, the PIN was
+ *   the server refused (expired) goes to the session-ended page, then sign-in, the data kept;
+ *   offline or with the server down it opens anyway. It opens once this tab holds the app (and, with the PIN on, the PIN was
  *   entered).
  * - None yet: signed in, and the local database is made now (rule 1).
  */
@@ -20,16 +20,18 @@ export const shellGuard: CanActivateFn = async (_route, state) => {
   const authStore = inject(AuthStore)
   const offlineService = inject(OfflineService)
   const splash = inject(BootSplash)
-  const [status, meta] = await Promise.all([inject(AuthService).restore(), offlineService.ready()])
+  const [, meta] = await Promise.all([inject(AuthService).restore(), offlineService.ready()])
   // docs/features/loading.md rule 2: signed in (or not); now the device's data.
   splash.step('data')
   const queryParams = { returnUrl: state.url === '/' ? undefined : state.url }
+  // Read now, not from restore(): an optimistic start's background refresh may have ended it.
+  const signedOut = () => router.createUrlTree([signedOutUrl(authStore.endedBy())], { queryParams })
 
   if (meta && (authStore.endedBy() === 'revoked' || offlineService.belongsToSomeoneElse())) {
     await offlineService.wipe()
   } else if (meta) {
-    if (status === 'signedOut') {
-      return router.createUrlTree([SIGN_IN_URL], { queryParams })
+    if (authStore.status() === 'signedOut') {
+      return signedOut()
     }
     if (!(await offlineService.claimTab())) {
       return router.createUrlTree([OTHER_TAB_URL], { queryParams })
@@ -46,8 +48,8 @@ export const shellGuard: CanActivateFn = async (_route, state) => {
     await offlineService.wipe()
   }
 
-  if (status !== 'signedIn') {
-    return router.createUrlTree([SIGN_IN_URL], { queryParams })
+  if (authStore.status() !== 'signedIn') {
+    return signedOut()
   }
   if (offlineService.isOpen()) {
     return true

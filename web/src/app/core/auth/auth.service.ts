@@ -41,6 +41,26 @@ const PENDING_SIGN_OUT = 'tpn-sign-out-pending'
 const DEMO_DEVICE = 'tpn-demo'
 /** A demo ran out while away: the sign-in page says so once. */
 const DEMO_EXPIRED = 'tpn-demo-expired'
+/**
+ * The last signed-in user (never a token): the next start opens with them at once and checks the
+ * session in the background (the optimistic start). Gone once the session ends.
+ */
+const LAST_USER = 'tpn-auth-user'
+
+/** The remembered user, or `null` when there is none or it doesn't look like one. */
+const parseLastUser = (text: string | null): AuthUser | null => {
+  if (!text) {
+    return null
+  }
+  try {
+    const user: unknown = JSON.parse(text)
+    return typeof user === 'object' && user !== null && 'id' in user && typeof user.id === 'string'
+      ? (user as AuthUser)
+      : null
+  } catch {
+    return null
+  }
+}
 
 /** Which refusals of `/auth/refresh` end a session for good (offline-sync rule 7). */
 const sessionEnd = (code: string | undefined): SessionEnd | null => {
@@ -94,6 +114,16 @@ export class AuthService {
         this.storage?.removeItem(DEMO_DEVICE)
       }
     })
+    // The optimistic start's user: kept while signed in, forgotten when the session ends.
+    effect(() => {
+      const user = this.authStore.user()
+      const status = this.authStore.status()
+      if (user && status === 'signedIn') {
+        this.storage?.setItem(LAST_USER, JSON.stringify(user))
+      } else if (status === 'signedOut') {
+        this.storage?.removeItem(LAST_USER)
+      }
+    })
   }
 
   /**
@@ -121,9 +151,14 @@ export class AuthService {
 
   /** Demo rule 14: whether the demo this device held ran out (answered once, then forgotten). */
   takeDemoExpired(): boolean {
-    const expired = this.storage?.getItem(DEMO_EXPIRED) === '1'
+    const expired = this.isDemoExpired()
     this.storage?.removeItem(DEMO_EXPIRED)
     return expired
+  }
+
+  /** Whether a demo that ran out is waiting to be told on the sign-in page (not forgotten yet). */
+  isDemoExpired(): boolean {
+    return this.storage?.getItem(DEMO_EXPIRED) === '1'
   }
 
   /**
@@ -328,16 +363,33 @@ export class AuthService {
     await this.refresh()
   }
 
-  /** The start-up check: one silent refresh, answered from memory once it's settled. */
+  /**
+   * The start-up check, answered from memory once it's settled. With a user remembered on this
+   * device it answers `signedIn` at once and the silent refresh runs in the background (the
+   * optimistic start): a refusal then ends the session as anywhere else. Without one it waits for
+   * the refresh.
+   */
   async restore(): Promise<AuthStatus> {
     const status = this.authStore.status()
     if (status === 'signedIn' || status === 'signedOut') {
       return status
     }
-    // docs/features/loading.md rule 2: the splash says what it waits for (both guards come here).
-    this.bootSplash.step('auth')
     this.restoring ??= this.sendPendingSignOut()
-      .then(async (signedOut) => (signedOut ? undefined : this.refresh()))
+      .then(async (signedOut) => {
+        if (signedOut) {
+          return
+        }
+        const lastUser = parseLastUser(this.storage?.getItem(LAST_USER) ?? null)
+        if (lastUser) {
+          this.authStore.resume(lastUser)
+          // A refusal is handled where it lands (store, offline effects); nothing waits on it.
+          this.refresh().catch(() => undefined)
+          return
+        }
+        // docs/features/loading.md rule 2: the splash says what it waits for.
+        this.bootSplash.step('auth')
+        await this.refresh()
+      })
       .then(() => this.authStore.status())
       .catch(() => this.authStore.status())
       .finally(() => {
@@ -434,10 +486,21 @@ export class AuthService {
         this.storage.setItem(DEMO_EXPIRED, '1')
         this.authStore.clear('revoked')
       } else {
-        this.authStore.clear(sessionEnd(toApiError(error).code))
+        this.authStore.clear(this.endOf(toApiError(error).code))
       }
       throw error
     }
+  }
+
+  /**
+   * Why a refused session ended. The API answers `SESSION_EXPIRED` to a browser with no refresh
+   * cookie too, so an expiry counts only on a device that knew a user; a browser that never signed
+   * in just goes to sign-in, not to "session expired". Read before `clear()` forgets the user.
+   */
+  private endOf(code: string | undefined): SessionEnd | null {
+    const end = sessionEnd(code)
+    const knewUser = this.authStore.user() !== null || Boolean(this.storage?.getItem(LAST_USER))
+    return end === 'expired' && !knewUser ? null : end
   }
 
   private readStorage(): Storage | undefined {
