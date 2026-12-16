@@ -255,7 +255,7 @@ describe('OfflineService', () => {
     expect(vault.writeSnapshot).toHaveBeenCalledTimes(2)
   })
 
-  it('wipes and goes to sign-in when the session was revoked (rule 7)', async () => {
+  it('wipes and says the device was signed out when the session was revoked (rule 7)', async () => {
     setUp()
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true)
     await service.enable(PIN)
@@ -263,7 +263,7 @@ describe('OfflineService', () => {
     authStore.clear('revoked')
     TestBed.tick()
     await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/auth/sign-in', { replaceUrl: true })
+      expect(navigate).toHaveBeenCalledWith('/auth/session-ended', { replaceUrl: true })
     )
     expect(vault.store.meta).toBeNull()
   })
@@ -335,7 +335,7 @@ describe('OfflineService', () => {
     expect(vault.create).toHaveBeenCalledTimes(1)
   })
 
-  it('goes to sign-in, the data kept, when the server says the session expired (rule 7)', async () => {
+  it('says the session expired, the data kept, when the server says so (rule 7)', async () => {
     setUp()
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     await service.enable()
@@ -343,7 +343,7 @@ describe('OfflineService', () => {
     authStore.clear('expired')
     TestBed.tick()
     await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith(['/auth/sign-in'], {
+      expect(navigate).toHaveBeenCalledWith(['/auth/session-ended'], {
         queryParams: { returnUrl: undefined },
       })
     )

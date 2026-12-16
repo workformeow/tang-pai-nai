@@ -7,12 +7,20 @@ import { isUnreachable, toApiError } from '@/core/api'
 import { SKIP_AUTH_REFRESH } from './auth.context'
 import { AuthService } from './auth.service'
 import { AuthStore } from './auth.store'
+import type { SessionEnd } from './auth.type'
 
 export const SIGN_IN_URL = '/auth/sign-in'
+/** Says why the session ended (expired or revoked) before the user signs in again. */
+export const SESSION_ENDED_URL = '/auth/session-ended'
+
+/** Where a refused session goes: the reason first when the API gave one, else sign-in. */
+export const signedOutUrl = (endedBy: SessionEnd | null): string =>
+  endedBy ? SESSION_ENDED_URL : SIGN_IN_URL
 
 /**
  * Adds the access token to `/api` calls. On a `401` it refreshes once and retries; if the refresh
- * fails too, it sends the user to sign-in (auth spec rule 15).
+ * fails too, it sends the user to the session-ended page, or to sign-in when the API gave no
+ * reason (auth spec rule 15).
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith('/api/')) {
@@ -41,7 +49,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           // The server refused the session: sign in again; the local data stays unless it was
           // revoked (offline-sync rule 7). Unreachable, the app keeps working on its local data.
           if (!isUnreachable(toApiError(refreshError))) {
-            void router.navigate([SIGN_IN_URL], { queryParams: { returnUrl: router.url } })
+            void router.navigate([signedOutUrl(authStore.endedBy())], {
+              queryParams: { returnUrl: router.url },
+            })
           }
           return throwError(() => error)
         }),

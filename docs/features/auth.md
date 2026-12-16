@@ -476,6 +476,19 @@ who isn't signed in can't reach the account page.
     on (`PHONE_FEATURE` in `core/auth/phone-feature.ts`, `false`); the code stays.
     Offline, it says sign-in needs a connection and retries the silent refresh by itself once back
     online.
+- **Session ended** `/auth/session-ended` (#32): shown when `/auth/refresh` refuses a session this
+  device knew, before sign-in. Laid out like "open in another tab" (icon, heading, one line, one
+  button), in two forms by the reason:
+  - **Expired** (`SESSION_EXPIRED`: idle past 30 days, the 180-day cap, or the cookie gone):
+    "เซสชันหมดอายุ" / "Your session has ended", the device's data kept; "เข้าสู่ระบบอีกครั้ง" goes
+    to sign-in with the `returnUrl`.
+  - **Revoked** (`SESSION_REVOKED`, `USER_DISABLED`): "อุปกรณ์นี้ออกจากระบบแล้ว" / "This device was
+    signed out", the data wiped (offline-sync rule 7); the button goes to sign-in without a
+    `returnUrl`. A disabled account has no wording of its own (too rare).
+  - The API answers `SESSION_EXPIRED` to a browser with no cookie too, so an expiry counts only
+    when the device knew a user (remembered, or signed in this run); otherwise it is plain
+    sign-in. A demo that ran out goes to sign-in, which says so (demo rule 14). The reason lives
+    in memory, so a reload of this page goes to sign-in.
 - **Enter code**: kept short. "Change email/number", one centred line "ส่งรหัสไปที่ <email>" (the
   heading and the field label are for screen readers only), 6 boxes (`inputmode="numeric"`,
   `autocomplete="one-time-code"` so the phone can auto-fill it), a "Sign in" button as wide as the
@@ -530,9 +543,17 @@ REAUTH_REQUIRED` opens a confirm step in place: the current password (if one is 
 
 ## Interactions
 
-- **App start**: the web app calls `/auth/refresh` once (the access token lives in memory only, so a
-  reload starts without one). Success → into the app; failure → sign-in. A guard keeps every
-  in-app route behind a signed-in user.
+- **App start** (the optimistic start, #32): the access token lives in memory only, so a reload
+  starts without one. The device remembers the last signed-in user (`tpn-auth-user` in
+  `localStorage`: the profile only, never a token; removed when the session ends).
+  - **A user remembered**: the app opens at once as that user, on the device's data, and calls
+    `/auth/refresh` in the background. Calls made before it answers get a `401` and wait for that
+    same refresh (rule 15). A refusal ends the session as it does mid-use: the session-ended page
+    (Web screens). Unreachable: the app keeps working offline (offline-sync rule 7).
+  - **None** (a browser that never signed in, or the first start after #32): the app waits for
+    `/auth/refresh` (the splash's `auth` step). Success → into the app; failure → sign-in.
+  - A guard keeps every in-app route behind a signed-in user. Revocation still takes effect on the
+    next start, a moment after the first screen instead of before it.
 - **Invitations** (#16): a signed-in user sees the pending wallet invitations addressed to their
   verified email and accepts or declines them. Their rules live in [sharing.md](sharing.md).
 - Every user-owned feature (wallet, category, transaction, …) sits behind `authenticate` and scopes

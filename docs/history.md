@@ -9,6 +9,37 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Optimistic start and the session-ended page (#32, 2026-12-15)
+
+The owner found the installed app slow to open: every start waited on `/auth/refresh` (a
+serverless cold start plus the database) behind the splash, where Money Lover opens at once. Their
+first idea was to skip the check on an installed app and rely on the refresh token alone; that
+can't work (the API needs an access token on every call, and the token is in memory only), and
+keeping the access token in storage would trade XSS safety and prompt revocation for it. Agreed
+instead: open at once, check in the background. Web only, all modes (installed or not).
+
+- **Optimistic start**: `AuthService` keeps the last user in `localStorage['tpn-auth-user']`
+  (the profile, never a token) while signed in and removes it when the session ends.
+  `restore()` with a remembered user calls `AuthStore.resume(user)` and answers `signedIn` at
+  once, the refresh running in the background; without one it waits as before. Early calls get a
+  `401` and share that refresh through the interceptor. `shellGuard` reads `AuthStore.status()`
+  again instead of the value `restore()` gave, as the background refresh may end the session
+  while the guard opens the vault.
+- **Session-ended page** `/auth/session-ended` (copy checked by the owner in a mock-up: two forms,
+  expired keeps the data, revoked says it was deleted; "เซสชันหมดอายุ" without "แล้ว"; no third
+  form for a disabled account). The interceptor, `OfflineService` and `shellGuard` go there
+  through `signedOutUrl(endedBy)`; no reason from the API → sign-in as before. A demo that ran
+  out still goes to sign-in (its message is there); a reload of the page goes to sign-in.
+- **Found on staging**: a browser that never signed in (another browser, a private window) went to
+  "session expired", because the API answers `SESSION_EXPIRED` to a missing cookie as well.
+  `AuthService.endOf()` now counts an expiry only on a device that knew a user (remembered, or
+  in memory); otherwise it is plain sign-in. No API change: the web would still need to know
+  whether the device had a user.
+- **Checked** by the owner on staging with the Demo: a reload opens the app with no splash wait; a
+  new browser goes to sign-in. **Known**: a device's first start after this change has no user
+  remembered yet, so it waits once, and an expiry then goes straight to sign-in; a revoked
+  session shows the first screen for a moment before the session-ended page.
+
 ## Done: Rolling numbers, the report category hero, a parent's own money by its name (2026-12-12)
 
 The owner asked for numbers that animate when they change (pointing at a "number pop-in": digits

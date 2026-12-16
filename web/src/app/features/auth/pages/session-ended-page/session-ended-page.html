@@ -1,0 +1,24 @@
+<div class="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+  <span
+    class="flex size-14 items-center justify-center rounded-full bg-muted text-2xl text-muted-foreground"
+    aria-hidden="true"
+  >
+    <ng-icon [name]="isRevoked() ? 'lucideLogOut' : 'lucideClock'" />
+  </span>
+  @if (isRevoked()) {
+    <h1 class="text-2xl font-semibold">{{ 'sessionEnded.revokedHeading' | transloco }}</h1>
+    <p class="text-sm text-muted-foreground">{{ 'sessionEnded.revokedText' | transloco }}</p>
+  } @else {
+    <h1 class="text-2xl font-semibold">{{ 'sessionEnded.expiredHeading' | transloco }}</h1>
+    <p class="text-sm text-muted-foreground">{{ 'sessionEnded.expiredText' | transloco }}</p>
+  }
+  <a
+    hlmBtn
+    class="mt-2 h-11 w-full text-base"
+    [routerLink]="SIGN_IN_URL"
+    [queryParams]="signInParams()"
+    replaceUrl
+  >
+    {{ 'sessionEnded.signInAgain' | transloco }}
+  </a>
+</div>

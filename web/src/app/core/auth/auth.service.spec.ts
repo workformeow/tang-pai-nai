@@ -117,8 +117,8 @@ describe('AuthService', () => {
     splash.dataset['step'] = 'app'
     TestBed.inject(DOCUMENT).body.append(splash)
     const restored = service.restore()
-    expect(splash.dataset['step']).toBe('auth')
     await tick()
+    expect(splash.dataset['step']).toBe('auth')
     http.expectOne('/api/auth/refresh').flush(envelope(session()))
     await restored
     splash.remove()
@@ -131,6 +131,85 @@ describe('AuthService', () => {
 
     await expect(restored).resolves.toBe('signedOut')
     await expect(service.restore()).resolves.toBe('signedOut')
+  })
+
+  it('sends a browser that never signed in to plain sign-in, not "session expired"', async () => {
+    const restored = service.restore()
+    await tick()
+    http
+      .expectOne('/api/auth/refresh')
+      .flush({ message: 'x', code: 'SESSION_EXPIRED' }, { status: 401, statusText: 'No' })
+
+    await expect(restored).resolves.toBe('signedOut')
+    expect(store.endedBy()).toBeNull()
+  })
+
+  describe('the optimistic start (auth spec → Interactions)', () => {
+    const remember = () => localStorage.setItem('tpn-auth-user', JSON.stringify(session().user))
+
+    it('remembers the user while signed in, never the token, and forgets them at sign-out', () => {
+      store.setSession(session())
+      TestBed.tick()
+      expect(JSON.parse(localStorage.getItem('tpn-auth-user') ?? 'null')).toEqual(session().user)
+      expect(localStorage.getItem('tpn-auth-user')).not.toContain('access-1')
+
+      store.clear()
+      TestBed.tick()
+      expect(localStorage.getItem('tpn-auth-user')).toBeNull()
+    })
+
+    it('opens at once with the remembered user, the splash not waiting, and refreshes behind', async () => {
+      remember()
+      const splash = TestBed.inject(DOCUMENT).createElement('div')
+      splash.id = 'boot-splash'
+      splash.dataset['step'] = 'app'
+      TestBed.inject(DOCUMENT).body.append(splash)
+
+      await expect(service.restore()).resolves.toBe('signedIn')
+      expect(store.user()?.id).toBe('u1')
+      expect(store.accessToken()).toBeNull()
+      expect(splash.dataset['step']).toBe('app')
+
+      http.expectOne('/api/auth/refresh').flush(envelope(session('access-2')))
+      await tick()
+      expect(store.accessToken()).toBe('access-2')
+      splash.remove()
+    })
+
+    it('ends the session when the background refresh is refused, as expired', async () => {
+      remember()
+      await service.restore()
+
+      http
+        .expectOne('/api/auth/refresh')
+        .flush({ message: 'x', code: 'SESSION_EXPIRED' }, { status: 401, statusText: 'No' })
+      await tick()
+      TestBed.tick()
+
+      expect(store.status()).toBe('signedOut')
+      expect(store.endedBy()).toBe('expired')
+      expect(localStorage.getItem('tpn-auth-user')).toBeNull()
+    })
+
+    it('keeps working on the remembered user when the API cannot be reached', async () => {
+      remember()
+      await service.restore()
+
+      http.expectOne('/api/auth/refresh').error(new ProgressEvent('error'))
+      await tick()
+
+      expect(store.status()).toBe('signedIn')
+    })
+
+    it('waits for the refresh when what is remembered is not a user', async () => {
+      localStorage.setItem('tpn-auth-user', '{not json')
+      const restored = service.restore()
+      await tick()
+      http.expectOne('/api/auth/refresh').flush(envelope(session()))
+
+      await expect(restored).resolves.toBe('signedIn')
+      expect(store.accessToken()).toBe('access-1')
+    })
   })
 
   it.each([

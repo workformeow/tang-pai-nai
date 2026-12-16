@@ -27,6 +27,8 @@ const meta = (userId = 'u1') => ({ userId }) as VaultMeta
 describe('offline guards', () => {
   let authStore: AuthStore
   let status: AuthStatus
+  /** Runs after restore() answers: the optimistic start's background refresh landing. */
+  let afterRestore: (() => void) | null
   const offline = {
     meta: null as VaultMeta | null,
     state: signal<OfflineState>('none'),
@@ -71,6 +73,7 @@ describe('offline guards', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     status = 'signedIn'
+    afterRestore = null
     offline.meta = null
     offline.state.set('none')
     offline.tabFree = true
@@ -80,7 +83,17 @@ describe('offline guards', () => {
       providers: [
         provideRouter([]),
         { provide: OfflineService, useValue: offline },
-        { provide: AuthService, useValue: { restore: async () => Promise.resolve(status) } },
+        // As the real one: restore() leaves the status in the store, where the guard reads it.
+        {
+          provide: AuthService,
+          useValue: {
+            restore: async () => {
+              authStore.status.set(status)
+              afterRestore?.()
+              return Promise.resolve(status)
+            },
+          },
+        },
       ],
     })
     authStore = TestBed.inject(AuthStore)
@@ -127,19 +140,28 @@ describe('offline guards', () => {
       expect(offline.enable).not.toHaveBeenCalled()
     })
 
-    it('sends an expired session to sign-in once the server said so, the data kept (rule 7)', async () => {
+    it('says an expired session ended once the server said so, the data kept (rule 7)', async () => {
       offline.state.set('unlocked')
       status = 'signedOut'
       authStore.clear('expired')
-      expect(await run(shellGuard)).toBe('/auth/sign-in?returnUrl=%2Fwallets')
+      expect(await run(shellGuard)).toBe('/auth/session-ended?returnUrl=%2Fwallets')
       expect(offline.wipe).not.toHaveBeenCalled()
     })
 
-    it('wipes first when the session was revoked (rule 7)', async () => {
+    it('wipes first when the session was revoked, then says so (rule 7)', async () => {
       status = 'signedOut'
       authStore.clear('revoked')
-      expect(await run(shellGuard)).toBe('/auth/sign-in?returnUrl=%2Fwallets')
+      expect(await run(shellGuard)).toBe('/auth/session-ended?returnUrl=%2Fwallets')
       expect(offline.wipe).toHaveBeenCalledTimes(1)
+    })
+
+    it('reads the session again: an optimistic start refused meanwhile never opens', async () => {
+      offline.state.set('unlocked')
+      // restore() answered signedIn, then the background refresh was refused.
+      afterRestore = () => {
+        authStore.clear('expired')
+      }
+      expect(await run(shellGuard)).toBe('/auth/session-ended?returnUrl=%2Fwallets')
     })
 
     it('wipes first when someone else signed in, then makes theirs (rule 7)', async () => {
