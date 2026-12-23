@@ -106,6 +106,14 @@ Glossary: สมุด / Book (DESIGN.md §11).
   สมุด" as a header icon and "เพิ่มสมุด" (hidden at 20) as the sheet's button. The Account tab keeps its page title.
   With no book yet (rule 5) the capsule holds a muted book icon instead (label "เลือกสมุด") and
   opens the same sheet; it shows once the device knows its books, never during the first pull.
+- **Account tab** (owner, 2026-12, [mock-up](mockups/account-wallets.html) A1): the group
+  "สมุดที่ใช้อยู่" holds one row, the current book by its own badge and name with "ทั้งหมด n
+  สมุด" under it, opening Account › สมุด. Under it "ข้อมูลในสมุดนี้" lists what the book holds,
+  side by side: กระเป๋า (the Wallets tab, "ใช้อยู่ n ใบ · เก็บถาวร n"), หมวดหมู่ ("รายจ่าย n ·
+  รายรับ n"), แท็ก, แชร์กระเป๋า, รายการซ้ำ and ส่งออกไฟล์ Excel, each with a count rather
+  than the book's name. Wallets and categories are siblings of a book, so a category no longer
+  reads as part of a wallet. With no book yet the second group is "ข้อมูลของฉัน", every row
+  "ยังไม่มีสมุด".
 - **Account › สมุด** `/account/books`: the list in order (icon, name, "รอ sync" on a
   pending row). Tap a row to edit it in the form, whose header trash icon ("ลบสมุด") opens
   the confirm view naming the book and how many wallets (and from #8 transactions) go with

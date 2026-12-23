@@ -9,6 +9,26 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Wallets in Account (AW, 2026-12-24)
+
+In use the owner was confused: Account › ข้อมูลของฉัน listed หมวดหมู่ but no wallets, so a
+category read as a part of a wallet and there was nowhere there to manage wallets. In the data
+a book holds both side by side; a wallet only lists the categories it doesn't use. Agreed from a
+mock-up ([account-wallets.html](features/mockups/account-wallets.html)). Web only.
+
+- **A1, the groups**: "สมุดที่ใช้อยู่" holds the current book alone (its badge, its name,
+  "ทั้งหมด n สมุด"), then "ข้อมูลในสมุดนี้" starts with **กระเป๋า** and goes on with หมวดหมู่,
+  แท็ก, แชร์กระเป๋า, รายการซ้ำ and ส่งออก. The hints now count ("ใช้อยู่ 5 ใบ · เก็บถาวร 1",
+  "รายจ่าย 26 · รายรับ 6") instead of repeating "ของสมุด …". The first try titled the second
+  group "ในสมุด ส่วนตัว"; the owner found it odd with a book name that is an ordinary word,
+  and chose these two titles from a list.
+- **B2, one wallets page**: the row opens the Wallets tab itself. B1, the same `WalletsPage` at
+  `/account/wallets` without the total, was dropped as unneeded.
+- **C, "หมวดหมู่ที่ใช้" from a wallet**: already in the wallet form since 7.2, so nothing new.
+- **Checked**: the page's spec; tried with Demo at 375px in light and dark, Thai. **Not
+  checked** on screen: English, a book shared with me ("สมุดที่คนอื่นแชร์ให้" on the sharing
+  row).
+
 ## Done: Reorder mode (RO, 2026-12-24)
 
 The owner found the order mode of categories, wallets and books hard to use: "จัดลำดับ" / "เสร็จ"

@@ -132,7 +132,9 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   counts); open, its rows show their balances like the others, "ไม่รวมในยอดรวม" on an
   excluded one.
   Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
-  switcher, #8).
+  switcher, #8). Account › ข้อมูลในสมุดนี้ › **กระเป๋า** opens this tab too (2026-12, owner's
+  choice A1 + B2 in [account-wallets](mockups/account-wallets.html)): one page for wallets, no
+  second copy under Account.
   The ⇅ button ("จัดลำดับ") or holding a row = the drag-handle order mode (open wallets only;
   DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances, add and
   transfer; ✓ in the same place leaves it. Each row ends in ›.
