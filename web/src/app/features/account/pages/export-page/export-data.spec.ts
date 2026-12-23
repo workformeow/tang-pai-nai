@@ -5,11 +5,14 @@ import {
   categoryChoices,
   dataSpan,
   exportCount,
-  exportCsv,
+  exportFileName,
   exportRows,
+  exportWorkbook,
   walletChoices,
 } from './export-data'
-import type { ExportQuery } from './export-data'
+import { daySerial } from './workbook'
+import { readSheet, sheetNames } from './workbook-testing'
+import type { ExportQuery, WalletLine } from './export-data'
 
 const translate = (key: string): string => {
   let value: unknown = th
@@ -114,18 +117,64 @@ describe('export data (docs/features/export.md rules 2–6)', () => {
     expect(rows.find((row) => row.kind === 'debt')?.amount).toBe(200000)
   })
 
-  it('writes the columns in the UI language with signed amounts (rules 5–6)', () => {
-    const csv = exportCsv(exportRows(db, all), translate, () => 2)
-    const lines = csv.slice(1).split('\r\n')
-    expect(lines[0]).toBe(
-      'วันที่,ประเภท,หมวดหลัก,หมวด,กระเป๋า,จำนวนเงิน,สกุลเงิน,หมายเหตุ,อีเวนต์,แท็ก,ไม่รวมในรายงาน'
-    )
-    expect(lines[1]).toBe('2026-10-01,รายจ่าย,shop,อาหาร,cash,-65.00,THB,,เชียงใหม่,,ใช่')
-    expect(lines[2]).toBe('2026-10-02,ยืม · เอ,,,cash,2000.00,THB,,,,')
-    expect(lines[3]).toBe('2026-10-03,โอนออก,,,bank,-1000.00,THB,,,,')
-    expect(lines[5]).toBe("2026-10-05,รายรับ,,gift,bank,3000.00,THB,'=1+1,,,")
-    expect(lines[6]).toBe('2026-10-05,รายจ่าย,,shop,bank,-3000.00,THB,"ข้าว, ไข่",,,')
-    expect(lines.at(-1)).toBe('')
+  const workbook = (rows = exportRows(db, all), wallets: WalletLine[] = []) =>
+    exportWorkbook({
+      rows,
+      categories: {
+        expense: categoryChoices(db, 'p1', 'expense'),
+        income: categoryChoices(db, 'p1', 'income'),
+      },
+      wallets,
+      t: translate,
+      minorUnit: () => 2,
+    })
+
+  it('writes the rows in the UI language: days, signed amounts, text kept as text (rules 5–6)', () => {
+    const file = workbook()
+    expect(sheetNames(file)).toEqual(['รายการ', 'หมวดหมู่', 'กระเป๋า'])
+    const rows = readSheet(file, 1)
+    expect(rows[0]).toEqual([
+      'วันที่',
+      'ประเภท',
+      'หมวดหลัก',
+      'หมวด',
+      'กระเป๋า',
+      'จำนวนเงิน',
+      'สกุลเงิน',
+      'หมายเหตุ',
+      'อีเวนต์',
+      'แท็ก',
+      'ไม่รวมในรายงาน',
+    ])
+    const day = (text: string) => daySerial(text)
+    expect(rows[1]).toEqual([
+      day('2026-10-01'),
+      'รายจ่าย',
+      'shop',
+      'อาหาร',
+      'cash',
+      -65,
+      'THB',
+      null,
+      'เชียงใหม่',
+      null,
+      'ใช่',
+    ])
+    expect(rows[2]).toEqual([day('2026-10-02'), 'ยืม · เอ', null, null, 'cash', 2000, 'THB'])
+    expect(rows[3]).toEqual([day('2026-10-03'), 'โอนออก', null, null, 'bank', -1000, 'THB'])
+    // A formula-like note stays text, without a leading quote.
+    expect(rows[5]).toEqual([day('2026-10-05'), 'รายรับ', null, 'gift', 'bank', 3000, 'THB', '=1+1'])
+    expect(rows[6]).toEqual([
+      day('2026-10-05'),
+      'รายจ่าย',
+      null,
+      'shop',
+      'bank',
+      -3000,
+      'THB',
+      'ข้าว, ไข่',
+    ])
+    expect(rows).toHaveLength(7)
   })
 
   it('writes the live tags of a row by name, in the order chosen (rule 6, tag.md)', () => {
@@ -135,10 +184,78 @@ describe('export data (docs/features/export.md rules 2–6)', () => {
     tag('claim', 'เบิกได้')
     tag('old', 'เก่า', 5)
     setup.transaction('t4', { occurredOn: '2026-10-06', tagIds: ['claim', 'old', 'work'] })
-    const lines = exportCsv(exportRows(db, all), translate, () => 2)
-      .slice(1)
-      .split('\r\n')
-    expect(lines.at(-2)).toBe('2026-10-06,รายจ่าย,,shop,bank,-3000.00,THB,,,"เบิกได้, งาน",')
+    expect(readSheet(workbook(), 1).at(-1)?.[9]).toBe('เบิกได้, งาน')
+  })
+
+  it('lists every category, parents before their children, hidden ones marked (rule 6)', () => {
+    setup.pulled('categories', {
+      id: 'old',
+      bookId: 'p1',
+      type: 'expense',
+      parentId: null,
+      name: 'เก่า',
+      icon: 'lucideShapes',
+      color: '#475569',
+      isHidden: true,
+      sortOrder: 0,
+    })
+    // Only one row is exported; the sheet still lists every category.
+    const rows = readSheet(workbook(exportRows(db, { ...all, categoryIds: ['food'] })), 2)
+    expect(rows).toEqual([
+      ['ประเภท', 'หมวดหลัก', 'หมวด', 'สถานะ'],
+      ['รายจ่าย', null, 'interest'],
+      ['รายจ่าย', null, 'shop'],
+      ['รายจ่าย', 'shop', 'อาหาร'],
+      ['รายจ่าย', null, 'เก่า', 'ซ่อนอยู่'],
+      ['รายรับ', null, 'gift'],
+    ])
+  })
+
+  it('lists the wallets with their balances and flags (rule 6)', () => {
+    const rows = readSheet(
+      workbook(
+        [],
+        [
+          {
+            name: 'True',
+            currencyCode: 'THB',
+            initialBalance: 10000,
+            balance: -2550,
+            isCreditCard: false,
+            excludeFromTotal: false,
+            isArchived: false,
+          },
+          {
+            name: 'K Credit',
+            currencyCode: 'THB',
+            initialBalance: 0,
+            balance: -45000,
+            isCreditCard: true,
+            excludeFromTotal: true,
+            isArchived: true,
+          },
+        ]
+      ),
+      3
+    )
+    expect(rows).toEqual([
+      ['กระเป๋า', 'สกุลเงิน', 'ยอดเริ่มต้น', 'ยอดคงเหลือ', 'บัตรเครดิต', 'ไม่รวมในยอดรวม', 'สถานะ'],
+      ['True', 'THB', 100, -25.5],
+      ['K Credit', 'THB', 0, -450, 'ใช่', 'ใช่', 'เก็บถาวร'],
+    ])
+  })
+
+  it('names the file after the book in ASCII, or the day alone (rule 5)', () => {
+    expect(exportFileName('Home budget', '2026-11-09')).toBe(
+      'tangpainai-Home-budget-2026-11-09.xlsx'
+    )
+    expect(exportFileName('ครอบครัว', '2026-11-09')).toBe('tangpainai-2026-11-09.xlsx')
+    expect(exportFileName('บ้าน / Home', '2026-11-09')).toBe('tangpainai-Home-2026-11-09.xlsx')
+    // Doc examples (export-data.ts).
+    expect(exportFileName('My Book 2026', '2026-11-18')).toBe(
+      'tangpainai-My-Book-2026-2026-11-18.xlsx'
+    )
+    expect(exportFileName('ส่วนตัว', '2026-11-18')).toBe('tangpainai-2026-11-18.xlsx')
   })
 
   it('offers wallets and a category tree with their counts, and the data span', () => {

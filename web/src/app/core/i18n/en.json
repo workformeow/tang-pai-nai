@@ -33,7 +33,7 @@
     "debts": "Loans",
     "events": "Events",
     "activity": "Activity",
-    "export": "Export CSV",
+    "export": "Export to Excel",
     "sharing": "Share wallets",
     "privacy": "Privacy notice",
     "deleteAccount": "Delete account",
@@ -463,7 +463,7 @@
     "quickAmountsHint": "A row of 20 · 50 · 100 · 500 · 1,000 above the keypad when adding a transaction; each tap adds",
     "recurring": "Recurring",
     "recurringHint": "{{count}} in {{name}}",
-    "export": "Export CSV",
+    "export": "Export to Excel",
     "exportHint": "Transactions of {{name}}",
     "sharing": "Share wallets",
     "sharingHint": "Of book {{name}}",
@@ -1450,7 +1450,7 @@
     "deleteTextOne": "Its 1 transaction stays, just no longer tagged to this event"
   },
   "export": {
-    "intro": "The transactions of book {{name}} as a CSV file for Excel or Google Sheets.",
+    "intro": "The transactions, categories and wallets of book {{name}} as an Excel file (.xlsx) for Excel or Google Sheets.",
     "dates": "Dates",
     "allDates": "All",
     "customDates": "Custom range",
@@ -1498,7 +1498,17 @@
       "note": "Note",
       "event": "Event",
       "tags": "Tags",
-      "excluded": "Excluded from reports"
+      "excluded": "Excluded from reports",
+      "status": "Status",
+      "initialBalance": "Starting balance",
+      "balance": "Balance",
+      "creditCard": "Credit card",
+      "excludeFromTotal": "Not in the total"
+    },
+    "sheet": {
+      "transactions": "Transactions",
+      "categories": "Categories",
+      "wallets": "Wallets"
     },
     "buttonOne": "Export 1 row",
     "exportedOne": "Exported 1 row"

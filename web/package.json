@@ -47,6 +47,7 @@
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "fflate": "^0.8.4",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1"
   },

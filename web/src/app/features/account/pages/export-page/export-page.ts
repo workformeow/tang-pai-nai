@@ -16,13 +16,13 @@ import type { UserIcon } from '@/shared/components/icon-badge'
 import { CustomRangeSheet } from '@/shared/components/period'
 import type { DaySpan } from '@/shared/components/period'
 import { fromDay, toDay } from '@/shared/utils'
-import { exportFileName } from './csv'
 import {
   categoryChoices,
   dataSpan,
   exportCount,
-  exportCsv,
+  exportFileName,
   exportRows,
+  exportWorkbook,
   walletChoices,
 } from './export-data'
 import { ExportPickSheet } from './export-pick-sheet'
@@ -31,9 +31,12 @@ import type { PickTab } from './export-pick-sheet'
 
 type Mode = 'all' | 'some'
 
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
 /**
- * Account › ส่งออก CSV (docs/features/export.md rules 1–6, mock-up frames 2–3 and 8): the current
- * book's rows as one CSV file, built on the device, so it works offline.
+ * Account › ส่งออกไฟล์ Excel (docs/features/export.md rules 1–6, mock-up frames 2–3 and 8): the
+ * current book's rows, categories and wallets as one .xlsx file, built on the device, so it
+ * works offline.
  */
 @Component({
   selector: 'app-export-page',
@@ -253,13 +256,23 @@ export class ExportPage {
     try {
       const query = this.query()
       const rows = this.read((db) => exportRows(db, query), [])
-      const csv = exportCsv(
+      const workbook = exportWorkbook({
         rows,
-        (key) => this.transloco.translate(key),
-        (code) => this.walletService.minorUnit(code)
-      )
+        categories: this.categories(),
+        wallets: this.walletService.wallets().map((wallet) => ({
+          name: wallet.name,
+          currencyCode: wallet.currencyCode,
+          initialBalance: wallet.initialBalance,
+          balance: this.walletService.balance(wallet),
+          isCreditCard: wallet.isCreditCard,
+          excludeFromTotal: wallet.excludeFromTotal,
+          isArchived: wallet.isArchived,
+        })),
+        t: (key) => this.transloco.translate(key),
+        minorUnit: (code) => this.walletService.minorUnit(code),
+      })
       const name = exportFileName(this.bookName(), toDay())
-      const shared = await this.deliver(csv, name)
+      const shared = await this.deliver(workbook, name)
       if (shared) {
         toast.success(
           this.transloco.translate(rows.length === 1 ? 'export.exportedOne' : 'export.exported', {
@@ -273,9 +286,9 @@ export class ExportPage {
   }
 
   /** Shares the file where the device can (rule 3), else downloads it; false when cancelled. */
-  private async deliver(csv: string, name: string): Promise<boolean> {
+  private async deliver(workbook: Uint8Array<ArrayBuffer>, name: string): Promise<boolean> {
     const view = this.document.defaultView
-    const file = new File([csv], name, { type: 'text/csv' })
+    const file = new File([workbook], name, { type: XLSX_TYPE })
     const navigator = view?.navigator
     // Phones share (a sheet to Files, Drive, LINE…); a computer just downloads.
     // `matchMedia` may be missing (an embedded view, the test DOM).

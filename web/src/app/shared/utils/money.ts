@@ -56,7 +56,7 @@ export const amountText = (minor: number, minorUnit: number): string =>
   minor > 0 ? toMajorText(minor, minorUnit).replace(/,/g, '') : ''
 
 /**
- * A signed minor amount as an exact decimal string (for `Intl.NumberFormat` and CSV, no
+ * A signed minor amount as an exact decimal string (for `Intl.NumberFormat` and the export, no
  * grouping). e.g. `toDecimalString(-5, 2)` → `'-0.05'`, `toDecimalString(1500, 0)` → `'1500'`
  */
 export const toDecimalString = (minor: number, minorUnit: number): string => {

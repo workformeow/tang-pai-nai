@@ -33,7 +33,7 @@
     "debts": "ยืม-คืน",
     "events": "อีเวนต์",
     "activity": "กิจกรรม",
-    "export": "ส่งออก CSV",
+    "export": "ส่งออกไฟล์ Excel",
     "sharing": "แชร์กระเป๋า",
     "privacy": "ประกาศความเป็นส่วนตัว",
     "deleteAccount": "ลบบัญชี",
@@ -463,7 +463,7 @@
     "quickAmountsHint": "แถว 20 · 50 · 100 · 500 · 1,000 เหนือแป้นตัวเลขตอนเพิ่มธุรกรรม แตะแล้วบวกเพิ่ม",
     "recurring": "รายการซ้ำ",
     "recurringHint": "{{count}} รายการใน {{name}}",
-    "export": "ส่งออก CSV",
+    "export": "ส่งออกไฟล์ Excel",
     "exportHint": "ธุรกรรมของ {{name}}",
     "sharing": "แชร์กระเป๋า",
     "sharingHint": "ของสมุด {{name}}",
@@ -1450,7 +1450,7 @@
     "deleteTextOne": "ธุรกรรม 1 รายการจะยังอยู่ แค่ไม่ผูกกับอีเวนต์นี้แล้ว"
   },
   "export": {
-    "intro": "ธุรกรรมของสมุด {{name}} เป็นไฟล์ CSV ที่เปิดใน Excel หรือ Google Sheets ได้",
+    "intro": "ธุรกรรม หมวดหมู่ และกระเป๋าของสมุด {{name}} เป็นไฟล์ Excel (.xlsx) ที่เปิดใน Excel หรือ Google Sheets ได้",
     "dates": "ช่วงวันที่",
     "allDates": "ทั้งหมด",
     "customDates": "กำหนดเอง",
@@ -1498,7 +1498,17 @@
       "note": "หมายเหตุ",
       "event": "อีเวนต์",
       "tags": "แท็ก",
-      "excluded": "ไม่รวมในรายงาน"
+      "excluded": "ไม่รวมในรายงาน",
+      "status": "สถานะ",
+      "initialBalance": "ยอดเริ่มต้น",
+      "balance": "ยอดคงเหลือ",
+      "creditCard": "บัตรเครดิต",
+      "excludeFromTotal": "ไม่รวมในยอดรวม"
+    },
+    "sheet": {
+      "transactions": "รายการ",
+      "categories": "หมวดหมู่",
+      "wallets": "กระเป๋า"
     },
     "buttonOne": "ส่งออก 1 รายการ",
     "exportedOne": "ส่งออก 1 รายการแล้ว"

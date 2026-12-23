@@ -94,7 +94,7 @@ One line per feature; the details are in its spec and its section of
 | 12  | Recurring transactions         | ✅  | ✅  | rules recorded on the device when due (or asked first), "อนาคต" shows what comes. [spec](docs/features/recurring.md)                        |
 | 13  | Debt / loan                    | ✅  | ✅  | borrowed / lent, counted once per debt, instalments as rules, the ยืม-คืน card. [spec](docs/features/debt.md)                               |
 | 14  | Event / trip                   | ✅  | ✅  | events per book, one per transaction, totals computed, default by date. [spec](docs/features/event.md)                                      |
-| 15  | CSV export + move transactions | —   | ✅  | Account › ส่งออก CSV, "ย้ายรายการ" in the category sheet; search and filters cut. [spec](docs/features/export.md)                           |
+| 15  | Export + move transactions     | —   | ✅  | Account › ส่งออกไฟล์ Excel (CSV until XL), "ย้ายรายการ" in the category sheet; search and filters cut. [spec](docs/features/export.md) |
 | 16  | Family sharing                 | ✅  | ✅  | 16.1 invites per person; 16.2 shared books in the switcher, online only. [spec](docs/features/sharing.md)                                   |
 | 16R | Shared components              | —   | ✅  | `date-row` and `wallet-pick` moved to `shared/components`                                                                                   |
 | 17  | Deploy (Vercel)                | ✅  | ✅  | **staging only** (`develop`); production waits until the family uses it for real. [steps](docs/deploy.md)                                   |
@@ -110,13 +110,14 @@ One line per feature; the details are in its spec and its section of
 | E2E | End-to-end tests (Playwright)  | —   | ✅  | sign-up to sign-out smoke paths against the real API, in CI (`e2e.yml`). [plan](web/tests/README.md)                                        |
 | 26  | Category actions + copy        | —   | ✅  | the category form's action rows; "เพิ่มหมวดหมู่รายรับ/รายจ่าย" copies to the other type. [spec](docs/features/category.md) (rule 16) |
 | 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`); per wallet "ไม่ใช้"; a wallet's archive hides only. [spec](docs/features/category.md)                  |
-| 28  | Tags                           | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, a CSV column. [spec](docs/features/tag.md)                                   |
+| 28  | Tags                           | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, an export column. [spec](docs/features/tag.md)                               |
 | 29  | Style (Liquid Glass)           | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                    |
 | 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
 | 31  | Live updates of sharing        | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17) |
 | DP  | Design polish                  | —   | ✅  | balance chips, one-line notices, square card corners, the Reports filter in the card, several tags. [mock-ups](docs/features/mockups/design-polish-2.html) |
 | 32  | Optimistic start               | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions) |
 | NA  | Rolling numbers + category hero | —   | ✅  | big figures roll when they change; a report category's card lit by its colour; its own money by its name. [design](web/DESIGN.md) §8 |
+| XL  | Excel export                   | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 

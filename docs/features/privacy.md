@@ -21,7 +21,7 @@ minimum the backlog's "open sign-up obligations" (PDPA) asked for.
   sign-in cookie).
 - A waiting period or undo for a deletion (owner, 2026-11: delete at once, with several
   confirmations instead, rule 7).
-- Exporting your data before deleting: CSV export already exists (Account › ส่งออก CSV); the
+- Exporting your data before deleting: the export already exists (Account › ส่งออกไฟล์ Excel); the
   delete page links to it.
 - Deleting one book's data only: that is deleting the book (book.md).
 - Removing data from the providers' own backups and logs (Turso, Vercel, Resend). They expire on
@@ -63,7 +63,7 @@ minimum the backlog's "open sign-up obligations" (PDPA) asked for.
    anything can be pressed:
    - what goes: every book, wallet and transaction of the account, on every device, and that
      it **can't be undone**;
-   - a link to ส่งออก CSV to keep a copy first;
+   - a link to ส่งออกไฟล์ Excel to keep a copy first;
    - when the user **owns shared wallets**: "กระเป๋าที่แชร์อยู่กับ N คนจะหายไปจากพวกเขาด้วย"
      (N from rule 10's summary);
    - when the device has unsent changes: they are lost too (the count, as at sign-out).

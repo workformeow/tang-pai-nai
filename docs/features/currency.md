@@ -127,5 +127,5 @@ no admin role.
   wallet's currency.
 - Transfers only between wallets of the same currency (transfer.md).
 - Reports show one currency at a time (report.md rule 3, Q6), and ภาพรวม every currency side by
-  side ([currency-overview.md](currency-overview.md)); CSV export carries the code per row.
+  side ([currency-overview.md](currency-overview.md)); the export carries the code per row.
 - Web formatting: `formatMoney(minor, code, minorUnit, locale, signed?)` (`@/shared/utils`, rule 7).

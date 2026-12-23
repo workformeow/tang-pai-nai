@@ -4,6 +4,7 @@ import { setUpDebts } from '@/core/debt/debt-testing'
 import type { LocalDatabase } from '@/core/offline'
 import { toDay } from '@/shared/utils'
 import { ExportPage } from './export-page'
+import { readSheet, sheetNames } from './workbook-testing'
 
 describe('ExportPage (docs/features/export.md rules 1–4)', () => {
   let db: LocalDatabase
@@ -72,7 +73,7 @@ describe('ExportPage (docs/features/export.md rules 1–4)', () => {
   })
 
   it('starts on everything, with the data span and a live count', () => {
-    expect(text()).toContain('ธุรกรรมของสมุด ครอบครัว')
+    expect(text()).toContain('ธุรกรรม หมวดหมู่ และกระเป๋าของสมุด ครอบครัว')
     expect(text()).toContain('03/10/2026 – 01/11/2026')
     expect(text()).toContain('2 ใบ รวมที่เก็บถาวรแล้ว')
     expect(button(/ส่งออก 4 รายการ/)).toBeDefined()
@@ -111,9 +112,13 @@ describe('ExportPage (docs/features/export.md rules 1–4)', () => {
     await new Promise((resolve) => setTimeout(resolve))
     await settle()
     // The file is named after the device's date, not the page's fixed one.
-    expect(names).toEqual([`tangpainai-${toDay()}.csv`])
-    const csv = await saved[0].text()
-    expect(csv.split('\r\n')).toHaveLength(6)
+    expect(names).toEqual([`tangpainai-${toDay()}.xlsx`])
+    expect(saved[0].type).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    const file = new Uint8Array(await saved[0].arrayBuffer())
+    expect(sheetNames(file)).toEqual(['รายการ', 'หมวดหมู่', 'กระเป๋า'])
+    // The header and the 4 rows; every wallet of the book, archived ones too.
+    expect(readSheet(file, 1)).toHaveLength(5)
+    expect(readSheet(file, 3).map((row) => row[0])).toEqual(['กระเป๋า', 'cash', 'bank'])
     expect(toastState.toasts().map((toast) => toast.title)).toEqual(['ส่งออก 4 รายการแล้ว'])
   })
 

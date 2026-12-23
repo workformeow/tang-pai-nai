@@ -9,6 +9,30 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Excel export (XL, 2026-12-23)
+
+The owner exported a book and found **TRUE** in the wallet column: their TrueMoney wallet is named
+"True", and Excel / Google Sheets read a CSV cell `True` as a boolean, quoted or not. CSV can't
+say a cell is text, so the same happens to `1/2` (a date), `00123` (zeros lost) or `1e5`. They
+also asked for the categories in a sheet of their own, which CSV can't hold. Agreed: the export
+becomes an .xlsx file (they open it from Google Drive), with a wallets sheet too. Web only.
+
+- **Writer**: `workbook.ts` writes the Office Open XML parts by hand (shared strings, a style
+  sheet of bold header / date / 0–3 decimal amounts, frozen header, filter) and zips them with
+  `fflate` (~8 kB, only in the export page's lazy chunk). Chosen over SheetJS / ExcelJS: we need
+  three typed cell kinds, not a library of hundreds of kB. `csv.ts` and its formula guard are gone:
+  a text cell is never a formula, so a note `=1+1` is shown as written, without a `'`.
+- **Sheets** (export.md rule 6, kept as one rule so the move rules 7–10 keep their numbers):
+  รายการ as the CSV's columns, now with real dates and numbers; หมวดหมู่ (every live category,
+  hidden ones marked); กระเป๋า (every live wallet: currency, starting balance, today's balance,
+  credit card, not in the total, archived). The two lists ignore the page's choices: they are the
+  book's reference lists.
+- **UI**: "ส่งออก CSV" is now "ส่งออกไฟล์ Excel" / "Export to Excel"; the intro names the three
+  sheets. The mock-up still shows the CSV (noted in export.md).
+- **Checked**: specs read a file back (`workbook-testing.ts`: unzip + DOMParser); a sample file's
+  XML parts parsed. **Not checked**: Chrome on Android may refuse to share an .xlsx through Web
+  Share (its list of shareable types); the page then downloads it, as on a computer.
+
 ## Done: Optimistic start and the session-ended page (#32, 2026-12-15)
 
 The owner found the installed app slow to open: every start waited on `/auth/refresh` (a

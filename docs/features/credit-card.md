@@ -103,7 +103,8 @@ None: the column travels through `/sync/push` and `/sync/pull` (`SyncWalletRow`)
 - **Recurring**: a rule on a card counts in "ทุกกระเป๋า"'s future rows like any counted wallet; a
   recurring transfer can pay a card (an amount fixed by the rule, not the amount owed).
 - **Debt**: unchanged (an instalment plan bought on a card is a debt).
-- **Export**: unchanged (`isCreditCard` isn't a column of the CSV).
+- **Export**: a card's rows are like any wallet's; the wallets sheet marks it in a "บัตรเครดิต"
+  column (export.md rule 6, since 2026-12).
 
 ## Open questions
 

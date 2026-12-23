@@ -1,14 +1,16 @@
-# CSV export + move transactions
+# Excel export + move transactions
 
-> Status: Built (#15) — code in `web/src/app/features/account/pages/export-page/` and
+> Status: Built (#15; a CSV file until 2026-12, an .xlsx file since) — code in
+> `web/src/app/features/account/pages/export-page/` and
 > `web/src/app/sheets/category-sheet/category-sheet.ts`. Mock-up: [mockups/export.html](mockups/export.html)
+> (drawn for the CSV file: frame 8 and the "CSV" labels are out of date; rules 5–6 are right).
 
 ## Purpose
 
 Two small tools around the data the app already has, both on the device and offline:
 
-- **CSV export**: the current book's money rows as one CSV file, to keep a copy or work on it
-  in Excel / Google Sheets.
+- **Excel export**: the current book's money rows, categories and wallets as one .xlsx file, to
+  keep a copy or work on it in Excel / Google Sheets (opened straight from Google Drive).
 - **Move transactions** to another category, all of a category's or one wallet's (owner, 7.3):
   what a merge can't do when only one wallet should change.
 
@@ -31,7 +33,7 @@ writes `transactions` rows (and a wallet's `unusedCategoryIds`) through the outb
 
 **Export**
 
-1. Account › ข้อมูลของฉัน › **ส่งออก CSV** (`/account/export`) exports the **current book**.
+1. Account › ข้อมูลของฉัน › **ส่งออกไฟล์ Excel** (`/account/export`) exports the **current book**.
    It works offline (it only reads).
 2. Choices, each starting on "all": **dates** (ทั้งหมด = the oldest to the newest row, or a
    custom range of two days), **wallets** (ทุกกระเป๋า = every wallet of the book, archived and
@@ -48,17 +50,30 @@ writes `transactions` rows (and a wallet's `unusedCategoryIds`) through the outb
    each transfer side whose wallet is chosen (โอนออก / โอนเข้า) and each debt entry with a wallet
    that is chosen (its kind, signed by the money in the wallet as on the Transactions tab).
    Order: `occurredOn` ascending, then `createdAt`, then `id`; a transfer's outgoing side first.
-5. **File**: UTF-8 with a BOM (Excel reads Thai), comma separated, CRLF line ends, RFC 4180
-   quoting (a field with `,` `"` or a line break is quoted, `"` doubled). Named
-   `tangpainai-<book>-<YYYY-MM-DD>.csv` (today), the book's name kept to ASCII letters,
-   digits, `-` and `_`; a Thai name is left out (`tangpainai-<YYYY-MM-DD>.csv`): browsers drop a
-   download name with other characters. Headers in the UI language.
-6. **Columns**: date (`YYYY-MM-DD`), type (รายรับ / รายจ่าย / โอนออก / โอนเข้า / a debt entry's
-   kind), parent category, category (a top-level category has an empty parent), wallet, amount
-   (signed: + money in, − money out; the currency's minor-unit digits with `.`, no thousands
-   separator), currency code, note, event (a live event's name), tags (live tag names joined by ", ", empty on transfers and debts; tag.md), excluded from report (ใช่ / Yes
-   or empty). A field starting with `=` `+` `-` `@` that is not the amount is prefixed with `'`
-   so a spreadsheet does not run it as a formula.
+5. **File**: an Office Open XML workbook (.xlsx), written on the device (`workbook.ts`, zipped
+   with `fflate`, loaded only with the export page). Named `tangpainai-<book>-<YYYY-MM-DD>.xlsx`
+   (today), the book's name kept to ASCII letters, digits, `-` and `_`; a Thai name is left out
+   (`tangpainai-<YYYY-MM-DD>.xlsx`): browsers drop a download name with other characters. Sheet
+   names and headers in the UI language. Each sheet's header row is bold, frozen and has a
+   filter. Cells are typed, which is why it isn't CSV (owner, 2026-12: a wallet named "True"
+   showed as TRUE once a CSV was opened):
+   - **text** is always text: never read as a formula, a number, a date or TRUE / FALSE, and
+     shown as written (no `'` in front);
+   - a **day** is a real date, shown `yyyy-mm-dd`;
+   - an **amount** is a real number with its currency's minor-unit digits (`#,##0.00` for 2).
+6. **Sheets**, in order:
+   - **รายการ / Transactions** (the rows of rule 4): date, type (รายรับ / รายจ่าย / โอนออก /
+     โอนเข้า / a debt entry's kind), parent category, category (a top-level category has an empty
+     parent), wallet, amount (signed: + money in, − money out), currency code, note, event (a
+     live event's name), tags (live tag names joined by ", ", empty on transfers and debts;
+     tag.md), excluded from report (ใช่ / Yes or empty).
+   - **หมวดหมู่ / Categories**: every live category of the book, whatever was chosen: type,
+     parent category, category, status (ซ่อนอยู่ or empty). รายจ่าย before รายรับ; a parent, then
+     its children, in the categories list's order (hidden ones last).
+   - **กระเป๋า / Wallets**: every live wallet of the book, whatever was chosen, in the wallets'
+     order (wallet rule 10, archived ones where they sit): name, currency code, starting balance, balance (today's,
+     over every row, not only the exported ones), credit card, not in the total (each ใช่ or
+     empty), status (เก็บถาวร or empty).
 
 **Move transactions** (category sheet, edit mode)
 

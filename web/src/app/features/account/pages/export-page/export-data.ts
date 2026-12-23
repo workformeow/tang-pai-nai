@@ -11,7 +11,8 @@ import {
   WALLET_TABLE,
 } from '@/core/wallet'
 import { toDecimalString } from '@/shared/utils'
-import { csvText, toCsv } from './csv'
+import { buildXlsx } from './workbook'
+import type { Cell, Sheet } from './workbook'
 
 /** What the export page has chosen (docs/features/export.md rule 2); null = all. */
 export interface ExportQuery {
@@ -260,48 +261,136 @@ export const exportRows = (db: LocalDatabase, query: ExportQuery): ExportRow[] =
   )
 }
 
-/** The CSV text (rules 5–6); `t` translates in the UI language, `minorUnit` per currency. */
-export const exportCsv = (
-  rows: readonly ExportRow[],
-  t: (key: string) => string,
+/** A wallet line of the wallets sheet (rule 6): the book's every live wallet. */
+export interface WalletLine {
+  name: string
+  currencyCode: string
+  /** Minor units. */
+  initialBalance: number
+  /** Minor units, today's balance over every row (not only the exported ones). */
+  balance: number
+  isCreditCard: boolean
+  excludeFromTotal: boolean
+  isArchived: boolean
+}
+
+/** What the workbook is built from; `t` translates in the UI language, `minorUnit` per currency. */
+export interface WorkbookInput {
+  rows: readonly ExportRow[]
+  categories: { expense: readonly PickRow[]; income: readonly PickRow[] }
+  wallets: readonly WalletLine[]
+  t: (key: string) => string
   minorUnit: (code: string) => number
-): string => {
+}
+
+/** The .xlsx file (rules 5–6): the rows, then every category, then every wallet. */
+export const exportWorkbook = ({
+  rows,
+  categories,
+  wallets,
+  t,
+  minorUnit,
+}: WorkbookInput): Uint8Array<ArrayBuffer> => {
+  const yes = t('export.yes')
+  const flag = (on: boolean) => (on ? yes : null)
+  const amount = (minor: number, code: string): Cell => {
+    const digits = minorUnit(code)
+    return { amount: toDecimalString(minor, digits), digits }
+  }
+  const heads = (keys: string[]) => keys.map((key) => t(`export.column.${key}`))
   const kindText = (row: ExportRow) => {
     if (row.kind === 'debt') {
       return row.person ? `${t(row.debtKey)} · ${row.person}` : t(row.debtKey)
     }
     return t(`export.kind.${row.kind}`)
   }
-  const head = [
-    'date',
-    'type',
-    'parent',
-    'category',
-    'wallet',
-    'amount',
-    'currency',
-    'note',
-    'event',
-    'tags',
-    'excluded',
-  ].map((key) => t(`export.column.${key}`))
-  const yes = t('export.yes')
-  return toCsv([
-    head,
-    ...rows.map((row) => [
-      row.occurredOn,
-      csvText(kindText(row)),
-      csvText(row.parentName),
-      csvText(row.categoryName),
-      csvText(row.walletName),
-      toDecimalString(row.amount, minorUnit(row.currencyCode)),
-      row.currencyCode,
-      csvText(row.note),
-      csvText(row.eventName),
-      csvText(row.tagNames),
-      row.excluded ? yes : '',
+  const transactions: Sheet = {
+    name: t('export.sheet.transactions'),
+    head: heads([
+      'date',
+      'type',
+      'parent',
+      'category',
+      'wallet',
+      'amount',
+      'currency',
+      'note',
+      'event',
+      'tags',
+      'excluded',
     ]),
-  ])
+    widths: [12, 12, 20, 20, 16, 14, 9, 30, 16, 20, 14],
+    rows: rows.map((row) => [
+      { day: row.occurredOn },
+      kindText(row),
+      row.parentName,
+      row.categoryName,
+      row.walletName,
+      amount(row.amount, row.currencyCode),
+      row.currencyCode,
+      row.note,
+      row.eventName,
+      row.tagNames,
+      flag(row.excluded),
+    ]),
+  }
+  const categoryRows: Cell[][] = []
+  for (const type of ['expense', 'income'] as const) {
+    const typeText = t(`export.kind.${type}`)
+    const status = (row: PickRow) => (row.mark ? t(row.mark) : null)
+    for (const parent of categories[type]) {
+      categoryRows.push([typeText, null, parent.name, status(parent)])
+      for (const child of parent.children) {
+        categoryRows.push([typeText, parent.name, child.name, status(child)])
+      }
+    }
+  }
+  const categorySheet: Sheet = {
+    name: t('export.sheet.categories'),
+    head: heads(['type', 'parent', 'category', 'status']),
+    widths: [12, 22, 22, 12],
+    rows: categoryRows,
+  }
+  const walletSheet: Sheet = {
+    name: t('export.sheet.wallets'),
+    head: heads([
+      'wallet',
+      'currency',
+      'initialBalance',
+      'balance',
+      'creditCard',
+      'excludeFromTotal',
+      'status',
+    ]),
+    widths: [20, 9, 14, 14, 12, 16, 12],
+    rows: wallets.map((wallet) => [
+      wallet.name,
+      wallet.currencyCode,
+      amount(wallet.initialBalance, wallet.currencyCode),
+      amount(wallet.balance, wallet.currencyCode),
+      flag(wallet.isCreditCard),
+      flag(wallet.excludeFromTotal),
+      wallet.isArchived ? t('export.archived') : null,
+    ]),
+  }
+  return buildXlsx([transactions, categorySheet, walletSheet])
+}
+
+/**
+ * The file name (rule 5): `tangpainai-<book>-<day>.xlsx` with the book's name kept to
+ * ASCII letters, digits, `-` and `_` (browsers drop a download name with other characters, so
+ * a Thai name is left out: `tangpainai-<day>.xlsx`).
+ * e.g. `exportFileName('My Book 2026', '2026-11-18')` → `'tangpainai-My-Book-2026-2026-11-18.xlsx'`,
+ * `exportFileName('ส่วนตัว', '2026-11-18')` → `'tangpainai-2026-11-18.xlsx'`
+ */
+export const exportFileName = (bookName: string, day: string): string => {
+  const part = bookName
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^A-Za-z0-9_-]+/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '')
+  return part ? `tangpainai-${part}-${day}.xlsx` : `tangpainai-${day}.xlsx`
 }
 
 /** The book's live wallets (archived too) with how many rows each holds (rule 2). */

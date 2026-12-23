@@ -100,7 +100,7 @@ is seeded on the server and pulled to the device like any account's.
    address never gets a sign-in mail either. The web's Account and Security rows show turned
    off, and their pages send a typed address back to Account. The profile card shows "บัญชี
    ทดลอง ไม่มีอีเมล" instead of the placeholder address. Everything on the device works as usual (PIN,
-   CSV export, theme, language, quick amounts).
+   Excel export, theme, language, quick amounts).
 10. A **banner** under the shell's header: "โหมด Demo · ข้อมูลจะถูกลบใน n ชั่วโมง" (hours left,
     from the user's `createdAt`).
 11. **Size cap**: a demo user's push is refused past **2,000 own rows** (seed included), as a
