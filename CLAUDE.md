@@ -54,16 +54,11 @@ Never use `hidden` for a category off in one wallet, nor `archived` for a catego
 
 ## Git
 
-Branches: **`develop`** is the working branch, and every change lands there first. **`main`** is
-the released branch. It only receives merges from `develop`, done by the owner.
+Branch names, commits, PRs and what an AI agent may do: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+In short: every change goes on its own branch from `develop` and through a PR into `develop`,
+never straight onto `develop` or `main`.
 
+- **Local sessions** (VS Code / terminal on the owner's PC): create the branch before the first
+  edit, commit after the owner's OK, don't push; hand over a PR title and description.
 - **Remote sessions** (Claude Code on the web/mobile app, or `@claude` in a GitHub issue/PR): the
-  task itself is the request to deliver. Start from the latest `develop`
-  (`git fetch && git checkout develop && git pull` if the session started elsewhere), create a
-  branch from it, commit in small Conventional-Commit slices, push, and open a PR **into `develop`**
-  describing what changed and how it was verified. Never push to `develop` or `main` directly, and
-  never open a PR into `main`.
-- **Local sessions** (VS Code / terminal on the owner's PC): don't commit or push unless asked; suggest
-  a commit message instead (`api/AGENTS.md` §10).
-- Commit format: `<type>(<scope>): <summary>` with a bullet body. Scope is the feature or area, and
-  is prefixed `api`/`web` when it helps, e.g. `feat(web/wallet): ...`.
+  same, then push and open the PR into `develop`.

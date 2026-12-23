@@ -339,7 +339,7 @@ Wording rules: [`DESIGN.md`](DESIGN.md) §11.
   light and dark, Thai and English (`DESIGN.md` §12), and `npm run fix`, `npm run typecheck`,
   `npm test`, `npm run build` pass (CI: `.github/workflows/web.yml`; `e2e.yml` runs the
   end-to-end tests).
-- **Commits:** `<type>(<scope>): <summary>` with a bullet body, one logical change each (as
-  `../api/AGENTS.md` §10). Local sessions don't commit or push unless asked; suggest a message.
+- **Branches, commits and PRs:** [`CONTRIBUTING.md`](../CONTRIBUTING.md) (a branch per change,
+  `<type>(<scope>): <summary>` with a bullet body, one logical change each, PR into `develop`).
 - **Reporting back:** short and complete. What changed (with file links), what was checked and
   the result, what was _not_ checked, anything that changes the plan, and what's next.
