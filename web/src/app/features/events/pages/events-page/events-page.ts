@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronDown, lucideChevronRight, lucidePlane } from '@ng-icons/lucide'
+import { lucideChevronDown, lucideChevronRight, lucidePlane, lucidePlus } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { EVENT_DEFAULT_ICON, EVENTS_ROUTE, EventService } from '@/core/event'
 import { LanguageService } from '@/core/i18n'
@@ -11,6 +11,7 @@ import { EventSheet } from '@/features/events/components/event-sheet'
 import { eventRow } from '@/features/events/event-view'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 
 /**
  * อีเวนต์ / ทริป (docs/features/event.md → Web screens 1, mock-up frame 1): open events by start
@@ -18,8 +19,17 @@ import { IconBadge } from '@/shared/components/icon-badge'
  */
 @Component({
   selector: 'app-events-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, RouterLink, EmptyState, IconBadge, EventSheet],
-  providers: [provideIcons({ lucideChevronDown, lucideChevronRight, lucidePlane })],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    RouterLink,
+    EmptyState,
+    IconBadge,
+    ListToolbar,
+    EventSheet,
+  ],
+  providers: [provideIcons({ lucideChevronDown, lucideChevronRight, lucidePlane, lucidePlus })],
   templateUrl: './events-page.html',
 })
 export class EventsPage {

@@ -12,32 +12,29 @@
     >
       <ng-icon name="lucideUsers" />
     </app-empty-state>
+    @if (!bookService.atLimit()) {
+      <button
+        hlmBtn
+        type="button"
+        class="h-11 w-full"
+        [disabled]="!bookService.canWrite()"
+        (click)="bookService.open({ mode: 'create' })"
+      >
+        <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
+        {{ 'books.add' | transloco }}
+      </button>
+    }
   } @else {
-    <section class="flex flex-col gap-3" aria-labelledby="books-heading">
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="books-heading" class="text-sm font-medium text-muted-foreground">
-          {{ 'books.listHeading' | transloco: { count: books.length } }}
-        </h2>
-        @if (books.length > 1) {
-          <button
-            hlmBtn
-            [variant]="ordering() ? 'default' : 'outline'"
-            size="icon"
-            type="button"
-            class="-my-1.5 size-11"
-            [attr.aria-label]="(ordering() ? 'books.orderDone' : 'books.order') | transloco"
-            [title]="(ordering() ? 'books.orderDone' : 'books.order') | transloco"
-            [disabled]="!bookService.canWrite()"
-            (click)="ordering.set(!ordering())"
-          >
-            <ng-icon
-              [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
-              size="20"
-              aria-hidden="true"
-            />
-          </button>
-        }
-      </div>
+    <section class="-mt-1 flex flex-col gap-2" aria-labelledby="books-heading">
+      <app-list-toolbar
+        headingId="books-heading"
+        [heading]="'books.listHeading' | transloco: { count: books.length }"
+        [addLabel]="bookService.atLimit() ? null : ('books.add' | transloco)"
+        [canOrder]="books.length > 1"
+        [(ordering)]="ordering"
+        [disabled]="!bookService.canWrite()"
+        (add)="bookService.open({ mode: 'create' })"
+      />
       <ul
         class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
         cdkDropList
@@ -107,25 +104,16 @@
         }
       </ul>
       @if (ordering()) {
-        <p class="text-sm text-muted-foreground">{{ 'books.orderHint' | transloco }}</p>
+        <p
+          class="text-sm text-muted-foreground"
+          animate.enter="tpn-hint-enter"
+          animate.leave="tpn-hint-leave"
+        >
+          {{ 'books.orderHint' | transloco }}
+        </p>
+      } @else if (bookService.atLimit()) {
+        <p class="text-sm text-muted-foreground">{{ 'books.limit' | transloco }}</p>
       }
     </section>
-  }
-  @if (!ordering()) {
-    @if (!bookService.atLimit()) {
-      <button
-        hlmBtn
-        [variant]="books.length === 0 ? 'default' : 'outline'"
-        type="button"
-        class="h-11 w-full"
-        [disabled]="!bookService.canWrite()"
-        (click)="bookService.open({ mode: 'create' })"
-      >
-        <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
-        {{ 'books.add' | transloco }}
-      </button>
-    } @else {
-      <p class="text-sm text-muted-foreground">{{ 'books.limit' | transloco }}</p>
-    }
   }
 </div>

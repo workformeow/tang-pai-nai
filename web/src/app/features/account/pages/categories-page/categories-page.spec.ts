@@ -66,8 +66,11 @@ describe('CategoriesPage', () => {
 
   const page = () => fixture.nativeElement as HTMLElement
   const button = (label: string) =>
+    // A button inside `inert` (the list toolbar's folded ＋) is out of reach.
     [...page().querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label
+      (b) =>
+        !b.closest('[inert]') &&
+        (b.textContent.trim() === label || b.getAttribute('aria-label') === label)
     )
   const rows = () =>
     [...page().querySelectorAll('button[aria-label^="แก้ไข "]')].map((b) =>
@@ -161,7 +164,7 @@ describe('CategoriesPage', () => {
     holdDown(button('แก้ไข Coffee'))
     await settle()
     expect(categories.open).not.toHaveBeenCalled()
-    expect(button(th.categories.orderDone)).toBeDefined()
+    expect(button(th.listToolbar.orderDone)).toBeDefined()
   })
 
   it('opens the book switch sheet from the book on top', () => {
@@ -170,7 +173,7 @@ describe('CategoriesPage', () => {
   })
 
   it('moves a parent or a child among its siblings with the arrow keys in order mode', async () => {
-    button(th.categories.order)?.click()
+    button(th.listToolbar.order)?.click()
     await settle()
     const handle = (name: string) =>
       page().querySelector(`button[aria-label^="ย้าย ${name} "]`) as HTMLButtonElement

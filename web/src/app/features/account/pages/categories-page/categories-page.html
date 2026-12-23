@@ -37,31 +37,16 @@
     />
 
     @if (tree().length > 0) {
-      <section class="flex flex-col gap-3" aria-labelledby="categories-heading">
-        <div class="flex items-center justify-between gap-3">
-          <h2 id="categories-heading" class="text-sm font-medium text-muted-foreground">
-            {{ 'categories.listHeading' | transloco }}
-          </h2>
-          <button
-            hlmBtn
-            [variant]="ordering() ? 'default' : 'outline'"
-            size="icon"
-            type="button"
-            class="-my-1.5 size-11"
-            [attr.aria-label]="
-              (ordering() ? 'categories.orderDone' : 'categories.order') | transloco
-            "
-            [title]="(ordering() ? 'categories.orderDone' : 'categories.order') | transloco"
-            [disabled]="!categoryService.canWrite()"
-            (click)="ordering.set(!ordering())"
-          >
-            <ng-icon
-              [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
-              size="20"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
+      <section class="-mt-1 flex flex-col gap-2" aria-labelledby="categories-heading">
+        <app-list-toolbar
+          headingId="categories-heading"
+          [heading]="'categories.listHeading' | transloco"
+          [addLabel]="categoryService.atLimit() ? null : ('categories.add' | transloco)"
+          [canOrder]="true"
+          [(ordering)]="ordering"
+          [disabled]="!categoryService.canWrite()"
+          (add)="add()"
+        />
         <ul
           class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
           cdkDropList
@@ -114,7 +99,15 @@
           }
         </ul>
         @if (ordering()) {
-          <p class="text-sm text-muted-foreground">{{ 'categories.orderHint' | transloco }}</p>
+          <p
+            class="text-sm text-muted-foreground"
+            animate.enter="tpn-hint-enter"
+            animate.leave="tpn-hint-leave"
+          >
+            {{ 'categories.orderHint' | transloco }}
+          </p>
+        } @else if (categoryService.atLimit()) {
+          <p class="text-sm text-muted-foreground">{{ 'categories.limit' | transloco }}</p>
         }
       </section>
     } @else {
@@ -126,17 +119,13 @@
       >
         <ng-icon name="lucideShapes" />
       </app-empty-state>
-    }
-
-    @if (!ordering()) {
       @if (!categoryService.atLimit()) {
         <button
           hlmBtn
-          [variant]="tree().length === 0 ? 'default' : 'outline'"
           type="button"
           class="h-11 w-full"
           [disabled]="!categoryService.canWrite()"
-          (click)="categoryService.open({ mode: 'create', type: type(), parentId: null })"
+          (click)="add()"
         >
           <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
           {{ 'categories.add' | transloco }}

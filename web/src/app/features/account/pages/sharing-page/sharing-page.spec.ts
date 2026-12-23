@@ -69,7 +69,7 @@ describe('SharingPage', () => {
   const text = () => body().textContent
   const button = (label: string) =>
     [...body().querySelectorAll<HTMLButtonElement>('button')]
-      .filter((b) => b.textContent.trim() === label)
+      .filter((b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label)
       .at(-1)
   const settle = async () => {
     for (let i = 0; i < 3; i++) {

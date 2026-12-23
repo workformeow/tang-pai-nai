@@ -31,6 +31,8 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
+  /* The app header's height, kept up to date by `AppHeader`: where a list toolbar sticks. */
+  --tpn-header-h: calc(3.5rem + env(safe-area-inset-top));
 }
 
 :root.dark {
@@ -94,6 +96,32 @@
 }
 .dark .tpn-tree {
   --tree-tint: 15%;
+}
+
+/* What comes and goes with order mode (its hint, the transfer button; `animate.enter` / `.leave`):
+   it fades in with a small drop and out the same way. */
+.tpn-hint-enter {
+  animation: tpn-hint-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tpn-hint-leave {
+  animation: tpn-hint-in 120ms cubic-bezier(0.4, 0, 1, 1) reverse forwards;
+}
+@keyframes tpn-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tpn-hint-enter,
+  .tpn-hint-leave {
+    animation-name: tpn-fade-in;
+  }
+  @keyframes tpn-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* Drag to reorder (CDK drag-drop, DESIGN.md §8). The preview is moved to <body>, so it's styled

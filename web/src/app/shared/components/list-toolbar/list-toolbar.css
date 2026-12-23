@@ -1,0 +1,41 @@
+/* ⇅ ↔ ✓: one icon turns away while the other turns in. */
+.tpn-swap {
+  transition:
+    opacity 150ms ease-out,
+    transform 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tpn-swap-out {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+/* ＋'s slot (44px + the 8px gap) folds to nothing in order mode; the row is right-aligned, so ⇅
+   slides into ＋'s place. Not clipped: a clip would cut the focus ring. */
+.tpn-add-slot {
+  display: flex;
+  width: 3.25rem;
+  padding-left: 0.5rem;
+  transition:
+    width 250ms cubic-bezier(0.2, 0, 0, 1),
+    padding 250ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms ease-out;
+}
+.tpn-add-slot > button {
+  transition: transform 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tpn-add-gone {
+  width: 0;
+  padding-left: 0;
+  opacity: 0;
+}
+.tpn-add-gone > button {
+  transform: scale(0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpn-swap,
+  .tpn-add-slot,
+  .tpn-add-slot > button {
+    transition: opacity 150ms ease-out;
+  }
+}

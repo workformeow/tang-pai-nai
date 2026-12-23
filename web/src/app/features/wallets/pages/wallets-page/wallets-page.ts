@@ -7,8 +7,6 @@ import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
   lucideArrowLeftRight,
-  lucideArrowUpDown,
-  lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
   lucideGripVertical,
@@ -24,6 +22,7 @@ import { DEFAULT_CURRENCY, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 import { LongPress } from '@/shared/components/long-press'
 import { RollingNumber } from '@/shared/components/rolling-number'
 import { formatMoney } from '@/shared/utils'
@@ -44,6 +43,7 @@ import { formatMoney } from '@/shared/utils'
     CurrencyFlag,
     RollingNumber,
     LongPress,
+    ListToolbar,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -53,8 +53,6 @@ import { formatMoney } from '@/shared/utils'
   providers: [
     provideIcons({
       lucideArrowLeftRight,
-      lucideArrowUpDown,
-      lucideCheck,
       lucideChevronDown,
       lucideChevronRight,
       lucideGripVertical,

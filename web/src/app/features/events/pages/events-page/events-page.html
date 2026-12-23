@@ -6,51 +6,74 @@
     >
       <ng-icon name="lucidePlane" />
     </app-empty-state>
-  }
-  @if (open().length > 0) {
-    <h2 class="px-1 text-sm font-medium text-muted-foreground">
-      {{ 'events.openGroup' | transloco: { count: open().length } }}
-    </h2>
-    <ul class="-mt-2 divide-y divide-border rounded-2xl border border-border bg-card">
-      @for (row of open(); track row.item.event.id) {
-        <li>
-          <a
-            class="flex min-h-16 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-            [routerLink]="[route, row.item.event.id]"
-          >
-            <app-icon-badge
-              [icon]="row.item.event.icon"
-              [color]="row.item.event.color"
-              [fallback]="eventIcon"
-            />
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="flex min-w-0 items-center gap-1.5">
-                <span class="truncate text-base font-semibold">{{ row.item.event.name }}</span>
-                @if (row.item.current) {
-                  <span
-                    class="shrink-0 rounded-md bg-brand/10 px-1.5 text-xs font-semibold text-brand"
-                    >{{ 'events.current' | transloco }}</span
-                  >
-                }
-              </span>
-              <span class="truncate text-sm text-muted-foreground">{{ row.dates }}</span>
-            </span>
-            <span class="flex shrink-0 flex-col items-end">
-              <span class="text-base font-semibold text-expense tabular-nums">{{
-                row.expense
-              }}</span>
-              <span class="text-xs text-muted-foreground">{{ row.count }}</span>
-            </span>
-            <ng-icon
-              name="lucideChevronRight"
-              size="16"
-              class="shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </a>
-        </li>
+    @if (!eventService.atLimit()) {
+      <button
+        hlmBtn
+        type="button"
+        class="h-11"
+        [disabled]="!eventService.canWrite()"
+        (click)="eventService.open({ mode: 'create' })"
+      >
+        <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
+        {{ 'events.add' | transloco }}
+      </button>
+    }
+  } @else {
+    <!-- ＋ on the open group: a new event is open (mock-up list-add C4). -->
+    <section class="-mt-1 flex flex-col gap-2" aria-labelledby="events-open">
+      <app-list-toolbar
+        headingId="events-open"
+        [heading]="'events.openGroup' | transloco: { count: open().length }"
+        [addLabel]="eventService.atLimit() ? null : ('events.add' | transloco)"
+        [disabled]="!eventService.canWrite()"
+        (add)="eventService.open({ mode: 'create' })"
+      />
+      @if (open().length > 0) {
+        <ul class="divide-y divide-border rounded-2xl border border-border bg-card">
+          @for (row of open(); track row.item.event.id) {
+            <li>
+              <a
+                class="flex min-h-16 items-center gap-3 px-4 py-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                [routerLink]="[route, row.item.event.id]"
+              >
+                <app-icon-badge
+                  [icon]="row.item.event.icon"
+                  [color]="row.item.event.color"
+                  [fallback]="eventIcon"
+                />
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="flex min-w-0 items-center gap-1.5">
+                    <span class="truncate text-base font-semibold">{{ row.item.event.name }}</span>
+                    @if (row.item.current) {
+                      <span
+                        class="shrink-0 rounded-md bg-brand/10 px-1.5 text-xs font-semibold text-brand"
+                        >{{ 'events.current' | transloco }}</span
+                      >
+                    }
+                  </span>
+                  <span class="truncate text-sm text-muted-foreground">{{ row.dates }}</span>
+                </span>
+                <span class="flex shrink-0 flex-col items-end">
+                  <span class="text-base font-semibold text-expense tabular-nums">{{
+                    row.expense
+                  }}</span>
+                  <span class="text-xs text-muted-foreground">{{ row.count }}</span>
+                </span>
+                <ng-icon
+                  name="lucideChevronRight"
+                  size="16"
+                  class="shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          }
+        </ul>
       }
-    </ul>
+      @if (eventService.atLimit()) {
+        <p class="text-sm text-muted-foreground">{{ 'events.limit' | transloco }}</p>
+      }
+    </section>
   }
   @if (closed().length > 0) {
     <button
@@ -100,20 +123,6 @@
         }
       </ul>
     }
-  }
-  @if (eventService.atLimit()) {
-    <p class="text-sm text-muted-foreground">{{ 'events.limit' | transloco }}</p>
-  } @else {
-    <button
-      hlmBtn
-      variant="outline"
-      type="button"
-      class="h-11"
-      [disabled]="!eventService.canWrite()"
-      (click)="eventService.open({ mode: 'create' })"
-    >
-      {{ 'events.add' | transloco }}
-    </button>
   }
 </div>
 @defer (when eventService.sheet()) {

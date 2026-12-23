@@ -120,6 +120,7 @@ One line per feature; the details are in its spec and its section of
 | XL  | Excel export                   | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6) |
 | RO  | Reorder mode                   | —   | ✅  | a ⇅ / ✓ icon button for categories, wallets and books; holding a row enters the mode. [mock-up](docs/features/mockups/reorder-mode.html) · [design](web/DESIGN.md) §8 |
 | AW  | Wallets in Account             | —   | ✅  | Account: "สมุดที่ใช้อยู่" on its own, then "ข้อมูลในสมุดนี้" from กระเป๋า (the Wallets tab) to export, with counts. [mock-up](docs/features/mockups/account-wallets.html) · [book](docs/features/book.md) |
+| LT  | List toolbar                   | —   | ✅  | every list page's heading row holds ⇅ and ＋, sticking under the header; no add button at the end of a list. [mock-up](docs/features/mockups/list-add.html) · [design](web/DESIGN.md) §6 |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 

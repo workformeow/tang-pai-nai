@@ -44,6 +44,23 @@
           {{ 'wallets.afterCards' | transloco: { amount: line.text } }}
         </p>
       }
+      @if (!shared() && !ordering() && walletService.openWallets().length > 1) {
+        <!-- Transfer (#9) acts on the whole page, so it sits on the total (mock-up list-add B1);
+             a gold tint, the hero's one action; it goes in order mode. -->
+        <button
+          hlmBtn
+          variant="ghost"
+          type="button"
+          class="mt-2 h-10 w-full bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand"
+          animate.enter="tpn-hint-enter"
+          animate.leave="tpn-hint-leave"
+          [disabled]="!walletService.canWrite()"
+          (click)="transferService.open({ mode: 'create' })"
+        >
+          <ng-icon name="lucideArrowLeftRight" size="20" aria-hidden="true" />
+          {{ 'transfers.open' | transloco }}
+        </button>
+      }
     </section>
 
     <!-- Debts (debt.md Q8–Q9): what is owed and lent, each opening the debts page. Under the
@@ -120,34 +137,19 @@
     }
 
     @if (listed.length > 0) {
-      <section class="flex flex-col gap-3" aria-labelledby="wallets-open">
-        <div class="flex items-center justify-between gap-3">
-          <h2 id="wallets-open" class="text-sm font-medium text-muted-foreground">
-            {{
-              (shared() ? 'wallets.sharedListHeading' : 'wallets.listHeading')
-                | transloco: { count: listed.length }
-            }}
-          </h2>
-          @if (canOrder()) {
-            <button
-              hlmBtn
-              [variant]="ordering() ? 'default' : 'outline'"
-              size="icon"
-              type="button"
-              class="-my-1.5 size-11"
-              [attr.aria-label]="(ordering() ? 'wallets.orderDone' : 'wallets.order') | transloco"
-              [title]="(ordering() ? 'wallets.orderDone' : 'wallets.order') | transloco"
-              [disabled]="!walletService.canWrite()"
-              (click)="ordering.set(!ordering())"
-            >
-              <ng-icon
-                [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
-                size="20"
-                aria-hidden="true"
-              />
-            </button>
-          }
-        </div>
+      <section class="-mt-1 flex flex-col gap-2" aria-labelledby="wallets-open">
+        <app-list-toolbar
+          headingId="wallets-open"
+          [heading]="
+            (shared() ? 'wallets.sharedListHeading' : 'wallets.listHeading')
+              | transloco: { count: listed.length }
+          "
+          [addLabel]="shared() || walletService.atLimit() ? null : ('wallets.add' | transloco)"
+          [canOrder]="canOrder()"
+          [(ordering)]="ordering"
+          [disabled]="!walletService.canWrite()"
+          (add)="walletService.open({ mode: 'create' })"
+        />
         <ul
           class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
           cdkDropList
@@ -193,46 +195,34 @@
           }
         </ul>
         @if (ordering()) {
-          <p class="text-sm text-muted-foreground">{{ 'wallets.orderHint' | transloco }}</p>
+          <p
+            class="text-sm text-muted-foreground"
+            animate.enter="tpn-hint-enter"
+            animate.leave="tpn-hint-leave"
+          >
+            {{ 'wallets.orderHint' | transloco }}
+          </p>
+        } @else if (!shared() && walletService.atLimit()) {
+          <p class="text-sm text-muted-foreground">{{ 'wallets.limit' | transloco }}</p>
         }
       </section>
     }
   </div>
 
-  <!-- A shared book (sharing rule 10): its balances only, no wallet actions or debts. -->
-  @if (!shared() && !ordering()) {
-    @if (walletService.atLimit()) {
-      <p class="text-sm text-muted-foreground">{{ 'wallets.limit' | transloco }}</p>
-    }
-    <div class="flex gap-2">
-      @if (!walletService.atLimit()) {
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          class="h-11 min-w-0 flex-1"
-          [disabled]="!walletService.canWrite()"
-          (click)="walletService.open({ mode: 'create' })"
-        >
-          <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
-          {{ 'wallets.add' | transloco }}
-        </button>
-      }
-      @if (walletService.openWallets().length > 1) {
-        <!-- Transfer (#9): a gold tint, so it doesn't read like the outline "add" (owner). -->
-        <button
-          hlmBtn
-          variant="ghost"
-          type="button"
-          class="h-11 min-w-0 flex-1 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand"
-          [disabled]="!walletService.canWrite()"
-          (click)="transferService.open({ mode: 'create' })"
-        >
-          <ng-icon name="lucideArrowLeftRight" size="20" aria-hidden="true" />
-          {{ 'transfers.open' | transloco }}
-        </button>
-      }
-    </div>
+  <!-- No wallet in use (only cards or archived ones): no list toolbar, so ＋ is a button here.
+       A shared book (sharing rule 10) has no wallet actions. -->
+  @if (!shared() && listed.length === 0 && !walletService.atLimit()) {
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="h-11 w-full"
+      [disabled]="!walletService.canWrite()"
+      (click)="walletService.open({ mode: 'create' })"
+    >
+      <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
+      {{ 'wallets.add' | transloco }}
+    </button>
   }
 
   @if (cards.length > 0 && !ordering()) {

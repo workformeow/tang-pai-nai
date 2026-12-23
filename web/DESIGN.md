@@ -241,7 +241,9 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   "only works online" notice is a tinted block (`rounded-xl bg-destructive/10
 text-destructive`) and the action it blocks is disabled.
 - **Empty states**: `app-empty-state` (icon in a muted circle, one heading, one line of help),
-  plus one button for the obvious next step where it makes sense ("เพิ่มกระเป๋า").
+  plus one button for the obvious next step where it makes sense ("เพิ่มกระเป๋า"): the main
+  (filled) button under it. A list page's only add button while the list is empty, since there's
+  no list toolbar yet (Lists and content, below).
 
 ### Sheets and forms
 
@@ -305,6 +307,18 @@ text-destructive`) and the action it blocks is disabled.
   at 20px the glyph can't be read and colours repeat, but the shape can (credit-card.md rule 10).
   A row's small marks after its title (↻ from a rule, a hand for a debt, an event tag) are
   muted icons or gold-tint tags, never colour alone.
+- **List toolbar** (`app-list-toolbar`, `shared/components/list-toolbar`; owner, 2026-12,
+  [mock-up](../docs/features/mockups/list-add.html)): every list page's heading row, at the top of
+  its list. The heading (`text-sm font-medium text-muted-foreground`, with the count) left, the
+  list's own actions right as 44px icons, the main one last: ⇅ (order mode, §8) then **＋**
+  (add, a gold tint, named by its `aria-label`: "เพิ่มหมวดหมู่", "เชิญสมาชิก"). It **sticks under
+  the app header** while its list scrolls (`top: var(--tpn-header-h)`, set by `AppHeader`), so
+  adding is never a long scroll away: Classic gives it the page's background and a line under it
+  once stuck, Liquid Glass the header's blurred fade. No add button at the end of a list. ＋
+  goes at the limit (the "limit" line stays under the list) and in order mode; offline both stay,
+  disabled. An action on the whole page rather than the list (โอนเงิน on the Wallets tab) sits on
+  the page's hero card instead. The app header never takes a page's actions: it is the app's
+  (‹ or the book, the title, the sync status).
 - **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
   40px muted icon square (the current book's row: its own badge), its name, one muted line on
   what's there (a count, not the book's name: the group's title says which book) and ›; settings live on
@@ -378,14 +392,14 @@ text-destructive`) and the action it blocks is disabled.
   tap.
 - **Long-press is a shortcut, never the only way.** Reordering is an order mode where each row
   has one grip handle (`lucideGripVertical`, CDK drag-drop): hold ~0.3s on touch (at once with a
-  mouse), then drag; the handle also moves its row with ↑ / ↓. The mode's button sits at the end
-  of the list's heading as an icon only (owner, 2026-12,
+  mouse), then drag; the handle also moves its row with ↑ / ↓. The mode's button is in the list
+  toolbar (§6 Lists and content) as an icon only (owner, 2026-12,
   [mock-up](../docs/features/mockups/reorder-mode.html)): `lucideArrowUpDown` outlined to enter
   ("จัดลำดับ"), `lucideCheck` in the primary colour in the same place to leave
-  ("เสร็จสิ้นการจัดลำดับ"); each name is its `aria-label` and `title`. No banner. Holding a row
+  ("เสร็จสิ้นการจัดลำดับ", `listToolbar.*`); each name is its `aria-label` and `title`. No banner. Holding a row
   ~0.5s (`appLongPress`, `shared/components/long-press`) enters the mode too, with a short buzz
   where the phone has one; the release doesn't open the row, and a move over 10px is a scroll.
-  While ordering, the list's add (and transfer) buttons are hidden.
+  While ordering, the list's ＋ (and transfer) are hidden.
 - **Motion**: 150–250ms, ease-out. Nothing loops. Under `prefers-reduced-motion` the movement
   goes and a fade stays.
   - **Along an order** (`appSlide`, `shared/components/slide`): content that changes along a
@@ -396,6 +410,10 @@ text-destructive`) and the action it blocks is disabled.
     place (`appSlideStill`): iOS draws the caret where the field ends up.
   - **No order** (switching tabs): the page fades in with an 8px rise, 250ms (`appFadeIn` on
     `<main>`, keyed on the tab).
+  - **Order mode** (the list toolbar): ＋ shrinks and fades as its slot folds, so ⇅ slides into
+    its place, and the icon turns into ✓ (one turns away as the other turns in), 250ms; back the
+    same way. The order hint and the transfer button fade in with a 4px drop and out
+    (`tpn-hint-enter` / `tpn-hint-leave` in `styles.css`, for `animate.enter` / `.leave`).
   - **Menus** (⋮) grow from their button's corner with a fade, 150ms in, 100ms out; a second
     level slides.
   - **Sheets and the keypad** slide up as they open and down as they close.

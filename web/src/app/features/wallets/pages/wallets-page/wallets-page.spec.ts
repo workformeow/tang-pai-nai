@@ -57,7 +57,11 @@ describe('WalletsPage', () => {
   const page = () => fixture.nativeElement as HTMLElement
   const text = () => page().textContent.replace(/\s+/g, ' ')
   const button = (label: string | RegExp) =>
+    // A button inside `inert` (the list toolbar's folded ＋) is out of reach.
     [...page().querySelectorAll('button')].find((b) => {
+      if (b.closest('[inert]')) {
+        return false
+      }
       const name = b.getAttribute('aria-label') ?? b.textContent.trim()
       return typeof label === 'string' ? name === label : label.test(name)
     })
@@ -297,12 +301,12 @@ describe('WalletsPage', () => {
     holdDown(button('แก้ไข Cash ยอดเงิน ฿0.00'))
     await settle()
     expect(wallets.sheet()).toBeNull()
-    expect(button(th.wallets.orderDone)).toBeDefined()
+    expect(button(th.listToolbar.orderDone)).toBeDefined()
     expect(button(/เพิ่มกระเป๋า/)).toBeUndefined()
     expect(button(th.transfers.open)).toBeUndefined()
   })
 
-  it('offers a transfer once there are two open wallets, in a look unlike "add" (#9)', async () => {
+  it('offers a transfer on the total once there are two open wallets, unlike ＋ (#9)', async () => {
     wallet('Cash')
     wallet('Old', { isArchived: true })
     await settle()
@@ -310,8 +314,9 @@ describe('WalletsPage', () => {
     wallet('Bank', { sortOrder: 1 })
     await settle()
     const transfer = button(th.transfers.open)
-    expect(transfer?.className).toContain('bg-brand/10')
-    expect(button(/เพิ่มกระเป๋า/)?.className).not.toContain('bg-brand/10')
+    // On the total card (mock-up list-add B1), a labelled button; ＋ is an icon in the toolbar.
+    expect(transfer?.closest('section')?.getAttribute('aria-labelledby')).toBe('wallets-total')
+    expect(button(th.wallets.add)?.textContent.trim()).toBe('')
     transfer?.click()
     expect(TestBed.inject(TransferService).sheet()).toEqual({ mode: 'create' })
   })
@@ -330,14 +335,14 @@ describe('WalletsPage', () => {
     wallet('b', { sortOrder: 1 })
     wallet('c', { sortOrder: 2 })
     await settle()
-    button(th.wallets.order)?.click()
+    button(th.listToolbar.order)?.click()
     await settle()
     const handle = button(/ย้าย c/) as HTMLButtonElement
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
     await settle()
     expect(rows()).toEqual(['c', 'a', 'b'])
-    button(th.wallets.orderDone)?.click()
+    button(th.listToolbar.orderDone)?.click()
     await settle()
     expect(button(/ย้าย/)).toBeUndefined()
   })

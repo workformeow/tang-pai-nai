@@ -179,8 +179,6 @@
     "archivedCounted": "{{amount}} in the total",
     "excluded": "Not in the total",
     "pending": "Waiting to sync",
-    "order": "Reorder",
-    "orderDone": "Finish reordering",
     "orderHint": "Press and hold a handle, then drag to reorder",
     "dragItem": "Move {{name}} (press and hold, then drag, or use the arrow keys)",
     "editItem": "Edit {{name}}, balance {{balance}}",
@@ -254,8 +252,6 @@
     "deleteHasChildren": "This category has {{count}} sub-categories, so it can't be deleted. Delete or move them first.",
     "needsOnline": "Connect to the internet to edit categories.",
     "pending": "Waiting to sync",
-    "order": "Reorder",
-    "orderDone": "Finish reordering",
     "orderHint": "Press and hold a handle, then drag. A parent moves with its sub-categories; a sub-category moves within its parent only.",
     "dragItem": "Move {{name}} (press and hold, then drag, or use the arrow keys)",
     "editItem": "Edit {{name}}",
@@ -769,8 +765,6 @@
     "pending": "Waiting to sync",
     "currentHere": "In use on this device",
     "listHeading": "All books ({{count}})",
-    "order": "Reorder",
-    "orderDone": "Finish reordering",
     "editItem": "Edit {{name}}",
     "limit": "You have 20 books. Delete one you don’t use to add another.",
     "deletedElsewhere": "Book “{{name}}” was deleted on another device",
@@ -1365,6 +1359,7 @@
       "lent": "To get back in total"
     },
     "repaidTag": "Instalments",
+    "openGroup": "Open ({{count}})",
     "closedGroup": "Closed ({{count}})",
     "closedPaid": "Paid back · closed {{date}}",
     "closedForgiven": "Forgiven · closed {{date}}",
@@ -1757,5 +1752,9 @@
     "deleteText": "This tag will be removed from {{count}} transactions. The transactions stay, and category and report totals don’t change.",
     "deleteTextNone": "No transactions have this tag.",
     "deleteConfirm": "Delete"
+  },
+  "listToolbar": {
+    "order": "Reorder",
+    "orderDone": "Finish reordering"
   }
 }

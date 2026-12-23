@@ -9,6 +9,7 @@ import { BookService } from '@/core/book'
 import { TAG_LIMITS, TagService } from '@/core/tag'
 import { TagSheet } from '@/features/account/components/tag-sheet'
 import { EmptyState } from '@/shared/components/empty-state'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 
 /**
  * ตั้งค่า › แท็ก (docs/features/tag.md → Web screens, C1): the book's tags by name, each with
@@ -16,7 +17,7 @@ import { EmptyState } from '@/shared/components/empty-state'
  */
 @Component({
   selector: 'app-tags-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, TagSheet],
+  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, ListToolbar, TagSheet],
   providers: [provideIcons({ lucideChevronRight, lucidePlus, lucideTag })],
   templateUrl: './tags-page.html',
 })

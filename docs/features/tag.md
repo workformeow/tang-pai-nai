@@ -90,7 +90,8 @@ None of its own: `tags`, `transactions.tagIds` and `recurring_rules.tagIds` trav
    closing the drawer otherwise changes nothing. One choice for both pages (mock-up
    `design-polish-2.html` §3).
 4. **Account › แท็ก** (`/account/tags`): the book's tags by name with their row counts,
-   "n/50 แท็กในสมุดนี้", "เพิ่มแท็ก"; the sheet edits name and colour and deletes (rule 7;
+   "n/50 แท็กในสมุดนี้" as the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มแท็ก" (gone at 50; the empty state's button
+   while there's none); the sheet edits name and colour and deletes (rule 7;
    "ยังไม่มีธุรกรรมที่ติดแท็กนี้" when none carries it). A shared book shows a note instead.
 5. **Export** (Q5): a "แท็ก" column after the event, names joined by ", " (export.md rule 6).
 

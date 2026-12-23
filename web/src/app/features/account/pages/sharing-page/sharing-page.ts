@@ -2,12 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import {
-  lucideChevronRight,
-  lucideEllipsisVertical,
-  lucideMail,
-  lucidePlus,
-} from '@ng-icons/lucide'
+import { lucideChevronRight, lucideEllipsisVertical, lucideMail } from '@ng-icons/lucide'
 import { toast } from '@spartan-ng/brain/sonner'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
@@ -18,6 +13,7 @@ import { WalletService } from '@/core/wallet'
 import { ShareSheet } from '@/features/account/pages/sharing-page/share-sheet'
 import type { ShareSheetState } from '@/features/account/pages/sharing-page/share-sheet'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 
 /**
  * Account › แชร์กระเป๋า (docs/features/sharing.md → Web screens, mock-up frames 2 and 6): invites
@@ -26,8 +22,8 @@ import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
  */
 @Component({
   selector: 'app-sharing-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, IconBadge, ShareSheet],
-  providers: [provideIcons({ lucideChevronRight, lucideEllipsisVertical, lucideMail, lucidePlus })],
+  imports: [TranslocoPipe, NgIcon, HlmButton, IconBadge, ListToolbar, ShareSheet],
+  providers: [provideIcons({ lucideChevronRight, lucideEllipsisVertical, lucideMail })],
   templateUrl: './sharing-page.html',
 })
 export class SharingPage {

@@ -9,6 +9,37 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: List toolbar (LT, 2026-12-24)
+
+In use the owner found adding to a long list awkward: "เพิ่มหมวดหมู่" and the other add
+buttons sat at the end of their lists, a long scroll away once a book had many categories.
+Web only.
+
+- **Not in the app header** ([header-add.html](features/mockups/header-add.html), turned down):
+  ＋ on the header beside the sync status. The owner's reasons: the header belongs to the app,
+  not to the page's content; two icons there (＋ and sync) confuse; the Wallets tab has two
+  actions (add, transfer) and the header has room for one. Moving the sheets' save button to the
+  top right was discussed too and left out: the sheets' button is already pinned at the bottom,
+  so it never needed a scroll, and several sheets have two buttons.
+- **The list's own heading** ([list-add.html](features/mockups/list-add.html), chosen):
+  `app-list-toolbar` (`shared/components/list-toolbar`) is the list's heading with its
+  actions, ⇅ then ＋ (main action last), used by หมวดหมู่, สมุด, แท็ก, แชร์ (＋ invites), อีเวนต์,
+  หนี้ and the Wallets tab. It sticks under the header while its list scrolls
+  (`--tpn-header-h`, kept by a `ResizeObserver` in `AppHeader`): Classic gives it a solid
+  background and a line once stuck, Liquid Glass a blurred fade. An empty list has no toolbar;
+  its empty state carries the filled add button.
+- **B1, transfer on the total**: on the Wallets tab "โอนเงิน" moved onto the total card, since it
+  acts on the whole page; B2 (⇄ as a third icon in the toolbar) was turned down: three icons
+  side by side were hard to tell apart.
+- **Motion** (the owner asked for it to feel smooth): in order mode ＋ shrinks away as its slot
+  folds and ⇅ slides into its place, turning into ✓; the order hint and the transfer button
+  fade in and out (`tpn-hint-enter` / `-leave`). Reduced motion keeps only the fades.
+- **Names**: the order button's words are one pair, `listToolbar.order` / `.orderDone`, instead
+  of a copy per page; "ยังไม่ปิด (n)" (`debts.openGroup`) heads the open debts.
+- **Checked**: specs (the toolbar's own, the pages'); tried with Demo at 375px in Liquid Glass
+  light and dark and Classic dark, Thai: categories, wallets, books, tags, events, debts.
+  **Not checked** on screen: Classic light, English, the sharing page (not in a demo).
+
 ## Done: Wallets in Account (AW, 2026-12-24)
 
 In use the owner was confused: Account › ข้อมูลของฉัน listed หมวดหมู่ but no wallets, so a
