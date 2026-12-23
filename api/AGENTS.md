@@ -278,8 +278,8 @@ Spec in `docs/features/` first (root `CLAUDE.md`). Then, inside out:
 - **Done** = `npm run fix`, `npm run typecheck`, `npm test`, `npm run build` all pass (CI:
   `.github/workflows/api.yml`), router mounted, spec, `ROADMAP.md` and `docs/history.md`
   updated once the owner says OK.
-- **Commits:** `<type>(<scope>): <summary>` (≤ 72 chars, imperative; `feat` `fix` `refactor`
-  `test` `chore` `docs`), bullet body saying _why_. One logical change per commit. Local
-  sessions don't commit or push unless asked; suggest a message instead.
+- **Branches, commits and PRs:** [`CONTRIBUTING.md`](../CONTRIBUTING.md) (`<type>(<scope>):
+  <summary>`, ≤ 72 chars, imperative, bullet body saying _why_; one logical change per commit;
+  a branch per change, PR into `develop`).
 - **Reporting back:** short and complete. What changed (with file links), what was checked and
   the result, what was _not_ checked, anything that changes the plan, and what's next.
