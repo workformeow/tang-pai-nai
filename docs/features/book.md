@@ -115,7 +115,8 @@ Glossary: สมุด / Book (DESIGN.md §11).
   reads as part of a wallet. With no book yet the second group is "ข้อมูลของฉัน", every row
   "ยังไม่มีสมุด".
 - **Account › สมุด** `/account/books`: the list in order (icon, name, "รอ sync" on a
-  pending row). Tap a row to edit it in the form, whose header trash icon ("ลบสมุด") opens
+  pending row) under the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)): "สมุดทั้งหมด (n)", ⇅ and ＋ "เพิ่มสมุด" (gone at 20, with a line
+  saying why). Tap a row to edit it in the form, whose header trash icon ("ลบสมุด") opens
   the confirm view naming the book and how many wallets (and from #8 transactions) go with
   it. The ⇅ button ("จัดลำดับ", from two books) or holding a row switches the list to an
   order mode with one grip handle per row (decided while building 6.1; the icon button and the

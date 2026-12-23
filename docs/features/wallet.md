@@ -126,7 +126,8 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   order, #23), 12px above the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list (40px icon
   badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ sync"
   under it, balance on the right, negative in the expense
-  colour), "เพิ่มกระเป๋า" (a line saying why at 20), then a folded "เก็บถาวร (n)" group
+  colour); the heading is the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)): ⇅ and ＋ "เพิ่มกระเป๋า" (gone at 20, with a line under the list
+  saying why). "โอนเงิน" sits on the total card (transfer.md). Then a folded "เก็บถาวร (n)" group
   (#27, owner's choice W2): while folded its header shows what the archived wallets add to the
   total on the right ("นับในยอดรวม ฿x", per currency joined with " · ", nothing when none
   counts); open, its rows show their balances like the others, "ไม่รวมในยอดรวม" on an
@@ -136,8 +137,8 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   choice A1 + B2 in [account-wallets](mockups/account-wallets.html)): one page for wallets, no
   second copy under Account.
   The ⇅ button ("จัดลำดับ") or holding a row = the drag-handle order mode (open wallets only;
-  DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances, add and
-  transfer; ✓ in the same place leaves it. Each row ends in ›.
+  DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances, ＋ and
+  โอนเงิน; ✓ in the same place leaves it. Each row ends in ›.
 - **Wallet form** (a compact sheet, DESIGN.md §6; decided with the owner while building 6.2,
   from mock-ups): row 1 the icon on its colour (a button) and the name; row 2 the +/− button, the
   starting balance in large figures and the currency chip (flag, code, › : it opens the

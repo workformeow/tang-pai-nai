@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core'
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject } from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideChevronLeft } from '@ng-icons/lucide'
@@ -64,4 +64,20 @@ export class AppHeader {
       this.parent() === null &&
       (this.bookService.current() !== null || this.bookService.ready())
   )
+
+  constructor() {
+    // A list toolbar sticks right under the header (`app-list-toolbar`): its height, banners
+    // and the safe area included, goes to `--tpn-header-h` whenever it changes.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+    const destroyRef = inject(DestroyRef)
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return // jsdom
+      const root = document.documentElement
+      const observer = new ResizeObserver(() => {
+        root.style.setProperty('--tpn-header-h', `${host.offsetHeight}px`)
+      })
+      observer.observe(host)
+      destroyRef.onDestroy(() => observer.disconnect())
+    })
+  }
 }

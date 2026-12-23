@@ -5,19 +5,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import {
-  lucideArrowUpDown,
-  lucideCheck,
-  lucideChevronRight,
-  lucideGripVertical,
-  lucidePlus,
-  lucideUsers,
-} from '@ng-icons/lucide'
+import { lucideChevronRight, lucideGripVertical, lucidePlus, lucideUsers } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
 import type { Book } from '@/core/book'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 import { LongPress } from '@/shared/components/long-press'
 
 /**
@@ -33,6 +27,7 @@ import { LongPress } from '@/shared/components/long-press'
     EmptyState,
     IconBadge,
     LongPress,
+    ListToolbar,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -40,8 +35,6 @@ import { LongPress } from '@/shared/components/long-press'
   ],
   providers: [
     provideIcons({
-      lucideArrowUpDown,
-      lucideCheck,
       lucideChevronRight,
       lucideGripVertical,
       lucidePlus,

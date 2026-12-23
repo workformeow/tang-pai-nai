@@ -129,10 +129,11 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   A fourth line **"โอน"** shows the view's signed transfer net (in − out of the wallets in
   view) when it isn't zero, so the change in the balance is explained: a chosen wallet, or on
   "ทุกกระเป๋า" a transfer to or from a wallet excluded from the total.
-- **Wallets tab**: balances include transfers (rule 6). Beside "เพิ่มกระเป๋า" (outline) a
-  **"โอนเงิน"** button tinted gold (`bg-brand/10 text-brand`; maia's `secondary` looked the
-  same as its outline, owner's request: the two must not read alike), shown while the book
-  has two or more open wallets.
+- **Wallets tab**: balances include transfers (rule 6). A **"โอนเงิน"** button tinted gold
+  (`bg-brand/10 text-brand`) across the bottom of the total card, shown while the book has two
+  or more open wallets and not in order mode (owner, 2026-12, [mock-up](mockups/list-add.html)
+  B1: it acts on the whole page, not the list, whose ＋ is an icon in its toolbar; until then it
+  sat beside an outline "เพิ่มกระเป๋า" under the list).
 - **Sync sheet**: a refused transfer is "การโอนเงิน", reading "โอนเงิน กสิกร → เงินสด · 500.00 ·
   note"; "แก้" opens its sheet (`/transactions?fix=`).
 

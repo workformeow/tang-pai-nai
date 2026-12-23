@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronDown, lucideHandCoins } from '@ng-icons/lucide'
+import { lucideChevronDown, lucideHandCoins, lucidePlus } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import { DEBTS_ROUTE, DebtService } from '@/core/debt'
@@ -14,6 +14,7 @@ import { debtRow } from '@/features/debts/debt-view'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 import { TabRow } from '@/shared/components/tab-row'
 import type { TabRowOption } from '@/shared/components/tab-row'
 import { formatMoney } from '@/shared/utils'
@@ -32,9 +33,10 @@ import { formatMoney } from '@/shared/utils'
     EmptyState,
     IconBadge,
     TabRow,
+    ListToolbar,
     DebtSheets,
   ],
-  providers: [provideIcons({ lucideChevronDown, lucideHandCoins })],
+  providers: [provideIcons({ lucideChevronDown, lucideHandCoins, lucidePlus })],
   templateUrl: './debts-page.html',
 })
 export class DebtsPage {
@@ -111,6 +113,11 @@ export class DebtsPage {
 
   categoryOf(id: string | null) {
     return id ? this.categoryService.byId(id) : null
+  }
+
+  /** ＋ (the list toolbar or the empty state): a new debt of the tab's direction. */
+  add(): void {
+    this.debtService.open({ mode: 'create', direction: this.tab() })
   }
 
   choose(direction: DebtDirection): void {

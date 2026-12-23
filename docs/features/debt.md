@@ -178,7 +178,8 @@ Mock-up frames in brackets. Where (Q9): the Wallets tab's card and the ⋮ menu 
 - **Debts page** `/wallets/debts` (2, 10): tabs ยืมมา | ให้ยืม, the total left, open debts by due
   date (none last): badge (the category's for `repaid`, a muted hand otherwise), person, note and
   "คืนแล้ว x จาก y" with a thin bar, a "ผ่อน" tag, the left amount and the due date (overdue in
-  red); "ปิดแล้ว (n)" folded; "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (the tab's way) under the list.
+  red), under "ยังไม่ปิด (n)", the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (the
+  tab's way; the empty state's button while the tab has none); "ปิดแล้ว (n)" folded.
 - **Debt form** (3, 4), a sheet "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (following its own ยืมมา | ให้ยืม choice; the toast
   too: "บันทึกรายการยืมแล้ว") / "แก้ไขหนี้": tabs ยืมมา | ให้ยืม, then the card:
   person (free text with the names used before), amount (keypad), wallet "เงินเข้ากระเป๋า" /

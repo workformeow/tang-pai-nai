@@ -72,10 +72,14 @@
     <p class="-mb-3 text-sm text-muted-foreground">
       {{ 'sharing.bookNote' | transloco: { name: current.name } }}
     </p>
-    <section class="flex flex-col gap-3" aria-labelledby="sharing-members">
-      <h2 id="sharing-members" class="text-sm font-medium text-muted-foreground">
-        {{ 'sharing.members' | transloco: { count: members().length } }}
-      </h2>
+    <section class="-mt-1 flex flex-col gap-2" aria-labelledby="sharing-members">
+      <app-list-toolbar
+        headingId="sharing-members"
+        [heading]="'sharing.members' | transloco: { count: members().length }"
+        [addLabel]="'sharing.invite' | transloco"
+        [disabled]="!sharingService.canCall()"
+        (add)="sheet.set({ view: 'invite' })"
+      />
       @if (members().length === 0) {
         <p class="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
           {{ 'sharing.membersEmpty' | transloco }}
@@ -172,17 +176,6 @@
         </div>
       }
     }
-
-    <button
-      hlmBtn
-      type="button"
-      class="h-11 w-full text-base"
-      [disabled]="!sharingService.canCall()"
-      (click)="sheet.set({ view: 'invite' })"
-    >
-      <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
-      {{ 'sharing.invite' | transloco }}
-    </button>
   }
 
   @if (groups().length > 0) {

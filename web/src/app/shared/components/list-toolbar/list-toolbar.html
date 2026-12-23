@@ -1,0 +1,56 @@
+<h2 [id]="headingId()" class="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground">
+  {{ heading() }}
+</h2>
+<div class="-my-1.5 flex shrink-0 items-center">
+  @if (canOrder()) {
+    <button
+      hlmBtn
+      [variant]="ordering() ? 'default' : 'outline'"
+      size="icon"
+      type="button"
+      class="relative size-11"
+      [attr.aria-label]="(ordering() ? 'listToolbar.orderDone' : 'listToolbar.order') | transloco"
+      [title]="(ordering() ? 'listToolbar.orderDone' : 'listToolbar.order') | transloco"
+      [disabled]="disabled()"
+      (click)="ordering.set(!ordering())"
+    >
+      <!-- Both icons stay drawn; one turns away as the other turns in. -->
+      <ng-icon
+        name="lucideArrowUpDown"
+        size="20"
+        class="tpn-swap"
+        [class.tpn-swap-out]="ordering()"
+        aria-hidden="true"
+      />
+      <ng-icon
+        name="lucideCheck"
+        size="20"
+        class="tpn-swap absolute"
+        [class.tpn-swap-out]="!ordering()"
+        aria-hidden="true"
+      />
+    </button>
+  }
+  @if (addLabel(); as label) {
+    <!-- Folds to nothing in order mode, so ⇅ slides over into ＋'s place. -->
+    <span
+      class="tpn-add-slot"
+      [class.tpn-add-gone]="ordering()"
+      [attr.inert]="ordering() ? '' : null"
+    >
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="size-11 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand"
+        [attr.aria-label]="label"
+        [title]="label"
+        [disabled]="disabled()"
+        (click)="add.emit()"
+      >
+        <ng-icon name="lucidePlus" size="22" aria-hidden="true" />
+      </button>
+    </span>
+  }
+</div>

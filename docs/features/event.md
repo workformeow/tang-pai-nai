@@ -80,7 +80,9 @@ Lazy pages `features/events` at `/transactions/events` (Q6), reached from the Tr
 not settings); the plan is to show an event as a view of the Transactions tab.
 
 1. **List**: "ยังไม่จบ (n)" by `startOn` desc ("กำลังใช้" on events whose dates hold today),
-   "จบแล้ว (n)" folded; each row: icon, name, dates, expense, row count. "เพิ่มอีเวนต์" below.
+   "จบแล้ว (n)" folded; each row: icon, name, dates, expense, row count. "ยังไม่จบ (n)" is
+   the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มอีเวนต์" (a new event is open); with no event at all, the empty
+   state's button.
 2. **Event page**: expense large, income and net under it, row count and wallets; "จบอีเวนต์" /
    "เปิดอีกครั้ง" and "เพิ่มรายการ" (the transaction form with this event); by category
    (expense) with bars; rows by day as on the Transactions tab (tap = edit). ✎ opens the sheet.

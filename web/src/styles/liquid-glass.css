@@ -158,6 +158,32 @@
     mask-image: linear-gradient(#000 55%, transparent);
   }
 
+  /* A list toolbar (`app-list-toolbar`): no band over the page's glow; once stuck under the
+     header, the same blurred fade as the header's edge. */
+  & app-list-toolbar {
+    border-color: transparent;
+    background: transparent;
+  }
+  & app-list-toolbar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1rem;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      color-mix(in oklch, var(--background) 92%, transparent) 70%,
+      transparent
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    mask-image: linear-gradient(#000 75%, transparent);
+    transition: opacity 200ms ease-out;
+  }
+  & app-list-toolbar.tpn-stuck::before {
+    opacity: 1;
+  }
+
   /* Tab bar: a floating capsule (bottom-tab-bar.html, its Liquid Glass branch). */
   & app-bottom-tab-bar {
     background: transparent;

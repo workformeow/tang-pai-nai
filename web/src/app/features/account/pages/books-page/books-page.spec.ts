@@ -50,8 +50,11 @@ describe('BooksPage', () => {
 
   const page = () => fixture.nativeElement as HTMLElement
   const button = (label: string) =>
+    // A button inside `inert` (the list toolbar's folded ＋) is out of reach.
     [...page().querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label
+      (b) =>
+        !b.closest('[inert]') &&
+        (b.textContent.trim() === label || b.getAttribute('aria-label') === label)
     )
   const handle = (name: string) =>
     page().querySelector(`button[aria-label^="ย้าย ${name} "]`) as HTMLButtonElement
@@ -103,23 +106,23 @@ describe('BooksPage', () => {
     holdDown(button('แก้ไข Work'))
     await settle()
     expect(service.open).not.toHaveBeenCalled()
-    expect(button(th.books.orderDone)).toBeDefined()
+    expect(button(th.listToolbar.orderDone)).toBeDefined()
     expect(button(th.books.add)).toBeUndefined()
   })
 
   it('shows one drag handle per row in order mode, and none outside it', async () => {
     expect(handle('Home')).toBeNull()
-    button(th.books.order)?.click()
+    button(th.listToolbar.order)?.click()
     await settle()
     expect(page().querySelectorAll('button[aria-label^="ย้าย"]')).toHaveLength(3)
     expect(page().textContent).toContain(th.books.orderHint)
-    button(th.books.orderDone)?.click()
+    button(th.listToolbar.orderDone)?.click()
     await settle()
     expect(handle('Home')).toBeNull()
   })
 
   it('moves a row with the arrow keys on its handle', async () => {
-    button(th.books.order)?.click()
+    button(th.listToolbar.order)?.click()
     await settle()
     handle('Work').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
     expect(service.moveTo).toHaveBeenLastCalledWith('b', 0)

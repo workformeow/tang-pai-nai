@@ -150,8 +150,8 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 
 - **Account › แชร์กระเป๋า** (`/account/sharing`, a row under หมวดหมู่ with the current book
   and how many people): invites to me (accept / decline), the book's members (role, how many
-  wallets), pending invites, a card per wallet shared with nobody, "แชร์กับฉัน" grouped by owner
-  (⋮ leave), and "เชิญสมาชิก". Sheets: invite (email, role, wallet checklist) and member /
+  wallets) under the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เชิญสมาชิก", pending invites, a card per wallet shared with
+  nobody, and "แชร์กับฉัน" grouped by owner (⋮ leave). Sheets: invite (email, role, wallet checklist) and member /
   pending invite (role, wallets, save; ⋮ remove, or resend / cancel). A badge on the row and a
   dot on the Account tab while invites to me are pending. Live updates and their toasts: rule 17.
 - **Book switcher** (16.2): the own books, then "แชร์กับฉัน": one row per owner's book

@@ -7,8 +7,6 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
-  lucideArrowUpDown,
-  lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
   lucideGripVertical,
@@ -23,6 +21,7 @@ import { LanguageService } from '@/core/i18n'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 import { LongPress } from '@/shared/components/long-press'
 import { TabRow } from '@/shared/components/tab-row'
 import type { TabRowOption } from '@/shared/components/tab-row'
@@ -42,6 +41,7 @@ import type { TabRowOption } from '@/shared/components/tab-row'
     EmptyState,
     IconBadge,
     TabRow,
+    ListToolbar,
     LongPress,
     CdkDropList,
     CdkDrag,
@@ -50,8 +50,6 @@ import type { TabRowOption } from '@/shared/components/tab-row'
   ],
   providers: [
     provideIcons({
-      lucideArrowUpDown,
-      lucideCheck,
       lucideChevronDown,
       lucideChevronRight,
       lucideGripVertical,
@@ -139,6 +137,11 @@ export class CategoriesPage {
     if (this.categoryService.canWrite()) {
       this.ordering.set(true)
     }
+  }
+
+  /** ＋ (the list toolbar or the empty state): a new top-level category of the tab. */
+  add(): void {
+    this.categoryService.open({ mode: 'create', type: this.type(), parentId: null })
   }
 
   selectType(type: CategoryType): void {
