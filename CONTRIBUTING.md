@@ -67,28 +67,16 @@ Examples: `feat/web-xlsx-export`, `fix/web-button-submit`, `feat/api-tags`, `doc
 
 - **Base**: `develop`. Never a PR into `main`.
 - **Title**: like a commit, `<type>(<scope>): <summary>`.
-- **Description**: what, why, how it was tested, what wasn't, and any step someone must take
-  after the merge. Size it to the change: a one-line fix gets a few lines, a feature gets every
-  section.
+- **Description**: follows
+  [`.github/pull_request_template.md`](.github/pull_request_template.md), which GitHub fills in
+  when a PR is opened on the website:
+  - **Summary**: what changed and why, one bullet per area (api / web / docs).
+  - **Test plan**: the checks that passed (with test counts) and what was checked by hand; say
+    what wasn't checked, e.g. a real phone on staging.
+  - **Notes**: steps to take after the merge to staging, in order (a migration, a new Vercel env
+    var), and what's left for later. Leave it out when there's nothing.
 
-  ```md
-  ## What
-  <the change by area: api / web / docs; one bullet each>
-
-  ## Why
-  <the owner's reason or the bug it fixes, one or two lines>
-
-  ## Tested
-  - `npm run fix`, `npm run typecheck`, `npm test`, `npm run build` pass (<app>; test counts)
-  - <checked by hand: browser at 375 × 812, light and dark, Thai and English, the Demo>
-  - Not checked: <e.g. a real phone on staging>
-
-  ## After merge (staging)
-  <in order, e.g. a migration or a new Vercel env var (docs/deploy.md); or "nothing">
-
-  ## Not done
-  <left for later, and where it is written down (ROADMAP → Backlog)>
-  ```
+  Size it to the change: a one-line fix gets a few lines.
 
 - **Merge** with "Create a merge commit", so the `feat` / `test` / `docs` commits stay readable
   in `develop`. Delete the branch after the merge.
