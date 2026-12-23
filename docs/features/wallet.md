@@ -133,7 +133,9 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   excluded one.
   Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
   switcher, #8).
-  "จัดลำดับ" = the drag-handle order mode (open wallets only).
+  The ⇅ button ("จัดลำดับ") or holding a row = the drag-handle order mode (open wallets only;
+  DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances, add and
+  transfer; ✓ in the same place leaves it. Each row ends in ›.
 - **Wallet form** (a compact sheet, DESIGN.md §6; decided with the owner while building 6.2,
   from mock-ups): row 1 the icon on its colour (a button) and the name; row 2 the +/− button, the
   starting balance in large figures and the currency chip (flag, code, › : it opens the

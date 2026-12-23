@@ -28,6 +28,16 @@ const category = (id: string, extra: Partial<Category> = {}): Category => ({
   ...extra,
 })
 
+/** Press and hold for the long press (DESIGN.md §8): jsdom has no PointerEvent. */
+const holdDown = (element: Element | undefined) => {
+  vi.useFakeTimers()
+  element?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+  vi.advanceTimersByTime(500)
+  vi.useRealTimers()
+  element?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+  ;(element as HTMLElement | undefined)?.click()
+}
+
 describe('CategoriesPage', () => {
   let fixture: ComponentFixture<CategoriesPage>
   let query: BehaviorSubject<ParamMap>
@@ -145,6 +155,13 @@ describe('CategoriesPage', () => {
   it('opens a category in the sheet when its row is tapped', () => {
     button('แก้ไข Coffee')?.click()
     expect(categories.open).toHaveBeenCalledWith({ mode: 'edit', id: 'Coffee' })
+  })
+
+  it('enters order mode on a long press of a row, without opening the category', async () => {
+    holdDown(button('แก้ไข Coffee'))
+    await settle()
+    expect(categories.open).not.toHaveBeenCalled()
+    expect(button(th.categories.orderDone)).toBeDefined()
   })
 
   it('opens the book switch sheet from the book on top', () => {

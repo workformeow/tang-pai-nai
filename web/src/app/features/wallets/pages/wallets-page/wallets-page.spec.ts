@@ -15,6 +15,16 @@ import { TransactionService, TransferService } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
 import { WalletsPage } from './wallets-page'
 
+/** Press and hold for the long press (DESIGN.md §8): jsdom has no PointerEvent. */
+const holdDown = (element: Element | undefined) => {
+  vi.useFakeTimers()
+  element?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+  vi.advanceTimersByTime(500)
+  vi.useRealTimers()
+  element?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+  ;(element as HTMLElement | undefined)?.click()
+}
+
 describe('WalletsPage', () => {
   let fixture: ComponentFixture<WalletsPage>
   let db: LocalDatabase
@@ -278,6 +288,18 @@ describe('WalletsPage', () => {
     expect(wallets.sheet()).toEqual({ mode: 'edit', id: 'Cash' })
     button(/เพิ่มกระเป๋า/)?.click()
     expect(wallets.sheet()).toEqual({ mode: 'create' })
+  })
+
+  it('enters order mode on a long press of a row, hiding add and transfer', async () => {
+    wallet('Cash')
+    wallet('Bank', { sortOrder: 1 })
+    await settle()
+    holdDown(button('แก้ไข Cash ยอดเงิน ฿0.00'))
+    await settle()
+    expect(wallets.sheet()).toBeNull()
+    expect(button(th.wallets.orderDone)).toBeDefined()
+    expect(button(/เพิ่มกระเป๋า/)).toBeUndefined()
+    expect(button(th.transfers.open)).toBeUndefined()
   })
 
   it('offers a transfer once there are two open wallets, in a look unlike "add" (#9)', async () => {

@@ -75,8 +75,8 @@ they make their first book, then its first wallet.
 
 None of its own. Rows travel through the sync endpoints as table `books`:
 
-| Method | Path         | Auth   | What                                         |
-| ------ | ------------ | ------ | -------------------------------------------- |
+| Method | Path         | Auth   | What                                      |
+| ------ | ------------ | ------ | ----------------------------------------- |
 | GET    | `/sync/pull` | Bearer | `books` rows with the other synced rows   |
 | POST   | `/sync/push` | Bearer | upsert / delete ops on `books` (rule 1–4) |
 
@@ -109,8 +109,9 @@ Glossary: สมุด / Book (DESIGN.md §11).
 - **Account › สมุด** `/account/books`: the list in order (icon, name, "รอ sync" on a
   pending row). Tap a row to edit it in the form, whose header trash icon ("ลบสมุด") opens
   the confirm view naming the book and how many wallets (and from #8 transactions) go with
-  it. "จัดลำดับ" switches the list to an order mode with one grip handle per row (decided
-  while building 6.1): press and hold it (~0.3 s on touch, at once with a mouse), then drag;
+  it. The ⇅ button ("จัดลำดับ", from two books) or holding a row switches the list to an
+  order mode with one grip handle per row (decided while building 6.1; the icon button and the
+  long press 2026-12, [mock-up](mockups/reorder-mode.html)), ✓ in the same place leaving it: press and hold it (~0.3 s on touch, at once with a mouse), then drag;
   the handle also moves its row with the ↑ / ↓ keys (DESIGN.md §8).
 
 ## Interactions

@@ -9,6 +9,32 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Reorder mode (RO, 2026-12-24)
+
+The owner found the order mode of categories, wallets and books hard to use: "จัดลำดับ" / "เสร็จ"
+were ghost text buttons that read like a label, "เสร็จ" had no context, and they asked whether a
+long press should sort at once. Agreed from a mock-up
+([reorder-mode.html](features/mockups/reorder-mode.html)): keep the mode, make the way in
+visible, and add a long press as a shortcut. Web only.
+
+- **Not a drag on long press**: a tap on a row already opens its form, a long touch fights the
+  scroll, it can't be seen, and a category's children would come loose; DESIGN.md §8 already
+  said long-press is never the only way.
+- **Button**: an outlined ⇅ (`lucideArrowUpDown`) at the end of the list's heading; in the mode
+  a primary ✓ (`lucideCheck`) in the same place. The mock-up first had a banner "ลากที่ ≡ เพื่อ
+  เรียงลำดับ" with "✓ เสร็จ"; the owner asked for no banner text and the check alone. The names
+  stay for screen readers (`orderDone` is now "เสร็จสิ้นการจัดลำดับ" / "Finish reordering").
+  Liquid Glass draws the ✓ as its glass primary, not solid gold.
+- **Long press** (`LongPress`, `shared/components/long-press`): ~0.5 s held still on a row
+  enters the mode, buzzes once (`navigator.vibrate`, not on iOS) and swallows the click that
+  ends it; a move over 10px cancels. Off where the button is (one book, a shared book, no
+  writes).
+- **Also**: wallet rows end in ›; the mode hides the wallets' add / transfer and the books' add,
+  as categories already did. An archived wallet's row holds too (it shares the row template).
+- **Checked**: specs for the directive and each page; tried with Demo at 375px (wallets,
+  categories). **Not checked**: books with several books (Demo has one), a real phone's buzz
+  and the iOS long touch.
+
 ## Done: Excel export (XL, 2026-12-23)
 
 The owner exported a book and found **TRUE** in the wallet column: their TrueMoney wallet is named

@@ -375,9 +375,16 @@ text-destructive`) and the action it blocks is disabled.
 - **Touch targets ≥ 44 × 44px.** Pad small icons out to that size instead of making them bigger.
 - **No hover-only behaviour.** Every hover style has a visible `focus-visible` twin and works by
   tap.
-- **Long-press is a shortcut, never the only way.** Reordering is an order mode ("จัดลำดับ")
-  where each row has one grip handle (`lucideGripVertical`, CDK drag-drop): hold ~0.3s on touch
-  (at once with a mouse), then drag; the handle also moves its row with ↑ / ↓.
+- **Long-press is a shortcut, never the only way.** Reordering is an order mode where each row
+  has one grip handle (`lucideGripVertical`, CDK drag-drop): hold ~0.3s on touch (at once with a
+  mouse), then drag; the handle also moves its row with ↑ / ↓. The mode's button sits at the end
+  of the list's heading as an icon only (owner, 2026-12,
+  [mock-up](../docs/features/mockups/reorder-mode.html)): `lucideArrowUpDown` outlined to enter
+  ("จัดลำดับ"), `lucideCheck` in the primary colour in the same place to leave
+  ("เสร็จสิ้นการจัดลำดับ"); each name is its `aria-label` and `title`. No banner. Holding a row
+  ~0.5s (`appLongPress`, `shared/components/long-press`) enters the mode too, with a short buzz
+  where the phone has one; the release doesn't open the row, and a move over 10px is a scroll.
+  While ordering, the list's add (and transfer) buttons are hidden.
 - **Motion**: 150–250ms, ease-out. Nothing loops. Under `prefers-reduced-motion` the movement
   goes and a fade stays.
   - **Along an order** (`appSlide`, `shared/components/slide`): content that changes along a

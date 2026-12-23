@@ -286,8 +286,9 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   on a pending row) with their children indented under them. A hidden one (rule 7) **stays in
   its place** (#27, owner's choice L1): its badge faded, its name muted and "ซ่อนอยู่", or
   "ซ่อนตามหมวดหมู่หลัก" for a child of a hidden parent. Then "เพิ่มหมวดหมู่" (gone at 200 with
-  a line saying why). Tap a row to edit it. "จัดลำดับ" switches to the order mode (rule 10),
-  hidden ones moving with the rest.
+  a line saying why). Tap a row to edit it. The ⇅ button ("จัดลำดับ") or holding a row switches to
+  the order mode (rule 10, DESIGN.md §8; [mock-up](mockups/reorder-mode.html)), hidden ones
+  moving with the rest; ✓ in the same place leaves it.
 - **Category form** (a compact sheet, DESIGN.md §6): row 1 the icon on its colour and the name;
   row 2 the type (รายจ่าย / รายรับ, segmented; read-only for a child, or for a parent with
   children); row 3 "หมวดหมู่หลัก" (none or a parent, opening a picker view in the same sheet with

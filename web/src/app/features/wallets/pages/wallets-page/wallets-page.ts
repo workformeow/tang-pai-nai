@@ -7,6 +7,8 @@ import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
   lucideArrowLeftRight,
+  lucideArrowUpDown,
+  lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
   lucideGripVertical,
@@ -22,6 +24,7 @@ import { DEFAULT_CURRENCY, WalletService } from '@/core/wallet'
 import type { Wallet } from '@/core/wallet'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
+import { LongPress } from '@/shared/components/long-press'
 import { RollingNumber } from '@/shared/components/rolling-number'
 import { formatMoney } from '@/shared/utils'
 
@@ -40,6 +43,7 @@ import { formatMoney } from '@/shared/utils'
     IconBadge,
     CurrencyFlag,
     RollingNumber,
+    LongPress,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -49,6 +53,8 @@ import { formatMoney } from '@/shared/utils'
   providers: [
     provideIcons({
       lucideArrowLeftRight,
+      lucideArrowUpDown,
+      lucideCheck,
       lucideChevronDown,
       lucideChevronRight,
       lucideGripVertical,
@@ -169,6 +175,9 @@ export class WalletsPage {
     return this.ordering() ? open : open.filter((wallet) => !wallet.isCreditCard)
   })
 
+  /** The ⇅ button shows: two open wallets or more, in an own book. */
+  canOrder = computed(() => this.walletService.openWallets().length > 1 && !this.shared())
+
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
   dragDelay = { touch: 300, mouse: 0 }
 
@@ -205,6 +214,13 @@ export class WalletsPage {
       this.walletService.minorUnit(wallet.currencyCode),
       this.languageService.locale()
     )
+  }
+
+  /** A long press on a row (DESIGN.md §8): the shortcut to the ⇅ button. */
+  startOrdering(): void {
+    if (this.walletService.canWrite()) {
+      this.ordering.set(true)
+    }
   }
 
   /** Own: the wallet's sheet; shared: its transactions (no wallet changes, sharing rule 10). */
