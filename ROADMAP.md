@@ -118,6 +118,7 @@ One line per feature; the details are in its spec and its section of
 | 32  | Optimistic start               | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions) |
 | NA  | Rolling numbers + category hero | —   | ✅  | big figures roll when they change; a report category's card lit by its colour; its own money by its name. [design](web/DESIGN.md) §8 |
 | XL  | Excel export                   | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6) |
+| RO  | Reorder mode                   | —   | ✅  | a ⇅ / ✓ icon button for categories, wallets and books; holding a row enters the mode. [mock-up](docs/features/mockups/reorder-mode.html) · [design](web/DESIGN.md) §8 |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 

@@ -5,12 +5,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronRight, lucideGripVertical, lucidePlus, lucideUsers } from '@ng-icons/lucide'
+import {
+  lucideArrowUpDown,
+  lucideCheck,
+  lucideChevronRight,
+  lucideGripVertical,
+  lucidePlus,
+  lucideUsers,
+} from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
 import type { Book } from '@/core/book'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge } from '@/shared/components/icon-badge'
+import { LongPress } from '@/shared/components/long-press'
 
 /**
  * Account › สมุด (docs/features/book.md → Web screens): the list in order, edit (in the
@@ -24,12 +32,22 @@ import { IconBadge } from '@/shared/components/icon-badge'
     HlmButton,
     EmptyState,
     IconBadge,
+    LongPress,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
     CdkDragPlaceholder,
   ],
-  providers: [provideIcons({ lucideChevronRight, lucideGripVertical, lucidePlus, lucideUsers })],
+  providers: [
+    provideIcons({
+      lucideArrowUpDown,
+      lucideCheck,
+      lucideChevronRight,
+      lucideGripVertical,
+      lucidePlus,
+      lucideUsers,
+    }),
+  ],
   templateUrl: './books-page.html',
 })
 export class BooksPage {
@@ -52,6 +70,13 @@ export class BooksPage {
 
   /** Touch: press and hold the handle before dragging, so scrolling the list still works. */
   dragDelay = { touch: 300, mouse: 0 }
+
+  /** A long press on a row (DESIGN.md §8): the shortcut to the ⇅ button. */
+  startOrdering(): void {
+    if (this.bookService.canWrite()) {
+      this.ordering.set(true)
+    }
+  }
 
   drop(event: CdkDragDrop<unknown>): void {
     const book = this.bookService.books().at(event.previousIndex)

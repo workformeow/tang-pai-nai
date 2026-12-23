@@ -21,14 +21,20 @@
         @if (books.length > 1) {
           <button
             hlmBtn
-            variant="ghost"
+            [variant]="ordering() ? 'default' : 'outline'"
+            size="icon"
             type="button"
-            class="-mr-2 h-11"
-            [attr.aria-pressed]="ordering()"
+            class="-my-1.5 size-11"
+            [attr.aria-label]="(ordering() ? 'books.orderDone' : 'books.order') | transloco"
+            [title]="(ordering() ? 'books.orderDone' : 'books.order') | transloco"
             [disabled]="!bookService.canWrite()"
             (click)="ordering.set(!ordering())"
           >
-            {{ (ordering() ? 'books.orderDone' : 'books.order') | transloco }}
+            <ng-icon
+              [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
+              size="20"
+              aria-hidden="true"
+            />
           </button>
         }
       </div>
@@ -71,6 +77,8 @@
                 type="button"
                 class="-my-2 -mr-2 -ml-4 flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-2 pl-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 [attr.aria-label]="'books.editItem' | transloco: { name: book.name }"
+                [appLongPress]="books.length > 1"
+                (longPressed)="startOrdering()"
                 (click)="edit(book)"
               >
                 <app-icon-badge [icon]="book.icon" [color]="book.color" />
@@ -103,19 +111,21 @@
       }
     </section>
   }
-  @if (!bookService.atLimit()) {
-    <button
-      hlmBtn
-      [variant]="books.length === 0 ? 'default' : 'outline'"
-      type="button"
-      class="h-11 w-full"
-      [disabled]="!bookService.canWrite()"
-      (click)="bookService.open({ mode: 'create' })"
-    >
-      <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
-      {{ 'books.add' | transloco }}
-    </button>
-  } @else {
-    <p class="text-sm text-muted-foreground">{{ 'books.limit' | transloco }}</p>
+  @if (!ordering()) {
+    @if (!bookService.atLimit()) {
+      <button
+        hlmBtn
+        [variant]="books.length === 0 ? 'default' : 'outline'"
+        type="button"
+        class="h-11 w-full"
+        [disabled]="!bookService.canWrite()"
+        (click)="bookService.open({ mode: 'create' })"
+      >
+        <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
+        {{ 'books.add' | transloco }}
+      </button>
+    } @else {
+      <p class="text-sm text-muted-foreground">{{ 'books.limit' | transloco }}</p>
+    }
   }
 </div>

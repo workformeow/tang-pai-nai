@@ -22,6 +22,16 @@ const book = (id: string, name: string, sortOrder: number): Book => ({
   changeSeq: 1,
 })
 
+/** Press and hold for the long press (DESIGN.md §8): jsdom has no PointerEvent. */
+const holdDown = (element: Element | undefined) => {
+  vi.useFakeTimers()
+  element?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
+  vi.advanceTimersByTime(500)
+  vi.useRealTimers()
+  element?.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
+  ;(element as HTMLElement | undefined)?.click()
+}
+
 describe('BooksPage', () => {
   let fixture: ComponentFixture<BooksPage>
   let query: BehaviorSubject<ParamMap>
@@ -87,6 +97,14 @@ describe('BooksPage', () => {
   it('opens a book in the sheet when its row is tapped', () => {
     button('แก้ไข Work')?.click()
     expect(service.open).toHaveBeenCalledWith({ mode: 'edit', id: 'b' })
+  })
+
+  it('enters order mode on a long press of a row, without opening the book', async () => {
+    holdDown(button('แก้ไข Work'))
+    await settle()
+    expect(service.open).not.toHaveBeenCalled()
+    expect(button(th.books.orderDone)).toBeDefined()
+    expect(button(th.books.add)).toBeUndefined()
   })
 
   it('shows one drag handle per row in order mode, and none outside it', async () => {

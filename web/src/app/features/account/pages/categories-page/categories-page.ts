@@ -7,6 +7,8 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
+  lucideArrowUpDown,
+  lucideCheck,
   lucideChevronDown,
   lucideChevronRight,
   lucideGripVertical,
@@ -21,6 +23,7 @@ import { LanguageService } from '@/core/i18n'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { LongPress } from '@/shared/components/long-press'
 import { TabRow } from '@/shared/components/tab-row'
 import type { TabRowOption } from '@/shared/components/tab-row'
 
@@ -39,6 +42,7 @@ import type { TabRowOption } from '@/shared/components/tab-row'
     EmptyState,
     IconBadge,
     TabRow,
+    LongPress,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -46,6 +50,8 @@ import type { TabRowOption } from '@/shared/components/tab-row'
   ],
   providers: [
     provideIcons({
+      lucideArrowUpDown,
+      lucideCheck,
       lucideChevronDown,
       lucideChevronRight,
       lucideGripVertical,
@@ -126,6 +132,13 @@ export class CategoriesPage {
         untracked(() => this.type.set(created.type))
       }
     })
+  }
+
+  /** A long press on a row (DESIGN.md §8): the shortcut to the ⇅ button. */
+  startOrdering(): void {
+    if (this.categoryService.canWrite()) {
+      this.ordering.set(true)
+    }
   }
 
   selectType(type: CategoryType): void {

@@ -1,4 +1,3 @@
-@let open = walletService.openWallets();
 @let listed = listedWallets();
 @let cards = walletService.cards();
 @let archived = walletService.archived();
@@ -129,17 +128,23 @@
                 | transloco: { count: listed.length }
             }}
           </h2>
-          @if (open.length > 1 && !shared()) {
+          @if (canOrder()) {
             <button
               hlmBtn
-              variant="ghost"
+              [variant]="ordering() ? 'default' : 'outline'"
+              size="icon"
               type="button"
-              class="-my-3 -mr-2 h-11"
-              [attr.aria-pressed]="ordering()"
+              class="-my-1.5 size-11"
+              [attr.aria-label]="(ordering() ? 'wallets.orderDone' : 'wallets.order') | transloco"
+              [title]="(ordering() ? 'wallets.orderDone' : 'wallets.order') | transloco"
               [disabled]="!walletService.canWrite()"
               (click)="ordering.set(!ordering())"
             >
-              {{ (ordering() ? 'wallets.orderDone' : 'wallets.order') | transloco }}
+              <ng-icon
+                [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
+                size="20"
+                aria-hidden="true"
+              />
             </button>
           }
         </div>
@@ -195,7 +200,7 @@
   </div>
 
   <!-- A shared book (sharing rule 10): its balances only, no wallet actions or debts. -->
-  @if (!shared()) {
+  @if (!shared() && !ordering()) {
     @if (walletService.atLimit()) {
       <p class="text-sm text-muted-foreground">{{ 'wallets.limit' | transloco }}</p>
     }
@@ -342,6 +347,8 @@
     [attr.aria-label]="
       'wallets.editItem' | transloco: { name: wallet.name, balance: balanceText(wallet) }
     "
+    [appLongPress]="canOrder()"
+    (longPressed)="startOrdering()"
     (click)="openWallet(wallet)"
   >
     <app-icon-badge [icon]="wallet.icon" [color]="wallet.color" [fallback]="defaultIcon" />
@@ -370,5 +377,11 @@
     >
       {{ balanceText(wallet) }}
     </span>
+    <ng-icon
+      name="lucideChevronRight"
+      size="20"
+      class="-mr-2 shrink-0 text-muted-foreground"
+      aria-hidden="true"
+    />
   </button>
 </ng-template>

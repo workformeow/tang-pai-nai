@@ -44,14 +44,22 @@
           </h2>
           <button
             hlmBtn
-            variant="ghost"
+            [variant]="ordering() ? 'default' : 'outline'"
+            size="icon"
             type="button"
-            class="-my-3 -mr-2 h-11"
-            [attr.aria-pressed]="ordering()"
+            class="-my-1.5 size-11"
+            [attr.aria-label]="
+              (ordering() ? 'categories.orderDone' : 'categories.order') | transloco
+            "
+            [title]="(ordering() ? 'categories.orderDone' : 'categories.order') | transloco"
             [disabled]="!categoryService.canWrite()"
             (click)="ordering.set(!ordering())"
           >
-            {{ (ordering() ? 'categories.orderDone' : 'categories.order') | transloco }}
+            <ng-icon
+              [name]="ordering() ? 'lucideCheck' : 'lucideArrowUpDown'"
+              size="20"
+              aria-hidden="true"
+            />
           </button>
         </div>
         <ul
@@ -175,6 +183,8 @@
         type="button"
         class="-my-2 -mr-2 flex min-w-0 flex-1 items-center gap-3 self-stretch py-2 pr-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         [attr.aria-label]="'categories.editItem' | transloco: { name: category.name }"
+        appLongPress
+        (longPressed)="startOrdering()"
         (click)="categoryService.open({ mode: 'edit', id: category.id })"
       >
         <app-icon-badge
