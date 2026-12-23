@@ -121,6 +121,7 @@ One line per feature; the details are in its spec and its section of
 | RO  | Reorder mode                   | —   | ✅  | a ⇅ / ✓ icon button for categories, wallets and books; holding a row enters the mode. [mock-up](docs/features/mockups/reorder-mode.html) · [design](web/DESIGN.md) §8 |
 | AW  | Wallets in Account             | —   | ✅  | Account: "สมุดที่ใช้อยู่" on its own, then "ข้อมูลในสมุดนี้" from กระเป๋า (the Wallets tab) to export, with counts. [mock-up](docs/features/mockups/account-wallets.html) · [book](docs/features/book.md) |
 | LT  | List toolbar                   | —   | ✅  | every list page's heading row holds ⇅ and ＋, sticking under the header; no add button at the end of a list. [mock-up](docs/features/mockups/list-add.html) · [design](web/DESIGN.md) §6 |
+| RA  | Recurring add                  | —   | ✅  | the rules page's ＋ asks รายรับ / รายจ่าย or โอนระหว่างกระเป๋า in a sheet; no "เริ่ม" over the form's date. [spec](docs/features/recurring.md) (Web screens) |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 

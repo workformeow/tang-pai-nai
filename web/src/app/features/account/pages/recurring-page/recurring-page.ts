@@ -8,6 +8,7 @@ import {
   lucideHandCoins,
   lucideChevronDown,
   lucideCircleAlert,
+  lucidePlus,
   lucideRepeat,
 } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
@@ -21,7 +22,10 @@ import { WalletService } from '@/core/wallet'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
+import { ListToolbar } from '@/shared/components/list-toolbar'
 import { formatAmount } from '@/shared/utils'
+import { RecurringAddSheet } from './recurring-add-sheet'
+import type { RecurringAddKind } from './recurring-add-sheet'
 
 interface RuleRow {
   item: RuleItem
@@ -40,13 +44,23 @@ interface RuleRow {
  */
 @Component({
   selector: 'app-recurring-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    EmptyState,
+    IconBadge,
+    WalletCorner,
+    ListToolbar,
+    RecurringAddSheet,
+  ],
   providers: [
     provideIcons({
       lucideArrowLeftRight,
       lucideChevronDown,
       lucideCircleAlert,
       lucideHandCoins,
+      lucidePlus,
       lucideRepeat,
     }),
   ],
@@ -65,6 +79,8 @@ export class RecurringPage {
 
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
   showEnded = signal(false)
+  /** "เพิ่มรายการซ้ำ" is open, asking what the new rule repeats. */
+  choosing = signal(false)
 
   rows = computed<RuleRow[]>(() => {
     this.languageService.language()
@@ -155,11 +171,20 @@ export class RecurringPage {
     })
   }
 
+  /** ＋: asks what the rule repeats, or with fewer than two wallets (no transfer) opens the form. */
   add(): void {
-    this.transactionService.open({ mode: 'create', repeat: true })
+    if (this.walletService.openWallets().length >= 2) {
+      this.choosing.set(true)
+    } else {
+      this.create('transaction')
+    }
   }
 
-  addTransfer(): void {
-    this.transferService.open({ mode: 'create', repeat: true })
+  create(kind: RecurringAddKind): void {
+    if (kind === 'transfer') {
+      this.transferService.open({ mode: 'create', repeat: true })
+    } else {
+      this.transactionService.open({ mode: 'create', repeat: true })
+    }
   }
 }

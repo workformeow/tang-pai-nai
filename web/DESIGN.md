@@ -316,8 +316,11 @@ text-destructive`) and the action it blocks is disabled.
   adding is never a long scroll away: Classic gives it the page's background and a line under it
   once stuck, Liquid Glass the header's blurred fade. No add button at the end of a list. ＋
   goes at the limit (the "limit" line stays under the list) and in order mode; offline both stay,
-  disabled. An action on the whole page rather than the list (โอนเงิน on the Wallets tab) sits on
-  the page's hero card instead. The app header never takes a page's actions: it is the app's
+  disabled. A list of several kinds keeps one ＋, which opens a short pick sheet of the kinds,
+  each named with a line of examples (รายการซ้ำ: "รายรับ / รายจ่าย", "โอนระหว่างกระเป๋า"), never
+  a second add button; with one kind possible it opens that form at once. An action on the
+  whole page rather than the list (โอนเงิน on the Wallets tab) sits on the page's hero card
+  instead. The app header never takes a page's actions: it is the app's
   (‹ or the book, the title, the sync status).
 - **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
   40px muted icon square (the current book's row: its own badge), its name, one muted line on

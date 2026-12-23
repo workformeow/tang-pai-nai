@@ -9,6 +9,28 @@ right. Refactor plans that were followed step by step are in [`plans/`](plans/).
 
 ---
 
+## Done: Recurring add (RA, 2026-12-24)
+
+The rules page (Account › รายการซ้ำ) still had two buttons under its list after LT,
+"เพิ่มรายการซ้ำ" and "โอนเงิน". The owner found "โอนเงิน" unclear: it is the Wallets tab's
+"transfer now" label, so here it didn't read as a recurring transfer, and "เพิ่มรายการซ้ำ" sounded
+like every kind of rule while it opened only the transaction form. Web only.
+
+- **One ＋, then the kind**: "ใช้อยู่ (n)" became the list toolbar with ＋ "เพิ่มรายการซ้ำ", which
+  opens a pick sheet `app-recurring-add-sheet` (beside the page): "รายรับ / รายจ่าย" and
+  "โอนระหว่างกระเป๋า", each with a line of examples. Fewer than two open wallets: ＋ opens the
+  transaction form at once. The empty page has a filled "เพิ่มรายการซ้ำ" under its empty state.
+  Turned down: only renaming the two buttons (still at the end of the list, against LT), and a
+  โอน tab inside the transaction sheet (the sheet is shared by many screens).
+- **No "เริ่ม" over the date**: with "ทำซ้ำ" set, the transaction and transfer forms' date row
+  read "เริ่ม" over the date. The owner found it wedged into the date; the "ทำซ้ำ" row ("ทุกเดือน
+  วันที่ 24") and its line (the first or next date) already say it, so it went
+  (`recurring.start` removed).
+- **DESIGN §6**: a list of several kinds keeps one ＋ that asks for the kind in a sheet, never a
+  second add button.
+- **Checked**: specs (rules page, transaction sheet); tried with Demo at 375px, Liquid Glass
+  light, Thai: ＋ → the sheet → โอนระหว่างกระเป๋า → the transfer form with "ทำซ้ำ" set.
+
 ## Done: List toolbar (LT, 2026-12-24)
 
 In use the owner found adding to a long list awkward: "เพิ่มหมวดหมู่" and the other add

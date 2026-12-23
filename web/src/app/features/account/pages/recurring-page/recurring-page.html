@@ -6,11 +6,37 @@
     >
       <ng-icon name="lucideRepeat" />
     </app-empty-state>
+    @if (!recurringService.atLimit()) {
+      <button
+        hlmBtn
+        type="button"
+        class="h-11 w-full text-base"
+        [disabled]="!recurringService.canWrite()"
+        (click)="add()"
+      >
+        <ng-icon name="lucidePlus" size="18" aria-hidden="true" />
+        {{ 'recurring.add' | transloco }}
+      </button>
+    }
   }
   @for (group of groups(); track group.key) {
-    @if (group.rows.length > 0) {
-      <section class="flex flex-col gap-3" [attr.aria-labelledby]="'recurring-' + group.key">
-        @if (group.key === 'ended') {
+    <!-- ใช้อยู่ heads the page's list with ＋ even when empty, so adding stays at the top. -->
+    @if (group.rows.length > 0 || (group.key === 'active' && rows().length > 0)) {
+      <section
+        class="flex flex-col"
+        [class.gap-3]="group.key !== 'active'"
+        [class.gap-2]="group.key === 'active'"
+        [attr.aria-labelledby]="'recurring-' + group.key"
+      >
+        @if (group.key === 'active') {
+          <app-list-toolbar
+            [headingId]="'recurring-' + group.key"
+            [heading]="group.heading | transloco: { count: group.rows.length }"
+            [addLabel]="recurringService.atLimit() ? null : ('recurring.add' | transloco)"
+            [disabled]="!recurringService.canWrite()"
+            (add)="add()"
+          />
+        } @else if (group.key === 'ended') {
           <button
             type="button"
             class="flex min-h-11 items-center justify-between text-sm font-medium text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -31,7 +57,7 @@
             {{ group.heading | transloco: { count: group.rows.length } }}
           </h2>
         }
-        @if (group.key !== 'ended' || showEnded()) {
+        @if (group.rows.length > 0 && (group.key !== 'ended' || showEnded())) {
           <ul class="divide-y divide-border rounded-xl border border-border bg-card">
             @for (row of group.rows; track row.item.rule.id) {
               <li>
@@ -108,29 +134,6 @@
   }
   @if (recurringService.atLimit()) {
     <p class="text-sm text-muted-foreground">{{ 'recurring.limit' | transloco }}</p>
-  } @else {
-    <div class="flex gap-2">
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="h-11 flex-1"
-        [disabled]="!recurringService.canWrite()"
-        (click)="add()"
-      >
-        {{ 'recurring.add' | transloco }}
-      </button>
-      @if (walletService.openWallets().length >= 2) {
-        <button
-          hlmBtn
-          type="button"
-          class="h-11 flex-1 bg-brand/10 text-brand hover:bg-brand/15"
-          [disabled]="!recurringService.canWrite()"
-          (click)="addTransfer()"
-        >
-          {{ 'transfers.open' | transloco }}
-        </button>
-      }
-    </div>
   }
 </div>
+<app-recurring-add-sheet [(open)]="choosing" (picked)="create($event)" />

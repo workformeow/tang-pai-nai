@@ -180,16 +180,53 @@ describe('RecurringPage', () => {
     expect(TestBed.inject(TransactionService).sheet()).toEqual({ mode: 'rule', id: 'a1' })
     rows[1].click()
     expect(TestBed.inject(TransferService).sheet()).toEqual({ mode: 'rule', id: 't1' })
-    const add = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === th.recurring.add
-    )
-    add?.click()
+  })
+
+  it('adds with ＋ on "ใช้อยู่", asking first whether the rule repeats a transaction or a transfer', async () => {
+    rule('a1')
+    fixture = TestBed.createComponent(RecurringPage)
+    await settle()
+    const page = fixture.nativeElement as HTMLElement
+    expect(page.querySelector('app-list-toolbar h2')?.textContent.trim()).toBe('ใช้อยู่ (1)')
+    page.querySelector<HTMLButtonElement>(`button[aria-label="${th.recurring.add}"]`)?.click()
+    await settle()
+    expect(fixture.componentInstance.choosing()).toBe(true)
+    const pick = (label: string) =>
+      [...document.body.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent.includes(label))
+        ?.click()
+    expect(document.body.textContent).toContain(th.recurring.addTransferHint)
+    pick(th.recurring.addTransfer)
+    await settle()
+    expect(fixture.componentInstance.choosing()).toBe(false)
+    expect(TestBed.inject(TransferService).sheet()).toEqual({ mode: 'create', repeat: true })
+    fixture.componentInstance.add()
+    await settle()
+    pick(th.recurring.addTransaction)
     expect(TestBed.inject(TransactionService).sheet()).toEqual({ mode: 'create', repeat: true })
   })
 
-  it('says how to start when there is none', async () => {
+  it('opens the transaction form at once with fewer than two open wallets', async () => {
+    rule('a1')
+    wallet('save', { sortOrder: 1, isArchived: true })
+    fixture = TestBed.createComponent(RecurringPage)
+    await settle()
+    fixture.componentInstance.add()
+    await settle()
+    expect(fixture.componentInstance.choosing()).toBe(false)
+    expect(TestBed.inject(TransactionService).sheet()).toEqual({ mode: 'create', repeat: true })
+  })
+
+  it('says how to start when there is none, with a filled add button and no toolbar', async () => {
     fixture = TestBed.createComponent(RecurringPage)
     await settle()
     expect(text()).toContain(th.recurring.emptyHeading)
+    const page = fixture.nativeElement as HTMLElement
+    expect(page.querySelector('app-list-toolbar')).toBeNull()
+    const add = [...page.querySelectorAll('button')].find((b) =>
+      b.textContent.includes(th.recurring.add)
+    )
+    add?.click()
+    expect(fixture.componentInstance.choosing()).toBe(true)
   })
 })

@@ -199,8 +199,9 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   รายงาน", opening a view **"ทำซ้ำ"** in the sheet: ไม่ทำซ้ำ / ทุกวัน / ทุกสัปดาห์ (the date's
   weekday) / ทุกเดือน (its day) / ทุกปี (its day and month) / กำหนดเอง ทุก n วัน·สัปดาห์·เดือน·ปี;
   "สิ้นสุด": ไม่สิ้นสุด / ถึงวันที่ / ครบ n ครั้ง; "เมื่อถึงกำหนด": บันทึกให้อัตโนมัติ / ถามก่อนบันทึก.
-  Back on the form the date row reads "เริ่ม", the row shows the rule, and a line says the next
-  date. Only when adding; "save and add another" hides while "ทำซ้ำ" is set. The
+  Back on the form the row shows the rule and a line says the first or next date; the date row
+  keeps its plain date (no "เริ่ม" over it since 2026-12-24: the row and its line already say
+  when the rule records). Only when adding; "save and add another" hides while "ทำซ้ำ" is set. The
   29th–31st get a line on short months (4).
 - **Transfer form** (Q4): the same row and view, in a card of its own under the date row (the
   transfer form has no "เพิ่มเติม").
@@ -208,10 +209,14 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   "ใช้อยู่" (by next date), "หยุดไว้", "สิ้นสุดแล้ว (n)" folded; a row = badge (wallet badge
   on its corner), category · note (a transfer: "โอนเงิน กสิกร → ออมทรัพย์"), the schedule and
   next date (or the due date, or why it stopped), the signed amount; "ถามก่อน" as a small tag.
-  Under the list (decided while building: a page in the Account tab has no room for header
-  actions) "เพิ่มรายการซ้ำ" (outline, the transaction form with "ทุกเดือน" set) and, with two
-  open wallets or more, a gold-tinted "โอนเงิน" (the transfer form with it set). Empty:
-  `app-empty-state`.
+  "ใช้อยู่ (n)" is the list toolbar (DESIGN §6), there whenever the book has a rule, with ＋
+  "เพิ่มรายการซ้ำ". ＋ opens the sheet **"เพิ่มรายการซ้ำ"**, two rows each with a line of
+  examples: "รายรับ / รายจ่าย" (เงินเดือน ค่าเช่า ค่าไฟ; the transaction form with "ทุกเดือน"
+  set) and "โอนระหว่างกระเป๋า" (ออมเข้าบัญชีเงินฝาก จ่ายบัตรเครดิต; the transfer form with it
+  set). With fewer than two open wallets there is nothing to transfer between, so ＋ opens the
+  transaction form at once. Empty: `app-empty-state` and a filled "เพิ่มรายการซ้ำ" under it,
+  opening the same sheet. (Until 2026-12-24 two buttons sat under the list, "เพิ่มรายการซ้ำ" and
+  "โอนเงิน": the owner found "โอนเงิน" read as transferring now, not as a rule.)
 - **Rule sheet** (6): the transaction (or transfer) sheet in rule mode, "แก้ไขรายการซ้ำ", with
   pause / resume and delete in the header, and a line "ครั้งถัดไป … · บันทึกแล้ว n ครั้ง".
 - **Transactions tab** (8–11): the ↻ mark on rows from a rule; the "ถึงกำหนด" card and sheet;
@@ -237,7 +242,8 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   - upcoming rows ("อนาคต"): the list's row at 65% opacity, the badge in a dashed
     `outline-muted-foreground` ring, the repeat icon and "ยังไม่บันทึก" in the muted line;
   - the rules page: "ถามก่อน" a small `bg-brand/10 text-brand` tag, a stopped rule's reason in
-    `text-destructive` with an alert icon; the add buttons outline and gold tint.
+    `text-destructive` with an alert icon; the add sheet's rows a 40px muted icon circle
+    (a receipt, ⇄), the name semibold, the examples muted, and ›.
 
 Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถึงกำหนด / Due, ข้าม / Skip,
 หยุดชั่วคราว / Pause.
@@ -285,6 +291,7 @@ Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถ
 
 **Decided while building** (owner, from the Playwright screenshots): no undo on "บันทึก" /
 "ข้าม" of a due item (rule 10); one device's skip beats another's record of the same due item,
-with one notice (rule 10); the rules page's add buttons under the list; the transfer form's
+with one notice (rule 10); the rules page's add buttons under the list (since replaced by ＋ and
+a sheet that asks what the rule repeats, 2026-12-24); the transfer form's
 "ทำซ้ำ" in a card of its own. Amounts typed on the keypad showed without grouping (`8500`)
 since #8; grouping while typing came right after #12 (transaction.md → Web screens).

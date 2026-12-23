@@ -589,7 +589,6 @@ describe('TransactionSheet', () => {
       await choose(th.recurring.ask)
       await click(th.sheet.back)
       expect(text()).toContain('ทุกเดือน วันที่ 1')
-      expect(text()).toContain(th.recurring.start)
       // Save and add another hides while a rule is set.
       expect(button(th.transactions.saveAndAdd)).toBeUndefined()
       await submit()

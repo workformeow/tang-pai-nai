@@ -224,7 +224,6 @@
                     [value]="day()"
                     [today]="transactionService.today()"
                     [locale]="languageService.locale()"
-                    [label]="startsRule() ? ('recurring.start' | transloco) : ''"
                     [ariaLabel]="'transactions.date' | transloco"
                     [min]="firstDay"
                     [max]="lastDay()"
@@ -388,7 +387,7 @@
                 </div>
                 @if (keypad.open()) {
                   <app-calc-keypad
-                    class="absolute -inset-x-4 bottom-[calc(var(--tpn-sheet-pb)*-1)] z-10 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+                    class="absolute -inset-x-4 -bottom-(--tpn-sheet-pb) z-10 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
                     fitBelow="app-date-row"
                     [quickAmounts]="quickAmounts()"
                     [minorUnit]="minorUnit()"

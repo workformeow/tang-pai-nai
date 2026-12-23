@@ -1,0 +1,40 @@
+<hlm-drawer [state]="open() ? 'open' : 'closed'" (closed)="open.set(false)">
+  <hlm-drawer-content
+    *hlmDrawerPortal
+    class="mx-auto h-[92dvh] w-full max-w-120 data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+  >
+    <app-sheet-frame
+      [title]="'recurring.add' | transloco"
+      [leadingLabel]="'sheet.close' | transloco"
+      (leading)="open.set(false)"
+    >
+      <ul class="divide-y divide-border rounded-xl border border-border bg-card">
+        @for (item of kinds; track item.kind) {
+          <li>
+            <button
+              type="button"
+              class="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              (click)="pick(item.kind)"
+            >
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+              >
+                <ng-icon [name]="item.icon" size="20" aria-hidden="true" />
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="text-base font-semibold">{{ item.label | transloco }}</span>
+                <span class="text-sm text-muted-foreground">{{ item.hint | transloco }}</span>
+              </span>
+              <ng-icon
+                name="lucideChevronRight"
+                size="20"
+                class="shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        }
+      </ul>
+    </app-sheet-frame>
+  </hlm-drawer-content>
+</hlm-drawer>
