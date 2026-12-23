@@ -290,8 +290,6 @@ export class TransferSheet {
     // A card's bill changes every month, so the pay sheet doesn't repeat.
     return (state?.mode === 'create' && !state.occurrence && !state.pay) || this.ruleMode()
   })
-  /** The date row starts the rule ("เริ่ม"). */
-  startsRule = computed(() => this.repeatable() && this.repeat() !== null)
   /** A recorded occurrence: the rule it came from, while it's live. */
   fromRule = computed(() => {
     this.languageService.language()
