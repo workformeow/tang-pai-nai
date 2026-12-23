@@ -204,7 +204,7 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   29th–31st get a line on short months (4).
 - **Transfer form** (Q4): the same row and view, in a card of its own under the date row (the
   transfer form has no "เพิ่มเติม").
-- **Rules page** (5, 7) Account › ข้อมูลของฉัน › **"รายการซ้ำ"**, also from the ⋮ menu (11):
+- **Rules page** (5, 7) Account › ข้อมูลในสมุดนี้ › **"รายการซ้ำ"**, also from the ⋮ menu (11):
   "ใช้อยู่" (by next date), "หยุดไว้", "สิ้นสุดแล้ว (n)" folded; a row = badge (wallet badge
   on its corner), category · note (a transfer: "โอนเงิน กสิกร → ออมทรัพย์"), the schedule and
   next date (or the due date, or why it stopped), the signed amount; "ถามก่อน" as a small tag.
@@ -223,8 +223,8 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   "โอนเงิน กสิกร → ออมทรัพย์ · 5,000.00"); "แก้" opens the rules page, which opens the rule's
   sheet with the refused values (`FIX_ROUTES`).
 - **Wallet, category and book delete confirms** count the rules that go with them
-  ("รายการซ้ำ n รายการที่ใช้กระเป๋านี้จะถูกลบด้วย"). Account › ข้อมูลของฉัน has the row
-  "รายการซ้ำ · n รายการใน <book>".
+  ("รายการซ้ำ n รายการที่ใช้กระเป๋านี้จะถูกลบด้วย"). Account › ข้อมูลในสมุดนี้ has the row
+  "รายการซ้ำ · n รายการ".
 - **Look** (moved from DESIGN.md, 2026-12-12):
   - the form's "ทำซ้ำ" row: the repeat icon, "ไม่ทำซ้ำ" or the rule in `text-brand` semibold,
     its end and how it records in a muted line; the "ทำซ้ำ" view is a card of radio rows

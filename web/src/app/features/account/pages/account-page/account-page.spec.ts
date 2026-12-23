@@ -6,12 +6,15 @@ import { TranslocoTestingModule } from '@jsverse/transloco'
 import { AuthService, AuthStore } from '@/core/auth'
 import type { AuthUser } from '@/core/auth'
 import { BookService } from '@/core/book'
+import { CategoryService } from '@/core/category'
 import th from '@/core/i18n/th.json'
 import { provideNoLive } from '@/core/live/live-testing'
 import { OfflineService, SyncService } from '@/core/offline'
 import { DeviceStorageService } from '@/core/pwa'
+import { TagService } from '@/core/tag'
 import { PALETTES, ThemeService } from '@/core/theme'
 import { TransactionService } from '@/core/transaction'
+import { WalletService } from '@/core/wallet'
 import { AccountPage } from './account-page'
 
 describe('AccountPage', () => {
@@ -26,6 +29,8 @@ describe('AccountPage', () => {
     changes: signal(0),
     sharedActive: signal(false),
   }
+  /** The current book's wallets: three open, then archived ones as a test sets them. */
+  const archived = signal<unknown[]>([])
   const syncService = {
     flush: vi.fn(async () => Promise.resolve(0)),
     serverTables: signal<readonly string[]>([]),
@@ -48,6 +53,7 @@ describe('AccountPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     syncService.serverTables.set([])
+    archived.set([])
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -66,7 +72,7 @@ describe('AccountPage', () => {
         {
           provide: BookService,
           useValue: {
-            current: signal({ id: 'p1', name: 'ส่วนตัว' }),
+            current: signal({ id: 'p1', name: 'ส่วนตัว', icon: 'lucideHouse', color: '#b45309' }),
             currentId: signal('p1'),
             isShared: signal(false),
             shared: signal(null),
@@ -74,6 +80,15 @@ describe('AccountPage', () => {
             ruleCount: () => 2,
           },
         },
+        {
+          provide: WalletService,
+          useValue: { openWallets: signal([{}, {}, {}]), archived },
+        },
+        {
+          provide: CategoryService,
+          useValue: { count: (type: string) => (type === 'expense' ? 18 : 5) },
+        },
+        { provide: TagService, useValue: { items: signal([{}, {}]) } },
         {
           provide: DeviceStorageService,
           useValue: { isInstalled: signal(false), isPersisted: signal(null) },
@@ -94,12 +109,26 @@ describe('AccountPage', () => {
     fixture.detectChanges()
   })
 
-  it('links the books page and names the current book', () => {
-    TestBed.inject(AuthStore).user.set({ displayName: 'mom', email: 'm@example.com' } as AuthUser)
-    fixture.detectChanges()
+  it('shows the current book on its own row, by its name, opening the books page', () => {
     const link = page().querySelector('a[href="/account/books"]')
-    expect(link?.textContent).toContain(th.account.books)
-    expect(link?.textContent).toContain('ใช้อยู่: ส่วนตัว · ทั้งหมด 2')
+    // "สมุด" stays the link's name for a screen reader, before the book's own name.
+    expect(link?.querySelector('.sr-only')?.textContent).toBe(th.account.books)
+    expect(link?.textContent).toContain('ส่วนตัว')
+    expect(link?.textContent).toContain('ทั้งหมด 2 สมุด')
+    expect(link?.querySelector('app-icon-badge')).toBeTruthy()
+  })
+
+  it('lists wallets first in "ข้อมูลในสมุดนี้", opening the Wallets tab', () => {
+    const link = page().querySelector('a[href="/wallets"]')
+    expect(link?.closest('section')?.querySelector('h2')?.textContent.trim()).toBe(
+      th.account.group.inBook
+    )
+    expect(link?.textContent).toContain(th.account.wallets)
+    expect(link?.textContent).toContain('ใช้อยู่ 3 ใบ')
+    expect(link?.textContent).not.toContain('เก็บถาวร')
+    archived.set([{}])
+    fixture.detectChanges()
+    expect(link?.textContent).toContain('ใช้อยู่ 3 ใบ · เก็บถาวร 1')
   })
 
   it('opens "แก้ไขโปรไฟล์" from the name card on top (design A)', async () => {
@@ -121,7 +150,8 @@ describe('AccountPage', () => {
   it('groups rows that each open a page, with a line on what is there (A1)', () => {
     const headings = [...page().querySelectorAll('h2')].map((h) => h.textContent.trim())
     expect(headings).toEqual([
-      th.account.group.data,
+      th.account.group.book,
+      th.account.group.inBook,
       th.account.group.security,
       th.account.group.settings,
       th.account.group.about,
@@ -129,6 +159,7 @@ describe('AccountPage', () => {
     const links = [...page().querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(links).toEqual([
       '/account/books',
+      '/wallets',
       '/account/categories',
       '/account/tags',
       '/account/sharing',
@@ -141,9 +172,13 @@ describe('AccountPage', () => {
       '/account/privacy',
     ])
     const text = page().textContent
-    expect(text).toContain('ของสมุด ส่วนตัว')
+    // Each row counts what the book holds; the heading already names the book.
+    expect(text).toContain('รายจ่าย 18 · รายรับ 5')
+    expect(text).toContain('ทั้งหมด 2 แท็ก')
+    expect(text).toContain(th.account.sharingHint)
     // Recurring (#12): how many rules the book holds.
-    expect(text).toContain('2 รายการใน ส่วนตัว')
+    expect(text).toContain('2 รายการ')
+    expect(text).toContain(th.account.exportHint)
     // Debts and events are data, not settings (owner, 2026-11): reached from their tabs.
     expect(text).not.toContain(th.debts.menu)
     expect(text).not.toContain(th.events.menu)

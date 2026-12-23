@@ -33,7 +33,7 @@ writes `transactions` rows (and a wallet's `unusedCategoryIds`) through the outb
 
 **Export**
 
-1. Account › ข้อมูลของฉัน › **ส่งออกไฟล์ Excel** (`/account/export`) exports the **current book**.
+1. Account › ข้อมูลในสมุดนี้ › **ส่งออกไฟล์ Excel** (`/account/export`) exports the **current book**.
    It works offline (it only reads).
 2. Choices, each starting on "all": **dates** (ทั้งหมด = the oldest to the newest row, or a
    custom range of two days), **wallets** (ทุกกระเป๋า = every wallet of the book, archived and

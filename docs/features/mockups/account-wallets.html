@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallets in Account mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --expense: oklch(0.58 0.2 25);
+  --mix: 9%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --mix: 15%;
+  }
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --mix: 15%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 4px; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
+.toggle { margin-top: 10px; display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+h2.sec { max-width: 1240px; margin: 20px auto 0; padding: 0 16px; font-size: 17px; }
+p.sec { max-width: 1240px; margin: 4px auto 0; padding: 0 16px; font-size: 14px; color: var(--muted-fg); line-height: 1.5; }
+.grid { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
+figure { margin: 0; width: 320px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 72px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.phone { height: 680px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; position: relative; }
+.bar { display: flex; align-items: center; height: 52px; padding: 0 4px; background: var(--card); border-bottom: 1px solid var(--border); flex: none; }
+.bar .t { flex: 1; text-align: center; font-weight: 600; padding-right: 44px; }
+.bar .t.solo { padding-right: 0; }
+.bar .bk { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 6px 12px; border-radius: 999px; background: var(--muted); font-weight: 600; font-size: 14px; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--foreground); border: 0; background: transparent; padding: 0; flex: none; }
+.ib.box { border: 1px solid var(--border); background: var(--card); border-radius: 10px; }
+.new { outline: 2px dashed var(--brand); outline-offset: 2px; }
+.gone { opacity: .35; text-decoration: line-through; }
+.body { flex: 1; overflow: hidden; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.head span, .gh { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.head.tall { min-height: 44px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 4px 6px 12px; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; }
+.row .n { flex: 1; min-width: 0; }
+.row .n small { display: block; color: var(--muted-fg); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .amt { font-variant-numeric: tabular-nums; font-size: 14px; }
+.row .amt.neg { color: var(--expense); }
+.row .chev { color: var(--muted-fg); margin-right: 6px; display: grid; }
+.sq { width: 36px; height: 36px; border-radius: 9px; background: var(--muted); color: var(--muted-fg); display: grid; place-items: center; flex: none; }
+.badge { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.badge svg { width: 18px; height: 18px; }
+.add { height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font: inherit; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.hint { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.5; }
+.hint a { color: var(--brand); text-decoration: none; font-weight: 500; }
+.total { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.total small { font-size: 13px; color: var(--muted-fg); }
+.total b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.hero .av { width: 44px; height: 44px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; font-weight: 600; }
+.tabs { flex: none; height: 60px; border-top: 1px solid var(--border); background: var(--background); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+.tabs span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--muted-fg); }
+.tabs span.on { color: var(--brand); font-weight: 600; }
+.tabs span.on svg { stroke-width: 2.4; }
+.tabs .fab { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; margin: -22px auto 0; box-shadow: 0 4px 12px rgb(0 0 0 / .2); }
+.sheet { position: absolute; inset: 70px 0 0 0; background: var(--card); border-radius: 18px 18px 0 0; border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / .18); display: flex; flex-direction: column; }
+.sheet .bar { border-radius: 18px 18px 0 0; }
+.dim { position: absolute; inset: 0; background: rgb(0 0 0 / .35); }
+.field { padding: 8px 12px; }
+.field small { display: block; font-size: 12.5px; color: var(--muted-fg); }
+.sw { width: 40px; height: 24px; border-radius: 999px; background: var(--primary); position: relative; flex: none; margin-right: 8px; }
+.sw::after { content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.sw.off { background: var(--muted); }
+.sw.off::after { right: auto; left: 3px; }
+.seg { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; flex: none; }
+.seg span { flex: 1; text-align: center; padding: 6px; border-radius: 8px; font-size: 14px; color: var(--muted-fg); }
+.seg span.on { background: var(--card); color: var(--foreground); font-weight: 600; }
+.note { max-width: 1240px; margin: 8px auto 32px; padding: 0 16px; font-size: 14px; color: var(--muted-fg); line-height: 1.6; }
+.note li { margin-bottom: 4px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>กระเป๋าในหน้าตั้งค่า · mock-up</h1>
+  <p>ปัญหา: หน้าตั้งค่า › ข้อมูลของฉัน มีหมวดหมู่ แท็ก แชร์กระเป๋า แต่ไม่มีกระเป๋า คนใช้เลยเข้าใจว่าหมวดหมู่เป็นส่วนย่อยของกระเป๋า แล้วหาที่จัดการกระเป๋าไม่เจอ ทั้งที่จริงกระเป๋ากับหมวดหมู่อยู่ใต้สมุดเดียวกันในระดับเดียวกัน (กระเป๋าแต่ละใบเก็บแค่ว่า “ไม่ใช้” หมวดไหน)</p>
+  <p>ข้อเสนอ: (1) หัวกลุ่มเปลี่ยนเป็น “ในสมุด บ้านเรา” และมีแถว <b>กระเป๋า</b> อยู่บนสุด · (2) แถวนั้นเปิด <code>/account/wallets</code> ซึ่งใช้ <code>WalletsPage</code> ตัวเดิม แค่ซ่อนการ์ดยอดรวมกับยืม-คืน และยังอยู่ในแท็บตั้งค่า (มี ‹ กลับ) · (3) ทางเลือก: ใน “แก้ไขกระเป๋า” มีแถว “หมวดหมู่ที่ใช้” · ขอบประ = ของใหม่</p>
+  <div class="toggle" role="group" aria-label="Theme">
+    <button type="button" data-t="" aria-pressed="true">ตามระบบ</button>
+    <button type="button" data-t="light" aria-pressed="false">สว่าง</button>
+    <button type="button" data-t="dark" aria-pressed="false">มืด</button>
+  </div>
+</header>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2 3 21l4.8-.8Z"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"/></symbol>
+  <symbol id="pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M21 12a9 9 0 0 0-9-9"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.6-1.1l3.7-6a.7.7 0 0 1 1.2 0l3.7 6a.7.7 0 0 1-.6 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h8M10 9H8"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.5 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4Z"/></symbol>
+  <symbol id="piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.8-2.8L14.4 14.3"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></symbol>
+  <symbol id="food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.9L2 10v6c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
+  <symbol id="game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.3 2l1.9-2h5.6l1.9 2A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6Z"/></symbol>
+</svg>
+
+<template id="tabs-account"><div class="tabs"><span><svg><use href="#list"/></svg>ธุรกรรม</span><span><svg><use href="#wallet"/></svg>กระเป๋า</span><span><span class="fab"><svg><use href="#plus"/></svg></span></span><span><svg><use href="#pie"/></svg>รายงาน</span><span class="on"><svg><use href="#gear"/></svg>ตั้งค่า</span></div></template>
+<template id="tabs-wallets"><div class="tabs"><span><svg><use href="#list"/></svg>ธุรกรรม</span><span class="on"><svg><use href="#wallet"/></svg>กระเป๋า</span><span><span class="fab"><svg><use href="#plus"/></svg></span></span><span><svg><use href="#pie"/></svg>รายงาน</span><span><svg><use href="#gear"/></svg>ตั้งค่า</span></div></template>
+
+<h2 class="sec">A · หน้าตั้งค่า</h2>
+<div class="grid">
+
+<figure>
+  <figcaption><b>A0 · ตอนนี้</b> — “ข้อมูลของฉัน” มีหมวดหมู่ แท็ก แชร์กระเป๋า แต่ไม่มีกระเป๋า สมุดเป็นแถวหนึ่งในกลุ่ม ดูเหมือนเป็นของระดับเดียวกับหมวดหมู่</figcaption>
+  <div class="phone">
+    <div class="bar"><span class="t solo">ตั้งค่า</span></div>
+    <div class="body">
+      <div class="card hero"><span class="av">ภ</span><span class="n" style="flex:1">ไพบูลย์<small style="display:block;color:var(--muted-fg);font-size:13px">me@example.com</small></span><span class="sq" style="border-radius:50%"><svg><use href="#pencil"/></svg></span></div>
+      <div class="gh">ข้อมูลของฉัน</div>
+      <div class="card list">
+        <div class="row"><span class="sq"><svg><use href="#users"/></svg></span><span class="n">สมุด<small>ใช้อยู่: บ้านเรา · ทั้งหมด 3</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#shapes"/></svg></span><span class="n">หมวดหมู่<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#tag"/></svg></span><span class="n">แท็ก<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#share"/></svg></span><span class="n">แชร์กระเป๋า<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#repeat"/></svg></span><span class="n">รายการซ้ำ<small>2 รายการใน บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#sheet"/></svg></span><span class="n">ส่งออกไฟล์ Excel<small>ธุรกรรมของ บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+      <div class="gh">บัญชีและความปลอดภัย</div>
+      <div class="card list"><div class="row"><span class="sq"><svg><use href="#shield"/></svg></span><span class="n">ความปลอดภัย<small>รหัสผ่าน PIN และอุปกรณ์</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div></div>
+    </div>
+    <div data-tabs="account"></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>A1 · ใหม่ (แนะนำ)</b> — สมุดแยกเป็นแถวบนสุดของกลุ่ม “สมุด” · ใต้นั้นคือกลุ่ม “ในสมุด บ้านเรา” ที่เริ่มด้วย <b>กระเป๋า</b> แล้วตามด้วยหมวดหมู่ แท็ก … คำใบ้ไม่ต้องพูด “ของสมุด …” ซ้ำทุกแถว เพราะหัวกลุ่มบอกแล้ว</figcaption>
+  <div class="phone">
+    <div class="bar"><span class="t solo">ตั้งค่า</span></div>
+    <div class="body">
+      <div class="card hero"><span class="av">ภ</span><span class="n" style="flex:1">ไพบูลย์<small style="display:block;color:var(--muted-fg);font-size:13px">me@example.com</small></span><span class="sq" style="border-radius:50%"><svg><use href="#pencil"/></svg></span></div>
+      <div class="gh new">สมุด</div>
+      <div class="card list">
+        <div class="row"><span class="badge" style="background:#b45309"><svg><use href="#book"/></svg></span><span class="n">บ้านเรา<small>กำลังใช้ · ทั้งหมด 3 สมุด</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+      <div class="gh new">ในสมุด บ้านเรา</div>
+      <div class="card list">
+        <div class="row new"><span class="sq"><svg><use href="#wallet"/></svg></span><span class="n">กระเป๋า<small>4 ใบ · เก็บถาวร 1</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#shapes"/></svg></span><span class="n">หมวดหมู่<small>รายจ่าย 18 · รายรับ 5</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#tag"/></svg></span><span class="n">แท็ก<small>6 แท็ก</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#share"/></svg></span><span class="n">แชร์กระเป๋า<small>แชร์อยู่ 1 คน</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#repeat"/></svg></span><span class="n">รายการซ้ำ<small>2 รายการ</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#sheet"/></svg></span><span class="n">ส่งออกไฟล์ Excel<small>ธุรกรรม หมวดหมู่ กระเป๋า</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+    </div>
+    <div data-tabs="account"></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>A2 · ใหม่ (แบบน้อยที่สุด)</b> — ถ้ายังไม่อยากรื้อกลุ่ม: แค่เพิ่มแถว <b>กระเป๋า</b> ใต้สมุด ในกลุ่ม “ข้อมูลของฉัน” เดิม คำใบ้อื่นเหมือนเดิม</figcaption>
+  <div class="phone">
+    <div class="bar"><span class="t solo">ตั้งค่า</span></div>
+    <div class="body">
+      <div class="card hero"><span class="av">ภ</span><span class="n" style="flex:1">ไพบูลย์<small style="display:block;color:var(--muted-fg);font-size:13px">me@example.com</small></span><span class="sq" style="border-radius:50%"><svg><use href="#pencil"/></svg></span></div>
+      <div class="gh">ข้อมูลของฉัน</div>
+      <div class="card list">
+        <div class="row"><span class="sq"><svg><use href="#users"/></svg></span><span class="n">สมุด<small>ใช้อยู่: บ้านเรา · ทั้งหมด 3</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row new"><span class="sq"><svg><use href="#wallet"/></svg></span><span class="n">กระเป๋า<small>ของสมุด บ้านเรา · 4 ใบ</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#shapes"/></svg></span><span class="n">หมวดหมู่<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#tag"/></svg></span><span class="n">แท็ก<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#share"/></svg></span><span class="n">แชร์กระเป๋า<small>ของสมุด บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#repeat"/></svg></span><span class="n">รายการซ้ำ<small>2 รายการใน บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="sq"><svg><use href="#sheet"/></svg></span><span class="n">ส่งออกไฟล์ Excel<small>ธุรกรรมของ บ้านเรา</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+    </div>
+    <div data-tabs="account"></div>
+  </div>
+</figure>
+
+</div>
+
+<h2 class="sec">B · หน้ากระเป๋า: component เดียว เปิดได้สองที่</h2>
+<p class="sec">route <code>/account/wallets</code> โหลด <code>WalletsPage</code> ตัวเดิม (ส่ง route data <code>manage: true</code>) · รายการ ปุ่ม ⇅ เพิ่มกระเป๋า บัตรเครดิต เก็บถาวร และ sheet แก้ไข เป็นโค้ดเดียวกัน ต่างกันแค่ส่วนบน</p>
+<div class="grid">
+
+<figure>
+  <figcaption><b>B1 · เปิดจากตั้งค่า (ใหม่)</b> — มี ‹ กลับไปหน้าตั้งค่า แถบล่างยังอยู่ที่ <b>ตั้งค่า</b> · ไม่มีการ์ดยอดรวมกับยืม-คืน เพราะหน้านี้มีไว้จัดการ · บรรทัดท้ายลิงก์ไปดูยอดที่แท็บกระเป๋า</figcaption>
+  <div class="phone">
+    <div class="bar"><span class="ib"><svg><use href="#back"/></svg></span><span class="t">กระเป๋า</span></div>
+    <div class="body">
+      <div class="head tall"><span>กระเป๋าที่ใช้อยู่ (3)</span><button class="ib box" type="button" aria-label="จัดลำดับ"><svg><use href="#sort"/></svg></button></div>
+      <div class="card list">
+        <div class="row"><span class="badge" style="background:#15803d"><svg><use href="#wallet"/></svg></span><span class="n">เงินสด<small>THB</small></span><span class="amt">2,450.00</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="badge" style="background:#1d4ed8"><svg><use href="#bank"/></svg></span><span class="n">กสิกร ออมทรัพย์<small>THB</small></span><span class="amt">38,920.50</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="badge" style="background:#be185d"><svg><use href="#piggy"/></svg></span><span class="n">เงินเก็บลูก<small>THB</small></span><span class="amt">15,000.00</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+      <div class="head"><span>บัตรเครดิต (1)</span></div>
+      <div class="card list">
+        <div class="row"><span class="badge" style="background:#7c3aed"><svg><use href="#card"/></svg></span><span class="n">บัตร KTC<small>THB · ไม่นับในยอดรวม</small></span><span class="amt neg">-3,210.00</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+      <div class="head"><span>เก็บถาวร (1)</span><span style="display:grid"><svg><use href="#down"/></svg></span></div>
+      <button class="add" type="button"><svg><use href="#plus"/></svg>เพิ่มกระเป๋า</button>
+      <p class="hint new">ยอดรวมและยืม-คืนอยู่ที่ <a href="#">แท็บกระเป๋า ›</a></p>
+    </div>
+    <div data-tabs="account"></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>B2 · แท็บกระเป๋า (เหมือนเดิม)</b> — ไว้ดูทุกวัน: ยอดรวม ยืม-คืน แล้วรายการกระเป๋าชุดเดียวกับ B1 · ไม่มีอะไรเปลี่ยน</figcaption>
+  <div class="phone">
+    <div class="bar"><span class="bk"><svg style="width:16px;height:16px"><use href="#book"/></svg>บ้านเรา<svg style="width:16px;height:16px"><use href="#down"/></svg></span></div>
+    <div class="body">
+      <div class="card total"><small>ยอดรวม</small><b>56,370.50</b><small>หักยอดบัตรแล้ว 53,160.50</small></div>
+      <div class="gh">ยืม-คืน</div>
+      <div class="card list"><div class="row"><span class="badge" style="background:var(--muted);color:var(--foreground)"><svg><use href="#hand"/></svg></span><span class="n" style="color:var(--muted-fg)">ไม่มีใครค้างเงิน</span><span class="chev"><svg><use href="#chev"/></svg></span></div></div>
+      <div class="head tall"><span>กระเป๋าที่ใช้อยู่ (3)</span><button class="ib box" type="button" aria-label="จัดลำดับ"><svg><use href="#sort"/></svg></button></div>
+      <div class="card list">
+        <div class="row"><span class="badge" style="background:#15803d"><svg><use href="#wallet"/></svg></span><span class="n">เงินสด<small>THB</small></span><span class="amt">2,450.00</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="badge" style="background:#1d4ed8"><svg><use href="#bank"/></svg></span><span class="n">กสิกร ออมทรัพย์<small>THB</small></span><span class="amt">38,920.50</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        <div class="row"><span class="badge" style="background:#be185d"><svg><use href="#piggy"/></svg></span><span class="n">เงินเก็บลูก<small>THB</small></span><span class="amt">15,000.00</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+      </div>
+    </div>
+    <div data-tabs="wallets"></div>
+  </div>
+</figure>
+
+</div>
+
+<h2 class="sec">C · ทางเลือก: “หมวดหมู่ที่ใช้” จากกระเป๋า</h2>
+<p class="sec">สำหรับคนที่คิดว่าหมวดหมู่อยู่ในกระเป๋า: ให้เปิดดูได้จากกระเป๋าด้วย ข้อมูลยังเป็น <code>unusedCategoryIds</code> ชุดเดิมที่ category sheet แก้อยู่แล้ว (ช่อง “ไม่ใช้ในกระเป๋า”) เปิดตรงไหนก็เห็นค่าเดียวกัน ทำทีหลังได้</p>
+<div class="grid">
+
+<figure>
+  <figcaption><b>C1 · แก้ไขกระเป๋า</b> — มีแถวใหม่ <b>หมวดหมู่ที่ใช้</b> ใต้ช่องต่าง ๆ คำใบ้บอกว่ามีกี่หมวดที่ปิดในกระเป๋านี้</figcaption>
+  <div class="phone">
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="bar"><span class="ib"><svg><use href="#back"/></svg></span><span class="t">แก้ไขกระเป๋า</span></div>
+      <div class="body">
+        <div class="card list">
+          <div class="field"><small>ชื่อ</small>กสิกร ออมทรัพย์</div>
+          <div class="field" style="border-top:1px solid var(--border)"><small>สกุลเงิน</small>THB · บาท</div>
+          <div class="field" style="border-top:1px solid var(--border)"><small>ยอดเริ่มต้น</small>20,000.00</div>
+        </div>
+        <div class="card list">
+          <div class="row new"><span class="sq"><svg><use href="#shapes"/></svg></span><span class="n">หมวดหมู่ที่ใช้<small>ใช้ 19 จาก 23 · ไม่ใช้ 4</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+          <div class="row"><span class="sq"><svg><use href="#share"/></svg></span><span class="n">แชร์กระเป๋านี้<small>แชร์อยู่ 1 คน</small></span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+        </div>
+        <div class="card list">
+          <div class="row"><span class="n">เก็บถาวร</span><span class="chev"><svg><use href="#chev"/></svg></span></div>
+          <div class="row"><span class="n" style="color:var(--expense)">ลบกระเป๋า</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>C2 · หมวดหมู่ที่ใช้ในกระเป๋า กสิกร</b> — สวิตช์ต่อหมวด ปิด = “ไม่ใช้” ในกระเป๋านี้ (ไม่ใช่ซ่อน) · แก้ชื่อ/สี/ไอคอน ยังทำที่หน้าหมวดหมู่ของสมุด</figcaption>
+  <div class="phone">
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="bar"><span class="ib"><svg><use href="#back"/></svg></span><span class="t">หมวดหมู่ที่ใช้</span></div>
+      <div class="body">
+        <div class="seg"><span class="on">รายจ่าย</span><span>รายรับ</span></div>
+        <p class="hint">ปิดแล้วจะไม่แสดงตอนเพิ่มธุรกรรมในกระเป๋า กสิกร ออมทรัพย์ · กระเป๋าอื่นไม่เปลี่ยน</p>
+        <div class="card list">
+          <div class="row"><span class="badge" style="background:#ea580c"><svg><use href="#food"/></svg></span><span class="n">อาหาร</span><span class="sw"></span></div>
+          <div class="row"><span class="badge" style="background:#0891b2"><svg><use href="#car"/></svg></span><span class="n">เดินทาง</span><span class="sw"></span></div>
+          <div class="row"><span class="badge" style="background:#4d7c0f"><svg><use href="#home"/></svg></span><span class="n">บ้าน</span><span class="sw"></span></div>
+          <div class="row"><span class="badge" style="background:#ca8a04"><svg><use href="#bolt"/></svg></span><span class="n">ค่าน้ำ ค่าไฟ</span><span class="sw"></span></div>
+          <div class="row"><span class="badge" style="background:#db2777"><svg><use href="#heart"/></svg></span><span class="n">สุขภาพ</span><span class="sw off"></span></div>
+          <div class="row"><span class="badge" style="background:#6d28d9"><svg><use href="#game"/></svg></span><span class="n">เกม<small>ไม่ใช้ในกระเป๋านี้</small></span><span class="sw off"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+</div>
+
+<div class="note">
+  <b>สรุปงานถ้าเลือก A1 + B1</b>
+  <ul>
+    <li>web เท่านั้น ไม่แตะ API: เพิ่ม route <code>account/wallets</code> → <code>WalletsPage</code> พร้อม <code>data: { manage: true }</code></li>
+    <li><code>WalletsPage</code>: อ่าน <code>manage</code> แล้วซ่อนการ์ดยอดรวมกับยืม-คืน และแสดงบรรทัดลิงก์ไปแท็บกระเป๋า</li>
+    <li><code>AccountPage.groups()</code>: แยกกลุ่ม “สมุด” ออก ตั้งชื่อกลุ่ม “ในสมุด {name}” เพิ่มแถวกระเป๋า เปลี่ยนคำใบ้ + i18n th/en</li>
+    <li>C1/C2 เป็นงานแยก ถ้าเอาด้วยจะเพิ่ม sheet ใหม่หนึ่งตัวที่เขียน <code>unusedCategoryIds</code> ผ่าน service เดิม</li>
+  </ul>
+</div>
+
+<script>
+document.querySelectorAll('[data-tabs]').forEach(el => {
+  el.replaceWith(document.getElementById('tabs-' + el.dataset.tabs).content.cloneNode(true))
+})
+document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.t
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme
+  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+}))
+</script>
+</body>
+</html>

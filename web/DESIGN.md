@@ -306,7 +306,8 @@ text-destructive`) and the action it blocks is disabled.
   A row's small marks after its title (↻ from a rule, a hand for a debt, an event tag) are
   muted icons or gold-tint tags, never colour alone.
 - **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
-  40px muted icon square, its name, one muted line on what's there and ›; settings live on
+  40px muted icon square (the current book's row: its own badge), its name, one muted line on
+  what's there (a count, not the book's name: the group's title says which book) and ›; settings live on
   their own pages, never inline, and use no dropdowns. A page inside a tab shows ‹ in the header.
 - **Category tree**: a parent's sub-categories sit in a panel tinted with the parent's colour
   (`color-mix`, 9% light / 15% dark) with a soft 3px bar in that colour on its left
