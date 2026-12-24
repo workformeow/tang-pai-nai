@@ -51,14 +51,14 @@ None.
 
 ## Web screens
 
-- **Way in (E1)**: a row **ภาพรวม** (coins icon, ›) at the top of the Reports tab's ⋮ menu,
-  above "ดูตาม" (rule 6). Not on the Transactions tab's menu.
+- **Way in**: **ทุกสกุล ›** at the end of the Reports tab's currency chips, so it shows when the
+  period has more than one currency and rule 6 holds (until 2026-12 E1, a row ภาพรวม in the
+  Reports tab's ⋮ menu, which is gone).
 - **The page** `/reports/currencies` (`features/reports/pages/report-currencies-page`, a page in
   the Reports tab with ‹):
-  - header: ‹, the title ภาพรวม, then at the top right **"ดูตาม"** as a pill with the current
-    unit (`layout/report-unit-menu`, `@defer`red by `app-header`): every unit of the shared
-    period (rule 2); กำหนดเอง opens the shell's range sheet;
-  - the period chips and the sideways swipe, as on the Reports tab;
+  - header: ‹ and the title ภาพรวม;
+  - the period chips with the unit button at their end, and the sideways swipe, as on the Reports
+    tab (กำหนดเอง opens the shell's range sheet);
   - a muted pill "ทุกกระเป๋าในสมุดนี้" (rule 1);
   - **P1**, one card listing the currencies (rule 3), one row each (rule 4): flag + code on the
     left, income · expense small in the money colours, the net large on the right; under it

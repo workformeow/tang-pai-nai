@@ -2,7 +2,7 @@
 
 > Status: **Built** (#14; owner: "ตามเสนอ" on Q1–Q12 at the start). API: `api/src/features/event/`
 > (one sync handler), `api/src/core/database/event-link.ts` (a transaction's `eventId`). Web:
-> `core/event` (`EventService`), `features/events` (the pages under `/transactions/events` and
+> `core/event` (`EventService`), `features/events` (the pages under `/finance/events` and
 > the sheet); the form's row and the list's tag read `events` by name in `core/transaction`. Mock-up:
 > [mockups/event.html](mockups/event.html) (Thai, dark; frame numbers below). Builds on
 > [transaction.md](transaction.md) and [offline-sync.md](offline-sync.md).
@@ -75,8 +75,9 @@ None of its own: `events` and `transactions.eventId` travel on `/sync/push` and 
 
 ## Web screens
 
-Lazy pages `features/events` at `/transactions/events` (Q6), reached from the Transactions tab's
-⋮ menu ("อีเวนต์ ›"). Account › ข้อมูลของฉัน had a row until 2026-11 (events are data,
+Lazy pages `features/events` at `/finance/events` (Q6; `/transactions/events` until 2026-12), reached from
+the Finance tab's row "อีเวนต์": the event in use now and what it cost so far, else an open one
+("เริ่ม <date>" when it is still to come), else that none is open. Account › ข้อมูลของฉัน had a row until 2026-11 (events are data,
 not settings); the plan is to show an event as a view of the Transactions tab.
 
 1. **List**: "ยังไม่จบ (n)" by `startOn` desc ("กำลังใช้" on events whose dates hold today),

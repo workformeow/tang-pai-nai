@@ -133,8 +133,7 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
 
 - **Reports tab** (`features/reports`, lazy):
   - header: the Transactions tab's (book icon, the **wallet switcher** in the centre, sync
-    icon, ⋮), the same chosen wallet (Q3); its ⋮ holds "ภาพรวม ›" (#24, only with more than
-    one currency, [currency-overview.md](currency-overview.md)) and "ดูตาม · เดือน ›" → the
+    icon), the same chosen wallet (Q3); the unit button at the right end of the period chips has the
     Transactions tab's units (Q2: วัน / สัปดาห์ / เดือน / ไตรมาส / ปี / ทั้งหมด / กำหนดเอง…),
     one choice for both tabs kept per book on the device; custom opens the shell's range sheet;
   - the **period chips** of the Transactions tab (`09/2026 · เดือนที่แล้ว · เดือนนี้ · อนาคต`),
@@ -142,6 +141,8 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - **currency chips** (flag + code) right under the period chips, only when the view has
     more than one currency (Q6; on top since #23, mock-up `report-currency.html` B): the
     whole page below is the chosen currency, in the book's wallet order (currency rule 6);
+    "ทุกสกุล ›" at the row's end opens the currency overview (#24,
+    [currency-overview.md](currency-overview.md));
   - the **summary card** (H1, reordered by the owner in 2026-11: what came in and went out is
     what a report is read for), **one**, for the chosen currency: the period's name ("อนาคต" and
     "ทั้งหมด" by the chip's word), "·", the

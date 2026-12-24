@@ -171,15 +171,18 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
   §2 and §5):
   - header: the book switcher left (a glass capsule, icon and ▾; opens the switch sheet), the **wallet switcher** in the
     very centre (a pill; "ทุกกระเป๋า" or one wallet, opening a sheet with the total, the open
-    wallets with their balances, "เพิ่มกระเป๋า" (closes it and opens the wallet sheet on the
-    same page; not in a shared book or past 20, owner 2026-11) and the archived ones folded),
+    wallets with their balances and the archived ones folded; adding a wallet is Account ›
+    กระเป๋า's, since 2026-12),
     and right the **sync icon**
-    (the pill in its icon form, on every tab since #9) and the **⋮** menu (since #9 a two-level
-    list: "โอนเงิน" and "ดูตาม · เดือน ›", which turns into day / week / month (default) / quarter /
-    year / all / custom range, the last in a sheet with two dates; transfer.md);
+    (the pill in its icon form, on every tab since #9). There is no ⋮ menu since 2026-12
+    ([mock-up](mockups/finance-tab.html)): transfers are in ➕ (transfer.md), debts, recurring
+    rules, events and activity on the Finance tab (wallet.md), the unit beside the period tabs;
   - the balance large (ยอดรวม of rule 11's wallets, or the chosen wallet's ยอดเงิน); with
     several currencies the first stays large and each other one is a small `bg-muted` chip
     under it, its flag then the amount (owner, 2026-12, mock-up `design-polish-2.html` §1);
+  - the **unit button** (a calendar, "ดูตาม") fixed at the right end of the period tabs: day /
+    week / month (default) / quarter / year / all / custom range, the last in a sheet with two
+    dates (`shared/components/period`, the same on the Reports pages);
   - **period tabs** as chips that follow the unit, oldest first back to the oldest row, the
     current one in view: `09/2026 · เดือนที่แล้ว · เดือนนี้ · อนาคต` (only the month view has
     อนาคต = rows after this month), `31/10/2026 · เมื่อวาน · วันนี้`, `19/10 – 25/10/2026 ·
@@ -195,7 +198,7 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
     list; the Reports tab is one tap away). Look (moved from DESIGN.md, 2026-12-12): the
     payment lines `text-xs`, muted, regular weight, in a three-column grid so the amounts
     align; สุทธิ semibold; a credit card shows as a small chip in the card's own colour with a
-    white card glyph, the word staying in a text colour; the ⋮ menu's levels move with ← / →;
+    white card glyph, the word staying in a text colour;
   - a card per day, newest first: the date large (`02`), วันนี้ / เมื่อวาน / the weekday over
     the month and year (ค.ศ.), the day's net right; rows: the category badge (with the wallet's
     20px badge on its corner on "ทุกกระเป๋า" only, a rounded square for a credit card,
@@ -209,7 +212,8 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
 - **Transaction form** (the ➕ opens it to add, a row opens it to edit; owner's choices in #8
   from the Money Lover screenshot and mock-ups; no debt tab, no photo / chat buttons):
   - header: X left, "เพิ่มธุรกรรม" / "แก้ไขธุรกรรม" centred, delete (red, at once with undo)
-    right when editing;
+    right when editing; on a plain add the [รับ/จ่าย | โอนเงิน] switch right, in the title's place
+    (transfer.md → The form switch);
   - **no type tabs on the form** (owner, 2026-11, Money Lover style, to give the rows the
     space): the type is the category's. The category picker has the tabs รายจ่าย / รายรับ
     (`app-segmented-field`) above its list; choosing a category of the other type switches the
@@ -272,7 +276,7 @@ Glossary: ธุรกรรม / Transaction, รายรับ / รายจ
   wallet has transactions; the delete icon is disabled with a line ("…มีธุรกรรมแล้ว จึงลบไม่ได้
   เก็บถาวรแทนได้") for a wallet or category with transactions; a category's type is read-only
   with a line once it has transactions.
-- **Wallets tab**: balances are real (rule 12).
+- **Finance tab, Account › กระเป๋า**: the total and balances are real (rule 12).
 - **Book delete confirm**: counts transactions too ("กระเป๋า 1 ใบ หมวดหมู่ 27 รายการ
   และธุรกรรม 5 รายการ ในสมุดนี้…", `Intl.ListFormat`).
 - **Sync sheet**: a refused transaction reads as its category, amount and note; "แก้ไข" opens it.

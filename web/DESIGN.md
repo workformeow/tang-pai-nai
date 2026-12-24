@@ -43,12 +43,14 @@ new screen needs that isn't here is added here in the same PR.
 
   The tab bar hides while the on-screen keyboard is open.
 
-- **Tab header**: every data tab (Transactions, Reports, Wallets) uses the same three columns,
+- **Tab header**: every data tab (Transactions, Finance, Reports) uses the same three columns,
   the outer two of equal width, so the header never changes shape between tabs: the **book
   switcher** left (a glass capsule: the book's 28px icon and ▾, no name), the centre (the
-  **wallet switcher** pill on Transactions and Reports, the title on Wallets), and the sync
-  status and ⋮ right. Under it on Transactions and Reports, the period chips (`app-period-strip`),
-  swipeable; a sideways swipe over the content changes period (transaction.md → Web screens).
+  **wallet switcher** pill on Transactions and Reports, the title on Finance), and the sync
+  status right. No ⋮ menu: what a tab leads to is on the page (owner, 2026-12). Under the header
+  on Transactions and Reports, the period chips (`app-period-strip`), with the unit button (a
+  calendar) fixed at their right end; a sideways swipe over the content changes period
+  (transaction.md → Web screens).
 - **Outside the shell** (no tab bar): sign-in, enter code, PIN lock. Full-screen flows with
   their own simple header: the app name left and the **TH | EN** switch right, and a ghost back
   button with a label inside the page when there's a step to go back to.
@@ -217,7 +219,7 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   actions (no cancel among them) leads with the main one (below).
 - **Glass buttons**: a header's ✕ / ‹ sits in a glass disc and its right-hand icons share one
   glass capsule (`tpn-glass`); so do the page header's ‹, the "‹ ตั้งค่า" pills, the wallet
-  pill, ⋮ and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
+  pill, the period strip's unit button and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
   with an 18px icon, the tap area still 44px (`tpn-hit`).
 - **Delete**: act at once, then offer **undo** in a toast. Confirm first only when undo is
   impossible (wiping local data, removing a shared member, deleting a book or a wallet, which
@@ -253,7 +255,9 @@ text-destructive`) and the action it blocks is disabled.
   even with unsaved input: the forms are short. Inside, `app-sheet-frame`: **✕ left** (or
   **‹ back** in a later view), the **title centred**, at most two **icon buttons right** (each
   with an `aria-label`), a scrolling body, **one main button pinned at the bottom** (no "ปิด");
-  a view with nothing to confirm (the icon picker) has none. More steps are views in the same
+  a view with nothing to confirm (the icon picker) has none. A sheet that is one of two forms
+  (รับ/จ่าย, โอนเงิน) has a segmented switch at the header's right in the title's place, the
+  chosen side filled, the title kept for screen readers (`titleHidden`). More steps are views in the same
   sheet (§8). A sheet not needed at start loads with `@defer`. The sheet's bottom padding is
   `--tpn-sheet-pb` (`styles.css`): 16px, or the safe area + 8px where there is one, so the main
   button never sits on the iPhone home indicator; whatever covers the footer (the keypad)
@@ -320,7 +324,7 @@ text-destructive`) and the action it blocks is disabled.
   stay, disabled. A list of several kinds keeps one ＋, which opens a short pick sheet of the kinds,
   each named with a line of examples (รายการซ้ำ: "รายรับ / รายจ่าย", "โอนระหว่างกระเป๋า"), never
   a second add button; with one kind possible it opens that form at once. An action on the
-  whole page rather than the list (โอนเงิน on the Wallets tab) sits on the page's hero card
+  whole page rather than the list (คืนเงิน on a debt's page) sits on the page's hero card
   instead. The app header never takes a page's actions: it is the app's
   (‹ or the book, the title, the sync status).
 - **Settings-style pages** (the Account tab and its pages): titled groups of link rows, each a
@@ -419,7 +423,7 @@ text-destructive`) and the action it blocks is disabled.
     its place, and the icon turns into ✓ (one turns away as the other turns in), 250ms; back the
     same way. The order hint and the transfer button fade in with a 4px drop and out
     (`tpn-hint-enter` / `tpn-hint-leave` in `styles.css`, for `animate.enter` / `.leave`).
-  - **Menus** (⋮) grow from their button's corner with a fade, 150ms in, 100ms out; a second
+  - **Menus** grow from their button's corner with a fade, 150ms in, 100ms out; a second
     level slides.
   - **Sheets and the keypad** slide up as they open and down as they close.
   - **Big figures** (a page's balance or total, the Reports summary, a category's total) are

@@ -3,7 +3,7 @@
 > Status: **Built** in #9 (Decisions: what the owner settled). Builds on
 > [transaction.md](transaction.md). API: `api/src/features/transfer/` (sync handler only).
 > Web: `core/transaction` (`TransferService`, `TransactionService.entries` / `transferSides`),
-> `sheets/transfer-sheet`, the ⋮ menu in `layout/transactions-header`, the Wallets tab button.
+> `sheets/transfer-sheet`, `sheets/form-switch` and `sheets/form-swap` (the way in from ➕).
 
 ## Purpose
 
@@ -111,12 +111,20 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
     last used from that from wallet on this device (Q7), else empty.
   - Editing (either row opens it) shows copy (a new transfer dated today) and delete (both rows,
     at once with undo); save and add another when adding.
-  - Opened from the Transactions tab's ⋮ menu and from the Wallets tab (below).
+  - Opened from ➕ through the form switch (below), by a card's ชำระ, and from รายการซ้ำ.
   - Look: each wallet row has a small "จาก" / "ไปยัง" over the name and its balance on the
     right, the round ⇅ swap button sits on the line between them.
-- **The ⋮ menu** of the Transactions tab (Q4, owner's choice B: more items will join it) becomes
-  a two-level nav list: level one "โอนเงิน" (opens the transfer sheet) and "ดูตาม · เดือน ›";
-  "ดูตาม" turns the menu into the units (‹ back, the 8.1 list: day … custom range).
+- **The form switch** (owner, 2026-12, [mock-up](mockups/finance-tab.html) D1): ➕ opens the
+  transaction form, whose header has **[รับ/จ่าย | โอนเงิน]** at its right, the chosen side filled;
+  the title stays for screen readers only, so the form is no taller. It is on both forms, only on
+  a plain add with two or more open wallets: not when editing, copying a rule's occurrence,
+  "ทำซ้ำ" from the rules page, adding to an event or a debt, paying a card, or in a shared book.
+  - The wallet (the from wallet), amount, date and note go along. What only the transaction form
+    has (type, category, tags, event, ไม่รวมในรายงาน) comes back when switching back.
+  - They stay two sheets with their own services (Q4); `FormSwap` makes one drawer replace the
+    other in place with no slide, so it reads as one form.
+  - It replaced the "โอนเงิน" row of the Transactions tab's ⋮ menu and the button on the Wallets
+    tab's total card, both gone.
 - **List rows** (Q5, the owner replaces DESIGN.md §5's "transfers are neutral"): a transfer shows
   as **two rows**, the outgoing one first: a muted ⇄ badge, the title "โอนเงิน", under it
   "โอนไปยัง ออมทรัพย์" / "ได้รับจาก กสิกร", then the note; the amount signed and coloured like any
@@ -129,11 +137,7 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   A fourth line **"โอน"** shows the view's signed transfer net (in − out of the wallets in
   view) when it isn't zero, so the change in the balance is explained: a chosen wallet, or on
   "ทุกกระเป๋า" a transfer to or from a wallet excluded from the total.
-- **Wallets tab**: balances include transfers (rule 6). A **"โอนเงิน"** button tinted gold
-  (`bg-brand/10 text-brand`) across the bottom of the total card, shown while the book has two
-  or more open wallets and not in order mode (owner, 2026-12, [mock-up](mockups/list-add.html)
-  B1: it acts on the whole page, not the list, whose ＋ is an icon in its toolbar; until then it
-  sat beside an outline "เพิ่มกระเป๋า" under the list).
+- **Finance tab, Account › กระเป๋า**: the total and balances include transfers (rule 6).
 - **Sync sheet**: a refused transfer is "การโอนเงิน", reading "โอนเงิน กสิกร → เงินสด · 500.00 ·
   note"; "แก้" opens its sheet (`/transactions?fix=`).
 
@@ -153,4 +157,5 @@ menu (choice B) and from the Wallets tab (a button that doesn't look like "เ�
 Q5 two rows, outgoing first, red − / green + with "โอนไปยัง" / "ได้รับจาก" (replaces DESIGN.md
 §5's neutral transfers); Q6 editing or deleting either row changes the whole transfer; Q7 the
 to wallet remembered per from wallet; the summary's "โอน" line; book delete counts
-transfers with transactions; "Transactions" stays the English tab label (asked while building).
+transfers with transactions; "Transactions" stays the English tab label (asked while building). The two ways in of Q4 were replaced by the form switch in
+2026-12 (Web screens).

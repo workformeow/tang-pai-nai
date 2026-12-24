@@ -1,8 +1,8 @@
 # Shared activity
 
 > Status: **built** (#21, 2026-11). Web only: `core/transaction` (`activity.ts`, the query, the
-> scope and the names), `core/sharing` (`loadOwner` feeds the scope), `features/transactions` (the
-> page) and `layout/transactions-header` (the ⋮ entry). No API change (rule 12). Builds on
+> scope and the names), `core/sharing` (`loadOwner` feeds the scope), `features/activity` (the
+> page) and `features/finance` (its row). No API change (rule 12). Builds on
 > [sharing.md](sharing.md) rules 9, 12 and 15. Mock-up: the owner's design canvas "Shared Activity"
 > (five screens, agreed 2026-11).
 
@@ -71,12 +71,12 @@ The activity comes from what every transaction already carries: `addedBy`, `upda
 
 **Where and when**
 
-7. The page opens from the Transactions tab's **⋮ menu** ("กิจกรรม", **after "รายการซ้ำ"**),
+7. The page opens from the Finance tab's last row, **"กิจกรรม"** (the ⋮ menu until 2026-12),
    shown while the current book has any activity scope: a shared book in use (member), or an
    own book with a shared wallet or a row someone else touched in the last 90 days (rule 1).
 8. **Sharing ended** (the owner's read says the book has no members any more): the activity
-   stays until the last line someone else wrote is 90 days old, then the ⋮ entry goes by itself.
-   - In its last **7 days** the ⋮ entry shows **"เหลือ n วัน"** on the right, and on the last
+   stays until the last line someone else wrote is 90 days old, then the row goes by itself.
+   - In its last **7 days** the row says **"เหลือ n วัน"**, and on the last
      day **"วันนี้วันสุดท้าย"**.
    - The page shows a line on top: **"สมุดนี้หยุดแชร์แล้ว"** and **"ดูกิจกรรมได้ถึง <date>"**,
      with "(เหลือ n วัน)" in the last 7 days.
@@ -105,13 +105,13 @@ The activity comes from what every transaction already carries: `addedBy`, `upda
 
 Wording (owner, 2026-11: formal, short):
 
-- **⋮ → กิจกรรม** (`/transactions/activity`, ‹ back to the Transactions tab): the header
+- **การเงิน → กิจกรรม** (`/finance/activity`, ‹ back to the Finance tab): the header
   "กิจกรรม", a line under it **"การเปลี่ยนแปลงในกระเป๋าที่แชร์ 90 วันล่าสุด"**, then day groups.
   Each line: the person's initial in a circle of their colour, "**แม่** เพิ่ม · <category>", then
   "<note> · <wallet> · <time>", and the amount (income / expense colour; struck through and grey
   when deleted). Empty: **"ไม่มีการเปลี่ยนแปลงในช่วง 90 วัน"**.
 - **Ended share**: rule 8's line on top of the page (a clock icon, the brand tint) and
-  "เหลือ n วัน" in the ⋮ menu.
+  "เหลือ n วัน" on the Finance tab's row.
 - **Transaction list**: rule 6's line under a row, in the place of the old "เพิ่มโดย".
 - Both languages (en: "Activity", "Changes in shared wallets, last 90 days", "No changes in the
   last 90 days", "a former member", "This book is no longer shared", "Activity shows until …",
@@ -125,8 +125,8 @@ Wording (owner, 2026-11: formal, short):
   `activity(scope)` (one SQL query over the local tables, TEMP shadows included for a shared
   book), `shares` / `setShares(bookId, walletIds, members)` (fed by `SharingService.loadOwner`),
   `people` (names, now also behind `updatedBy`). `Transaction.updatedBy` is read from the row.
-- `features/transactions`: `pages/activity-page` (the page) and the list's `touchedBy` line.
-- `layout/transactions-header`: the ⋮ entry and its "เหลือ n วัน".
+- `features/activity`: the page; `features/transactions`: the list's `touchedBy` line.
+- `features/finance`: the row and its "เหลือ n วัน".
 
 ## Decisions
 

@@ -2,14 +2,14 @@
 
 > Status: **Built** (6.2; the category list per wallet in 7.2, real balances in #8.1, members in
 > #16, archive cleanup in #27). API: `api/src/features/wallet/` (sync handler only; tables
-> `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets`
-> (Wallets tab), `sheets/wallet-sheet`, `layout/wallet-first-step`.
+> `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/account` (the
+> wallets page), `features/finance` (the Finance tab), `sheets/wallet-sheet`, `layout/wallet-first-step`.
 
 ## Purpose
 
 A wallet is where money sits: cash, a bank account, a credit card, an e-wallet. Every wallet
 belongs to one **book** ([book.md](book.md)), every transaction belongs to exactly one
-wallet, and the Wallets tab shows the current book's wallets with their balances and a total
+wallet, and Account › กระเป๋า shows the current book's wallets with their balances and the Finance tab their total
 per currency, like Money Lover.
 
 ## Out of scope
@@ -108,7 +108,7 @@ transaction rule 12; built in #8.1, transfers in #9).
     is harmless).
 12. **First wallet step**: while the current book has no live wallet, the Transactions tab
     shows "เพิ่มกระเป๋าใบแรก" with a button that opens the wallet form (replacing the 6.1
-    placeholder), the Wallets tab shows the same, and ➕ leads there.
+    placeholder), the Finance tab and Account › กระเป๋า show the same, and ➕ leads there.
 
 ## Endpoints
 
@@ -118,24 +118,33 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
 
 ## Web screens
 
-- **Wallets tab** (current book): the total per currency ("ยอดรวม", ฿0.00 while nothing
-  counts; with more than one currency each line starts with its flag and code, in wallet
-  order, #23), 12px above the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list (40px icon
-  badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ sync"
-  under it, balance on the right, negative in the expense
-  colour); the heading is the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)): ⇅ and ＋ "เพิ่มกระเป๋า" (gone at 20, with a line under the list
-  saying why). "โอนเงิน" sits on the total card (transfer.md). Then a folded "เก็บถาวร (n)" group
+- **Finance tab** (`/finance`, the second tab; owner, 2026-12,
+  [mock-up](mockups/finance-tab.html) F1): the current book's money at a glance, in three parts.
+  It took the Wallets tab's place: managing wallets is Account's, and no wallet is listed here.
+  - The **total** per currency ("ยอดรวม", ฿0.00 while nothing counts; with more than one
+    currency each line starts with its flag and code, in wallet order, #23) and "หลังหักหนี้บัตร".
+  - **บัตรเครดิต (n)** with ชำระ, only while the book has an open card (credit-card.md rule 6).
+  - **"ติดตาม"**, a row each, always there so each page can be reached before it has anything:
+    ยืม-คืน (debt.md), รายการซ้ำ (recurring.md), อีเวนต์ (event.md), and กิจกรรม while the book has
+    any (shared-activity.md rule 7). A row says what matters now (what is owed, the next rule,
+    the event in use) and opens its page under `/finance/…`, whose ‹ comes back here.
+  - A shared book in use shows only the total and กิจกรรม.
+- **Account › กระเป๋า** `/account/wallets` (Account › ข้อมูลในสมุดนี้; the one place that manages
+  wallets, 2026-12): the book's name, then the "กระเป๋าที่ใช้อยู่ (n)" heading and the wallet list
+  (40px icon badge, name, the flag and code under it when not THB (#23), "ไม่รวมในยอดรวม" / "รอ
+  sync" under it, balance on the right, negative in the expense colour); the heading is the list
+  toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)): ⇅ and ＋ "เพิ่มกระเป๋า" (gone at 20,
+  with a line under the list saying why). Cards are a section of their own with what each owes and
+  the total owed, without ชำระ (that is on the Finance tab). Then a folded "เก็บถาวร (n)" group
   (#27, owner's choice W2): while folded its header shows what the archived wallets add to the
   total on the right ("นับในยอดรวม ฿x", per currency joined with " · ", nothing when none
   counts); open, its rows show their balances like the others, "ไม่รวมในยอดรวม" on an
   excluded one.
   Tapping a wallet opens it in the form (its transactions: the Transactions tab's wallet
-  switcher, #8). Account › ข้อมูลในสมุดนี้ › **กระเป๋า** opens this tab too (2026-12, owner's
-  choice A1 + B2 in [account-wallets](mockups/account-wallets.html)): one page for wallets, no
-  second copy under Account.
+  switcher, #8).
   The ⇅ button ("จัดลำดับ") or holding a row = the drag-handle order mode (open wallets only;
-  DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances, ＋ and
-  โอนเงิน; ✓ in the same place leaves it. Each row ends in ›.
+  DESIGN.md §8, [mock-up](mockups/reorder-mode.html)), which hides the balances and ＋; ✓ in the
+  same place leaves it. Each row ends in ›.
 - **Wallet form** (a compact sheet, DESIGN.md §6; decided with the owner while building 6.2,
   from mock-ups): row 1 the icon on its colour (a button) and the name; row 2 the +/− button, the
   starting balance in large figures and the currency chip (flag, code, › : it opens the
@@ -151,7 +160,7 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
   ("กลับมาอยู่ในรายการกระเป๋าและให้เลือกได้อีกครั้ง"), acting at once with "เลิกทำ" in the
   toast (coming back may be refused, rule 3, said under the header); then **delete**, last and
   red (a confirm view), faded with "ลบไม่ได้: กระเป๋านี้มีธุรกรรมแล้ว เก็บถาวรแทนได้" while the
-  wallet has transactions (rule 6). The header holds only ✕. "Fix" of a rejected op opens it on the Wallets tab
+  wallet has transactions (rule 6). The header holds only ✕. "Fix" of a rejected op opens it on Account › กระเป๋า
   (`FIX_ROUTES`).
 - **First wallet step** (rule 12): "เพิ่มกระเป๋าใบแรก", one line on what a wallet is, and
   "เพิ่มกระเป๋า".
@@ -202,4 +211,4 @@ Settled before 6.2 (owner, in the 6.1 session):
   Lover style): the wallet switcher sits at the **header centre**, and a **⋮ menu** at the
   header right holds the filters: view by day / month (default, the current month) / quarter /
   year / all / custom range. Layout to confirm at the start of #8 (see transaction.md →
-  Decisions).
+  Decisions). Since 2026-12 there is no ⋮ (transaction.md → Web screens).

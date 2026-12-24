@@ -16,6 +16,40 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Finance tab (FT, 2026-12-24)
+
+After AW, wallets opened from two places (the Wallets tab and Account › กระเป๋า, one page), and ‹
+and the lit tab didn't match where the user came from. The owner asked where wallets belong and
+what the second tab is for then. Web only. Mock-ups:
+[wallets-split.html](features/mockups/wallets-split.html) (first round, turned down),
+[finance-tab.html](features/mockups/finance-tab.html) (chosen: F1, H1, B3, D1).
+
+- **Wallets are managed in Account only**, `/account/wallets`: add, edit, order, archive. A first
+  version left the balances off; the owner found it too bare, so they are back (cards: what they
+  owe). ชำระ isn't there.
+- **The second tab is การเงิน / Finance** (`/finance`): the total and "หลังหักหนี้บัตร", the cards with
+  ชำระ, and "ติดตาม": ยืม-คืน, รายการซ้ำ, อีเวนต์, กิจกรรม. Turned down: a wallet list there with
+  "จัดการ ›" (a tap on a wallet had to go somewhere, and to its transactions repeats the wallet
+  switcher), and three tabs instead of four. รายการซ้ำ left Account: it is data, like debts.
+- **No ⋮ in the header**: its rows are on the Finance tab, "ดูตาม" is a calendar button at the end
+  of the period chips, and the currency overview is "ทุกสกุล ›" by the Reports currency chips.
+- **Transfer is in ➕** (D1): [รับ/จ่าย | โอนเงิน] at the right of the sheet's header, in the title's
+  place, so the form is no taller. The two forms stay two sheets; `FormSwap` swaps the drawers in
+  place, carrying the wallet, amount, date and note, and the category and the rest come back. Turned
+  down: a transfer icon in the header, a button on the Finance tab, tabs on a row of their own.
+- **The wallet switcher only switches**: its "เพิ่มกระเป๋า" went.
+- **Addresses**: `/wallets…`, `/account/recurring`, `/transactions/events…` and
+  `/transactions/activity` redirect, the rest of the path and the query kept.
+- **Code**: `features/wallets` became `features/finance`; `features/recurring` and
+  `features/activity` left `account` and `transactions`; `layout/report-unit-menu` became
+  `shared/components/period/period-unit-menu`.
+- **Found, left for the next PR**: the Reports end balance is less the cards' debt without saying so
+  (ROADMAP → Next).
+- **Checked**: 1,005 specs and the 26 end-to-end tests; tried with Demo at 375px in Thai with Liquid Glass light and
+  in English with Classic dark: the switch both ways, a saved transfer, the Finance rows, ‹ after a
+  reload, the old addresses. **Not checked** on screen: a shared book, กิจกรรม with real data, a real
+  iPhone, the wallets page in English or dark.
+
 ## Done: Recurring add (RA, 2026-12-24)
 
 The rules page (Account › รายการซ้ำ) still had two buttons under its list after LT,

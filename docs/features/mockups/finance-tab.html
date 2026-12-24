@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance tab mock-up (in place of the Wallets tab)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --destructive: oklch(0.58 0.2 27);
+  --glass: oklch(1 0 0 / 62%); --glass-edge: oklch(1 0 0 / 80%);
+  --mix: 9%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+    --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
+  }
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 4px; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+h2.sec { max-width: 1240px; margin: 16px auto 0; padding: 0 16px; font-size: 17px; }
+.grid { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
+figure { margin: 0; width: 320px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 54px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.rec { color: var(--brand); font-weight: 600; }
+.new { outline: 2px dashed var(--brand); outline-offset: 2px; }
+
+/* Phone */
+.phone { height: 600px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; position: relative; }
+.phone.strip { height: auto; }
+.body { flex: 1; overflow: hidden; padding: 14px 14px 90px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Header: Classic = a 56px bar; Liquid Glass = no bar, glass discs */
+.bar { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 8px; background: var(--card); border-bottom: 1px solid var(--border); flex: none; }
+.bar.tab { display: grid; grid-template-columns: 1fr auto 1fr; }
+.bar .t { flex: 1; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.bar.tab .t { padding: 0; text-align: center; }
+.bar .end { display: flex; align-items: center; justify-content: flex-end; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--foreground); border: 0; background: transparent; padding: 0; flex: none; }
+.ib .disc { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+.ib.off { opacity: .4; }
+.ib svg { width: 18px; height: 18px; }
+.ib.sync { color: oklch(0.6 0.13 155); }
+.ib.sync svg { width: 22px; height: 22px; }
+.capsule { display: flex; border-radius: 999px; }
+.capsule .ib { width: 40px; }
+.bookpill { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 4px; border-radius: 999px; justify-self: start; }
+
+[data-style="glass"] .phone { background:
+  radial-gradient(120% 60% at 0% 0%, color-mix(in oklch, var(--brand) 14%, transparent), transparent 60%),
+  radial-gradient(100% 50% at 100% 30%, oklch(0.6 0.12 250 / 14%), transparent 60%), var(--background); }
+[data-style="glass"] .bar { background: transparent; border-bottom: 0; }
+[data-style="glass"] .disc, [data-style="glass"] .capsule, [data-style="glass"] .bookpill {
+  background: var(--glass); border: 1px solid var(--glass-edge); backdrop-filter: blur(14px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
+[data-style="glass"] .capsule .disc { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+[data-style="glass"] .card { border-radius: 18px; background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 92%, var(--muted))); }
+[data-style="glass"] .row:first-child { border-radius: 18px 18px 0 0; }
+[data-style="glass"] .row:last-child { border-radius: 0 0 18px 18px; }
+[data-style="glass"] .seg { border-radius: 999px; }
+[data-style="glass"] .seg span { border-radius: 999px; }
+
+/* Content */
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.head span { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px 6px 14px; border-top: 1px solid var(--border); background: var(--card); }
+.row:first-child { border-top: 0; border-radius: 12px 12px 0 0; }
+.row:last-child { border-radius: 0 0 12px 12px; }
+.row.child { min-height: 48px; padding-left: 0; border-top: 0; background: transparent; }
+.row .n { flex: 1; min-width: 0; }
+.row .n small { display: block; color: var(--muted-fg); font-size: 13px; }
+.row .amt { font-variant-numeric: tabular-nums; }
+.row .chev { color: var(--muted-fg); margin-right: 8px; display: grid; }
+.row.fade { opacity: .45; }
+.tree { border-radius: 12px; background: color-mix(in oklch, var(--c) var(--mix), transparent);
+  border-left: 3px solid color-mix(in oklch, var(--c) 60%, transparent); padding: 0 4px 0 12px; margin: 0 10px 8px 34px; }
+.badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.badge.s { width: 32px; height: 32px; }
+.badge.s svg { width: 16px; height: 16px; }
+.seg { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; flex: none; }
+.seg span { flex: 1; text-align: center; padding: 6px; border-radius: 8px; font-size: 14px; color: var(--muted-fg); }
+.seg span.on { background: var(--card); color: var(--foreground); font-weight: 600; }
+.ib.box { border: 1px solid var(--border); background: var(--card); border-radius: 10px; }
+.ib.box svg, .ib.done svg { width: 20px; height: 20px; }
+.ib.done { background: var(--primary); color: var(--primary-fg); border-radius: 10px; }
+.btn { height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font: inherit; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.btn.main { background: var(--primary); color: var(--primary-fg); border-color: transparent; padding: 0 20px; }
+.btn.gold { background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand); border-color: transparent; }
+.hint { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.5; }
+.notice { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; color: var(--destructive); background: color-mix(in oklch, var(--destructive) 10%, transparent); }
+.hero { padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.hero small { font-size: 13px; color: var(--muted-fg); }
+.hero b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 36px 12px; }
+.empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; color: var(--muted-fg); }
+.empty .ic svg { width: 28px; height: 28px; }
+.empty b { font-size: 16px; }
+.empty p { margin: 0 0 8px; font-size: 13px; color: var(--muted-fg); }
+.more { text-align: center; color: var(--muted-fg); font-size: 13px; }
+
+/* Tab bar: Classic = a bar with ➕ raised in the centre; Liquid Glass = a capsule, ➕ beside it */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; justify-content: space-around;
+  background: var(--card); border-top: 1px solid var(--border); color: var(--muted-fg); }
+.tabbar .on { color: var(--brand); }
+.tabbar .fab { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; margin-top: -22px; box-shadow: 0 4px 12px rgb(0 0 0 / .18); }
+.tabbar .fab svg { width: 24px; height: 24px; }
+[data-style="glass"] .tabbar { left: 10px; right: 76px; bottom: 10px; height: 56px; border-radius: 999px; background: var(--glass);
+  border: 1px solid var(--glass-edge); backdrop-filter: blur(14px); box-shadow: 0 4px 16px rgb(0 0 0 / .12); }
+[data-style="glass"] .tabbar .fab { position: absolute; right: -66px; top: 0; margin: 0; width: 56px; height: 56px; }
+.tabbar .fab .lbl { display: none; }
+
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.fill { fill: currentColor; stroke: none; }
+.cmp { display: flex; flex-direction: column; gap: 10px; }
+.cmp small { font-size: 12px; color: var(--muted-fg); padding-left: 8px; }
+/* The list toolbar: the list's heading with its actions, sticky under the header */
+.tb { display: flex; align-items: center; gap: 6px; min-height: 52px; flex: none; }
+.tb .lbl { flex: 1; font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.tb.stuck { margin: -14px -14px 0; padding: 4px 14px; background: color-mix(in oklch, var(--background) 92%, transparent);
+  border-bottom: 1px solid var(--border); position: relative; z-index: 2; }
+[data-style="glass"] .tb.stuck { background: transparent; border-bottom: 0; }
+[data-style="glass"] .tb.stuck::before { content: ""; position: absolute; inset: -60px 0 -10px; z-index: -1;
+  background: linear-gradient(to bottom, var(--background) 70%, transparent); }
+.ib.add { background: color-mix(in oklch, var(--brand) 14%, transparent); color: var(--brand); border-radius: 10px; }
+.ib.add svg, .ib.box svg { width: 20px; height: 20px; }
+[data-style="glass"] .ib.box, [data-style="glass"] .ib.add, [data-style="glass"] .ib.done { border-radius: 999px; }
+.cut { margin-top: -28px; }
+.heroacts { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+.heroacts .btn { flex: 1; height: 40px; font-size: 14px; }
+.ghost { opacity: .35; }
+.label-out { font-size: 12px; color: var(--muted-fg); text-align: center; }
+/* This mock-up */
+.row:only-child { border-radius: 12px !important; }
+[data-style="glass"] .row:only-child { border-radius: 18px !important; }
+.phone { height: 700px; }
+.phone button { font: inherit; color: inherit; cursor: pointer; }
+.phone button.row { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--border); text-align: left; }
+.phone button.row:first-child { border-top: 0; }
+.phone button.ib, .phone button.link { background: transparent; border: 0; }
+.phone button.ib.add { background: color-mix(in oklch, var(--brand) 14%, transparent); }
+.phone button.ib.box { border: 1px solid var(--border); background: var(--card); }
+.phone button.ib.done { background: var(--primary); color: var(--primary-fg); }
+.phone .body { overflow-y: auto; scrollbar-width: none; }
+.phone .body > * { flex: none; }
+.link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px 0 12px; font-size: 14px !important; font-weight: 600 !important; color: var(--brand) !important; }
+.link svg { width: 16px; height: 16px; }
+.amt.neg { color: oklch(0.58 0.2 25); }
+.sq { width: 40px; height: 40px; border-radius: 10px; background: var(--muted); color: var(--muted-fg); display: grid; place-items: center; flex: none; }
+.gh { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.pay { height: 36px; padding: 0 12px; border: 0; border-radius: 10px; margin-right: 8px; background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand) !important; font-weight: 500 !important; }
+.tabbar button { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted-fg); padding: 0; }
+.tabbar button.on { color: var(--brand); }
+.tabbar .fab { flex: none; }
+.trail { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--muted); font-size: 13px; line-height: 1.6; min-height: 62px; }
+.trail b { color: var(--brand); }
+.cols { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.cols .side { flex: 1; min-width: 280px; line-height: 1.6; }
+.side h3 { font-size: 15px; margin: 0 0 6px; }
+.side ol, .side ul { margin: 0 0 16px; padding-left: 20px; }
+.side li { margin-bottom: 4px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th, table.t td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-top: 1px solid var(--border); }
+table.t th { color: var(--muted-fg); font-weight: 500; }
+.phone .toast { position: absolute; left: 14px; right: 14px; bottom: 84px; z-index: 5; padding: 10px 14px; border-radius: 12px; background: var(--foreground); color: var(--background); font-size: 13px; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.menu { position: absolute; top: 54px; right: 8px; z-index: 4; min-width: 200px; padding: 6px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.menu span { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+.phone .menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: transparent; text-align: left; }
+.phone .menu button.on { color: var(--brand); font-weight: 600; }
+.menu.units { top: 190px; }
+.menu.units.rep { top: 106px; }
+.stripwrap { display: flex; align-items: center; flex: none; padding: 0 6px 0 0; }
+.strip { flex: 1; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 24px); }
+.strip span { flex: none; padding: 9px 12px; border-radius: 999px; font-size: 13px; color: var(--muted-fg); white-space: nowrap; }
+.strip span.on { background: var(--muted); color: var(--foreground); font-weight: 600; }
+.stripwrap .ib { border-left: 1px solid var(--border); margin-left: 4px; }
+.balance { position: relative; }
+.phone .sheet { top: 60px; }
+/* As the app's sheet header: side columns of 88px, the title in the very centre. */
+.shead { display: grid; grid-template-columns: 88px minmax(0, 1fr) 88px; align-items: center; min-height: 52px; margin: 0 -4px; flex: none; }
+.shead .t { text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.shead .r { justify-self: end; }
+.shead .tr { padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.phone .kind { display: flex; padding: 3px; border-radius: 999px; background: var(--muted); margin: 0 -14px; }
+.phone .kind button { flex: 1; min-height: 38px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-fg); font-size: 14px; white-space: nowrap; }
+.phone .kind button.on { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.shead.flex { display: flex; gap: 4px; }
+.shead.flex .t { flex: 1; min-width: 0; text-align: left; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.shead.flex .kind { margin: 0 4px 0 0; flex: none; }
+.shead.flex .kind button { padding: 0 12px; }
+.shead.flex .kind.end { margin-left: auto; }
+.phone .kind.main button.on { background: var(--primary); color: var(--primary-fg); }
+.phone button.fab { border: 0; color: var(--primary-fg); background: var(--primary); }
+.phone .tr { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand); font-size: 14px; font-weight: 600; }
+.tr svg { width: 16px; height: 16px; }
+.balance .tr.side { position: absolute; right: 14px; top: 50%; translate: 0 -50%; }
+.balance .tr.under { margin-top: 8px; }
+.balance { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; flex: none; }
+.balance small { font-size: 13px; color: var(--muted-fg); }
+.balance b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips { display: flex; align-items: center; gap: 8px; }
+.chips .c { padding: 8px 14px; border-radius: 999px; background: var(--muted); font-size: 13px; color: var(--muted-fg); }
+.chips .c.on { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+.chips .link { margin-left: auto; }
+.meter { height: 8px; border-radius: 9px; background: var(--muted); overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--brand); }
+.phone .walletpill { max-width: 130px; }
+.walletpill .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.walletpill svg { flex: none; }
+.dim { position: absolute; inset: 0; z-index: 6; background: rgb(0 0 0 / .35); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 90px; z-index: 7; padding: 8px 14px; border-radius: 20px 20px 0 0; background: var(--background); display: flex; flex-direction: column; gap: 10px; }
+.sheet .bar { background: transparent; border: 0; padding: 0; }
+.phone .walletpill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-weight: 600; }
+.walletpill svg { width: 16px; height: 16px; }
+.amt.pos { color: oklch(0.58 0.14 155); }
+</style>
+</head>
+<body data-style="glass">
+<header class="page">
+  <h1>เมนู “การเงิน” แทนเมนูกระเป๋า · mock-up</h1>
+  <p>ต่อจาก wallets-split.html (ไม่ผ่าน: แตะกระเป๋าแล้วเด้งไปหน้าธุรกรรม และลิงก์ “จัดการ” ซ้อนกับหน้าใน Account)</p>
+  <p>หลักการ: <b>แต่ละงานมีที่อยู่ที่เดียว</b> · เมนูนี้ไม่มีรายการกระเป๋า จึงไม่ต้องเดาว่าแตะแล้วจะไปไหน · ยังมี 4 เมนูเหมือนเดิม</p>
+  <p>รอบ 2: เลือก <b>F1</b> แล้ว · โอนเงินอยู่หน้าธุรกรรมที่เดียว · ไม่มี ⋮ และปฏิทินอยู่ท้ายแถบช่วงเวลา (<b>H1</b>)</p>
+  <p>รอบ 3: โอนเงินบน header ไม่ผ่าน เพราะ header เป็นของทุกหน้า ส่วนโอนเงินเป็นเรื่องของเนื้อหา จึงย้ายลงมาในหน้า (<b>B1–B3</b>)</p>
+  <p>รอบ 4: เลือก <b>B3</b> เพราะโอนเงินก็เป็นธุรกรรม และ ➕ กดได้จากทุกเมนู · เหลือเลือกว่าปุ่มสลับหน้าตาแบบไหน (<b>C1 / C2</b>)</p>
+  <p>รอบ 5: เลือกแบบเห็นสองตัวเลือก (C2) ตัวที่เลือกเป็นสีหลัก · เหลือเลือกตำแหน่ง (<b>D1–D3</b>)</p>
+  <div class="toggles">
+    <div class="toggle" role="group" aria-label="Style" data-k="style">
+      <button type="button" data-v="glass" aria-pressed="true">Liquid Glass</button>
+      <button type="button" data-v="classic" aria-pressed="false">Classic</button>
+    </div>
+    <div class="toggle" role="group" aria-label="Theme" data-k="theme">
+      <button type="button" data-v="" aria-pressed="true">ตามระบบ</button>
+      <button type="button" data-v="light" aria-pressed="false">สว่าง</button>
+      <button type="button" data-v="dark" aria-pressed="false">มืด</button>
+    </div>
+  </div>
+</header>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="19" r="1.6"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="cloudoff" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2M21.5 14.4A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.8-2.9l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol>
+  <symbol id="shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.6-1.1l3.7-6a.7.7 0 0 1 1.2 0l3.7 6a.7.7 0 0 1-.6 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H6.3a2 2 0 0 0-1.6.9L2 10v6c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H5"/></symbol>
+  <symbol id="game" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="2"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4Z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+  <symbol id="plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+</svg>
+
+<h2 class="sec">1 · ลองกดดู</h2>
+<div class="cols">
+  <figure>
+    <div class="phone" id="live"></div>
+    <p class="trail" id="trail" aria-live="polite"></p>
+  </figure>
+  <div class="side">
+    <h3>ลองทำสี่อย่างนี้</h3>
+    <ol>
+      <li>แตะ <b>＋</b> จากเมนูไหนก็ได้ → สลับเป็นโอนเงิน แล้วสลับกลับ · ปุ่มสลับ: <span class="toggle" role="group" aria-label="ปุ่มสลับ" data-k="kind"><button type="button" data-v="D1" aria-pressed="true">D1</button><button type="button" data-v="D2" aria-pressed="false">D2</button><button type="button" data-v="D3" aria-pressed="false">D3</button></span></li>
+      <li>แตะ <b>ปฏิทิน</b> ท้ายแถบช่วงเวลา → เลือกวัน / เดือน / ปี : แถบเปลี่ยนตาม และหน้ารายงานใช้หน่วยเดียวกัน</li>
+      <li>เมนูการเงิน (ไอคอนที่ 2) → ยืม-คืน → กด ‹ : กลับมาการเงิน</li>
+      <li>เมนูตั้งค่า → กระเป๋า → กด ‹ : กลับมาตั้งค่า</li>
+    </ol>
+    <h3>อะไรอยู่ที่ไหน (ที่เดียว)</h3>
+    <table class="t">
+      <tr><th>งาน</th><th>ตอนนี้</th><th>แบบใหม่</th></tr>
+      <tr><td>สลับกระเป๋า, ยอดแต่ละใบ</td><td>header ธุรกรรม, เมนูกระเป๋า</td><td>header ธุรกรรม</td></tr>
+      <tr><td>เพิ่ม แก้ไข จัดลำดับ เก็บถาวร</td><td>เมนูกระเป๋า, แผ่นเลือกกระเป๋า (เพิ่ม)</td><td>ตั้งค่า › กระเป๋า</td></tr>
+      <tr><td>โอนเงิน</td><td>เมนูกระเป๋า, ⋮ ธุรกรรม</td><td>➕ (ทุกเมนู)</td></tr>
+      <tr><td>ดูตาม วัน / เดือน / ปี</td><td>⋮ ธุรกรรม, ⋮ รายงาน</td><td>ท้ายแถบช่วงเวลา (ทั้งสองหน้า)</td></tr>
+      <tr><td>ยืม-คืน</td><td>เมนูกระเป๋า, ⋮ ธุรกรรม</td><td>การเงิน</td></tr>
+      <tr><td>ชำระบัตร</td><td>เมนูกระเป๋า</td><td>การเงิน</td></tr>
+      <tr><td>รายการซ้ำ</td><td>ตั้งค่า, ⋮ ธุรกรรม</td><td>การเงิน</td></tr>
+      <tr><td>อีเวนต์</td><td>⋮ ธุรกรรม</td><td>การเงิน</td></tr>
+      <tr><td>กิจกรรม (สมุดที่แชร์)</td><td>⋮ ธุรกรรม</td><td>การเงิน</td></tr>
+      <tr><td>ภาพรวมทุกสกุลเงิน</td><td>⋮ รายงาน</td><td>แถวเลือกสกุลเงินในรายงาน</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 class="sec">2 · หน้าการเงิน จัดแบบไหน</h2>
+<main class="grid">
+  <figure><figcaption><b>F1 · แถวสรุป</b> <span class="rec">เลือกแล้ว</span><br>เรื่องละแถว เห็นครบในจอเดียว · ปุ่มโอนเงินเอาออกแล้ว</figcaption><div class="phone" data-screen="finance" data-opt="F1"></div></figure>
+  <figure><figcaption><b>F2 · แยกเป็นหมวด</b> (ไม่เลือก)<br>เห็นรายละเอียดของแต่ละเรื่องเลย แต่ยาวกว่า ต้องเลื่อนถึงจะเห็นอีเวนต์</figcaption><div class="phone" data-screen="finance" data-opt="F2"></div></figure>
+</main>
+
+<h2 class="sec">3 · ปุ่มโอนเงินอยู่ตรงไหนของหน้าธุรกรรม</h2>
+<main class="grid">
+  <figure><figcaption><b>B1 · ข้างยอดเงิน</b> (ไม่เลือก)<br>โอนคือการย้ายเงินก้อนนี้ จึงอยู่ติดกับยอด · เห็นทันที แตะเดียว และไม่กินความสูงเพิ่ม</figcaption><div class="phone" data-screen="tx" data-opt="side"></div></figure>
+  <figure><figcaption><b>B2 · ใต้ยอดเงิน</b> (ไม่เลือก)<br>เด่นกว่าและยอดยาวแค่ไหนก็ไม่ชน แต่ดันรายการลงไปอีกแถว</figcaption><div class="phone" data-screen="tx" data-opt="under"></div></figure>
+  <figure><figcaption><b>B3 · อยู่ใน ➕</b> <span class="rec">เลือกแล้ว</span><br>โอนได้จากทุกเมนู เพราะ ➕ อยู่ทุกหน้า และหน้าธุรกรรมโล่งที่สุด แต่ต้องแตะสองครั้ง</figcaption><div class="phone" data-screen="tx" data-opt="form"></div></figure>
+</main>
+
+<h2 class="sec">ปุ่มสลับในแผ่น ➕ วางตรงไหน (ความสูงเท่าเดิมทุกแบบ)</h2>
+<main class="grid">
+  <figure><figcaption><b>D1 · มุมขวา ไม่มีชื่อแผ่น</b> <span class="rec">แนะนำ</span><br>สะอาดที่สุด ✕ ซ้าย ปุ่มสลับขวา ใกล้นิ้วโป้ง และไม่ชิด ✕</figcaption><div class="phone" data-screen="tx" data-opt="D1"></div></figure>
+  <figure><figcaption><b>D1 · สลับเป็นโอนเงิน</b><br>ปุ่มอยู่ที่เดิม เปลี่ยนแค่ตัวที่ติดสี</figcaption><div class="phone" data-screen="tx" data-opt="D1t"></div></figure>
+  <figure><figcaption><b>D2 · มุมขวา + ชื่อ “เพิ่มธุรกรรม”</b><br>ชื่อคงเดิมทั้งสองโหมด แต่แถวแน่น และชื่อต้องชิดซ้าย ไม่อยู่กลางเหมือนแผ่นอื่น</figcaption><div class="phone" data-screen="tx" data-opt="D2"></div></figure>
+  <figure><figcaption><b>D3 · มุมซ้าย</b><br>อยู่ติด ✕ กดพลาดแล้วแผ่นปิด ข้อมูลที่กรอกหาย และขวาว่างเปล่า</figcaption><div class="phone" data-screen="tx" data-opt="D3"></div></figure>
+</main>
+
+<h2 class="sec">รอบก่อน: C1 / C2</h2>
+<main class="grid">
+  <figure><figcaption><b>C2 · ตรงชื่อแผ่น</b><br>เปิดมาเป็นรับ/จ่าย · เห็นทั้งสองตัวเลือกและรู้ว่าอยู่ตัวไหน แทนคำว่า “เพิ่มธุรกรรม” จึงไม่เพิ่มแถว</figcaption><div class="phone" data-screen="tx" data-opt="C2"></div></figure>
+  <figure><figcaption><b>C2 · สลับเป็นโอนเงิน</b><br>ปุ่มอยู่ที่เดิม แตะสลับกลับได้ทันที</figcaption><div class="phone" data-screen="tx" data-opt="C2t"></div></figure>
+  <figure><figcaption><b>C1 · มุมขวาบน</b><br>ชื่อแผ่นยังอยู่ · ปุ่มบอกสิ่งที่จะเปลี่ยนไป</figcaption><div class="phone" data-screen="tx" data-opt="C1"></div></figure>
+  <figure><figcaption><b>C1 · สลับเป็นโอนเงิน</b><br>ข้อความบนปุ่มต้องเปลี่ยนเป็น “รับ/จ่าย” จึงอาจงงว่าเป็นสถานะตอนนี้หรือปุ่มกด</figcaption><div class="phone" data-screen="tx" data-opt="C1t"></div></figure>
+</main>
+
+<h2 class="sec">H1 · ปฏิทินท้ายแถบช่วงเวลา</h2>
+<main class="grid">
+  <figure><figcaption><b>H1b · แตะปฏิทิน</b><br>เลือกหน่วยได้เลย ไม่ต้องผ่านเมนูสองชั้นเหมือนตอนนี้</figcaption><div class="phone" data-screen="tx" data-opt="units"></div></figure>
+  <figure><figcaption><b>H1c · หน้ารายงาน</b><br>แถบเดียวกัน ปฏิทินอยู่ที่เดิม · “ทุกสกุล ›” แสดงเมื่อมีหลายสกุลเท่านั้น</figcaption><div class="phone" data-screen="reports"></div></figure>
+  <figure><figcaption><b>H1d · ชื่อกระเป๋ายาว</b><br>header มีแค่ สมุด กระเป๋า และ sync ชื่อที่ยาวเกินถูกตัดด้วย …</figcaption><div class="phone" data-screen="tx" data-wallet="บัญชีเงินเดือนกสิกรไทย"></div></figure>
+</main>
+
+<h2 class="sec">หน้าอื่นที่เปลี่ยนตาม</h2>
+<main class="grid">
+  <figure><figcaption><b>T2 · แผ่นเลือกกระเป๋า</b><br>ดูยอดและสลับเหมือนเดิม · เอาปุ่มเพิ่มกระเป๋าออก เพราะซ้ำกับหน้าในตั้งค่า</figcaption><div class="phone" data-screen="tx" data-opt="sheet"></div></figure>
+  <figure><figcaption><b>A1 · ตั้งค่า</b><br>กระเป๋าอยู่เหนือหมวดหมู่ · รายการซ้ำย้ายไปการเงิน</figcaption><div class="phone" data-screen="account"></div></figure>
+</main>
+
+<h2 class="sec">4 · กรณีพิเศษ</h2>
+<main class="grid">
+  <figure><figcaption><b>E1 · เพิ่งเริ่มใช้</b><br>ไม่มีบัตรก็ไม่มีแถวบัตร แถวอื่นยังอยู่ให้รู้ว่ามีอะไรใช้ได้</figcaption><div class="phone" data-screen="finance" data-opt="new"></div></figure>
+  <figure><figcaption><b>E2 · สมุดที่คนอื่นแชร์ให้</b><br>ยอดรวมและกิจกรรม (ย้ายมาจาก ⋮) เรื่องอื่นเป็นของเจ้าของสมุด</figcaption><div class="phone" data-screen="finance" data-opt="shared"></div></figure>
+  <figure><figcaption><b>E3 · ธุรกรรมของสมุดที่คนอื่นแชร์ให้</b><br>โอนเงินไม่ได้อยู่แล้ว แผ่น ➕ จึงไม่มีปุ่มสลับ · ปฏิทินยังใช้ได้</figcaption><div class="phone" data-screen="tx" data-opt="shared"></div></figure>
+</main>
+
+<script>
+const svg = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`
+const badge = (icon, color, small) => `<span class="badge${small ? ' s' : ''}" style="background:${color}">${svg(icon)}</span>`
+const chev = `<span class="chev">${svg('chev')}</span>`
+const WALLETS = [
+  { name: 'เงินสด', icon: 'wallet', color: '#15803d', amt: '฿3,250' },
+  { name: 'กสิกร', icon: 'bank', color: '#0f766e', amt: '฿42,180' },
+  { name: 'เงินเก็บ', icon: 'home', color: '#7c3aed', amt: '฿80,000', note: 'ไม่รวมในยอดรวม' },
+]
+const NAMES = { tx: 'ธุรกรรม', finance: 'การเงิน', reports: 'รายงาน', account: 'ตั้งค่า', manage: 'จัดการกระเป๋า', debts: 'ยืม-คืน', recurring: 'รายการซ้ำ', events: 'อีเวนต์' }
+const TABS = [['tx', 'list'], ['finance', 'coins'], ['reports', 'chart'], ['account', 'user']]
+
+const header = (title, back) => back
+  ? `<div class="bar"><button class="ib" type="button" data-back aria-label="ย้อนกลับ"><span class="disc">${svg('back')}</span></button><span class="t">${title}</span><span class="ib sync">${svg('cloud')}</span></div>`
+  : `<div class="bar tab"><span class="bookpill">${badge('book', '#b45309', true)}${svg('down')}</span><span class="t">${title}</span><span class="end"><span class="ib sync">${svg('cloud')}</span></span></div>`
+const tabbar = (lit) => {
+  const tab = ([id, icon]) => `<button type="button" data-tab="${id}" class="${lit === id ? 'on' : ''}" aria-label="${NAMES[id]}">${svg(icon)}</button>`
+  return `<div class="tabbar">${tab(TABS[0])}${tab(TABS[1])}<button type="button" class="fab" data-add aria-label="เพิ่มธุรกรรม">${svg('plus')}</button>${tab(TABS[2])}${tab(TABS[3])}</div>`
+}
+const row = (icon, name, hint, attrs, end = '') => `<button type="button" class="row" ${attrs}><span class="sq">${svg(icon)}</span><span class="n">${name}<small>${hint}</small></span>${end}${chev}</button>`
+const cardRow = `<div class="row">${badge('card', '#1d4ed8')}<span class="n">KTC<small>ค้างจ่าย</small></span><span class="amt neg">฿4,300</span><button type="button" class="pay" data-say="เปิดแผ่นชำระบัตร">ชำระ</button></div>`
+const placeholder = (icon, title, text) => `<div class="body"><div class="empty"><span class="ic">${svg(icon)}</span><b>${title}</b><p>${text}</p></div></div>`
+let unit = 'เดือน'
+const UNITS = {
+  วัน: ['22 ธ.ค.', 'เมื่อวาน', 'วันนี้'], สัปดาห์: ['7–13 ธ.ค.', 'สัปดาห์ที่แล้ว', 'สัปดาห์นี้'], เดือน: ['10/2026', 'เดือนที่แล้ว', 'เดือนนี้'],
+  ไตรมาส: ['Q2 2026', 'ไตรมาสที่แล้ว', 'ไตรมาสนี้'], ปี: ['2024', 'ปีที่แล้ว', 'ปีนี้'],
+}
+// The period strip with "ดูตาม" pinned at its end (H1).
+const strip = (opt) => `<div class="stripwrap"><div class="strip">${UNITS[unit].map((label, i) => `<span class="${i === 2 ? 'on' : ''}">${label}</span>`).join('')}</div><button type="button" class="ib" data-set="${opt === 'units' ? '' : 'units'}" aria-label="ดูตาม ตอนนี้ ${unit}">${svg('cal')}</button></div>`
+const units = (cls) => `<div class="menu units ${cls}">${Object.keys(UNITS).map((name) => `<button type="button" data-unit="${name}" class="${name === unit ? 'on' : ''}">${name}${name === unit ? svg('check') : ''}</button>`).join('')}<button type="button" data-say="เปิดแผ่นเลือกช่วงเอง">กำหนดเอง</button></div>`
+const same = 'data-say="หน้านี้เหมือนเดิม"'
+
+// The ➕ sheet: รับ/จ่าย first, โอนเงิน one tap away. C2 = the switch in the title's place, C1 = top right.
+const addSheet = (variant, isTransfer) => {
+  const field = (icon, name, value) => `<div class="row"><span class="sq">${svg(icon)}</span><span class="n"><small>${name}</small>${value}</span>${chev}</div>`
+  const kind = (to, label) => `<button type="button" data-kind="${to}" aria-pressed="${isTransfer === (to === 'transfer')}" class="${isTransfer === (to === 'transfer') ? 'on' : ''}">${label}</button>`
+  const middle = variant === 'C2' ? `<div class="kind" role="group" aria-label="ชนิดรายการ">${kind('entry', 'รับ/จ่าย')}${kind('transfer', 'โอนเงิน')}</div>` : `<span class="t">${isTransfer ? 'โอนเงิน' : 'เพิ่มธุรกรรม'}</span>`
+  const right = variant === 'C1' ? `<button type="button" class="tr r" data-kind="${isTransfer ? 'entry' : 'transfer'}">${isTransfer ? 'รับ/จ่าย' : `${svg('arrows')}โอนเงิน`}</button>` : ''
+  const close = `<button type="button" class="ib" data-close aria-label="ปิด"><span class="disc">${svg('x')}</span></button>`
+  const toggle = `<div class="kind main ${variant === 'D3' ? '' : 'end'}" role="group" aria-label="ชนิดรายการ">${kind('entry', 'รับ/จ่าย')}${kind('transfer', 'โอนเงิน')}</div>`
+  const head = variant[0] === 'D'
+    ? `<div class="shead flex">${close}${variant === 'D2' ? '<span class="t">เพิ่มธุรกรรม</span>' : ''}${toggle}</div>`
+    : `<div class="shead">${close}${middle}${right}</div>`
+  const fields = isTransfer
+    ? field('bank', 'จากกระเป๋า', 'กสิกร') + field('wallet', 'ไปกระเป๋า', 'เงินสด') + field('coins', 'จำนวนเงิน', '฿500') + field('cal', 'วันที่', 'วันนี้')
+    : field('bank', 'กระเป๋า', 'กสิกร') + field('coins', 'จำนวนเงิน', '฿500') + field('shapes', 'หมวดหมู่', 'เลือกหมวดหมู่') + field('cal', 'วันที่', 'วันนี้')
+  return `<div class="dim"></div><div class="sheet">${head}
+    <div class="card list">${fields}</div><button type="button" class="btn main" data-say="บันทึก${isTransfer ? 'การโอน' : 'ธุรกรรม'}">บันทึก</button></div>`
+}
+
+const screens = {
+  finance(opt) {
+    const plain = opt === 'shared' || opt === 'new'
+    const hero = `<div class="card hero"><small>ยอดรวม</small><b>${opt === 'new' ? '฿3,250' : '฿45,430'}</b>${plain ? '' : `<small>หลังหักหนี้บัตร ฿41,130</small>`}</div>`
+    const activity = row('users', 'กิจกรรม', 'ล่าสุด แม่ เพิ่ม อาหาร', 'data-say="เปิดหน้ากิจกรรม"')
+    if (opt === 'shared') return header('การเงิน') + `<div class="body">${hero}<span class="gh">ติดตาม</span><div class="card list">${activity}</div></div>`
+    const fresh = opt === 'new'
+    const debts = row('hand', 'ยืม-คืน', fresh ? 'ไม่มีหนี้ค้าง' : 'รอรับคืน 1 รายการ', 'data-go="debts"', fresh ? '' : '<span class="amt pos">฿1,500</span>')
+    const recurring = row('repeat', 'รายการซ้ำ', fresh ? 'ยังไม่มีรายการ' : 'ถัดไป ค่าเน็ต · 28 ธ.ค.', 'data-go="recurring"', fresh ? '' : '<span class="amt">฿599</span>')
+    const events = row('plane', 'อีเวนต์', fresh ? 'ยังไม่มีอีเวนต์' : 'เชียงใหม่ · ใช้ไปแล้ว', 'data-go="events"', fresh ? '' : '<span class="amt">฿6,240</span>')
+    if (opt === 'F2') {
+      const sec = (title, end, body) => `<div class="head"><span>${title}</span><span>${end}</span></div><div class="card list">${body}</div>`
+      return header('การเงิน') + `<div class="body">${hero}
+        ${sec('บัตรเครดิต (1)', 'ค้างจ่าย ฿4,300', cardRow)}
+        ${sec('ยืม-คืน', '', row('hand', 'ยืมมา', 'ต้องคืน · 0 รายการ', 'data-go="debts"', '<span class="amt">฿0</span>') + row('hand', 'ให้ยืม', 'รอรับคืน · 1 รายการ', 'data-go="debts"', '<span class="amt pos">฿1,500</span>'))}
+        ${sec('รายการซ้ำที่จะถึง', '', row('repeat', 'ค่าเน็ต', '28 ธ.ค.', 'data-go="recurring"', '<span class="amt">฿599</span>') + row('repeat', 'สตรีมมิง', '2 ม.ค.', 'data-go="recurring"', '<span class="amt">฿169</span>'))}
+        ${sec('อีเวนต์', '', events)}</div>`
+    }
+    return header('การเงิน') + `<div class="body">${hero}
+      ${fresh ? '' : `<span class="gh">บัตรเครดิต</span><div class="card list">${cardRow}</div>`}
+      <span class="gh">ติดตาม</span><div class="card list">${debts}${recurring}${events}</div></div>`
+  },
+  tx(opt, wallet) {
+    const name = wallet || 'ทุกกระเป๋า'
+    const amount = WALLETS.find((w) => w.name === wallet)?.amt ?? '฿45,430'
+    const place = opt === 'under' ? 'under' : 'side'
+    const transfer = opt === 'side' || opt === 'under' ? `<button type="button" class="tr ${place}" aria-label="โอนเงิน">${svg('arrows')}${place === 'under' ? 'โอนเงิน' : 'โอน'}</button>` : ''
+    const form = /^(C|D|form)/.test(opt ?? '') ? addSheet(opt === 'form' ? 'D1' : opt.slice(0, 2), opt === 'form' || opt.endsWith('t')) : ''
+    const bar = `<div class="bar tab"><span class="bookpill">${badge('book', '#b45309', true)}${svg('down')}</span><button type="button" class="walletpill" data-set="sheet" aria-label="เลือกกระเป๋า ตอนนี้ ${name}"><span class="nm">${name}</span>${svg('down')}</button><span class="end"><span class="ib sync">${svg('cloud')}</span></span></div>`
+    const pick = (label, end, value, icon, note) => `<button type="button" class="row" data-pick="${value}">${icon}<span class="n">${label}${note ? `<small>${note}</small>` : ''}</span><span class="amt" style="margin-right:10px">${end}</span>${(wallet || '') === value ? svg('check') : ''}</button>`
+    const sheet = opt === 'sheet' ? `<div class="dim"></div><div class="sheet"><div class="bar"><button type="button" class="ib" data-set="" aria-label="ปิด"><span class="disc">${svg('down')}</span></button><span class="t">เลือกกระเป๋า</span></div>
+      <div class="card list">${pick('ทุกกระเป๋า', '฿45,430', '', badge('wallet', '#b45309'))}</div><span class="gh">กระเป๋าที่ใช้อยู่ (3)</span>
+      <div class="card list">${WALLETS.map((w) => pick(w.name, w.amt, w.name, badge(w.icon, w.color), w.note)).join('')}</div></div>` : ''
+    return bar + `<div class="balance"><small>ยอดเงิน</small><b>${amount}</b>${transfer}</div>` + strip(opt) + `<div class="body"><div class="card list">
+      <div class="row">${badge('food', '#c2410c')}<span class="n">อาหาร<small>วันนี้</small></span><span class="amt neg" style="margin-right:10px">-120</span></div>
+      <div class="row">${badge('car', '#1d4ed8')}<span class="n">เดินทาง<small>เมื่อวาน</small></span><span class="amt neg" style="margin-right:10px">-74</span></div></div></div>` + (opt === 'units' ? units('') : '') + sheet + form
+  },
+  account() {
+    return header('ตั้งค่า') + `<div class="body">
+      <div class="card row"><span class="sq" style="border-radius:50%">ต</span><span class="n">ตัวอย่าง<small>user@example.com</small></span></div>
+      <span class="gh">สมุดที่ใช้อยู่</span><div class="card list">${row('book', 'บ้านเรา', 'ทั้งหมด 2 สมุด', same)}</div>
+      <span class="gh">ข้อมูลในสมุดนี้</span><div class="card list">
+      ${row('wallet', 'กระเป๋า', 'ใช้อยู่ 4 ใบ', 'data-go="manage"')}${row('shapes', 'หมวดหมู่', 'รายจ่าย 26 · รายรับ 6', same)}${row('tag', 'แท็ก', '3 แท็ก', same)}${row('users', 'แชร์กระเป๋า', 'ยังไม่ได้แชร์กับใคร', same)}</div></div>`
+  },
+  manage() {
+    const edit = (w) => `<button type="button" class="row" data-say="เปิดฟอร์มแก้ไข “${w.name}”">${badge(w.icon, w.color)}<span class="n">${w.name}${w.note ? `<small>${w.note}</small>` : ''}</span>${chev}</button>`
+    return header('จัดการกระเป๋า', true) + `<div class="body"><div class="card row">${badge('book', '#b45309', true)}<span class="n"><small>กระเป๋าของสมุด</small>บ้านเรา</span><span class="chev">${svg('down')}</span></div>
+      <div class="tb"><span class="lbl">กระเป๋าที่ใช้อยู่ (3)</span><button type="button" class="ib box" data-say="เข้าโหมดจัดลำดับ" aria-label="จัดลำดับ">${svg('sort')}</button><button type="button" class="ib add" data-say="เปิดฟอร์มเพิ่มกระเป๋า" aria-label="เพิ่มกระเป๋า">${svg('plus')}</button></div>
+      <div class="card list">${WALLETS.map(edit).join('')}</div>
+      <span class="gh">บัตรเครดิต (1)</span><div class="card list">${edit({ name: 'KTC', icon: 'card', color: '#1d4ed8' })}</div></div>`
+  },
+  debts: () => header('ยืม-คืน', true) + placeholder('hand', 'ยืม-คืน', 'หน้านี้เหมือนเดิม กด ‹ กลับไปการเงิน'),
+  recurring: () => header('รายการซ้ำ', true) + placeholder('repeat', 'รายการซ้ำ', 'หน้านี้เหมือนเดิม กด ‹ กลับไปการเงิน'),
+  events: () => header('อีเวนต์', true) + placeholder('plane', 'อีเวนต์', 'หน้านี้เหมือนเดิม กด ‹ กลับไปการเงิน'),
+  reports(opt) {
+    const share = (icon, color, name, amount, percent) => `<div class="row">${badge(icon, color)}<span class="n" style="padding-right:10px"><span style="display:flex;justify-content:space-between"><span>${name}</span><span class="amt">${amount}</span></span><span class="meter" style="display:block"><i style="width:${percent}%"></i></span></span></div>`
+    return header('รายงาน') + strip(opt) + `<div class="body">
+      <div class="chips"><span class="c on">THB</span><span class="c">JPY</span><button type="button" class="link" data-say="เปิดหน้าภาพรวมทุกสกุลเงิน">ทุกสกุล ${svg('chev')}</button></div>
+      <div class="card hero"><small>รายจ่าย</small><b>฿12,480</b></div>
+      <div class="card list">${share('food', '#c2410c', 'อาหาร', '฿5,200', 42)}${share('home', '#7c3aed', 'บ้าน', '฿4,100', 33)}${share('car', '#1d4ed8', 'เดินทาง', '฿3,180', 25)}</div></div>` + (opt === 'units' ? units('rep') : '')
+  },
+}
+
+// The frames of sections 2-4: the same screens, not clickable.
+document.querySelectorAll('[data-screen]').forEach((phone) => {
+  const { screen, opt, wallet: name } = phone.dataset
+  phone.innerHTML = screens[screen](opt, name) + tabbar(screen)
+  phone.inert = true
+})
+
+// The live phone: a history stack where each page keeps the tab it was opened from (NavHistory).
+const live = document.getElementById('live')
+let stack = [{ screen: 'tx', tab: 'tx', opt: '' }]
+let wallet = ''
+let toastTimer
+let adding = null // the ➕ sheet: null, 'entry' or 'transfer'
+let variant = 'D1'
+const render = () => {
+  const now = stack.at(-1)
+  live.innerHTML = screens[now.screen](now.opt, wallet) + tabbar(now.tab) + (adding ? addSheet(variant, adding === 'transfer') : '')
+  const inner = now.screen !== now.tab
+  document.getElementById('trail').innerHTML = `อยู่หน้า <b>${NAMES[now.screen]}</b>${inner ? ` · กด ‹ จะกลับไป <b>${NAMES[now.tab]}</b>` : ''}${now.screen === 'tx' ? ` · กำลังดู <b>${wallet || 'ทุกกระเป๋า'}</b>` : ''}${['tx', 'reports'].includes(now.screen) ? ` · ดูตาม <b>${unit}</b>` : ''}`
+}
+const say = (text) => {
+  live.querySelector('.toast')?.remove()
+  live.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${text}</div>`)
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => live.querySelector('.toast')?.remove(), 1800)
+}
+live.addEventListener('click', (event) => {
+  const el = event.target.closest('button')
+  if (!el) return
+  const data = el.dataset
+  const now = stack.at(-1)
+  if (data.say) return say(data.say)
+  if ('add' in data) adding = 'entry'
+  else if ('close' in data) adding = null
+  else if (data.kind) adding = data.kind
+  else if ('back' in data) stack.pop()
+  else if ('set' in data) now.opt = data.set
+  else if (data.unit) { unit = data.unit; now.opt = '' }
+  else if ('pick' in data) { wallet = data.pick; now.opt = '' }
+  else if (data.tab) stack.push({ screen: data.tab, tab: data.tab, opt: data.tab === 'finance' ? 'F1' : '' })
+  else if (data.go) stack.push({ screen: data.go, tab: now.tab })
+  else return
+  render()
+})
+render()
+
+document.querySelectorAll('.toggle').forEach((group) => group.addEventListener('click', (event) => {
+  const button = event.target.closest('button')
+  if (!button) return
+  group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+  if (group.dataset.k === 'style') document.body.dataset.style = button.dataset.v
+  else if (group.dataset.k === 'kind') { variant = button.dataset.v; render() }
+  else if (button.dataset.v) document.documentElement.dataset.theme = button.dataset.v
+  else delete document.documentElement.dataset.theme
+}))
+</script>
+</body>
+</html>
