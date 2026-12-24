@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding switches: every place that changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.93 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.55 0.13 155); --expense: oklch(0.56 0.2 25);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265); --card: oklch(0.24 0.035 265);
+  --muted: oklch(0.31 0.04 265); --muted-fg: oklch(0.75 0.04 265); --border: oklch(1 0 0 / 12%); --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.75 0.15 155); --expense: oklch(0.7 0.17 22); } }
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265); --card: oklch(0.24 0.035 265);
+  --muted: oklch(0.31 0.04 265); --muted-fg: oklch(0.75 0.04 265); --border: oklch(1 0 0 / 12%); --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.75 0.15 155); --expense: oklch(0.7 0.17 22); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 15px/1.5 "IBM Plex Sans Thai", system-ui, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 36px 0 4px; } h3 { font-size: 15px; margin: 0; }
+p { margin: 0; color: var(--muted-fg); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tools button { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+.tools button[aria-pressed="true"] { border-color: var(--brand); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin-top: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.card p, .where { font-size: 13px; }
+.pair { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px; color: var(--muted-fg); }
+.pair b { color: var(--brand); }
+
+/* The switches, at the app's own sizes */
+.track { position: relative; display: flex; padding: 4px; border-radius: 10px; background: var(--muted); --inset: 4px; }
+.track button { position: relative; flex: 1 1 0; min-width: 0; height: 40px; border: 0; background: none; color: var(--muted-fg); font: inherit; font-size: 14px; cursor: pointer; border-radius: 8px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 200ms ease-out; }
+.track button[aria-pressed="true"] { color: var(--foreground); }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.thumb { position: absolute; inset: var(--inset) auto var(--inset) var(--inset); width: calc((100% - var(--inset) * 2) / var(--n)); border-radius: 8px; background: var(--card); box-shadow: 0 1px 3px rgb(0 0 0 / 18%); transform: translateX(calc(var(--i) * 100%)); }
+[data-theme="dark"] .thumb { background: oklch(0.2 0.03 265); }
+.after .thumb { transition: transform 450ms cubic-bezier(0.3, 1.3, 0.5, 1), background-color 200ms ease-out; }
+.after button { font-weight: 600; }
+.before button[aria-pressed="true"] { font-weight: 600; }
+.glass .track, .glass .track button, .glass .thumb { border-radius: 99px; }
+.track.icons, .track.icons * { border-radius: 99px; }
+.track.icons button { height: 36px; font-size: 17px; }
+.track.icons button[aria-pressed="true"] { color: var(--background); }
+.track.header { --inset: 3px; padding: 0 3px; border-radius: 99px; flex: none; }
+.track.header .thumb { border-radius: 99px; background: var(--primary); box-shadow: none; }
+.track.header button { height: 36px; min-width: 70px; flex: 1 0 0; padding: 0 14px; border-radius: 99px; }
+.track.header button[aria-pressed="true"] { color: var(--primary-fg); }
+
+/* The debt sheet */
+.phones { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 14px; }
+figure { margin: 0; width: 340px; max-width: 100%; }
+figcaption { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.sheet { border: 1px solid var(--border); border-radius: 26px; background: var(--background); padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.head { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; min-height: 44px; }
+.head.sw { grid-template-columns: 1fr auto; }
+.disc { width: 36px; height: 36px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; }
+.head strong { text-align: center; font-size: 17px; }
+.rows { border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.rows div { padding: 9px 14px; } .rows div + div { border-top: 1px solid var(--border); }
+.rows small { display: block; color: var(--muted-fg); font-size: 12px; }
+.save { background: var(--primary); color: var(--primary-fg); border-radius: 99px; text-align: center; padding: 10px; font-weight: 600; }
+ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted-fg); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .after .thumb { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>toggle ที่แก้ทั้งแอป</h1>
+  <p>แตะตัวเลือกได้ทุกอัน "ก่อน" กับ "หลัง" ขยับพร้อมกันเพื่อเทียบกัน</p>
+  <div class="tools">
+    <button id="style" aria-pressed="true">Liquid Glass</button>
+    <button id="theme" aria-pressed="false">โหมดมืด</button>
+    <button id="play">เล่นทุกอันพร้อมกัน</button>
+  </div>
+
+  <h2>1. ย้ายขึ้นหัว sheet: หน้าเพิ่มหนี้</h2>
+  <p>การเงิน › ยืม-คืน › เพิ่มรายการยืม / เพิ่มรายการให้ยืม</p>
+  <div class="phones" id="debt"></div>
+  <ul>
+    <li>ใช้เฉพาะตอนเพิ่ม ตอนแก้ไขหนี้ยังเป็นชื่อ "แก้ไขหนี้" กับปุ่มลบเหมือนเดิม</li>
+    <li>หนี้ที่บันทึกไม่สำเร็จยังแสดงชื่อที่บอกสาเหตุ toggle จึงอยู่ในฟอร์มตามเดิม</li>
+  </ul>
+
+  <h2>2. อยู่ที่เดิม เพิ่มการ slide</h2>
+  <p>สีและตำแหน่งเดิม ตัวหนังสือหนาเท่ากันทุกตัวเลือก จึงไม่ขยับตอนเลือก</p>
+  <div class="cards" id="cards"></div>
+</div>
+<script>
+const PLACES = [
+  ['ยืม-คืน', 'การเงิน › ยืม-คืน', ['ยืมมา (2)', 'ให้ยืม (1)']],
+  ['หมวดหมู่', 'ตั้งค่า › หมวดหมู่', ['รายจ่าย (12)', 'รายรับ (5)']],
+  ['หมวดหมู่ที่ใช้ในกระเป๋า', 'ฟอร์มกระเป๋า › หมวดหมู่ที่ใช้', ['รายจ่าย', 'รายรับ']],
+  ['เลือกหมวดหมู่ที่จะส่งออก', 'ตั้งค่า › ส่งออกไฟล์ Excel', ['รายจ่าย', 'รายรับ']],
+  ['รายงานตามหมวดหมู่', 'รายงาน: สีเปลี่ยนระหว่าง slide', ['↙', '↗', '±'], 'icons'],
+  ['โหมดสี', 'ตั้งค่า › การแสดงผล', ['ตามระบบ', 'สว่าง', 'มืด']],
+  ['ภาษา', 'ตั้งค่า › การแสดงผล', ['TH', 'EN']],
+  ['อุปกรณ์ที่ใช้', 'ตั้งค่า › ติดตั้งลงหน้าจอ', ['iPhone / iPad', 'Android']],
+  ['วิธีเข้าสู่ระบบ', 'หน้าเข้าสู่ระบบ', ['อีเมล', 'รหัสผ่าน']],
+  ['สิทธิ์', 'ตั้งค่า › แชร์กระเป๋า › เชิญคน', ['ผู้แก้ไข', 'ผู้ดู']],
+  ['ลิงก์ใช้ได้', 'รายงาน › หมวดหมู่ › แชร์ › ลิงก์', ['1 วัน', '7 วัน', '30 วัน']],
+  ['ประเภทหมวดหมู่', 'ฟอร์มหมวดหมู่', ['รายจ่าย', 'รายรับ']],
+  ['หมวดหมู่ย่อยตอนผสาน', 'ฟอร์มหมวดหมู่ › ผสาน', ['ย้ายหมวดหมู่ย่อย', 'รวมทั้งหมด']],
+  ['เลือกหมวดหมู่ของธุรกรรม', 'ฟอร์มธุรกรรม › หมวดหมู่', ['รายจ่าย', 'รายรับ']],
+]
+const TINTS = ['var(--income)', 'var(--expense)', 'var(--foreground)']
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+const groups = []
+
+function track(group, options, kind, isAfter) {
+  const el = document.createElement('div')
+  el.className = `track ${kind}`
+  el.style.setProperty('--n', options.length)
+  const thumb = document.createElement('span')
+  thumb.className = 'thumb'
+  el.append(thumb)
+  const buttons = options.map((label, i) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = label
+    if (kind === 'icons') {
+      b.setAttribute('aria-label', ['รายรับ', 'รายจ่าย', 'สุทธิ'][i])
+      b.style.setProperty('--tint', TINTS[i])
+    }
+    b.onclick = () => group.go(i)
+    el.append(b)
+    return b
+  })
+  group.show.push((i, isFirst) => {
+    el.style.setProperty('--i', i)
+    if (kind === 'icons') {
+      thumb.style.background = TINTS[i]
+      buttons.forEach((b, n) => (b.style.color = n === i ? '' : TINTS[n]))
+    }
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', n === i))
+    if (isAfter && !isFirst && !still.matches) {
+      const wider = 1 + Math.min(0.18, 12 / Math.max(thumb.offsetWidth, 1))
+      thumb.animate([{ scale: '1 1' }, { scale: `${wider} 0.88`, offset: 0.35 }, { scale: '0.98 1.03', offset: 0.7 }, { scale: '1 1' }], { duration: 450, easing: 'ease-out' })
+    }
+  })
+  return el
+}
+function newGroup(count) {
+  const group = { at: 0, count, show: [], go(i, isFirst = false) { if (i !== group.at || isFirst) { group.at = i; group.show.forEach((f) => f(i, isFirst)) } } }
+  groups.push(group)
+  return group
+}
+for (const [name, where, options, kind = ''] of PLACES) {
+  const group = newGroup(options.length)
+  const card = document.createElement('section')
+  card.className = 'card'
+  card.innerHTML = `<div><h3>${name}</h3><p>${where}</p></div>`
+  for (const [word, isAfter] of [['ก่อน', false], ['หลัง', true]]) {
+    const row = document.createElement('div')
+    row.className = `pair ${isAfter ? 'after' : 'before'}`
+    row.innerHTML = isAfter ? `<b>${word}</b>` : `<span>${word}</span>`
+    row.append(track(group, options, kind, isAfter))
+    card.append(row)
+  }
+  document.getElementById('cards').append(card)
+  group.go(0, true)
+}
+
+const debt = newGroup(2)
+for (const isAfter of [false, true]) {
+  const figure = document.createElement('figure')
+  figure.className = isAfter ? 'after' : 'before'
+  figure.innerHTML = `<figcaption>${isAfter ? 'หลัง: ฟอร์มได้พื้นที่คืนหนึ่งแถว' : 'ก่อน'}</figcaption>
+    <div class="sheet"><div class="head ${isAfter ? 'sw' : ''}"><span class="disc" aria-hidden="true">✕</span>${isAfter ? '' : '<strong></strong><span></span>'}</div>
+    <div class="rows"><div><small data-who></small>ชื่อคนหรือที่ เช่น แม่ หรือ KTC</div><div><small>จำนวนเงิน</small><b>฿ 0</b></div><div><small data-wallet></small>เงินสด</div><div>บันทึกช่วยจำ</div><div>วันนี้</div></div>
+    <div class="save">บันทึก</div></div>`
+  const head = figure.querySelector('.head')
+  const sw = track(debt, ['ยืมมา', 'ให้ยืม'], isAfter ? 'header' : '', isAfter)
+  isAfter ? head.append(sw) : head.after(sw)
+  debt.show.push((i) => {
+    const title = figure.querySelector('strong')
+    if (title) title.textContent = ['เพิ่มรายการยืม', 'เพิ่มรายการให้ยืม'][i]
+    figure.querySelector('[data-who]').textContent = ['ยืมจาก', 'ให้ยืมกับ'][i]
+    figure.querySelector('[data-wallet]').textContent = ['เงินเข้ากระเป๋า', 'จ่ายจากกระเป๋า'][i]
+  })
+  document.getElementById('debt').append(figure)
+}
+debt.go(0, true)
+
+const root = document.documentElement
+const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on)
+document.body.classList.add('glass')
+const dark = (on) => { root.dataset.theme = on ? 'dark' : 'light'; press('theme', on) }
+dark(matchMedia('(prefers-color-scheme: dark)').matches)
+document.getElementById('theme').onclick = () => dark(root.dataset.theme !== 'dark')
+document.getElementById('style').onclick = (event) => {
+  const on = document.body.classList.toggle('glass')
+  event.target.textContent = on ? 'Liquid Glass' : 'Classic'
+}
+document.getElementById('play').onclick = () => groups.forEach((g) => g.go((g.at + 1) % g.count))
+</script>
+</body>
+</html>

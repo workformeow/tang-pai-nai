@@ -256,7 +256,7 @@ text-destructive`) and the action it blocks is disabled.
   **‹ back** in a later view), the **title centred**, at most two **icon buttons right** (each
   with an `aria-label`), a scrolling body, **one main button pinned at the bottom** (no "ปิด");
   a view with nothing to confirm (the icon picker) has none. A sheet that is one of two forms
-  (รับ/จ่าย, โอนเงิน; the share sheet's รูป, ลิงก์) has a **header switch** (`app-sheet-switch`) at the
+  (รับ/จ่าย, โอนเงิน; the share sheet's รูป, ลิงก์; a new debt's ยืมมา, ให้ยืม) has a **header switch** (`app-sheet-switch`) at the
   header's right in the title's place, the title kept for screen readers (`titleHidden`): 36px high,
   two equal ovals at least 64px wide, a thumb in the accent colour, the text one size and weight on
   both sides. Only for two modes that change the whole sheet, in short words; a page's tabs, a
@@ -298,10 +298,11 @@ text-destructive`) and the action it blocks is disabled.
   follows something else shows off, dimmed and disabled, with one muted line saying why. It sits
   in a later view, opened from a form row, and saves with the form.
 - **Segmented control** (`app-segmented-field`): two or three short choices in a `bg-muted`
-  track, the chosen one a `bg-card` chip, `font-semibold`. As tabs above a list it is
+  track, a `bg-card` thumb sliding to the chosen one (§8); every option
+  `font-semibold`, only the colour changes. As tabs above a list it is
   **`app-tab-row`** (`role="tablist"`, the label carries any count, "ยืมมา (2)"), which switches
   a view and isn't a form control. Every track carries `tpn-segmented` (a capsule with a glass
-  thumb in Liquid Glass; an option with `data-tint` + `--tpn-tint` tints the thumb). A track
+  thumb in Liquid Glass; `data-tint` + `--tpn-tint` on the thumb tint it). A track
   spans the width of its card or page, the options sharing it equally (the Reports view switch
   too, icons only).
 
@@ -433,9 +434,10 @@ text-destructive`) and the action it blocks is disabled.
     (`tpn-hint-enter` / `tpn-hint-leave` in `styles.css`, for `animate.enter` / `.leave`).
   - **Menus** grow from their button's corner with a fade, 150ms in, 100ms out; a second
     level slides.
-  - **The header switch** (`app-sheet-switch`): its thumb slides across in 450ms with a slight
-    overshoot and squeeze, in both styles, and the sheet's content changes with it. Reduced motion
-    moves it at once.
+  - **Every switch** (the header switch, segmented controls, tab rows, the Reports view switch) has
+    one thumb, `app-switch-thumb`: it slides across in 450ms with a slight overshoot and squeeze,
+    in both styles; it is still when it first shows, and reduced motion moves it at once. The
+    share sheet's content changes with its switch.
   - **Sheets and the keypad** slide up as they open and down as they close.
   - **Big figures** (a page's balance or total, the Reports summary, a category's total) are
     `app-rolling-number` (`shared/components/rolling-number`): when the value changes, the
