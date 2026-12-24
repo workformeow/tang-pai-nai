@@ -16,6 +16,20 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Motion on the report pages (RM, 2026-12-24)
+
+Changing the month rolled the first card's figures and swapped everything under it at once, so the
+change was easy to miss. Web only, no mock-up (tried in the app).
+
+- **Everything under the first card slides**, with the Transactions list's own motion
+  (`appSlide`), on the Reports tab and the category pages. The element that slides is always
+  there, so going to or from a month with no rows slides too.
+- **THB left the category pages**: the Reports tab's card says it. Another currency is still named,
+  as its amounts would read as baht, and so is any currency in a shared picture or link, whose
+  reader sees no other page.
+- **Checked**: 1,055 specs and the 28 end-to-end tests; back, forward and an empty month on both
+  pages in Chromium and WebKit. **Not checked**: a real iPhone.
+
 ## Done: Sliding switches (SW, 2026-12-24)
 
 The share sheet's switch slid and every other one jumped. The owner asked for one behaviour across

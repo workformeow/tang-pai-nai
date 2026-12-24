@@ -18,6 +18,7 @@ import { REPORT_LINK_ROWS } from '@/core/report-link'
 import type { SharedReport } from '@/core/report-link'
 import { PageTitleStrategy } from '@/core/routing'
 import { FUTURE, periodName, PeriodService, TransactionService } from '@/core/transaction'
+import { DEFAULT_CURRENCY } from '@/core/wallet'
 import { ReportDayList } from '@/features/reports/components/day-list'
 import { ReportShareList } from '@/features/reports/components/share-list'
 import { ReportShareSheet } from '@/features/reports/components/share-sheet'
@@ -29,6 +30,7 @@ import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
 import { RollingNumber } from '@/shared/components/rolling-number'
+import { Slide } from '@/shared/components/slide'
 
 /** Which part of a category the page shows (report.md Q4–Q5). */
 type Scope = 'whole' | 'direct' | 'child'
@@ -50,6 +52,7 @@ type Scope = 'whole' | 'direct' | 'child'
     IconBadge,
     PeriodStrip,
     Swipe,
+    Slide,
     ReportShareList,
     ReportDayList,
     ReportShareSheet,
@@ -65,7 +68,7 @@ type Scope = 'whole' | 'direct' | 'child'
       lucideTrendingUp,
     }),
   ],
-  host: { class: 'flex flex-col' },
+  host: { class: 'flex flex-col overflow-x-clip' },
   templateUrl: './report-category-page.html',
   styleUrl: '../../components/hero.css',
 })
@@ -216,6 +219,11 @@ export class ReportCategoryPage {
   color = computed(() => {
     const target = this.target()
     return target ? userColor(target.color) : null
+  })
+  /** The page's currency when it isn't baht, said beside the name. */
+  foreignCurrency = computed(() => {
+    const code = this.reportService.currencyCode()
+    return code === DEFAULT_CURRENCY ? null : code
   })
   /** The hero's big figure, signed by the category's type. */
   amountText = computed(() => {

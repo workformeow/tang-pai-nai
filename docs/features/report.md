@@ -196,7 +196,9 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
     Transactions tab's units (Q2: วัน / สัปดาห์ / เดือน / ไตรมาส / ปี / ทั้งหมด / กำหนดเอง…),
     one choice for both tabs kept per book on the device; custom opens the shell's range sheet;
   - the **period chips** of the Transactions tab (`09/2026 · เดือนที่แล้ว · เดือนนี้ · อนาคต`),
-    the same chosen period, a sideways swipe moves it on both tabs;
+    the same chosen period, a sideways swipe moves it on both tabs. Changing it slides everything
+    under the first card in from that side, as the Transactions list (DESIGN.md §8; the category
+    pages too, owner 2026-12); the first card stays and its figures roll;
   - **currency chips** (flag + code) right under the period chips, only when the view has
     more than one currency (Q6; on top since #23, mock-up `report-currency.html` B): the
     whole page below is the chosen currency, in the book's wallet order (currency rule 6);
@@ -236,8 +238,10 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - a card (the page's `tpn-hero`; H3 of three, owner 2026-12, replacing a centred one of six
     lines), lit from its badge's corner by the category's own colour (Liquid Glass: stronger in
     dark mode). **Top**: the 44px badge; beside it the category's name semibold ("อาหาร › กาแฟ" on a
-    sub-category's page), "·", the currency's flag and code (#23), and under them the total
-    `text-3xl` in the type's colour, rolling when it changes (DESIGN §8); the **share** button in
+    sub-category's page), and under it the total
+    `text-3xl` in the type's colour, rolling when it changes (DESIGN §8). The currency is named
+    beside the name only when it isn't baht (owner, 2026-12: the Reports tab's card says it, and
+    the page reads lighter); a shared picture or page always names it; the **share** button in
     the top-right corner (rule 18; in the card, not the header, owner 2026-12). **Below** a
     hairline two parts side by side, a figure over what it is: "89.7%" / "ของรายจ่าย" and "↗ มากขึ้น
     900.00" / "จาก ก.ย. 2026" (rule 12); with the first alone, one line. The period isn't said: the

@@ -16,6 +16,7 @@ import { reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
 import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
+import { Slide } from '@/shared/components/slide'
 
 /**
  * The Reports tab (docs/features/report.md → Web screens, owner's choices in #10). The header
@@ -37,6 +38,7 @@ import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
     PeriodStrip,
     PeriodUnitMenu,
     Swipe,
+    Slide,
     ReportSummaryCard,
     ReportTrend,
     ReportShareList,
@@ -45,7 +47,7 @@ import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
     TagFilter,
   ],
   providers: [provideIcons({ lucideChartPie, lucideChevronRight })],
-  host: { class: 'flex flex-col' },
+  host: { class: 'flex flex-col overflow-x-clip' },
   templateUrl: './reports-page.html',
 })
 export class ReportsPage {

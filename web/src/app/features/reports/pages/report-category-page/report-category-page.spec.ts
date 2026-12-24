@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 import th from '@/core/i18n/th.json'
 import type { LocalDatabase } from '@/core/offline'
+import { ReportService } from '@/core/report'
 import { PageTitleStrategy } from '@/core/routing'
 import type { TransactionService } from '@/core/transaction'
 import { PeriodService } from '@/core/transaction'
@@ -16,6 +17,7 @@ describe('ReportCategoryPage', () => {
   let fixture: ComponentFixture<ReportCategoryPage>
   let db: LocalDatabase
   let transactions: TransactionService
+  let setup: Awaited<ReturnType<typeof setUpReports>>
   const params = new BehaviorSubject(convertToParamMap({ id: 'food' }))
 
   const element = () => fixture.nativeElement as HTMLElement
@@ -39,9 +41,8 @@ describe('ReportCategoryPage', () => {
   const title = () => TestBed.inject(PageTitleStrategy).pageTitle()
 
   beforeEach(async () => {
-    ;({ db, transactions } = await setUpReports([
-      { provide: ActivatedRoute, useValue: { paramMap: params } },
-    ]))
+    setup = await setUpReports([{ provide: ActivatedRoute, useValue: { paramMap: params } }])
+    ;({ db, transactions } = setup)
   })
 
   afterEach(() => {
@@ -52,10 +53,10 @@ describe('ReportCategoryPage', () => {
   it('shows a parent: its total and share, the period before, its children and its own money by its own name (Q4–Q5, E4)', async () => {
     await open({ id: 'food' })
     expect(title()).toBe('food')
-    // The page is one currency, named beside the category (currency rule 8).
-    expect(element().querySelector('section app-currency-flag')).not.toBeNull()
+    // Baht goes without saying: the Reports tab's card names it.
+    expect(element().querySelector('section app-currency-flag')).toBeNull()
     expect(name()).toBe('food')
-    expect(text()).toContain('THB')
+    expect(text()).not.toContain('THB')
     expect(text()).toContain('-1,300.00')
     // H3: its share of the type, and the change from the period before (E4).
     expect(facts()).toEqual(['89.7% ของรายจ่าย', 'มากขึ้น 900.00 จาก ก.ย. 2026'])
@@ -183,6 +184,32 @@ describe('ReportCategoryPage', () => {
     expect(text()).toContain(th.reports.noneInPeriod)
     // Nothing to share.
     expect(element().querySelector(`button[aria-label="${th.reports.share.title}"]`)).toBeNull()
+  })
+
+  it('names a currency that is not baht: its amounts would read as baht', async () => {
+    setup.wallet('usd', { currencyCode: 'USD', sortOrder: 3 })
+    setup.transaction('2026-10-11', 'food', 700, { walletId: 'usd' })
+    TestBed.inject(ReportService).chosenCurrency.set('USD')
+    await open({ id: 'food' })
+    expect(element().querySelector('section app-currency-flag')).not.toBeNull()
+    expect(text()).toContain('USD')
+    expect(text()).toContain('-7.00')
+  })
+
+  it('slides what is under the card to the chosen period, one with no rows too', async () => {
+    await open({ id: 'food' })
+    const card = element().querySelector('.tpn-hero')
+    const below = card?.nextElementSibling
+    if (!below) {
+      throw new Error('nothing under the card')
+    }
+    const animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation)
+    below.animate = animate
+    TestBed.inject(PeriodService).select(0)
+    await settle()
+    expect(animate).toHaveBeenCalledOnce()
+    expect(below.textContent).toContain(th.reports.noneInPeriod)
+    expect(element().querySelector('.tpn-hero')).toBe(card)
   })
 
   it('says so for a category that is gone, or a child under another parent', async () => {

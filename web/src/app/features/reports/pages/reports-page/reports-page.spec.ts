@@ -190,6 +190,19 @@ describe('ReportsPage', () => {
     expect(transactions.sheet()).toEqual({ mode: 'create' })
   })
 
+  it('slides what is under the summary to the chosen period, one with no rows too', async () => {
+    const below = element().querySelector('app-report-summary-card')?.nextElementSibling
+    if (!below) {
+      throw new Error('nothing under the summary')
+    }
+    const animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation)
+    below.animate = animate
+    TestBed.inject(PeriodService).select('future')
+    await settle()
+    expect(animate).toHaveBeenCalledOnce()
+    expect(below.textContent).toContain(th.reports.emptyHeading)
+  })
+
   it('puts the currency chips on top, in wallet order, and shows one currency at a time (Q6, B)', async () => {
     expect(element().querySelector(`[aria-label="${th.reports.currency}"]`)).toBeNull()
     setup.wallet('usd', { currencyCode: 'USD', sortOrder: 3 })
