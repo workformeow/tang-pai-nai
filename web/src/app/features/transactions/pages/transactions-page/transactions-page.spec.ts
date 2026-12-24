@@ -247,7 +247,7 @@ describe('TransactionsPage', () => {
     expect(transactions.sheet()).toEqual({ mode: 'create' })
   })
 
-  it('shows a transfer as two rows, out (red −) before in (green +), outside the day net (Q5)', async () => {
+  it('shows a transfer as two rows, in (green +) above out (red −), outside the day net (Q5)', async () => {
     transaction('a', { amount: 6000 })
     put('transfers', {
       id: 'r1',
@@ -260,7 +260,7 @@ describe('TransactionsPage', () => {
       createdAt: 9,
     })
     await settle()
-    const [out, into, food] = rows()
+    const [into, out, food] = rows()
     expect(out.textContent).toContain(th.transfers.toWallet.replace('{{name}}', 'cash'))
     expect(out.textContent).toContain('-1,000.00')
     expect(out.querySelector('.text-expense')).not.toBeNull()

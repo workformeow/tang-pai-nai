@@ -204,7 +204,7 @@ describe('TransferService', () => {
     expect(transfers.sheet()).toEqual({ mode: 'create', pay: 'kcard' })
   })
 
-  it('lists a transfer as two rows among the transactions, the outgoing side first (Q5)', () => {
+  it('lists a transfer as two rows among the transactions, the incoming side first (Q5)', () => {
     transaction('t1', { occurredOn: '2026-11-02', createdAt: 5 })
     transfer('r1', { occurredOn: '2026-11-02', createdAt: 9, note: 'ATM' })
     transfer('r0', { occurredOn: '2026-11-01', toWalletId: 'save' })
@@ -212,16 +212,16 @@ describe('TransferService', () => {
     transfer('other', { bookId: 'p2' })
     const rows = service.entries(november, ['cash', 'bank'])
     expect(rows.map((row) => (row.kind === 'transfer' ? `${row.id}:${row.side}` : row.id))).toEqual(
-      ['r1:out', 'r1:in', 't1', 'r0:out']
+      ['r1:in', 'r1:out', 't1', 'r0:out']
     )
-    expect(rows[0]).toMatchObject({
+    expect(rows[1]).toMatchObject({
       walletId: 'bank',
       walletName: 'bank',
       otherWalletName: 'cash',
       currencyCode: 'THB',
       note: 'ATM',
     })
-    expect(rows[1]).toMatchObject({ walletId: 'cash', otherWalletName: 'bank' })
+    expect(rows[0]).toMatchObject({ walletId: 'cash', otherWalletName: 'bank' })
     // One wallet in view: only its side.
     expect(service.entries(november, ['cash']).map((row) => row.id)).toEqual(['r1', 't1'])
     expect(service.entries(november, [])).toEqual([])
