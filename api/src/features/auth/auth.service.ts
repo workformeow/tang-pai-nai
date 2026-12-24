@@ -1615,7 +1615,8 @@ export const createAuthService = ({
     const ended = await authRepo.deleteExpired(new Date(at - L.CLEANUP_AFTER_MS))
     const demoUsers = await authRepo.deleteExpiredDemos(new Date(at - L.DEMO_LIFETIME_MS))
     const reportLinks = await authRepo.deleteExpiredReportLinks(new Date(at))
-    return { ...ended, demoUsers, reportLinks }
+    const bookLinks = await authRepo.deleteExpiredBookLinks(new Date(at))
+    return { ...ended, demoUsers, reportLinks, bookLinks }
   }
 
   return {

@@ -1,0 +1,5 @@
+type: object
+required: [from, to]
+properties:
+  from: { type: [string, 'null'], format: date, description: 'The first day; null = no limit' }
+  to: { type: [string, 'null'], format: date, description: 'The last day; null = no limit' }

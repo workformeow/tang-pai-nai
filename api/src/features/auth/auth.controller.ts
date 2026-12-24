@@ -495,7 +495,7 @@ export const createAuthController = (authService: AuthService, config: AuthContr
   const cleanup = async (_req: Request, res: Response) => {
     const data: CleanupResult = await authService.cleanup()
     logger.info(
-      `[Auth] Cleanup removed ${data.challenges} challenges, ${data.sessions} sessions, ${data.rateLimitBuckets} rate-limit buckets, ${data.invites} wallet invites, ${data.reportLinks} report links, ${data.demoUsers} demo users`
+      `[Auth] Cleanup removed ${data.challenges} challenges, ${data.sessions} sessions, ${data.rateLimitBuckets} rate-limit buckets, ${data.invites} wallet invites, ${data.reportLinks} report links, ${data.bookLinks} book links, ${data.demoUsers} demo users`
     )
     const response = createResponse(SUCCESS.OK, data)
     res.status(HttpStatus.OK).json(response)

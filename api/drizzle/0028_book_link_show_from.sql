@@ -1,0 +1,1 @@
+ALTER TABLE `book_links` ADD `show_from` text;

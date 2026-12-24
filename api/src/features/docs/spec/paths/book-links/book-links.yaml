@@ -1,0 +1,72 @@
+get:
+  tags:
+    - Book links
+  summary: 'My live links'
+  description: >-
+    Newest first, of every live book, without the token.
+  operationId: bookLinksList
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      description: 'The links that still open'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/book-link-list-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+post:
+  tags:
+    - Book links
+  summary: 'Share a book by link'
+  description: >-
+    For 1, 7 or 30 days. Answers the token, this once. Not for a demo account.
+  operationId: bookLinksCreate
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          allOf:
+            - type: object
+              required: [bookId, days]
+              properties:
+                bookId: { type: string, format: uuid }
+                days: { type: integer, enum: [1, 7, 30] }
+            - $ref: '../../components/models/book-link-view.schema.yaml'
+  responses:
+    '201':
+      description: 'The link'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/report-link-created-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+    '403':
+      description: '`DEMO_NOT_ALLOWED` for a demo account'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '404':
+      description: 'No such book of the caller'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '409':
+      description: "`BOOK_LINK_LIMIT`: 20 live links already, report links included; `BOOK_LINK_WALLETS_INVALID`: a wallet that isn't an open one of the book"
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '422':
+      description: 'Invalid input'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

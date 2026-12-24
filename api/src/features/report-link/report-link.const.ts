@@ -1,11 +1,13 @@
+import { LINKS_PER_USER } from '@/shared/consts'
+
 const DAY_MS = 24 * 60 * 60_000
 
 export const REPORT_LINK_LIMITS = {
   DAY_MS,
   /** How long a link may last, in days. */
   DAYS: [1, 7, 30],
-  /** Live links per user. */
-  PER_USER: 20,
+  /** Live links per user, book links included. */
+  PER_USER: LINKS_PER_USER,
   /** Transactions and sub-categories in one report. */
   ROWS_MAX: 500,
   SHARES_MAX: 500,

@@ -1,5 +1,6 @@
 import { and, asc, eq, gt, inArray, isNull, lte, sql } from 'drizzle-orm'
 import type { Database, Executor } from '@/core/database'
+import { otherMoney } from '@/core/database/other-money'
 import {
   categories,
   books,
@@ -77,21 +78,6 @@ const MOVEMENTS = (ids: string[]) => sql`
                            THEN e.amount ELSE -e.amount END
     FROM debt_entries e JOIN debts d ON d.id = e.debt_id
    WHERE e.wallet_id IN (${idList(ids)}) AND e.deleted_at IS NULL`
-
-// Transfer sides and debt entries per wallet: the money a member's view folds into the balance.
-const OTHER_MONEY = (ids: string[]) => sql`
-  SELECT x.wallet AS id, sum(x.amount) AS amount FROM (
-    SELECT from_wallet_id AS wallet, -amount AS amount FROM transfers
-     WHERE from_wallet_id IN (${idList(ids)}) AND deleted_at IS NULL
-    UNION ALL
-    SELECT to_wallet_id, amount FROM transfers
-     WHERE to_wallet_id IN (${idList(ids)}) AND deleted_at IS NULL
-    UNION ALL
-    SELECT e.wallet_id, CASE WHEN (e.kind = 'principal') = (d.direction = 'borrowed')
-                             THEN e.amount ELSE -e.amount END
-      FROM debt_entries e JOIN debts d ON d.id = e.debt_id
-     WHERE e.wallet_id IN (${idList(ids)}) AND e.deleted_at IS NULL
-  ) x GROUP BY x.wallet`
 
 /** A row as pull answers it: without `userId`. */
 const withoutOwner = ({ userId: _userId, ...row }: { userId: string } & RowData): RowData => row
@@ -270,15 +256,8 @@ const createSharingQueries = (db: Executor) => {
     },
 
     /** Per wallet, the signed sum of its live transfer sides and debt entries (rule 9). */
-    otherMoney: async (walletIds: string[]): Promise<Map<string, number>> => {
-      const result = new Map<string, number>()
-      if (walletIds.length > 0) {
-        for (const row of await all(OTHER_MONEY(walletIds))) {
-          result.set(String(row['id']), Number(row['amount']))
-        }
-      }
-      return result
-    },
+    otherMoney: async (walletIds: string[]): Promise<Map<string, number>> =>
+      otherMoney(db, walletIds),
 
     /** A live book's name, icon and colour. */
     findBook: async (bookId: string): Promise<BookRef | null> => {

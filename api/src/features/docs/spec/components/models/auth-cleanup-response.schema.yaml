@@ -10,7 +10,7 @@ properties:
     example: '2026-01-01T00:00:00.000Z'
   data:
     type: object
-    required: [challenges, sessions, rateLimitBuckets, invites, reportLinks, demoUsers]
+    required: [challenges, sessions, rateLimitBuckets, invites, reportLinks, bookLinks, demoUsers]
     properties:
       challenges:
         type: integer
@@ -28,6 +28,9 @@ properties:
       reportLinks:
         type: integer
         description: Shared report links past their last day
+      bookLinks:
+        type: integer
+        description: Links to look at a book past their last day
       demoUsers:
         type: integer
         description: Demo users created more than 24 hours ago, deleted with all their data

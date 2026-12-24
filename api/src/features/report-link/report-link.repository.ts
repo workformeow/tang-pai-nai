@@ -1,5 +1,6 @@
 import { and, desc, eq, gt, lte, sql } from 'drizzle-orm'
 import type { Database } from '@/core/database'
+import { countOpenLinks } from '@/core/database/link-count'
 import { reportLinks, users } from '@/core/database/schema'
 import type { NewReportLink, OpenedReport, ReportLink, SharedReport } from './report-link.entity'
 
@@ -14,8 +15,9 @@ export const createReportLinkRepository = (db: Database) => ({
     return row.id
   },
 
+  /** Book links too: one limit covers both kinds. */
   countLive: async (userId: string, now: number): Promise<number> =>
-    db.$count(reportLinks, and(eq(reportLinks.userId, userId), gt(reportLinks.expiresAt, now))),
+    countOpenLinks(db, userId, now),
 
   /** Newest first. Only what the list shows is read out of `content`, which may be large. */
   listLive: async (userId: string, now: number): Promise<ReportLink[]> => {

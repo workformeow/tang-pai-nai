@@ -9,6 +9,7 @@ import {
   users,
 } from '@/core/database/schema/auth'
 import { books } from '@/core/database/schema/book'
+import { bookLinks } from '@/core/database/schema/book-link'
 import { categories } from '@/core/database/schema/category'
 import { debtEntries, debts } from '@/core/database/schema/debt'
 import { events } from '@/core/database/schema/event'
@@ -584,10 +585,19 @@ const createAuthQueries = (db: Executor) => {
       return links.length
     },
 
+    /** A link to a book that no longer opens is of no use to anyone. */
+    deleteExpiredBookLinks: async (at: Date): Promise<number> => {
+      const links = await db
+        .delete(bookLinks)
+        .where(lte(bookLinks.expiresAt, at.getTime()))
+        .returning({ id: bookLinks.id })
+      return links.length
+    },
+
     /** Deletes challenges, sessions, buckets and wallet invites that ended before `before`. */
     deleteExpired: async (
       before: Date
-    ): Promise<Omit<CleanupResult, 'demoUsers' | 'reportLinks'>> => {
+    ): Promise<Omit<CleanupResult, 'demoUsers' | 'reportLinks' | 'bookLinks'>> => {
       const challenges = await db
         .delete(otpChallenges)
         .where(lt(otpChallenges.expiresAt, before))
