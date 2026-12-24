@@ -121,6 +121,8 @@ describe('sessions', () => {
 
     expect(await repo.markSessionRotated('s1', 's2', AT)).toBe(true)
     expect(await repo.markSessionRotated('s1', 's3', AT)).toBe(false)
+    await repo.setSessionReplacement('s1', 's4')
+    expect((await repo.findSessionByTokenHash('h1'))?.replacedById).toBe('s4')
     expect(await repo.revokeFamily('f', AT)).toBe(1)
     expect((await repo.findSessionByTokenHash('h2'))?.revokedAt).toEqual(AT)
   })
