@@ -39,7 +39,7 @@ describe('Debts pages and sheets', () => {
   beforeEach(async () => {
     toastState.dismiss()
     localStorage.clear()
-    setup = await setUpDebts('2026-11-09', [{ path: 'wallets/debts', children: debtsRoutes }])
+    setup = await setUpDebts('2026-11-09', [{ path: 'finance/debts', children: debtsRoutes }])
     db = setup.db
     debts = TestBed.inject(DebtService)
     setup.debt('mom', { person: 'แม่', note: 'ยืมซ่อมรถ', dueOn: '2026-12-31' })
@@ -59,7 +59,7 @@ describe('Debts pages and sheets', () => {
   })
 
   it('lists open debts per direction with what is left, overdue and closed ones folded', async () => {
-    await harness.navigateByUrl('/wallets/debts')
+    await harness.navigateByUrl('/finance/debts')
     await settle()
     expect(text()).toContain(`${th.debts.borrowed} (1)`)
     expect(text()).toContain('แม่')
@@ -76,7 +76,7 @@ describe('Debts pages and sheets', () => {
   })
 
   it('shows a debt and repays it through the entry sheet (debt rule 3)', async () => {
-    await harness.navigateByUrl('/wallets/debts/mom')
+    await harness.navigateByUrl('/finance/debts/mom')
     await settle()
     expect(text()).toContain('฿6,000.00')
     expect(text()).toContain('กำหนดคืน 31 ธ.ค. 2026 · อีก 52 วัน')
@@ -91,7 +91,7 @@ describe('Debts pages and sheets', () => {
   })
 
   it('opens an entry from the Transactions tab (?entry=) in its sheet', async () => {
-    await harness.navigateByUrl('/wallets/debts/mom?entry=mom-e2')
+    await harness.navigateByUrl('/finance/debts/mom?entry=mom-e2')
     await settle()
     expect(debts.entrySheet()).toEqual({ mode: 'edit', id: 'mom-e2' })
     expect(text()).toContain(th.debts.editEntry)
@@ -100,7 +100,7 @@ describe('Debts pages and sheets', () => {
   it('pays an instalment of a repaid debt through the transaction form, linked to it', async () => {
     setup.debt('ktc', { person: 'KTC', countAs: 'repaid', categoryId: 'shop' })
     setup.entry('ktc', 'principal', 3000000, { walletId: null })
-    await harness.navigateByUrl('/wallets/debts/ktc')
+    await harness.navigateByUrl('/finance/debts/ktc')
     await settle()
     await click(th.debts.payInstalment)
     expect(TestBed.inject(TransactionService).sheet()).toMatchObject({
@@ -111,7 +111,7 @@ describe('Debts pages and sheets', () => {
   })
 
   it('creates a borrowed debt from the form, its money into a wallet', async () => {
-    await harness.navigateByUrl('/wallets/debts')
+    await harness.navigateByUrl('/finance/debts')
     await settle()
     await click(th.debts.add.borrowed)
     // The button, heading and toast say which way (owner, 2026-11; "บันทึกหนี้" read as my debt).
@@ -135,7 +135,7 @@ describe('Debts pages and sheets', () => {
   })
 
   it('closes a lent debt as forgiven in a category, counted once (debt rule 4)', async () => {
-    await harness.navigateByUrl('/wallets/debts/joe')
+    await harness.navigateByUrl('/finance/debts/joe')
     await settle()
     await click(th.debts.close)
     const forgive = [...body().querySelectorAll<HTMLButtonElement>('[role=radio]')].find((radio) =>

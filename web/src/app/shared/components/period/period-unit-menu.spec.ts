@@ -1,17 +1,12 @@
-import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import type { ComponentFixture } from '@angular/core/testing'
 import { TranslocoTestingModule } from '@jsverse/transloco'
 import th from '@/core/i18n/th.json'
-import { PeriodService } from '@/core/transaction'
-import type { PeriodUnit } from '@/core/transaction'
-import { ReportUnitMenu } from './report-unit-menu'
+import { PeriodUnitMenu } from './period-unit-menu'
 
-describe('ReportUnitMenu', () => {
-  let fixture: ComponentFixture<ReportUnitMenu>
-  const unit = signal<PeriodUnit>('month')
-  const customSheet = signal(false)
-  const period = { unit, customSheet, selectUnit: (next: PeriodUnit) => unit.set(next) }
+describe('PeriodUnitMenu', () => {
+  let fixture: ComponentFixture<PeriodUnitMenu>
+  let chosen: string[]
 
   const element = () => fixture.nativeElement as HTMLElement
   const button = () => element().querySelector<HTMLElement>('button[aria-haspopup="menu"]')
@@ -24,8 +19,6 @@ describe('ReportUnitMenu', () => {
   }
 
   beforeEach(async () => {
-    unit.set('month')
-    customSheet.set(false)
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -34,14 +27,18 @@ describe('ReportUnitMenu', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [{ provide: PeriodService, useValue: period }],
     })
-    fixture = TestBed.createComponent(ReportUnitMenu)
+    fixture = TestBed.createComponent(PeriodUnitMenu)
+    fixture.componentRef.setInput('units', Object.keys(th.transactions.unit))
+    fixture.componentRef.setInput('unit', 'month')
+    chosen = []
+    fixture.componentInstance.chosen.subscribe((unit) => chosen.push(unit))
     await settle()
   })
 
-  it("shows the shared period's unit and changes it from the menu (#24)", async () => {
-    expect(button()?.textContent).toContain(th.transactions.unit.month)
+  afterEach(() => fixture.destroy())
+
+  it('names the unit in use, lists them all with it ticked, and hands back the one tapped', async () => {
     expect(button()?.getAttribute('aria-label')).toBe(
       `${th.transactions.viewBy} ${th.transactions.unit.month}`
     )
@@ -52,25 +49,21 @@ describe('ReportUnitMenu', () => {
     expect(item(th.transactions.unit.month)?.getAttribute('aria-checked')).toBe('true')
     item(th.transactions.unit.year)?.click()
     await settle()
-    expect(unit()).toBe('year')
+    expect(chosen).toEqual(['year'])
     expect(items()).toHaveLength(0)
-    expect(button()?.textContent).toContain(th.transactions.unit.year)
   })
 
-  it('opens the custom range sheet for กำหนดเอง, keeping the unit until a range is applied', async () => {
-    button()?.click()
-    await settle()
-    item(th.transactions.unit.custom)?.click()
-    await settle()
-    expect(customSheet()).toBe(true)
-    expect(unit()).toBe('month')
-  })
-
-  it('closes on a tap outside', async () => {
+  it('closes on a tap outside and on Tab, choosing nothing', async () => {
     button()?.click()
     await settle()
     document.body.click()
     await settle()
     expect(items()).toHaveLength(0)
+    button()?.click()
+    await settle()
+    items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    await settle()
+    expect(items()).toHaveLength(0)
+    expect(chosen).toEqual([])
   })
 })

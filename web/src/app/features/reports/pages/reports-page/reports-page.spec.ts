@@ -175,6 +175,10 @@ describe('ReportsPage', () => {
     expect(
       [...(chips?.querySelectorAll('[role="tab"]') ?? [])].map((c) => c.textContent.trim())
     ).toEqual(['THB', 'USD'])
+    // #24: every currency side by side, at the end of the row.
+    expect(element().querySelector('a[href="/reports/currencies"]')?.textContent.trim()).toBe(
+      th.reports.allCurrencies
+    )
     // The chips come before the one summary card.
     expect(
       chips?.compareDocumentPosition(element().querySelector('app-report-summary-card') as Node)
