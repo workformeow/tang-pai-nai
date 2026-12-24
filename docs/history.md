@@ -16,6 +16,30 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Sharing a report by link (#33, 2026-12-24)
+
+The second round of RS: the same category report as a page that opens without an account. API and
+web, migration `0026_report_links`. Mock-up:
+[report-share.html](features/mockups/report-share.html) (C1–C4).
+
+- **A snapshot from the device**, not a live view: the API repeats no report rule, and a reader
+  never sees later spending. Transactions are sent only when they are shown.
+- **A random token kept as a hash**, not a JWT: a link can be cancelled at once. So the link is
+  shown once. It is opened with a `POST`, which keeps the token out of request logs.
+- **1, 7 or 30 days, 20 open links, 500 transactions** cut at a whole day, so no day's net is wrong.
+- **In a demo** the link side opens and only สร้างลิงก์ is off. It was hidden first, and the owner took
+  it for missing.
+- **รูป | ลิงก์ is the ➕ sheet's header switch**, now `app-sheet-switch`, not a full-width tab row. The
+  owner asked for an oval, one text size and weight, and a thumb that slides like the tab bar's
+  lens, in the accent colour. The sheet's content moves with it. Whether the other switches should
+  follow is in the Backlog.
+- **`periodName`** moved to `core/transaction`: Account's list of links needs it, and importing it
+  from Reports made a cycle.
+- **Checked**: 769 API and 1,049 web specs, 28 end-to-end tests (one new: share, open as a guest,
+  cancel); the flow, the demo and reduced motion in Chromium and WebKit at phone size. **Not
+  checked**: a real phone (copying, sending to LINE, how smooth the slide is on an iPhone), a link
+  running out in real time, the new screens in dark mode and Classic.
+
 ## Done: Sharing a category report (RS, 2026-12-24)
 
 The owner wanted to send someone one category's figures. Sharing a wallet shows all of its

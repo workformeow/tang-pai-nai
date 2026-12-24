@@ -1,4 +1,3 @@
-import type { CategoryShare } from '@/core/report'
 import { signedAmount } from '@/core/transaction'
 import type { TransactionItem } from '@/core/transaction'
 import { userColor } from '@/shared/components/icon-badge'
@@ -18,7 +17,7 @@ export interface ShareRow {
 }
 
 /** The breakdown's rows with their figures as text, in the order given. */
-export const shareRows = <T extends CategoryShare>(
+export const shareRows = <T extends Pick<ShareRow, 'name' | 'icon' | 'color' | 'amount'>>(
   shares: readonly T[],
   total: number,
   minorUnit: number,
@@ -38,27 +37,30 @@ export const shareRows = <T extends CategoryShare>(
   }))
 }
 
+/** What a day card needs of a transaction. */
+type DayItem = Pick<TransactionItem, 'occurredOn' | 'amount' | 'type' | 'currencyCode'>
+
 /** One day's card: the big date, its words, the day's net and its rows. */
-export interface DayGroup {
+export interface DayGroup<T = TransactionItem> {
   day: string
   number: string
   title: string
   subtitle: string
   total: string
-  rows: { item: TransactionItem; amount: string; positive: boolean }[]
+  rows: { item: T; amount: string; positive: boolean }[]
 }
 
 /**
  * The first `limit` transactions by day, in the order given. A day's net counts all of its rows,
  * the ones past the limit too. `dayWord` may name a day ("วันนี้"); null = its weekday.
  */
-export const dayGroups = (
-  items: readonly TransactionItem[],
+export const dayGroups = <T extends DayItem>(
+  items: readonly T[],
   limit: number,
   locale: string,
   money: (minor: number, currencyCode: string) => string,
   dayWord: (day: string) => string | null = () => null
-): DayGroup[] => {
+): DayGroup<T>[] => {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' })
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
   const sums = new Map<string, number>()
@@ -68,7 +70,7 @@ export const dayGroups = (
       (sums.get(item.occurredOn) ?? 0) + signedAmount(item.amount, item.type)
     )
   }
-  const groups: DayGroup[] = []
+  const groups: DayGroup<T>[] = []
   for (const item of items.slice(0, limit)) {
     let group = groups.at(-1)
     if (group?.day !== item.occurredOn) {

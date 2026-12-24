@@ -1,0 +1,13 @@
+type: object
+required: [message, timestamp, data]
+properties:
+  message: { type: string, example: Created report link successfully }
+  timestamp: { type: string, format: date-time }
+  data:
+    type: object
+    required: [id, token, createdAt, expiresAt]
+    properties:
+      id: { type: string, format: uuid }
+      token: { type: string, description: 'Answered this once; the link is `<web>/s/<token>`' }
+      createdAt: { type: integer, description: Epoch ms }
+      expiresAt: { type: integer, description: Epoch ms }

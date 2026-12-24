@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, isNull, lt, lte, ne, or, sql } from 'drizzle-orm'
 import type { Database } from '@/core/database'
 import {
   otpChallenges,
@@ -13,6 +13,7 @@ import { categories } from '@/core/database/schema/category'
 import { debtEntries, debts } from '@/core/database/schema/debt'
 import { events } from '@/core/database/schema/event'
 import { recurringRules } from '@/core/database/schema/recurring'
+import { reportLinks } from '@/core/database/schema/report-link'
 import { walletInvites } from '@/core/database/schema/sharing'
 import { syncState } from '@/core/database/schema/sync'
 import { tags } from '@/core/database/schema/tag'
@@ -574,8 +575,19 @@ const createAuthQueries = (db: Executor) => {
       return deleted.length
     },
 
+    /** A shared report is somebody's money: gone as soon as its link stops working. */
+    deleteExpiredReportLinks: async (at: Date): Promise<number> => {
+      const links = await db
+        .delete(reportLinks)
+        .where(lte(reportLinks.expiresAt, at.getTime()))
+        .returning({ id: reportLinks.id })
+      return links.length
+    },
+
     /** Deletes challenges, sessions, buckets and wallet invites that ended before `before`. */
-    deleteExpired: async (before: Date): Promise<Omit<CleanupResult, 'demoUsers'>> => {
+    deleteExpired: async (
+      before: Date
+    ): Promise<Omit<CleanupResult, 'demoUsers' | 'reportLinks'>> => {
       const challenges = await db
         .delete(otpChallenges)
         .where(lt(otpChallenges.expiresAt, before))

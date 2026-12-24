@@ -256,8 +256,11 @@ text-destructive`) and the action it blocks is disabled.
   **‹ back** in a later view), the **title centred**, at most two **icon buttons right** (each
   with an `aria-label`), a scrolling body, **one main button pinned at the bottom** (no "ปิด");
   a view with nothing to confirm (the icon picker) has none. A sheet that is one of two forms
-  (รับ/จ่าย, โอนเงิน) has a segmented switch at the header's right in the title's place, the
-  chosen side filled, the title kept for screen readers (`titleHidden`). More steps are views in the same
+  (รับ/จ่าย, โอนเงิน; the share sheet's รูป, ลิงก์) has a **header switch** (`app-sheet-switch`) at the
+  header's right in the title's place, the title kept for screen readers (`titleHidden`): 36px high,
+  two equal ovals at least 64px wide, a thumb in the accent colour, the text one size and weight on
+  both sides. Only for two modes that change the whole sheet, in short words; a page's tabs, a
+  form's value, three options or a view that needs its title keep a full-width segmented track. More steps are views in the same
   sheet (§8). A sheet not needed at start loads with `@defer`. The sheet's bottom padding is
   `--tpn-sheet-pb` (`styles.css`): 16px, or the safe area + 8px where there is one, so the main
   button never sits on the iPhone home indicator; whatever covers the footer (the keypad)
@@ -430,6 +433,9 @@ text-destructive`) and the action it blocks is disabled.
     (`tpn-hint-enter` / `tpn-hint-leave` in `styles.css`, for `animate.enter` / `.leave`).
   - **Menus** grow from their button's corner with a fade, 150ms in, 100ms out; a second
     level slides.
+  - **The header switch** (`app-sheet-switch`): its thumb slides across in 450ms with a slight
+    overshoot and squeeze, in both styles, and the sheet's content changes with it. Reduced motion
+    moves it at once.
   - **Sheets and the keypad** slide up as they open and down as they close.
   - **Big figures** (a page's balance or total, the Reports summary, a category's total) are
     `app-rolling-number` (`shared/components/rolling-number`): when the value changes, the

@@ -1,0 +1,5 @@
+type: object
+required: [days, report]
+properties:
+  days: { type: integer, enum: [1, 7, 30], description: How long the link works }
+  report: { $ref: './report-link-report.schema.yaml' }

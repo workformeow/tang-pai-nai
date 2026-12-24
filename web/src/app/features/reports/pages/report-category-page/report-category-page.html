@@ -108,7 +108,7 @@
       </p>
       <app-report-day-list [items]="items()" [showWallet]="showWallet()" />
       @if (shareReport(); as report) {
-        <app-report-share-sheet [(open)]="shareOpen" [report]="report" [count]="items().length" />
+        <app-report-share-sheet [(open)]="shareOpen" [report]="report" />
       }
     } @else {
       <p class="py-6 text-center text-sm text-muted-foreground">

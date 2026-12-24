@@ -16,7 +16,6 @@ describe('ReportCategoryPage', () => {
   let fixture: ComponentFixture<ReportCategoryPage>
   let db: LocalDatabase
   let transactions: TransactionService
-  let transaction: Awaited<ReturnType<typeof setUpReports>>['transaction']
   const params = new BehaviorSubject(convertToParamMap({ id: 'food' }))
 
   const element = () => fixture.nativeElement as HTMLElement
@@ -40,7 +39,7 @@ describe('ReportCategoryPage', () => {
   const title = () => TestBed.inject(PageTitleStrategy).pageTitle()
 
   beforeEach(async () => {
-    ;({ db, transactions, transaction } = await setUpReports([
+    ;({ db, transactions } = await setUpReports([
       { provide: ActivatedRoute, useValue: { paramMap: params } },
     ]))
   })
@@ -97,21 +96,20 @@ describe('ReportCategoryPage', () => {
   })
 
   it('shares a picture without the share of all spending or the change; transactions only when asked', async () => {
-    const drawn: [ReportImage, boolean][] = []
-    vi.spyOn(TestBed.inject(ReportImageService), 'draw').mockImplementation(
-      async (image, withTransactions) => {
-        drawn.push([image, withTransactions])
-        return Promise.resolve({ blob: new Blob(['x']), transactionsTop: null })
-      }
-    )
+    const drawn: ReportImage[] = []
+    vi.spyOn(TestBed.inject(ReportImageService), 'draw').mockImplementation(async (image) => {
+      drawn.push(image)
+      return Promise.resolve({ blob: new Blob(['x']), transactionsTop: null })
+    })
     URL.createObjectURL = () => 'blob:test'
     URL.revokeObjectURL = () => undefined
     await open({ id: 'food' })
     const shareButton = `button[aria-label="${th.reports.share.title}"]`
     element().querySelector<HTMLButtonElement>(shareButton)?.click()
     await settle()
-    const [image, withTransactions] = drawn[0]
-    expect(withTransactions).toBe(false)
+    const [image] = drawn
+    // Not just hidden: they aren't in it.
+    expect(image.transactions).toBeNull()
     expect(image).toMatchObject({
       name: 'food',
       period: 'ต.ค. 2026',
@@ -121,24 +119,55 @@ describe('ReportCategoryPage', () => {
       tag: null,
     })
     expect(image.shares?.rows.map((row) => row.money)).toEqual(['1,000.00', '300.00'])
-    expect(image.transactions.days.map((day) => day.total)).toEqual(['-300.00', '-1,000.00'])
-    expect(image.transactions.more).toBeNull()
-    const said = JSON.stringify(image)
-    expect(said).not.toContain('89.7')
-    expect(said).not.toContain('900.00')
     document.querySelector<HTMLButtonElement>('app-sheet-frame [role="switch"]')?.click()
     await settle()
-    expect(drawn.at(-1)?.[1]).toBe(true)
+    const whole = drawn.at(-1)
+    expect(whole?.transactions?.days.map((day) => day.total)).toEqual(['-300.00', '-1,000.00'])
+    expect(whole?.transactions?.more).toBeNull()
+    const said = JSON.stringify(whole)
+    expect(said).not.toContain('89.7')
+    expect(said).not.toContain('900.00')
   })
 
-  it('lists 50 transactions in a picture and says how many are left (Q4)', async () => {
-    for (let i = 0; i < 51; i++) {
-      transaction('2026-10-10', 'coffee', 100)
-    }
+  it('gives out figures only: no ids, wallets, share of all spending or change', async () => {
     await open({ id: 'food' })
     const report = fixture.componentInstance.shareReport()
-    expect(report?.transactions.days.flatMap((day) => day.rows)).toHaveLength(50)
-    expect(report?.transactions.more).toBe('และอีก 3 รายการ')
+    expect(report).toEqual({
+      name: 'food',
+      icon: 'lucideShapes',
+      color: '#475569',
+      type: 'expense',
+      directOnly: false,
+      period: { unit: 'month', from: '2026-10-01', to: '2026-10-31' },
+      currencyCode: 'THB',
+      minorUnit: 2,
+      total: 130000,
+      shares: [
+        { name: 'food', icon: 'lucideShapes', color: '#475569', amount: 100000 },
+        { name: 'coffee', icon: 'lucideShapes', color: '#475569', amount: 30000 },
+      ],
+      transactions: {
+        count: 2,
+        rows: [
+          {
+            name: 'coffee',
+            icon: 'lucideShapes',
+            color: '#475569',
+            occurredOn: '2026-10-06',
+            amount: 30000,
+            note: '',
+          },
+          {
+            name: 'food',
+            icon: 'lucideShapes',
+            color: '#475569',
+            occurredOn: '2026-10-05',
+            amount: 100000,
+            note: 'ข้าวกล่อง',
+          },
+        ],
+      },
+    })
   })
 
   it('opens the transaction sheet from a row', async () => {

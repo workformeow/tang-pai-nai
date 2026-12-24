@@ -1,0 +1,61 @@
+<div class="flex flex-col gap-4 p-4">
+  @if (!reportLinkService.canCall()) {
+    <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+      {{ 'reportLinks.needsOnline' | transloco }}
+    </p>
+  } @else if (loadFailed()) {
+    <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+      {{ 'reportLinks.loadFailed' | transloco }}
+    </p>
+    <button hlmBtn variant="outline" type="button" class="h-11 text-base" (click)="load()">
+      {{ 'reportLinks.retry' | transloco }}
+    </button>
+  }
+  @if (rows(); as links) {
+    @if (links.length > 0) {
+      <ul
+        class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
+      >
+        @for (link of links; track link.id) {
+          <li class="flex min-h-14 items-center gap-3 px-4 py-3">
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="wrap-anywhere">{{ link.name }}</span>
+              <span class="text-sm text-muted-foreground">
+                {{
+                  (link.withTransactions
+                    ? 'reportLinks.withTransactions'
+                    : 'reportLinks.totalsOnly'
+                  ) | transloco
+                }}
+                · {{ 'reportLinks.until' | transloco: { date: link.until } }}
+              </span>
+            </span>
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              class="h-10 shrink-0 text-destructive"
+              [attr.aria-label]="'reportLinks.cancelOf' | transloco: { name: link.name }"
+              [disabled]="cancelling() !== null || !reportLinkService.canCall()"
+              (click)="cancel(link.id)"
+            >
+              {{ 'reportLinks.cancel' | transloco }}
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="text-sm text-muted-foreground">{{ 'reportLinks.note' | transloco }}</p>
+    } @else {
+      <app-empty-state
+        [heading]="'reportLinks.empty' | transloco"
+        [description]="'reportLinks.emptyText' | transloco"
+      >
+        <ng-icon name="lucideLink" />
+      </app-empty-state>
+    }
+  } @else if (reportLinkService.canCall() && !loadFailed()) {
+    <div class="flex justify-center py-10">
+      <hlm-spinner [aria-label]="'reportLinks.loading' | transloco" />
+    </div>
+  }
+</div>

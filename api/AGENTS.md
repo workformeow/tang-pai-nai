@@ -151,6 +151,11 @@ Spec: [`offline-sync.md`](../docs/features/offline-sync.md). Devices push their 
 tables, read through `@/core/database/schema`. A row the caller may not see answers `404`, never
 `403`. Editors write through sync as the owner; a table opts in with `SyncPushHandler.shared`.
 
+**Report links** (spec [`report.md`](../docs/features/report.md) rule 19): `POST /report-links/open`
+is public and takes the token in the body, never in the path (request logs keep the URL). Its
+schema is strict: a field a device adds is refused, since anyone with the link reads it.
+`/report-links` parses bodies up to 1 MB (`app.ts`), every other route Express's 100 kB.
+
 **Notifications** (`core/notification`): features call `notifier.send({ channel, … })` only.
 `console` providers are dev-only (refused in production) and write to stdout, never the logger.
 They print a short block (`console-writer.ts`): a heading with the recipient, then `Code  <6 digits>`

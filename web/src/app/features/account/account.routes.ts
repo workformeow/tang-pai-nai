@@ -67,6 +67,12 @@ export default [
       import('./pages/sharing-page/sharing-page').then((m) => m.SharingPage),
   },
   {
+    path: 'links',
+    canActivate: [notInDemo],
+    title: 'title.reportLinks',
+    loadComponent: async () => import('./pages/links-page/links-page').then((m) => m.LinksPage),
+  },
+  {
     path: 'export',
     title: 'title.export',
     loadComponent: async () => import('./pages/export-page/export-page').then((m) => m.ExportPage),

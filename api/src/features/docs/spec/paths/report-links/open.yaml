@@ -1,0 +1,36 @@
+post:
+  tags:
+    - Report links
+  summary: 'Open a shared report'
+  description: >-
+    Public. A POST, so the token stays out of URLs and request logs. Never cached. Says nothing of who shared it.
+  operationId: reportLinksOpen
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [token]
+          properties:
+            token: { type: string, maxLength: 100 }
+  responses:
+    '200':
+      description: 'The report'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/report-link-opened-response.schema.yaml'
+    '404':
+      description: 'Expired, cancelled or never existed: one answer for all'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '422':
+      description: 'No token'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

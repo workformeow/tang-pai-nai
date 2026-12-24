@@ -14,22 +14,21 @@ import { HlmButton } from '@spartan-ng/helm/button'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
+import { REPORT_LINK_ROWS } from '@/core/report-link'
+import type { SharedReport } from '@/core/report-link'
 import { PageTitleStrategy } from '@/core/routing'
-import { PeriodService, TransactionService } from '@/core/transaction'
+import { FUTURE, periodName, PeriodService, TransactionService } from '@/core/transaction'
 import { ReportDayList } from '@/features/reports/components/day-list'
 import { ReportShareList } from '@/features/reports/components/share-list'
 import { ReportShareSheet } from '@/features/reports/components/share-sheet'
-import { IMAGE_ROWS } from '@/features/reports/report-image'
-import type { ReportImage } from '@/features/reports/report-image'
-import { dayGroups, shareRows } from '@/features/reports/report-rows'
-import { periodName, reportView, sharePercent } from '@/features/reports/report-view'
+import { reportView, sharePercent } from '@/features/reports/report-view'
+import { wholeDays } from '@/features/reports/shared-report'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
 import { RollingNumber } from '@/shared/components/rolling-number'
-import { fromDay } from '@/shared/utils'
 
 /** Which part of a category the page shows (report.md Q4–Q5). */
 type Scope = 'whole' | 'direct' | 'child'
@@ -68,7 +67,7 @@ type Scope = 'whole' | 'direct' | 'child'
   ],
   host: { class: 'flex flex-col' },
   templateUrl: './report-category-page.html',
-  styleUrl: './report-category-page.css',
+  styleUrl: '../../components/hero.css',
 })
 export class ReportCategoryPage {
   reportService = inject(ReportService)
@@ -261,47 +260,47 @@ export class ReportCategoryPage {
 
   shareOpen = signal(false)
   /**
-   * What a shared picture says: never the share of all spending or the change, from which the
-   * whole could be worked out (owner, 2026-12). Days go by weekday: "วันนี้" is wrong tomorrow.
+   * The figures a picture or a link gives out: never the share of all spending or the change,
+   * from which the whole could be worked out (owner, 2026-12).
    */
-  shareReport = computed((): ReportImage | null => {
-    this.languageService.language()
-    const locale = this.languageService.locale()
+  shareReport = computed((): SharedReport | null => {
     const target = this.target()
     const code = this.reportService.currencyCode()
     if (!target || !code) {
       return null
     }
+    const { from, to } = this.reportService.range()
+    const unit = this.periodService.unit()
     const items = this.items()
-    const minorUnit = this.reportService.minorUnit()
     return {
       name: this.path() ?? target.name,
       icon: target.icon,
       color: userColor(target.color),
-      tag: this.directOnly() ? this.transloco.translate('reports.directOnly') : null,
-      period: this.view.period(),
+      type: target.type,
+      directOnly: this.directOnly(),
+      period: { unit: this.periodService.tab() === FUTURE ? FUTURE : unit, from, to },
       currencyCode: code,
-      amount: this.amountText(),
-      tone: this.total() > 0 ? target.type : 'plain',
+      minorUnit: this.reportService.minorUnit(),
+      total: this.total(),
       shares: this.showChildren()
-        ? {
-            heading: this.transloco.translate('reports.subCategories'),
-            rows: shareRows(this.children(), this.total(), minorUnit, locale),
-          }
+        ? this.children().map(({ name, icon, color, amount }) => ({
+            name,
+            icon,
+            color: userColor(color),
+            amount,
+          }))
         : null,
       transactions: {
-        heading: this.transloco.translate('reports.count', { count: items.length }),
-        days: dayGroups(items, IMAGE_ROWS, locale, (minor) => this.view.amount(minor)),
-        more:
-          items.length > IMAGE_ROWS
-            ? this.transloco.translate('reports.share.more', { count: items.length - IMAGE_ROWS })
-            : null,
+        count: items.length,
+        rows: wholeDays(items, REPORT_LINK_ROWS).map((item) => ({
+          name: item.categoryName,
+          icon: item.categoryIcon,
+          color: userColor(item.categoryColor),
+          occurredOn: item.occurredOn,
+          amount: item.amount,
+          note: item.note,
+        })),
       },
-      asOf: this.transloco.translate('reports.share.asOf', {
-        date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-          fromDay(this.transactionService.today())
-        ),
-      }),
     }
   })
 

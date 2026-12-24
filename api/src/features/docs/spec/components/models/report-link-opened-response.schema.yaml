@@ -1,0 +1,12 @@
+type: object
+required: [message, timestamp, data]
+properties:
+  message: { type: string }
+  timestamp: { type: string, format: date-time }
+  data:
+    type: object
+    required: [report, createdAt, expiresAt]
+    properties:
+      report: { $ref: './report-link-report.schema.yaml' }
+      createdAt: { type: integer, description: 'Epoch ms, "ข้อมูล ณ"' }
+      expiresAt: { type: integer, description: Epoch ms }

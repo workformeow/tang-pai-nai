@@ -21,6 +21,8 @@ tags:
     description: Offline sync, push then pull (docs/features/offline-sync.md)
   - name: Sharing
     description: Family sharing, invitations and shared books (docs/features/sharing.md)
+  - name: Report links
+    description: Category reports shared by link (docs/features/report.md rule 19)
   - name: Live
     description: Live sync pokes after a push (docs/features/live-sync.md)
 
@@ -101,6 +103,12 @@ paths:
     $ref: './paths/sharing/leave.yaml'
   /sharing/with-me/{bookId}/rows:
     $ref: './paths/sharing/rows.yaml'
+  /report-links:
+    $ref: './paths/report-links/report-links.yaml'
+  /report-links/open:
+    $ref: './paths/report-links/open.yaml'
+  /report-links/{id}:
+    $ref: './paths/report-links/report-link.yaml'
   /live/token:
     $ref: './paths/live/token.yaml'
   /live/events:

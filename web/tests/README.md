@@ -18,6 +18,7 @@ when its commit lands. Status in [`ROADMAP.md`](../../ROADMAP.md) (row E2E) and 
 | 7    | Edit profile (display name)                                                | ✅    |
 | 8    | Sign out → sign-in page, local data wiped                                  | ✅    |
 | 9    | Into CI (`.github/workflows/e2e.yml` at the repo root), once steady        | ✅    |
+| 10   | Share a category report by link → a guest opens it → cancelled             | ✅    |
 | —    | Later, if wanted: one journey test through the UI end to end (`test.step`) | ⬜    |
 | —    | Backlog: UI text from `th.json` / `en.json`, then an English run           | ⬜    |
 
@@ -56,25 +57,26 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 
 ## Files
 
-| File                              | What                                                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `playwright.config.ts`            | browsers, ports, the two `webServer`s (API, `ng serve --ssl`)                                                                  |
-| `tsconfig.e2e.json`               | types the config and `tests/` (ESLint's project service, `typecheck`)                                                          |
-| `tests/package.json`              | `"type": "module"` for `tests/` only (`import.meta`; the app has none)                                                         |
-| `tests/support/start-api.ts`      | new `api/data/e2e.db`, migrate, start the API with the e2e env and log                                                         |
-| `tests/support/proxy.e2e.json`    | `/api` → API on 3100, `Origin: https://localhost:4300`                                                                         |
-| `tests/support/mail.ts`           | `readMail(email, after?)`: the newest code (and link) mailed to `email`                                                        |
-| `tests/support/fixtures.ts`       | `test` / `expect` for every spec: `email`, `clientIp`, `signIn`, `withBook`, `withWallet`                                      |
-| `tests/support/api.ts`            | through the API: `signUp`, `getMe`, `setPassword`, `askForCode`, `pushRows`, `pullRows`, `bookRow`, `categoryRow`, `walletRow` |
-| `tests/groundwork.spec.ts`        | step 0: sign-in through the API, per-test IP rate limits                                                                       |
-| `tests/sign-up.spec.ts`           | step 1: sign up through the UI                                                                                                 |
-| `tests/first-book.spec.ts`        | step 2: create the first book through the UI                                                                                   |
-| `tests/first-wallet.spec.ts`      | step 3: create the first wallet through the UI                                                                                 |
-| `tests/wrong-input.spec.ts`       | step 5: a bad email, a wrong code, a locked code (one test each)                                                               |
-| `tests/rate-limits.spec.ts`       | step 6: too many wrong passwords, too many code requests (one test each)                                                       |
-| `tests/edit-profile.spec.ts`      | step 7: change the display name from the Account tab                                                                           |
-| `tests/sign-out.spec.ts`          | step 8: sign out from the Account tab, the vault gone, still signed out after a reload                                         |
-| `tests/first-transaction.spec.ts` | step 4: add a transaction through the UI, reload, read it back from the server                                                 |
+| File                              | What                                                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `playwright.config.ts`            | browsers, ports, the two `webServer`s (API, `ng serve --ssl`)                                                                                    |
+| `tsconfig.e2e.json`               | types the config and `tests/` (ESLint's project service, `typecheck`)                                                                            |
+| `tests/package.json`              | `"type": "module"` for `tests/` only (`import.meta`; the app has none)                                                                           |
+| `tests/support/start-api.ts`      | new `api/data/e2e.db`, migrate, start the API with the e2e env and log                                                                           |
+| `tests/support/proxy.e2e.json`    | `/api` → API on 3100, `Origin: https://localhost:4300`                                                                                           |
+| `tests/support/mail.ts`           | `readMail(email, after?)`: the newest code (and link) mailed to `email`                                                                          |
+| `tests/support/fixtures.ts`       | `test` / `expect` for every spec: `email`, `clientIp`, `signIn`, `withBook`, `withWallet`                                                        |
+| `tests/support/api.ts`            | through the API: `signUp`, `getMe`, `setPassword`, `askForCode`, `pushRows`, `pullRows`, `bookRow`, `categoryRow`, `walletRow`, `transactionRow` |
+| `tests/groundwork.spec.ts`        | step 0: sign-in through the API, per-test IP rate limits                                                                                         |
+| `tests/sign-up.spec.ts`           | step 1: sign up through the UI                                                                                                                   |
+| `tests/first-book.spec.ts`        | step 2: create the first book through the UI                                                                                                     |
+| `tests/first-wallet.spec.ts`      | step 3: create the first wallet through the UI                                                                                                   |
+| `tests/wrong-input.spec.ts`       | step 5: a bad email, a wrong code, a locked code (one test each)                                                                                 |
+| `tests/rate-limits.spec.ts`       | step 6: too many wrong passwords, too many code requests (one test each)                                                                         |
+| `tests/edit-profile.spec.ts`      | step 7: change the display name from the Account tab                                                                                             |
+| `tests/sign-out.spec.ts`          | step 8: sign out from the Account tab, the vault gone, still signed out after a reload                                                           |
+| `tests/first-transaction.spec.ts` | step 4: add a transaction through the UI, reload, read it back from the server                                                                   |
+| `tests/report-link.spec.ts`       | step 10: share a category report by link, open it in a browser with no session, cancel it                                                        |
 
 ## Decisions
 

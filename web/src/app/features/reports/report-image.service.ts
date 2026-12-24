@@ -1,5 +1,6 @@
 import { DOCUMENT, inject, Service } from '@angular/core'
 import { CATEGORY_DEFAULT_ICON } from '@/core/category'
+import type { SharedTransaction } from '@/core/report-link'
 import { currencyFlagUrl } from '@/shared/components/currency-flag'
 import { glyphColor, knownIcon, USER_ICONS } from '@/shared/components/icon-badge'
 import { fitText, IMAGE_WIDTH, imageScale, wrapText } from './report-image'
@@ -47,16 +48,16 @@ const RIGHT = IMAGE_WIDTH - PAGE - PAD
 export class ReportImageService {
   private document = inject(DOCUMENT)
 
-  async draw(image: ReportImage, withTransactions: boolean): Promise<DrawnImage> {
+  async draw(image: ReportImage): Promise<DrawnImage> {
     const look = this.look()
-    const pictures = await this.pictures(image, withTransactions)
-    await this.loadFont(look, image, withTransactions)
+    const pictures = await this.pictures(image)
+    await this.loadFont(look, image)
     // The same painting twice: once to learn the height, once at its real size.
     const { height, transactionsTop } = new Painter(
       this.canvas(1, 1).context,
       look,
       pictures
-    ).paint(image, withTransactions)
+    ).paint(image)
     const scale = imageScale(height)
     const { canvas, context } = this.canvas(
       Math.floor(IMAGE_WIDTH * scale),
@@ -65,7 +66,7 @@ export class ReportImageService {
     context.scale(scale, scale)
     context.fillStyle = look.background
     context.fillRect(0, 0, IMAGE_WIDTH, height)
-    new Painter(context, look, pictures).paint(image, withTransactions)
+    new Painter(context, look, pictures).paint(image)
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (!blob) {
       throw new Error('The picture could not be encoded')
@@ -102,8 +103,8 @@ export class ReportImageService {
   }
 
   /** A canvas doesn't wait for a font: load the letters it will draw first. */
-  private async loadFont(look: Look, image: ReportImage, withTransactions: boolean) {
-    const text = JSON.stringify(withTransactions ? image : { ...image, transactions: null })
+  private async loadFont(look: Look, image: ReportImage) {
+    const text = JSON.stringify(image)
     await Promise.all(
       [400, 600, 700].map(async (weight) =>
         this.document.fonts.load(`${weight} 16px ${look.font}`, text)
@@ -112,15 +113,11 @@ export class ReportImageService {
   }
 
   /** The glyphs (by `glyphKey`) and the flag; one that fails to load is left out. */
-  private async pictures(image: ReportImage, withTransactions: boolean) {
+  private async pictures(image: ReportImage) {
     const badges = [
       image,
       ...(image.shares?.rows ?? []),
-      ...(withTransactions
-        ? image.transactions.days.flatMap((day) =>
-            day.rows.map(({ item }) => ({ icon: item.categoryIcon, color: item.categoryColor }))
-          )
-        : []),
+      ...(image.transactions?.days.flatMap((day) => day.rows.map(({ item }) => item)) ?? []),
     ]
     const sources = new Map(
       badges.map(({ icon, color }) => [glyphKey(icon, color), glyphUrl(icon, color)])
@@ -169,13 +166,13 @@ class Painter {
     private pictures: ReadonlyMap<string, HTMLImageElement>
   ) {}
 
-  paint(image: ReportImage, withTransactions: boolean) {
+  paint(image: ReportImage) {
     this.hero(image)
     if (image.shares) {
       this.shares(image.shares.heading, image.shares.rows)
     }
     let transactionsTop: number | null = null
-    if (withTransactions) {
+    if (image.transactions) {
       transactionsTop = this.y
       this.caption(image.transactions.heading)
       for (const day of image.transactions.days) {
@@ -267,7 +264,7 @@ class Painter {
     })
   }
 
-  private day(day: DayGroup): void {
+  private day(day: DayGroup<SharedTransaction>): void {
     const { look } = this
     const heights = day.rows.map(({ item }) => (item.note ? 58 : 52))
     let y = this.y
@@ -285,18 +282,18 @@ class Painter {
     y += 60
     day.rows.forEach(({ item, amount, positive }, index) => {
       const height = heights[index]
-      this.badge(item.categoryIcon, item.categoryColor, LEFT, y + (height - 40) / 2, 40)
+      this.badge(item.icon, item.color, LEFT, y + (height - 40) / 2, 40)
       const color = positive ? look.income : look.expense
       const money = this.text(amount, RIGHT, y, height, { size: 16, color, align: 'right' })
       const x = LEFT + 52
       const width = RIGHT - x - money - 8
       const name = { size: 16, weight: 600, color: look.foreground, width }
       if (item.note) {
-        this.text(item.categoryName, x, y + 6, 24, name)
+        this.text(item.name, x, y + 6, 24, name)
         const note = item.note.replace(/\s+/g, ' ')
         this.text(note, x, y + 30, 21, { size: 14, color: look.mutedForeground, width })
       } else {
-        this.text(item.categoryName, x, y, height, name)
+        this.text(item.name, x, y, height, name)
       }
       y += height
     })

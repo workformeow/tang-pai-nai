@@ -8,6 +8,12 @@ export const routes: Routes = [
     path: 'auth',
     loadChildren: async () => import('@/features/auth').then((m) => m.authRoutes),
   },
+  // A report shared by link: for anyone, so outside the shell and its guard.
+  {
+    path: 's/:token',
+    title: 'title.sharedReport',
+    loadComponent: async () => import('@/features/reports').then((m) => m.SharedReportPage),
+  },
   {
     path: '',
     component: AppShell,

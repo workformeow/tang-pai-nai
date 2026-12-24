@@ -27,6 +27,18 @@ describe('createApp', () => {
     expect(body.message).toBe(ERRORS.INVALID_JSON_BODY)
   })
 
+  it('takes a long report to share, but keeps the usual limit elsewhere', async () => {
+    const body = { note: 'x'.repeat(200_000) }
+    // Read whole, then refused for want of a sign-in.
+    expect((await request(app).post('/report-links').send(body)).status).toBe(
+      HttpStatus.UNAUTHORIZED
+    )
+    // Refused by the parser, before anyone asks who is calling.
+    expect((await request(app).post('/sync/push').send(body)).status).not.toBe(
+      HttpStatus.UNAUTHORIZED
+    )
+  })
+
   it('answers a JSON 404 for an unknown path', async () => {
     const res = await request(app).get('/unknown')
     const body = res.body as AppResponse<undefined>

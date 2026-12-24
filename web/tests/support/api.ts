@@ -181,3 +181,28 @@ export const walletRow = (bookId: string, name: string, initialBalance: number) 
     deletedAt: null,
   }
 }
+
+/** A transaction row as the transaction sheet saves it (transaction rules 3–6); `amount` in satang. */
+export const transactionRow = (
+  ids: { bookId: string; walletId: string; categoryId: string },
+  occurredOn: string,
+  amount: number,
+  note = ''
+) => {
+  const now = Date.now()
+  return {
+    id: randomUUID(),
+    ...ids,
+    amount,
+    occurredOn,
+    note,
+    excludeFromReport: false,
+    recurringId: null,
+    debtId: null,
+    eventId: null,
+    tagIds: [],
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  }
+}

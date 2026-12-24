@@ -1,0 +1,29 @@
+delete:
+  tags:
+    - Report links
+  summary: 'Cancel a link'
+  description: >-
+    Deletes the report; the link stops opening at once.
+  operationId: reportLinksDelete
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: 'Done'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/message-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+    '404':
+      description: 'No such link of the caller'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

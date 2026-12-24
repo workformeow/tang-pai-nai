@@ -1,0 +1,61 @@
+type: object
+description: >-
+  A category report as its owner's device sent it, never with the share of all spending or the change
+  from the period before (docs/features/report.md rule 19). Unknown fields are refused.
+additionalProperties: false
+required:
+  - name
+  - icon
+  - color
+  - type
+  - directOnly
+  - period
+  - currencyCode
+  - minorUnit
+  - total
+  - shares
+  - transactions
+properties:
+  name: { type: string, minLength: 1, maxLength: 100, example: แมว }
+  icon: { type: string, maxLength: 40, example: lucideCat }
+  color: { type: string, pattern: '^#[0-9a-fA-F]{6}$', example: '#7e22ce' }
+  type: { type: string, enum: [income, expense] }
+  directOnly: { type: boolean, description: The parent's own money only }
+  period: { $ref: './report-link-period.schema.yaml' }
+  currencyCode: { type: string, example: THB }
+  minorUnit: { type: integer, minimum: 0, maximum: 4, description: Decimal places, example: 2 }
+  total: { type: integer, minimum: 0, description: 'Minor units; `type` gives the sign' }
+  shares:
+    type: [array, 'null']
+    description: Sub-categories, or null when it doesn't split
+    maxItems: 500
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, icon, color, amount]
+      properties:
+        name: { type: string }
+        icon: { type: string }
+        color: { type: string }
+        amount: { type: integer, minimum: 0 }
+  transactions:
+    type: [object, 'null']
+    description: Null unless the owner chose to show them
+    additionalProperties: false
+    required: [count, rows]
+    properties:
+      count: { type: integer, minimum: 0, description: May be more than the rows sent }
+      rows:
+        type: array
+        maxItems: 500
+        items:
+          type: object
+          additionalProperties: false
+          required: [name, icon, color, occurredOn, amount, note]
+          properties:
+            name: { type: string }
+            icon: { type: string }
+            color: { type: string }
+            occurredOn: { type: string, format: date }
+            amount: { type: integer, minimum: 0 }
+            note: { type: string, maxLength: 500 }

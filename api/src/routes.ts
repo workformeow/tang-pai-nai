@@ -13,6 +13,7 @@ import '@/features/recurring'
 import '@/features/debt'
 import '@/features/event'
 import '@/features/tag'
+import { reportLinkRouter } from '@/features/report-link'
 import { sharingRouter } from '@/features/sharing'
 import { syncRouter } from '@/features/sync'
 
@@ -23,6 +24,7 @@ router.use('/auth', authRouter)
 router.use('/currencies', currencyRouter)
 router.use('/sync', syncRouter)
 router.use('/sharing', sharingRouter)
+router.use('/report-links', reportLinkRouter)
 router.use('/live', liveRouter)
 router.use('/docs', docsRouter)
 

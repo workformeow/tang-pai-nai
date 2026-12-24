@@ -1,0 +1,60 @@
+get:
+  tags:
+    - Report links
+  summary: 'My live links'
+  description: >-
+    Newest first, without the figures or the token.
+  operationId: reportLinksList
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      description: 'The links that still open'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/report-link-list-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+post:
+  tags:
+    - Report links
+  summary: 'Share a category report by link'
+  description: >-
+    Keeps the report as sent, for 1, 7 or 30 days, and answers its token, this once. Up to 1 MB. Not for a demo account.
+  operationId: reportLinksCreate
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/models/report-link-request.schema.yaml'
+  responses:
+    '201':
+      description: 'The link'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/report-link-created-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+    '403':
+      description: '`DEMO_NOT_ALLOWED` for a demo account'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '409':
+      description: '`REPORT_LINK_LIMIT`: 20 live links already'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '422':
+      description: 'Invalid input, unknown fields of the report included'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

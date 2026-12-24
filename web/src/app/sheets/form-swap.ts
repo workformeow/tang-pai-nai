@@ -14,6 +14,11 @@ export class FormSwap {
     this.root.dataset['sheetSwap'] = 'now'
   }
 
+  /** Whether one form is taking the other's place right now. */
+  isSwapping(): boolean {
+    return this.root.dataset['sheetSwap'] === 'now'
+  }
+
   /** The form left behind is gone; the one in view slides out as usual when it closes. */
   settle(): void {
     if (this.root.dataset['sheetSwap'] === 'now') {

@@ -39,7 +39,9 @@
     "privacy": "Privacy notice",
     "deleteAccount": "Delete account",
     "demo": "Try the demo",
-    "tags": "Tags"
+    "tags": "Tags",
+    "sharedReport": "Shared report",
+    "reportLinks": "Shared links"
   },
   "status": {
     "online": "Online",
@@ -405,7 +407,38 @@
       "send": "Share picture",
       "save": "Save picture",
       "saved": "Picture saved",
-      "failed": "Couldn't make the picture. Close this and try again."
+      "failed": "Couldn't make the picture. Close this and try again.",
+      "image": "Picture",
+      "link": "Link",
+      "mode": "Share as"
+    },
+    "link": {
+      "preview": "Preview of the page people will see",
+      "days": "Link works for",
+      "note": "Until {{date}} · anyone with the link can open it",
+      "create": "Create link",
+      "needsOnline": "Creating a link needs the internet",
+      "createFailed": "Couldn't create the link. Try again.",
+      "limit": "You already have 20 open links. Cancel some in Settings › Shared links first.",
+      "created": "Link created",
+      "url": "Link",
+      "withTransactions": "With {{count}} transactions",
+      "totalsOnly": "Totals only",
+      "validUntil": "Works until",
+      "once": "Copy or send the link before you close this: it can't be shown again. Cancel it in Settings › Shared links.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy. Press and hold the link to copy it.",
+      "send": "Send link",
+      "loading": "Opening the report",
+      "until": "Link works until {{date}}",
+      "gone": "This link can't be opened",
+      "goneText": "It may have expired or been cancelled. Ask the person who sent it for a new one.",
+      "failed": "Couldn't load the report",
+      "failedText": "Check your internet connection and try again.",
+      "retry": "Try again",
+      "day": "{{count}} days",
+      "dayOne": "{{count}} day"
     }
   },
   "account": {
@@ -509,7 +542,9 @@
     "privacy": "Privacy notice",
     "privacyHint": "How your data is kept and used",
     "tags": "Tags",
-    "tagsHint": "{{count}} in total"
+    "tagsHint": "{{count}} in total",
+    "links": "Shared links",
+    "linksHint": "See and cancel report links"
   },
   "auth": {
     "signInHeading": "Sign in",
@@ -1680,8 +1715,9 @@
     "who2": "We never sell or pass on your data. No ads, no usage tracking.",
     "delete1": "Settings › Security › Delete account deletes everything at once, including this device’s copy.",
     "delete2": "Providers' backups are deleted on their own when they expire.",
-    "updated": "Last updated November 2026",
-    "delete3": "The demo keeps no personal data (no email or phone), and a demo account is deleted with all its data within 24 hours."
+    "updated": "Last updated December 2026",
+    "delete3": "The demo keeps no personal data (no email or phone), and a demo account is deleted with all its data within 24 hours.",
+    "who3": "Anyone with a report link you create (only that report), until it expires or you cancel it."
   },
   "deleteAccount": {
     "heading": "Delete the account for good",
@@ -1781,5 +1817,21 @@
   "listToolbar": {
     "order": "Reorder",
     "orderDone": "Finish reordering"
+  },
+  "reportLinks": {
+    "withTransactions": "With transactions",
+    "totalsOnly": "Totals only",
+    "until": "until {{date}}",
+    "cancel": "Cancel link",
+    "cancelOf": "Cancel link {{name}}",
+    "cancelled": "Link cancelled",
+    "cancelFailed": "Couldn't cancel the link. Try again.",
+    "note": "A cancelled link stops working at once. Expired links leave this list on their own.",
+    "needsOnline": "Seeing and cancelling links needs the internet",
+    "loadFailed": "Couldn't load the links. Try again.",
+    "retry": "Try again",
+    "loading": "Loading links",
+    "empty": "No open links",
+    "emptyText": "Create one with the share button on a category’s report."
   }
 }
