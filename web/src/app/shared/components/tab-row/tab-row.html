@@ -1,9 +1,18 @@
-<div class="tpn-segmented flex rounded-lg bg-muted p-1" role="tablist" [attr.aria-label]="label()">
+<div
+  class="tpn-segmented relative flex rounded-lg bg-muted p-1"
+  role="tablist"
+  [attr.aria-label]="label()"
+>
+  <app-switch-thumb
+    class="rounded-md bg-card shadow-sm"
+    [sides]="tabs().length"
+    [place]="place()"
+  />
   @for (tab of tabs(); track tab.id) {
     <button
       type="button"
       role="tab"
-      class="flex h-10 flex-1 items-center justify-center rounded-md text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-card aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-sm"
+      class="relative flex h-10 flex-1 basis-0 items-center justify-center rounded-md text-sm font-semibold text-muted-foreground transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:text-foreground"
       [attr.aria-selected]="selected() === tab.id"
       (click)="choose.emit(tab.id)"
     >
