@@ -37,7 +37,7 @@ export const buildInviteMail = (mail: InviteMail) => {
           `${mail.inviterName} invited you as ${role} of ${mail.walletNames.length === 1 ? 'the wallet' : 'the wallets'}: ${wallets}`,
           '',
           `Sign in to ตังค์ไปไหน (Tang Pai Nai) with this email (${mail.email}), then accept`,
-          'under Account › Share wallets. An account is created if you have none.',
+          'under Settings › Sharing. An account is created if you have none.',
           link,
           '',
           `The invitation expires on ${until}. If you don't know the sender, ignore this email.`,
@@ -48,7 +48,7 @@ export const buildInviteMail = (mail: InviteMail) => {
         text: [
           `${mail.inviterName} เชิญคุณเป็น${role}ของกระเป๋า ${wallets}`,
           '',
-          `เข้าสู่ระบบ ตังค์ไปไหน ด้วยอีเมลนี้ (${mail.email}) แล้วกด "รับ" ที่ บัญชี › แชร์กระเป๋า`,
+          `เข้าสู่ระบบ ตังค์ไปไหน ด้วยอีเมลนี้ (${mail.email}) แล้วกด "รับ" ที่ ตั้งค่า › การแชร์`,
           'ถ้ายังไม่มีบัญชี ระบบจะสร้างให้',
           link,
           '',

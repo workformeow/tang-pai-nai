@@ -11,7 +11,7 @@ import type { BookLink } from '@/core/book-link'
 import { LanguageService } from '@/core/i18n'
 import { ReportLinkService, sharedPeriodName } from '@/core/report-link'
 import type { ReportLink } from '@/core/report-link'
-import { BookLinkRows } from '@/features/account/components/book-link-rows'
+import { BookLinkRow } from '@/features/account/components/book-link-row'
 import { BookLinkSheet } from '@/features/account/components/book-link-sheet'
 import type { BookLinkSheetState } from '@/features/account/components/book-link-sheet'
 import { EmptyState } from '@/shared/components/empty-state'
@@ -22,7 +22,7 @@ import { EmptyState } from '@/shared/components/empty-state'
  */
 @Component({
   selector: 'app-links-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, HlmSpinner, BookLinkRows, BookLinkSheet, EmptyState],
+  imports: [TranslocoPipe, NgIcon, HlmButton, HlmSpinner, BookLinkRow, BookLinkSheet, EmptyState],
   providers: [provideIcons({ lucideLink })],
   templateUrl: './links-page.html',
 })

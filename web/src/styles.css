@@ -30,6 +30,8 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  /* A link to view a book, apart from the people in it: the same in every theme. */
+  --book-link: oklch(0.48 0.09 215);
   --radius: 0.625rem;
   /* The app header's height, kept up to date by `AppHeader`: where a list toolbar sticks. */
   --tpn-header-h: calc(3.5rem + env(safe-area-inset-top));
@@ -43,6 +45,7 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+  --book-link: oklch(0.8 0.1 210);
 }
 
 /* spartan's sidebar tokens follow the palette's surfaces; the app has no sidebar of its own. */
@@ -63,6 +66,7 @@
   --color-brand: var(--brand);
   --color-income: var(--income);
   --color-expense: var(--expense);
+  --color-book-link: var(--book-link);
 }
 
 @layer base {

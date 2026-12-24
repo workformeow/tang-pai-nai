@@ -2,7 +2,13 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronRight, lucideEllipsisVertical, lucideMail } from '@ng-icons/lucide'
+import {
+  lucideChevronRight,
+  lucideEllipsisVertical,
+  lucideLink,
+  lucideMail,
+  lucideUserPlus,
+} from '@ng-icons/lucide'
 import { toast } from '@spartan-ng/brain/sonner'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
@@ -12,32 +18,30 @@ import { LanguageService } from '@/core/i18n'
 import { SharingService } from '@/core/sharing'
 import type { InviteToMe, ShareGroup } from '@/core/sharing'
 import { WalletService } from '@/core/wallet'
-import { BookLinkRows } from '@/features/account/components/book-link-rows'
+import { BookLinkRow } from '@/features/account/components/book-link-row'
 import { BookLinkSheet } from '@/features/account/components/book-link-sheet'
 import type { BookLinkSheetState } from '@/features/account/components/book-link-sheet'
 import { ShareSheet } from '@/features/account/pages/sharing-page/share-sheet'
 import type { ShareSheetState } from '@/features/account/pages/sharing-page/share-sheet'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
-import { ListToolbar } from '@/shared/components/list-toolbar'
 
 /**
- * Account › แชร์กระเป๋า (docs/features/sharing.md → Web screens, mock-up frames 2 and 6): invites
- * to me, the current book's members and pending invites, wallets shared with nobody, and what
- * others share with me. Online only; offline it shows what was read this session.
+ * Account › การแชร์ (docs/features/sharing.md → Web screens): invites to me, the two ways to share
+ * the current book, everyone who can open it in one list (members, pending invites, links),
+ * wallets shared with nobody, and what others share with me. Online only; offline it shows what was read this session.
  */
 @Component({
   selector: 'app-sharing-page',
-  imports: [
-    TranslocoPipe,
-    NgIcon,
-    HlmButton,
-    BookLinkRows,
-    BookLinkSheet,
-    IconBadge,
-    ListToolbar,
-    ShareSheet,
+  imports: [TranslocoPipe, NgIcon, HlmButton, BookLinkRow, BookLinkSheet, IconBadge, ShareSheet],
+  providers: [
+    provideIcons({
+      lucideChevronRight,
+      lucideEllipsisVertical,
+      lucideLink,
+      lucideMail,
+      lucideUserPlus,
+    }),
   ],
-  providers: [provideIcons({ lucideChevronRight, lucideEllipsisVertical, lucideMail })],
   templateUrl: './sharing-page.html',
 })
 export class SharingPage {
@@ -67,8 +71,12 @@ export class SharingPage {
       .map((id) => this.walletService.byId(id))
       .filter((wallet) => wallet !== null)
   )
-  private allLinks = signal<BookLink[]>([])
-  links = computed(() => this.allLinks().filter((link) => link.bookId === this.book()?.id))
+  /** `null` until read once. */
+  private allLinks = signal<BookLink[] | null>(null)
+  links = computed(() => (this.allLinks() ?? []).filter((link) => link.bookId === this.book()?.id))
+  accessCount = computed(() => this.members().length + this.pending().length + this.links().length)
+  /** Both lists are read, so an empty one really means nobody. */
+  isLoaded = computed(() => this.owner() !== null && this.allLinks() !== null)
   invites = computed(() => this.sharingService.withMe()?.invites ?? [])
   groups = computed(() => this.sharingService.withMe()?.shares ?? [])
 
