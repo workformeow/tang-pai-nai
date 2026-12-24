@@ -15,7 +15,7 @@ import { WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { CustomRangeSheet } from '@/shared/components/period'
 import type { DaySpan } from '@/shared/components/period'
-import { fromDay, toDay } from '@/shared/utils'
+import { deliverFile, fromDay, toDay } from '@/shared/utils'
 import {
   categoryChoices,
   dataSpan,
@@ -272,8 +272,9 @@ export class ExportPage {
         minorUnit: (code) => this.walletService.minorUnit(code),
       })
       const name = exportFileName(this.bookName(), toDay())
-      const shared = await this.deliver(workbook, name)
-      if (shared) {
+      const file = new File([workbook], name, { type: XLSX_TYPE })
+      // Rule 3: the share sheet on a phone, a download on a computer.
+      if ((await deliverFile(this.document, file)) !== 'cancelled') {
         toast.success(
           this.transloco.translate(rows.length === 1 ? 'export.exportedOne' : 'export.exported', {
             count: new Intl.NumberFormat(this.languageService.locale()).format(rows.length),
@@ -283,39 +284,5 @@ export class ExportPage {
     } finally {
       this.isProcessing.set(false)
     }
-  }
-
-  /** Shares the file where the device can (rule 3), else downloads it; false when cancelled. */
-  private async deliver(workbook: Uint8Array<ArrayBuffer>, name: string): Promise<boolean> {
-    const view = this.document.defaultView
-    const file = new File([workbook], name, { type: XLSX_TYPE })
-    const navigator = view?.navigator
-    // Phones share (a sheet to Files, Drive, LINE…); a computer just downloads.
-    // `matchMedia` may be missing (an embedded view, the test DOM).
-    const media = view as Partial<Pick<Window, 'matchMedia'>> | null
-    const coarse =
-      typeof media?.matchMedia === 'function' && media.matchMedia('(pointer: coarse)').matches
-    if (coarse && 'canShare' in (navigator ?? {}) && navigator?.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: name })
-        return true
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
-          return false
-        }
-        // Sharing refused (no user gesture left, policy): fall back to a download.
-      }
-    }
-    const url = URL.createObjectURL(file)
-    const link = this.document.createElement('a')
-    link.href = url
-    link.download = name
-    link.hidden = true
-    // Attached while clicked: a detached link may lose its file name.
-    this.document.body.append(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    return true
   }
 }
