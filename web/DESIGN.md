@@ -343,11 +343,16 @@ text-destructive`) and the action it blocks is disabled.
 - **Notice strip** (ถึงกำหนด, a card that owes money): one 44px line above the list, a rounded
   `bg-brand/10` capsule with a `border-brand/30` line, a 28px `bg-brand` icon disc, the text cut
   to fit and either › (opens a sheet) or one small button.
-- **Hero card** (a debt, an event): the main figure large, a bar or the figures under it, facts
-  lines, a pencil to edit; its actions in one row under it (main, gold tint, outline). A hero
-  about one category (a report's category page) is lit by that category's colour: a soft light
-  from the top, the badge in a ring of it, the share bar in it; small parts Liquid Glass should
-  restyle carry `tpn-hero-ring`, `tpn-hero-chip`, `tpn-hero-track` (report.md → Web screens).
+- **Hero card**: the pattern is a report's category page (owner, 2026-12: H3, the model for the
+  others). **Top**: a 44px badge, beside it the name (with "· flag code") over the main figure
+  `text-3xl` bold, and the card's own action as a glass disc in the top-right corner. **Below** a
+  hairline: up to two figures side by side, each semibold over its muted label, a line between;
+  one figure alone is one line. The top reads on its own, so a shared picture is the top alone.
+  Lit by the user colour it is about, from the badge's corner; text sits on that light, so keep it
+  weak in light mode (AA). Don't force it where two figures lead (the Reports summary). A debt
+  and an event still have the older centred card (a bar or the figures under the amount, facts
+  lines, a pencil; its actions in one row under it: main, gold tint, outline); they move to this
+  one in a change of their own (ROADMAP → Backlog).
 - **Charts** are plain elements with token colours and user colours, never a chart library;
   every bar a button with an `aria-label`. Identity is carried by badge and name, since user
   colours may repeat.

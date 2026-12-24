@@ -5,7 +5,8 @@
 > `/reports/category/:id[/:sub]`, `/reports/excluded`), the Transactions header in its
 > `reports` view. Mock-up: `docs/features/mockups/report.html` (three rounds). The สุทธิ view
 > (#30, rule 17): mock-ups `report-net.html`, `report-net-2.html`, `report-net-3.html`,
-> `report-net-4.html`.
+> `report-net-4.html`. Sharing a category report (rule 18): mock-ups `report-share.html`,
+> `report-share-2.html`.
 
 ## Purpose
 
@@ -85,12 +86,12 @@ No table of its own and no new column. A report reads, for the current book:
     one day with some expense, never for a period that starts after today ("อนาคต").
 11. **Left out** (E5): when the period has `excludeFromReport` rows, a line "ไม่รวมในรายงาน n
     รายการ" with their signed sum opens a page listing them, so a low total is explained.
-12. **Previous period** (E4): a category page shows the same category's amount in the period
-    before (same unit and length, same wallets), named by its dates ("เทียบกับ ก.ย. 2026:
-    1,135.00"), since "เดือนที่แล้ว" would clash with the chip of that name. The summary has
-    **no** "% against the previous period" (E2, declined by the owner). The card adds the change
-    in words as a chip before it ("มากขึ้น 900.00" / "น้อยลง …" / "เท่าเดิม"; none when the period
-    before had nothing): an amount, not a percentage (owner, 2026-12).
+12. **Previous period** (E4): a category page compares with the same category in the period
+    before (same unit and length, same wallets): the change in words, an amount, not a
+    percentage ("มากขึ้น 900.00" / "น้อยลง …" / "เท่าเดิม"), over the period's dates ("จาก ก.ย.
+    2026"), since "เดือนที่แล้ว" would clash with the chip of that name. None when the period
+    before had nothing. The summary has **no** "% against the previous period" (E2, declined by
+    the owner). Until rule 18 the card also said the earlier figure itself.
 13. **A category page lists the rows it counts** (not `excludeFromReport` ones, which have
     their own page, rule 11), in the chosen currency, so its list adds up to its total.
 14. **Empty**: the tab shows the empty state only when the period has no income, expense,
@@ -109,6 +110,20 @@ No table of its own and no new column. A report reads, for the current book:
     summary's สุทธิ. A row takes the name, icon and colour of its side with more money
     (expense on a tie) and opens that side's category page. The choice is a device setting
     kept in localStorage (`tpn-report-view`), รายจ่าย the first time.
+
+18. **Sharing a category report** (owner, 2026-12): the category and sub-category pages make a
+    **picture** (PNG) of the report, on the device, offline too. It is drawn from the data, not a
+    screenshot, so it has no menus and a long list is whole.
+    - It says the category, the period, the currency, the amount, the sub-categories with their
+      shares, "ข้อมูล ณ <day>" and the app's name. **Never** the share of all spending or the
+      change from the period before: with either, the reader could work out the owner's whole
+      spending. Nor who shares it, nor the wallets.
+    - **แสดงธุรกรรม** adds the transactions with their days and notes; **off every time** the
+      sheet opens. At most the **50 newest**, then "และอีก n รายการ"; a day's net still counts all
+      of its rows. Days go by weekday, never "วันนี้": the picture is read later.
+    - It wears the theme and mode in use. A phone opens its share sheet, a computer saves the
+      file (as the export, export.md rule 3); "คัดลอกรูป" where the browser can copy a picture.
+    - Nothing to share, no button: a period without rows.
 
 ## Volume
 
@@ -181,20 +196,25 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - an empty period: `app-empty-state` "ยังไม่มีธุรกรรมในช่วงนี้" with "เพิ่มธุรกรรม" (rule 14).
 - **Category page** (`/reports/category/:id`, the header ‹ and the category's name; same
   period, wallet and currency; the chips and swipe work here too):
-  - a card (the page's `tpn-hero`; owner, 2026-12): lit from the top by the category's own
-    colour; the currency's flag and code in its top-right corner (#23); the 56px badge in a
-    ring of that colour; under it the category's name semibold on a parent's page (owner,
-    2026-11-17: the same line a sub-category's page uses for "อาหาร › กาแฟ"); the total
-    `text-4xl` in the type's colour, rolling when it changes (DESIGN §8); a bar of its share in
-    the category's colour over "89.7% ของรายจ่าย · ต.ค. 2026"; then under a hairline the change
-    chip and "เทียบกับ ก.ย. 2026: 400.00" on one line (rule 12). Liquid Glass makes the ring and
-    the chip glass, the bar a recessed tray and the light stronger;
+  - a card (the page's `tpn-hero`; H3 of three, owner 2026-12, replacing a centred one of six
+    lines), lit from its badge's corner by the category's own colour (Liquid Glass: stronger in
+    dark mode). **Top**: the 44px badge; beside it the category's name semibold ("อาหาร › กาแฟ" on a
+    sub-category's page), "·", the currency's flag and code (#23), and under them the total
+    `text-3xl` in the type's colour, rolling when it changes (DESIGN §8); the **share** button in
+    the top-right corner (rule 18; in the card, not the header, owner 2026-12). **Below** a
+    hairline two parts side by side, a figure over what it is: "89.7%" / "ของรายจ่าย" and "↗ มากขึ้น
+    900.00" / "จาก ก.ย. 2026" (rule 12); with the first alone, one line. The period isn't said: the
+    chips above do;
+  - the **share sheet** (`features/reports/components/share-sheet`): the preview is the very file
+    that is sent, scrolling on its own; the แสดงธุรกรรม switch, which brings the transactions
+    into the preview; คัดลอกรูป and แชร์รูป (บันทึกรูป on a computer), off until the picture matches the
+    switch. The picture's card is the top half of the page's, with the period added;
   - for a parent with sub-categories: "หมวดหมู่ย่อย" as the same split list, with
     its own money as a row under its own name, with no hint line (Q4);
   - "ธุรกรรม n รายการ" and the day cards of the Transactions tab (rule 13); a row opens the
     transaction sheet.
 - **Sub-category page** (`/reports/category/:id/:sub`, `sub` = a child's id or `direct`):
-  "อาหาร › กาแฟ" over the total, the share of the parent, the rows; ‹ goes back to the parent's
+  "อาหาร › กาแฟ" over the total, its share of the parent, the rows; ‹ goes back to the parent's
   page. For `direct` (the parent's own money) the header and the line read the parent's name,
   with a tag "ไม่รวมหมวดหมู่ย่อย" / "Without sub-categories" under it in a tint of its colour, so
   it isn't taken for the parent's whole page (owner, 2026-12: option C of three in a mock-up).
