@@ -113,7 +113,8 @@ no admin role.
   (transaction.md → Web screens).
 - **Reports** (report.md Q6, mock-up B): the currency chips (flag + code) on top, one summary
   card of the chosen currency naming it (one currency too), its income / expense tiles choosing
-  the breakdown (no tab bar); a category page names its currency in its card's corner.
+  the breakdown (no tab bar); a category page names its currency beside its name only when it isn't baht
+  (owner, 2026-12).
 - **Flags**: SVGs from `flag-icons` (MIT, its `LICENSE` kept beside them), only the codes of the
   set, served as static files from `web/public/flags/` (`1x1/` round for the picker, `4x3/`
   elsewhere; the service worker prefetches them like the other assets, so they work offline)

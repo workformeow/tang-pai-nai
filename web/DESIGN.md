@@ -194,7 +194,7 @@ Text in a focusable control is at least 16px (iOS zooms otherwise).
 - **Totals in different currencies** are one line per currency, never added together, in the
   book's wallet order, each led by the currency's **flag and code** (`app-currency-flag`, a
   static SVG; never an emoji flag), because "$" and "¥" are shared. A one-currency-at-a-time
-  screen (Reports) names it the same way. A page's big balance (the Transactions tab) keeps
+  screen (Reports) names it once, on its first card; a page opened from it only when it isn't baht. A page's big balance (the Transactions tab) keeps
   the first currency large and shows each other one as a small `bg-muted` chip under it, flag
   then amount, so a second currency doesn't double the header. Picking a currency is a grid of round flags per
   continent (`sheets/currency-pick`), never a dropdown or a search.
@@ -348,7 +348,7 @@ text-destructive`) and the action it blocks is disabled.
   `bg-brand/10` capsule with a `border-brand/30` line, a 28px `bg-brand` icon disc, the text cut
   to fit and either › (opens a sheet) or one small button.
 - **Hero card**: the pattern is a report's category page (owner, 2026-12: H3, the model for the
-  others). **Top**: a 44px badge, beside it the name (with "· flag code") over the main figure
+  others). **Top**: a 44px badge, beside it the name over the main figure
   `text-3xl` bold, and the card's own action as a glass disc in the top-right corner. **Below** a
   hairline: up to two figures side by side, each semibold over its muted label, a line between;
   one figure alone is one line. The top reads on its own, so a shared picture is the top alone.
@@ -421,7 +421,8 @@ text-destructive`) and the action it blocks is disabled.
 - **Motion**: 150–250ms, ease-out. Nothing loops. Under `prefers-reduced-motion` the movement
   goes and a fade stays.
   - **Along an order** (`appSlide`, `shared/components/slide`): content that changes along a
-    row (period tabs) slides in from the side it moved to; a sheet's views slide by depth like a
+    row (period tabs, on Transactions and the report pages) slides in from the side it moved to,
+    while a page's first card stays and its figures roll; a sheet's views slide by depth like a
     navigation stack (a step in from the right, ‹ brings the earlier one from the left); pages
     likewise, and the header's ‹ goes back to the page it was opened from (`NavHistory`), not
     always its parent. A view whose text field takes the focus as it opens (the note) shows in
