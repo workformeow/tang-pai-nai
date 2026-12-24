@@ -6,10 +6,9 @@ import { lucideChevronRight } from '@ng-icons/lucide'
 import { CATEGORY_DEFAULT_ICON } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import type { CategoryShare } from '@/core/report'
-import { sharePercent } from '@/features/reports/report-view'
-import { IconBadge, userColor } from '@/shared/components/icon-badge'
+import { shareRows } from '@/features/reports/report-rows'
+import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { formatAmount } from '@/shared/utils'
 
 /**
  * A breakdown by category (report.md rules 4–6, owner's choice Q1-B in #10): a thin bar split
@@ -39,9 +38,8 @@ export class ReportShareList {
   rows = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
-    const shares = this.shares()
-    const largest = Math.max(1, ...shares.map((share) => share.amount))
-    return shares.map((share) => {
+    return shareRows(this.shares(), this.total(), this.minorUnit(), locale).map((row) => {
+      const share = row.source
       const notes = [
         share.childCount > 0
           ? this.transloco.translate('reports.childCount', { count: share.childCount })
@@ -49,16 +47,9 @@ export class ReportShareList {
         share.isHidden ? this.transloco.translate('reports.hidden') : null,
       ].filter((note) => note !== null)
       return {
+        ...row,
         key: share.direct ? `${share.id}:direct` : share.id,
         link: `${this.base()}/${share.direct ? 'direct' : share.id}`,
-        // Money on the parent itself goes by the parent's own name (owner, 2026-12).
-        name: share.name,
-        icon: share.icon,
-        color: userColor(share.color),
-        amount: share.amount,
-        money: formatAmount(share.amount, this.minorUnit(), locale),
-        size: (share.amount / largest) * 100,
-        share: sharePercent(share.amount, this.total(), locale),
         note: notes.join(' · '),
       }
     })

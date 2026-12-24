@@ -1,9 +1,16 @@
-import { Component, computed, DestroyRef, effect, inject } from '@angular/core'
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideEqual, lucideSearchX, lucideTrendingDown, lucideTrendingUp } from '@ng-icons/lucide'
+import {
+  lucideEqual,
+  lucideSearchX,
+  lucideShare2,
+  lucideTrendingDown,
+  lucideTrendingUp,
+} from '@ng-icons/lucide'
+import { HlmButton } from '@spartan-ng/helm/button'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
@@ -11,6 +18,10 @@ import { PageTitleStrategy } from '@/core/routing'
 import { PeriodService, TransactionService } from '@/core/transaction'
 import { ReportDayList } from '@/features/reports/components/day-list'
 import { ReportShareList } from '@/features/reports/components/share-list'
+import { ReportShareSheet } from '@/features/reports/components/share-sheet'
+import { IMAGE_ROWS } from '@/features/reports/report-image'
+import type { ReportImage } from '@/features/reports/report-image'
+import { dayGroups, shareRows } from '@/features/reports/report-rows'
 import { periodName, reportView, sharePercent } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
@@ -18,6 +29,7 @@ import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
 import { RollingNumber } from '@/shared/components/rolling-number'
+import { fromDay } from '@/shared/utils'
 
 /** Which part of a category the page shows (report.md Q4–Q5). */
 type Scope = 'whole' | 'direct' | 'child'
@@ -27,7 +39,7 @@ type Scope = 'whole' | 'direct' | 'child'
  * the tab's period, wallets and currency. A top-level category shows its total, its share of
  * the type, the previous period (E4), its sub-categories with "ไม่ระบุหมวดย่อย" for the money on
  * itself, then every counted transaction of it and its children; a sub-category (or "direct")
- * shows only its own. A row opens the transaction sheet.
+ * shows only its own. A row opens the transaction sheet; the card's button shares the report.
  */
 @Component({
   selector: 'app-report-category-page',
@@ -41,12 +53,15 @@ type Scope = 'whole' | 'direct' | 'child'
     Swipe,
     ReportShareList,
     ReportDayList,
+    ReportShareSheet,
+    HlmButton,
     RollingNumber,
   ],
   providers: [
     provideIcons({
       lucideSearchX,
       lucideEqual,
+      lucideShare2,
       lucideTrendingDown,
       lucideTrendingUp,
     }),
@@ -181,31 +196,27 @@ export class ReportCategoryPage {
   /** The parent's own money only: the hero says so under the name. */
   directOnly = computed(() => this.scope() === 'direct')
 
-  shareLine = computed(() => {
+  /** The share of the type's total, or of the parent's for a sub-category. */
+  private shareFact = computed(() => {
     this.languageService.language()
     const category = this.category()
-    if (!category) {
-      return ''
-    }
     const whole =
       this.scope() === 'whole'
         ? this.transloco.translate(
-            category.type === 'income' ? 'reports.wholeIncome' : 'reports.wholeExpense'
+            category?.type === 'income' ? 'reports.wholeIncome' : 'reports.wholeExpense'
           )
-        : category.name
-    const share = sharePercent(this.total(), this.whole(), this.languageService.locale())
-    return `${this.transloco.translate('reports.shareOf', { share, whole })} · ${this.view.period()}`
+        : (category?.name ?? '')
+    return {
+      icon: null,
+      text: sharePercent(this.total(), this.whole(), this.languageService.locale()),
+      label: this.transloco.translate('reports.ofWhole', { whole }),
+    }
   })
 
   /** The hero's tint: the category's own colour (a user colour, arriving as data). */
   color = computed(() => {
     const target = this.target()
     return target ? userColor(target.color) : null
-  })
-  /** The width of the hero's share bar, 0–100. */
-  shareSize = computed(() => {
-    const whole = this.whole()
-    return whole > 0 ? Math.min(100, (this.total() / whole) * 100) : 0
   })
   /** The hero's big figure, signed by the category's type. */
   amountText = computed(() => {
@@ -214,40 +225,84 @@ export class ReportCategoryPage {
   })
 
   /**
-   * E4: the same category in the period before: a chip with the change (up, down or the same;
-   * none when the period before had nothing) over the earlier figure; none for "ทั้งหมด" or a
-   * period to come.
+   * E4: the change from the period before (up, down or the same); none when that one had
+   * nothing, for "ทั้งหมด" or a period to come.
    */
-  previous = computed(() => {
+  private changeFact = computed(() => {
     this.languageService.language()
     const range = this.reportService.previousRange()
-    if (!range) {
+    const earlier = this.earlier()
+    if (!range || earlier === 0) {
       return null
     }
     const period = periodName(this.periodService.unit(), range, this.languageService.locale())
-    const earlier = this.earlier()
     const diff = this.total() - earlier
-    const line = this.transloco.translate('reports.previous', {
-      period,
-      amount: this.view.amount(earlier, false),
-    })
-    if (earlier === 0) {
-      return { line, change: null }
-    }
     const amount = this.view.amount(Math.abs(diff), false)
-    const change =
-      diff === 0
-        ? { icon: 'lucideEqual', text: this.transloco.translate('reports.changeSame') }
-        : diff > 0
-          ? {
-              icon: 'lucideTrendingUp',
-              text: this.transloco.translate('reports.changeMore', { amount }),
-            }
-          : {
-              icon: 'lucideTrendingDown',
-              text: this.transloco.translate('reports.changeLess', { amount }),
-            }
-    return { line, change }
+    if (diff === 0) {
+      return {
+        icon: 'lucideEqual',
+        text: this.transloco.translate('reports.changeSame'),
+        label: this.transloco.translate('reports.sameAs', { period }),
+      }
+    }
+    return {
+      icon: diff > 0 ? 'lucideTrendingUp' : 'lucideTrendingDown',
+      text: this.transloco.translate(diff > 0 ? 'reports.changeMore' : 'reports.changeLess', {
+        amount,
+      }),
+      label: this.transloco.translate('reports.changeFrom', { period }),
+    }
+  })
+  /** The figures under the hero's amount, one or two. */
+  facts = computed(() => {
+    const change = this.changeFact()
+    return change ? [this.shareFact(), change] : [this.shareFact()]
+  })
+
+  shareOpen = signal(false)
+  /**
+   * What a shared picture says: never the share of all spending or the change, from which the
+   * whole could be worked out (owner, 2026-12). Days go by weekday: "วันนี้" is wrong tomorrow.
+   */
+  shareReport = computed((): ReportImage | null => {
+    this.languageService.language()
+    const locale = this.languageService.locale()
+    const target = this.target()
+    const code = this.reportService.currencyCode()
+    if (!target || !code) {
+      return null
+    }
+    const items = this.items()
+    const minorUnit = this.reportService.minorUnit()
+    return {
+      name: this.path() ?? target.name,
+      icon: target.icon,
+      color: userColor(target.color),
+      tag: this.directOnly() ? this.transloco.translate('reports.directOnly') : null,
+      period: this.view.period(),
+      currencyCode: code,
+      amount: this.amountText(),
+      tone: this.total() > 0 ? target.type : 'plain',
+      shares: this.showChildren()
+        ? {
+            heading: this.transloco.translate('reports.subCategories'),
+            rows: shareRows(this.children(), this.total(), minorUnit, locale),
+          }
+        : null,
+      transactions: {
+        heading: this.transloco.translate('reports.count', { count: items.length }),
+        days: dayGroups(items, IMAGE_ROWS, locale, (minor) => this.view.amount(minor)),
+        more:
+          items.length > IMAGE_ROWS
+            ? this.transloco.translate('reports.share.more', { count: items.length - IMAGE_ROWS })
+            : null,
+      },
+      asOf: this.transloco.translate('reports.share.asOf', {
+        date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+          fromDay(this.transactionService.today())
+        ),
+      }),
+    }
   })
 
   constructor() {

@@ -366,10 +366,11 @@
     "subCategories": "หมวดหมู่ย่อย",
     "childCount": "{{count}} หมวดหมู่ย่อย",
     "directOnly": "ไม่รวมหมวดหมู่ย่อย",
-    "shareOf": "{{share}} ของ{{whole}}",
+    "ofWhole": "ของ{{whole}}",
     "wholeExpense": "รายจ่าย",
     "wholeIncome": "รายรับ",
-    "previous": "เทียบกับ {{period}}: {{amount}}",
+    "changeFrom": "จาก {{period}}",
+    "sameAs": "เทียบกับ {{period}}",
     "changeMore": "มากขึ้น {{amount}}",
     "changeLess": "น้อยลง {{amount}}",
     "changeSame": "เท่าเดิม",
@@ -389,7 +390,23 @@
     "walletCount": "{{count}} กระเป๋า",
     "walletCountOne": "1 กระเป๋า",
     "hidden": "ซ่อนอยู่",
-    "allCurrencies": "ทุกสกุล"
+    "allCurrencies": "ทุกสกุล",
+    "share": {
+      "title": "แชร์รายงาน",
+      "preview": "ตัวอย่างรูปที่จะแชร์",
+      "transactions": "แสดงธุรกรรม",
+      "transactionsHint": "{{count}} รายการ พร้อมวันที่และโน้ต",
+      "transactionsLimit": "{{limit}} รายการล่าสุดจาก {{count}} พร้อมวันที่และโน้ต",
+      "more": "และอีก {{count}} รายการ",
+      "asOf": "ข้อมูล ณ {{date}}",
+      "copy": "คัดลอกรูป",
+      "copied": "คัดลอกรูปแล้ว",
+      "copyFailed": "คัดลอกรูปไม่ได้ ลองบันทึกรูปแทน",
+      "send": "แชร์รูป",
+      "save": "บันทึกรูป",
+      "saved": "บันทึกรูปแล้ว",
+      "failed": "สร้างรูปไม่ได้ ลองปิดแล้วเปิดใหม่"
+    }
   },
   "account": {
     "appearance": "การแสดงผล",

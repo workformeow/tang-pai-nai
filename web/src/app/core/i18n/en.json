@@ -366,10 +366,11 @@
     "subCategories": "Sub-categories",
     "childCount": "{{count}} sub-categories",
     "directOnly": "Without sub-categories",
-    "shareOf": "{{share}} of {{whole}}",
+    "ofWhole": "of {{whole}}",
     "wholeExpense": "expenses",
     "wholeIncome": "income",
-    "previous": "Compared with {{period}}: {{amount}}",
+    "changeFrom": "than {{period}}",
+    "sameAs": "from {{period}}",
     "changeMore": "{{amount}} more",
     "changeLess": "{{amount}} less",
     "changeSame": "No change",
@@ -389,7 +390,23 @@
     "walletCount": "{{count}} wallets",
     "walletCountOne": "1 wallet",
     "hidden": "Hidden",
-    "allCurrencies": "All currencies"
+    "allCurrencies": "All currencies",
+    "share": {
+      "title": "Share report",
+      "preview": "Preview of the picture",
+      "transactions": "Show transactions",
+      "transactionsHint": "{{count}} transactions, with dates and notes",
+      "transactionsLimit": "Latest {{limit}} of {{count}}, with dates and notes",
+      "more": "and {{count}} more",
+      "asOf": "As of {{date}}",
+      "copy": "Copy picture",
+      "copied": "Picture copied",
+      "copyFailed": "Couldn't copy the picture. Try saving it instead.",
+      "send": "Share picture",
+      "save": "Save picture",
+      "saved": "Picture saved",
+      "failed": "Couldn't make the picture. Close this and try again."
+    }
   },
   "account": {
     "appearance": "Appearance",
