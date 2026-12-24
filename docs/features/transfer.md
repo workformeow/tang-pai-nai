@@ -79,7 +79,8 @@ different amounts or dates, delete / undo / conflicts work exactly as for a tran
    confirm counts them with the transactions ("ธุรกรรม n รายการ"). A refused book create
    refuses its transfers too (category rule 12).
 10. **Order** with transactions: `occurredOn` desc, `createdAt` desc, `id` desc (transaction
-    rule 13); a transfer's two rows sit together, the outgoing one first (Q5).
+    rule 13); a transfer's two rows sit together, the incoming one on top (Q5): the list is
+    newest first, so read from the bottom up the money leaves before it arrives.
 11. Transfers are written offline like everything else; only a device whose browser storage refused the local database (offline-sync rule 1) adds, edits and
     deletes them only while online and the server answers.
 
@@ -126,7 +127,7 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   - It replaced the "โอนเงิน" row of the Transactions tab's ⋮ menu and the button on the Wallets
     tab's total card, both gone.
 - **List rows** (Q5, the owner replaces DESIGN.md §5's "transfers are neutral"): a transfer shows
-  as **two rows**, the outgoing one first: a muted ⇄ badge, the title "โอนเงิน", under it
+  as **two rows**, the incoming one on top (rule 10): a muted ⇄ badge, the title "โอนเงิน", under it
   "โอนไปยัง ออมทรัพย์" / "ได้รับจาก กสิกร", then the note; the amount signed and coloured like any
   money that leaves or enters a wallet: **−1,000.00 in the expense colour** on the from side,
   **+1,000.00 in the income colour** on the to side. Each row is a side of one wallet, so:
@@ -158,4 +159,4 @@ Q5 two rows, outgoing first, red − / green + with "โอนไปยัง" /
 §5's neutral transfers); Q6 editing or deleting either row changes the whole transfer; Q7 the
 to wallet remembered per from wallet; the summary's "โอน" line; book delete counts
 transfers with transactions; "Transactions" stays the English tab label (asked while building). The two ways in of Q4 were replaced by the form switch in
-2026-12 (Web screens).
+2026-12 (Web screens). Q5's "outgoing first" was turned round on 2026-12-24 (rule 10).

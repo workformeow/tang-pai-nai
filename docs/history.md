@@ -16,6 +16,18 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: A transfer's incoming row on top (fix, 2026-12-24)
+
+"ทุกกระเป๋า" shows a transfer as two rows recorded at the same moment, the outgoing one on top (#9,
+Q5). In a list that runs newest first, that read as the money arriving before it left. Web only, no
+migration. Spec: [transfer.md](features/transfer.md) rule 10.
+
+- **"ได้รับจาก" now shows above "โอนไปยัง"**, for transfers already recorded too: only the sort changed.
+- **The export keeps the outgoing row first**: its rows run oldest first, so it is the same order.
+- **Turned down**: one "K Bank → Line" row in "ทุกกระเป๋า", a new kind of row for a sorting problem.
+- **Checked**: 1,108 web specs and the build. **Not checked**: the end-to-end tests (none covers a
+  transfer), the list by hand in the app.
+
 ## Done: One page for sharing (SP, 2026-12-24)
 
 The links to view a book (#34) gave แชร์กระเป๋า a second ＋ that looked just like the first, and up to
