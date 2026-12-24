@@ -1,12 +1,10 @@
 # Offline & sync
 
-> Status: **Built** (rules 1–12; rules 13 and 15 with sharing 16.1, 14 and 16 with 16.2: [sharing.md](sharing.md)). Built in two parts
-> (decided at the start of #4a, one PR each): **4a.1** trusted device, encrypted local database,
-> PIN lock and the wipe rules (rules 1–7, web only: the API already answers `SESSION_REVOKED` /
-> `SESSION_EXPIRED`); **4a.2** sync (rules 8–12: sync tables, `/sync/push`, `/sync/pull`,
-> outbox, sync status). Server code lives in `api/src/features/sync/` with the per-table
-> registry in `api/src/core/sync/`. The web side (local database, outbox, sync rounds, app lock)
-> lives in `web/src/app/core/offline/`; the sync pill and sheet in `web/src/app/layout/`.
+> Status: **Built** (4a.1: rules 1–7; 4a.2: rules 8–12; rules 13–16 with sharing 16.1 and 16.2,
+> [sharing.md](sharing.md)). API: `api/src/features/sync/`, the per-table registry in
+> `api/src/core/sync/`. Web: `web/src/app/core/offline/` (local database, vault, outbox, sync
+> rounds), `features/auth/pages/lock-page` (PIN lock), `layout/sync-status` and
+> `sheets/sync-sheet`.
 
 ## Purpose
 

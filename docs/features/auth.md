@@ -1,14 +1,11 @@
 # Auth
 
-> Status: **4.1 built** (email code + magic link, sessions, sign-out, `/auth/me`); **4.2 built**
-> (optional password, recent auth, step-up code); **4.3 built** (Google sign-in); **4.4a built**
-> (Account › Security: sessions, linking / unlinking Google, mail on credential change, rules
-> 28–31); **4.4b built** (phone OTP, rules 21–27); **profile built** (display name, rule 33). See
-> [history](../history.md#done-auth-4).
-> Code lives in `src/features/auth/`, token helpers in
-> `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`.
-> Adapted from `tripsurance-be/src/features/auth/` (refresh rotation, sessions, httpOnly cookie,
-> dummy-hash timing guard); what changed from it and why is in
+> Status: **Built** (4.1–4.4b, the display name, #32 optimistic start); phone (4.4b) is hidden
+> on the web behind `PHONE_FEATURE`. API: `src/features/auth/`, token helpers in
+> `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`. Web:
+> `core/auth`, `features/auth`. Adapted from `tripsurance-be/src/features/auth/` (refresh
+> rotation, sessions, httpOnly cookie, dummy-hash timing guard). How each part was built:
+> [history](../history.md#done-auth-4); what changed from tripsurance and why:
 > [history](../history.md#done-docs-refactor-designmd-and-auth-2026-12-12).
 
 ## Purpose

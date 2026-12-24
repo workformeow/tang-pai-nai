@@ -1,13 +1,9 @@
 # Wallet
 
-> Status: **Built** in #6.2; the per-wallet category list (now `unusedCategoryIds`) and the
-> "หมวดหมู่ที่ใช้" row in 7.2. API: `api/src/features/wallet/` (sync handler only; tables
+> Status: **Built** (6.2; the category list per wallet in 7.2, real balances in #8.1, members in
+> #16, archive cleanup in #27). API: `api/src/features/wallet/` (sync handler only; tables
 > `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets`
-> (Wallets tab), `sheets/wallet-sheet`, `layout/wallet-first-step`. Rules 4's and 6's "has transactions" and the
-> real balance came with #8.1 (device + server check for the currency); members (#16).
-> #27 (archive cleanup): archiving only hides a wallet, its money still counts in the total
-> (rules 6–7); `hiddenCategoryIds` became `unusedCategoryIds`; the form's archive and delete
-> became action rows.
+> (Wallets tab), `sheets/wallet-sheet`, `layout/wallet-first-step`.
 
 ## Purpose
 

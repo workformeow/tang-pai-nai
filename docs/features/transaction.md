@@ -1,10 +1,9 @@
 # Transaction
 
-> Status: **8.1 built** (the table, the form, the Transactions tab with its Money Lover header,
-> real balances, the "has transactions" rules of wallets and categories). **8.2 built**: quick
-> amounts, toasts on top, "ใช้บ่อย" categories, copy, save and add another, the last type. API: `api/src/features/transaction/`
-> (sync handler only). Web: `core/transaction` (`TransactionService`, `period.ts`),
-> `layout/transactions-header`, `sheets/transaction-sheet`, `sheets/view-wallet-sheet`,
+> Status: **Built** (8.1 the table, the form and the Transactions tab; 8.2 quick amounts, "ใช้บ่อย",
+> copy, save and add another). API: `api/src/features/transaction/` (sync handler only). Web:
+> `core/transaction` (`TransactionService`, `period.ts`), `layout/transactions-header`,
+> `sheets/transaction-sheet`, `sheets/view-wallet-sheet`,
 > `shared/components/period/custom-range-sheet`, `features/transactions` (the Transactions tab).
 
 ## Purpose
