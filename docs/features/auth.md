@@ -5,7 +5,7 @@
 > `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`. Web:
 > `core/auth`, `features/auth`. Adapted from `tripsurance-be/src/features/auth/` (refresh
 > rotation, sessions, httpOnly cookie, dummy-hash timing guard). How each part was built:
-> [history](../history.md#done-auth-4); what changed from tripsurance and why:
+> [history](../history-before-2026-12.md#done-auth-4); what changed from tripsurance and why:
 > [history](../history.md#done-docs-refactor-designmd-and-auth-2026-12-12).
 
 ## Purpose
