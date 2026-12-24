@@ -70,9 +70,7 @@ None.
   next to the Reports tab's own signals; the period signals are shared.
 - `formatMoney(…, signed)` (`@/shared/utils`) writes the signed net.
 
-## Open questions
-
-None.
+## Decisions
 
 **Decided while building** (owner, 2026-11-17): the name is **ภาพรวม** / **Overview**, not
 "ภาพรวมทุกสกุล"; a currency with no money moving in the period has no row; "n กระเป๋า" counts

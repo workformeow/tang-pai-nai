@@ -221,7 +221,7 @@ Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md 
 - **Transfer**: never income or expense (transfer rule 5).
 - **Budget** (backlog) would reuse the by-category aggregate.
 
-## Open questions
+## Decisions
 
 **Settled at the start of #10** (owner, round 1 of the mock-up):
 

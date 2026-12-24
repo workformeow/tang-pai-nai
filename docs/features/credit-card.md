@@ -106,7 +106,7 @@ None: the column travels through `/sync/push` and `/sync/pull` (`SyncWalletRow`)
 - **Export**: a card's rows are like any wallet's; the wallets sheet marks it in a "บัตรเครดิต"
   column (export.md rule 6, since 2026-12).
 
-## Open questions
+## Decisions
 
 Settled with the owner on 2026-11-15 (mock-up `credit-card.html`): **Q1** the "หลังหักหนี้บัตร"
 line: yes. **Q2** entry points: all three (Wallets tab card section, the card's Transactions

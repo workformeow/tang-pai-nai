@@ -107,7 +107,7 @@ its row for a second create quietly: [recurring.md](recurring.md) rule 9).
 
 ### Device: local database (web)
 
-- **Engine** (decided at the start of #4a after a spike, see Open questions): the official SQLite
+- **Engine** (decided at the start of #4a after a spike, see Decisions): the official SQLite
   WASM build (`@sqlite.org/sqlite-wasm`) running **in memory**. The whole database is
   exported, encrypted (rule 4) and saved as **one snapshot in IndexedDB** (`tpn-vault`); opening
   the app decrypts it back into memory. The wasm file is copied to `/sqlite/` and prefetched by the service worker, so it
@@ -377,7 +377,7 @@ opens.
 - **App shell (#3)** provides the service worker and storage persistence only. The local database
   and sync arrive with #4a.
 
-## Open questions
+## Decisions
 
 - **Local database library**: decided at the start of #4a, **SQLite WASM in memory + one
   encrypted snapshot in IndexedDB** (Data model → Device). Spike in headless Chromium with made-up
@@ -403,6 +403,9 @@ opens.
   tables synced in 4a.2), rather than a table that exists only in the API tests: that way the
   web app's outbox, offline writes, two devices, conflicts and rejections can be tried for real.
 - **Sync status**: decided at the start of 4a.2, one pill in the header (Web screens).
+
+## Open questions
+
 - **Auto-lock timeout** 5 min and **PIN length** 6: adjustable in settings later? (With the PIN
   optional since after #16.2, a choice of timeout, e.g. at once / 1 / 5 / 15 min, is the next step
   for those who keep it on.)

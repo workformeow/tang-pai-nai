@@ -296,7 +296,7 @@ delete online only (offline-sync rules 13â€“16, [sharing](sharing.md) rules 10â€
   parent category's total includes its children's. `list` takes a filter (categories, counted
   or left-out rows, a currency) for the report's pages.
 
-## Open questions
+## Decisions
 
 Settled at the start of #8 (owner): the Money Lover header comes in 8.1 rather than a temporary
 month stepper (no build-then-remove); no time of day (rule 13); archived wallets and categories

@@ -1,6 +1,6 @@
 # Transfer
 
-> Status: **Built** in #9 (Open questions: what the owner settled). Builds on
+> Status: **Built** in #9 (Decisions: what the owner settled). Builds on
 > [transaction.md](transaction.md). API: `api/src/features/transfer/` (sync handler only).
 > Web: `core/transaction` (`TransferService`, `TransactionService.entries` / `transferSides`),
 > `sheets/transfer-sheet`, the ⋮ menu in `layout/transactions-header`, the Wallets tab button.
@@ -144,7 +144,7 @@ None of its own: table `transfers` in `/sync/pull` and `/sync/push` (OpenAPI
   of either table starts the tabs).
 - **Reports (#10), Budget (backlog)**: never read this table for income / expense.
 
-## Open questions
+## Decisions
 
 Settled at the start of #9 (owner, from two rounds of HTML mock-ups): Q1 a `transfers` table
 of its own, shown as transactions; Q2 the same currency only (each wallet has one); Q3 no fee

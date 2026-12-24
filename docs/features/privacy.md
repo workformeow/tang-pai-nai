@@ -133,8 +133,8 @@ Error codes: `ACCOUNT_EMAIL_MISMATCH` (422), `REAUTH_REQUIRED` (403).
 - **Offline** (web): `OfflineService.wipe()`, and the revoked-session path for other devices.
 - **Env**: `TEST_VERSION` in [docs/env.md](../env.md) (staging `true`).
 
-## Open questions
+## Decisions
 
-- None. Decided with the owner (2026-11): notice + test line + sign-in line, deletion in the app,
+- Decided with the owner (2026-11): notice + test line + sign-in line, deletion in the app,
   at once, three confirmations (recent auth, typed email, button), owners warned about members,
   members' rows stay the owner's as "สมาชิก".

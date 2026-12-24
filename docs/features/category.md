@@ -342,7 +342,7 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   counts as income or expense. Reports and budgets group by category; a parent's total includes
   its children.
 
-## Open questions
+## Decisions
 
 Settled at the start of 7.3 (owner; mock-up of the views:
 [mockups/category-merge.html](mockups/category-merge.html)): a category merges into **any**

@@ -96,7 +96,11 @@ Which screens/sheets the web app needs, and how they behave on a phone.
 
 What other features read from / write to this one.
 
+## Decisions
+
+What the owner settled, dated (Q1, Q2, … when the rules above cite them).
+
 ## Open questions
 
-Undecided points, with a proposal.
+Undecided points, with a proposal. Once settled, they move to Decisions.
 ```

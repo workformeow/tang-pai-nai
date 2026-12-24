@@ -7,7 +7,8 @@ and what comes next, and links here for the details. A section is written when i
 change contradicts an older section, the newer section, the feature's doc and the code are
 right. The step-by-step refactor plans of 2026-12 (`docs/plans/`) were removed once done; what
 they kept on purpose is in `api/AGENTS.md` §1 and `web/AGENTS.md` §5 (Lint), and git has the
-rest.
+rest. Sections older than 2026-12-24 point at a feature doc's "Open questions" for what the
+owner settled: that heading is now "Decisions" ("Open questions" keeps only what's still open).
 
 ---
 

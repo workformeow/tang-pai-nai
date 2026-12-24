@@ -137,7 +137,7 @@ Glossary: สมุด / Book (DESIGN.md §11).
 - **Offline sync**: `books` is a pushable synced table (`core/sync` handler, the reference
   for `wallets`; device schema step + `SYNC_TABLES` entry).
 
-## Open questions
+## Decisions
 
 - (Decided in #16.2, replacing 16.1's Wallets tab section: books shared with you are a
   "แชร์กับฉัน" group in the switcher, online only: [sharing.md](sharing.md) rule 10.)

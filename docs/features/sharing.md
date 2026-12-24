@@ -188,6 +188,3 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
   `features/sync`; the transactions handler's `shared` hook says which fields an editor keeps.
 - Auth: the invitee signs in the usual way; matching uses `users.email` + `emailVerifiedAt`.
 
-## Open questions
-
-- None for 16.2.
