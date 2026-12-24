@@ -89,14 +89,25 @@
       }
       .boot-wait-only,
       .boot-slow-only,
+      .boot-failed-only,
+      .boot-retry,
       .boot-step > span,
       html[lang='en'] .boot-th,
       html:not([lang='en']) .boot-en {
         display: none;
       }
       .boot-wait .boot-wait-only,
-      .boot-slow .boot-slow-only {
+      .boot-slow .boot-slow-only,
+      .boot-failed .boot-failed-only {
         display: block;
+      }
+      .boot-slow .boot-retry,
+      .boot-failed .boot-retry {
+        display: inline-block;
+      }
+      #boot-splash.boot-failed .boot-wait-only,
+      #boot-splash.boot-failed .boot-slow-only {
+        display: none;
       }
       #boot-splash[data-step='app'] [data-for='app'],
       #boot-splash[data-step='auth'] [data-for='auth'],
@@ -122,16 +133,18 @@
         animation: boot-slide 1.3s ease-in-out infinite;
       }
       .boot-step,
-      .boot-slow-only p {
+      .boot-slow-only,
+      .boot-failed-only {
         margin: 10px 0 0;
         font-size: 13px;
         line-height: 1.6;
         color: var(--muted-foreground, #6b7280);
       }
-      .boot-slow-only p {
+      .boot-slow-only,
+      .boot-failed-only {
         margin-top: 18px;
       }
-      .boot-slow-only button {
+      .boot-retry {
         margin-top: 12px;
         height: 36px;
         padding: 0 16px;
@@ -191,21 +204,25 @@
           >
         </p>
       </div>
-      <div class="boot-slow-only">
-        <p>
-          <span class="boot-th">การเชื่อมต่อใช้เวลานานกว่าปกติ<br />กรุณารอสักครู่ หรือลองใหม่อีกครั้ง</span>
-          <span class="boot-en"
-            >This is taking longer than usual.<br />Please wait, or try again.</span
-          >
-        </p>
-        <button type="button">
-          <span class="boot-th">ลองใหม่</span><span class="boot-en">Try again</span>
-        </button>
-      </div>
+      <p class="boot-slow-only">
+        <span class="boot-th">การเชื่อมต่อใช้เวลานานกว่าปกติ<br />กรุณารอสักครู่ หรือลองใหม่อีกครั้ง</span>
+        <span class="boot-en"
+          >This is taking longer than usual.<br />Please wait, or try again.</span
+        >
+      </p>
+      <p class="boot-failed-only">
+        <span class="boot-th">เปิดแอปไม่สำเร็จ<br />กรุณาตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง</span>
+        <span class="boot-en"
+          >The app couldn't open.<br />Check your internet connection, then try again.</span
+        >
+      </p>
+      <button type="button" class="boot-retry">
+        <span class="boot-th">ลองใหม่</span><span class="boot-en">Try again</span>
+      </button>
     </div>
     <script>
       // The splash's timers: after 1 s the bar and the step, after 10 s "longer than usual" and a
-      // reload. Angular's BootSplash (core/boot) sets the step and removes it.
+      // reload. Angular's BootSplash (core/boot) sets the step, says a page failed and removes it.
       ;(function () {
         var splash = document.getElementById('boot-splash')
         setTimeout(function () {

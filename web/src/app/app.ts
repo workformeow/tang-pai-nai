@@ -28,18 +28,22 @@ export class App {
     inject(NavHistory)
     // Catches the browser's install offer (`beforeinstallprompt`) whatever page opens first.
     inject(DeviceStorageService)
-    // docs/features/loading.md rule 1: the splash stays until the first navigation ends (a page,
-    // sign-in, the lock screen…), redirects included.
+    // docs/features/loading.md rule 1: the splash stays until a page is on screen (sign-in, the
+    // lock screen…). A navigation cancelled for another one isn't there yet: the next one is
+    // still loading. One that fails leaves nothing to show, so the splash offers a retry.
     const splash = inject(BootSplash)
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
-        if (
-          event instanceof NavigationEnd ||
-          event instanceof NavigationError ||
-          (event instanceof NavigationCancel && event.code !== NavigationCancellationCode.Redirect)
-        ) {
+        if (event instanceof NavigationEnd) {
           splash.done()
+        } else if (
+          event instanceof NavigationError ||
+          (event instanceof NavigationCancel &&
+            event.code !== NavigationCancellationCode.Redirect &&
+            event.code !== NavigationCancellationCode.SupersededByNewNavigation)
+        ) {
+          splash.failed()
         }
       })
     // An open sheet (CDK overlay) hides the rest of <body> from screen readers and closes on a

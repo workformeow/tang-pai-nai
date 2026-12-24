@@ -31,6 +31,11 @@ export class BootSplash {
     setTimeout(() => splash.remove(), FADE_MS + 50)
   }
 
+  /** Rule 1: no page could open (its chunk didn't load, say): say so and offer a retry at once. */
+  failed(): void {
+    this.splash()?.classList.add('boot-failed')
+  }
+
   private splash(): HTMLElement | null {
     return this.document.getElementById('boot-splash')
   }
