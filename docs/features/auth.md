@@ -256,7 +256,8 @@ Raw OTPs, link tokens and refresh tokens are **never stored**, only their hashes
 20. Cleanup: a daily **Vercel Cron** job (`GET /auth/cleanup`, protected by `CRON_SECRET`)
     deletes challenges, sessions (a rotated one counts as revoked) and rate-limit buckets more
     than 7 days past expiry or revocation, wallet invites more than 7 days past expiry
-    ([sharing.md](sharing.md) rule 5), and demo users created more than 24 hours ago with all
+    ([sharing.md](sharing.md) rule 5), report links past expiry ([report.md](report.md) rule 19),
+    and demo users created more than 24 hours ago with all
     their data ([demo.md](demo.md) rule 13). It replaces tripsurance's `setInterval`, which can't run on serverless.
     Until deploy, the same job runs locally as an npm script.
 

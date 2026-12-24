@@ -1,12 +1,13 @@
 # Report
 
-> Status: **Built** (#10), web only: every figure is computed on the device from the local
-> database, no API change. Web: `core/report` (`ReportService`), `features/reports` (the tab,
+> Status: **Built** (#10): every figure is computed on the device from the local database. The API
+> has a part in sharing by link only (rule 19, `src/features/report-link`). Web: `core/report` (`ReportService`), `features/reports` (the tab,
 > `/reports/category/:id[/:sub]`, `/reports/excluded`), the Transactions header in its
 > `reports` view. Mock-up: `docs/features/mockups/report.html` (three rounds). The สุทธิ view
 > (#30, rule 17): mock-ups `report-net.html`, `report-net-2.html`, `report-net-3.html`,
 > `report-net-4.html`. Sharing a category report (rule 18): mock-ups `report-share.html`,
-> `report-share-2.html`.
+> `report-share-2.html`; by link (rule 19): `report-share.html` C1–C4, `core/report-link`, the public
+> page `/s/:token` and Account › ลิงก์ที่แชร์ (`features/account/pages/links-page`).
 
 ## Purpose
 
@@ -24,12 +25,23 @@ transactions as the Transactions tab and never stores a total (ROADMAP → Money
 
 ## Data model
 
-No table of its own and no new column. A report reads, for the current book:
+A report has no table of its own and no column. It reads, for the current book:
 
 - `transactions` (live, `excludeFromReport = 0`) joined to `categories` (`type`, `parentId`,
   name, icon, colour; archived ones included) and `wallets` (`currencyCode`);
 - `transfers` only for ยอดเริ่มต้น / ยอดสุดท้าย (rule 9), never for income or expense
   (transfer rule 5).
+
+A link (rule 19) is a row of **`report_links`** (migration `0026`), on the server only, never synced:
+
+| Column      | What                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
+| `id`        | uuid, used to list and cancel                                           |
+| `userId`    | who made it; `onDelete: 'cascade'`                                      |
+| `tokenHash` | SHA-256 of the token in the link, unique; the token itself isn't stored |
+| `content`   | JSON: the report as the device sent it                                  |
+| `createdAt` | epoch ms; the "ข้อมูล ณ" day                                              |
+| `expiresAt` | epoch ms                                                                |
 
 ## Business rules
 
@@ -124,6 +136,24 @@ No table of its own and no new column. A report reads, for the current book:
     - It wears the theme and mode in use. A phone opens its share sheet, a computer saves the
       file (as the export, export.md rule 3); "คัดลอกรูป" where the browser can copy a picture.
     - Nothing to share, no button: a period without rows.
+19. **Sharing by link** (owner, 2026-12): the same report as a page that anyone with the link reads
+    without signing in.
+    - **A snapshot**: the device sends the figures and the server keeps them as they were, so the
+      page doesn't follow later edits ("ข้อมูล ณ <day>") and the API repeats no report rule.
+    - It holds what the picture holds (rule 18) and **never** the share of all spending, the change
+      from the period before, who shares it, or the wallets. The API refuses any other field.
+      Without แสดงธุรกรรม (off every time) the transactions **aren't sent**, not just hidden.
+      With it, the **500 newest**, cut at a whole day so each day's net is right, then "และอีก n
+      รายการ" (a single longer day is cut).
+    - It lasts **1, 7 (default) or 30 days**, at most **20 open links** per user
+      (`REPORT_LINK_LIMIT`). Expired ones stop opening at once and are deleted by the daily
+      cleanup (auth.md rule 20).
+    - The token is random and only its **hash** is stored, so the link is shown **once**, when it is
+      made. The page sends the token to the API in a request body, as its request logs keep addresses.
+    - **Cancelling** (Account › ลิงก์ที่แชร์) deletes it at once. Expired, cancelled and never existed
+      all read the same: "เปิดลิงก์นี้ไม่ได้".
+    - Making, listing and cancelling need the network. A **demo** can look at the link side but not
+      make one (demo.md rule 9). Deleting the account deletes its links.
 
 ## Volume
 
@@ -147,7 +177,14 @@ after #9: switching month ≈ 0.10 s, "ทั้งหมด" ≈ 0.47 s, the ne
 
 ## Endpoints
 
-None. The tab reads the local database only.
+The tab reads the local database only. Sharing by link (rule 19):
+
+| Method | Path                 | Auth   | What                                                                                                                  |
+| ------ | -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/report-links`      | user   | `{ days, report }` → `{ id, token, createdAt, expiresAt }`; `403` in a demo, `409 REPORT_LINK_LIMIT`; body up to 1 MB |
+| GET    | `/report-links`      | user   | their open links: name, period, with transactions or not, until when                                                  |
+| DELETE | `/report-links/:id`  | user   | cancels it; `404` when it isn't theirs or is gone                                                                     |
+| POST   | `/report-links/open` | public | `{ token }` → the report, `createdAt`, `expiresAt`; `404` for any that doesn't open                                   |
 
 ## Web screens
 
@@ -208,7 +245,12 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - the **share sheet** (`features/reports/components/share-sheet`): the preview is the very file
     that is sent, scrolling on its own; the แสดงธุรกรรม switch, which brings the transactions
     into the preview; คัดลอกรูป and แชร์รูป (บันทึกรูป on a computer), off until the picture matches the
-    switch. The picture's card is the top half of the page's, with the period added;
+    switch. The picture's card is the top half of the page's, with the period added. **รูป | ลิงก์**
+    is the header switch (DESIGN.md → Sheets and forms; รูป first every time) and the content
+    slides with it. **ลิงก์**: the preview is the page the reader will see, แสดงธุรกรรม, "ลิงก์ใช้ได้" 1 / 7 /
+    30 วัน with the date it ends, and สร้างลิงก์; then a second view, "สร้างลิงก์แล้ว", with the link,
+    what it holds, until when, คัดลอก and ส่งลิงก์ (where the browser can share). Offline or in a
+    demo สร้างลิงก์ is off, with a line saying why;
   - for a parent with sub-categories: "หมวดหมู่ย่อย" as the same split list, with
     its own money as a row under its own name, with no hint line (Q4);
   - "ธุรกรรม n รายการ" and the day cards of the Transactions tab (rule 13); a row opens the
@@ -218,6 +260,12 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   page. For `direct` (the parent's own money) the header and the line read the parent's name,
   with a tag "ไม่รวมหมวดหมู่ย่อย" / "Without sub-categories" under it in a tint of its colour, so
   it isn't taken for the parent's whole page (owner, 2026-12: option C of three in a mock-up).
+- **Shared report page** (`/s/:token`, public, outside the app's shell): the report card
+  (`shared-report-card`, the same as the preview), "ลิงก์ใช้ได้ถึง <day>" and the language switch;
+  no link into the app. "เปิดลิงก์นี้ไม่ได้" when it is gone; another failure offers ลองใหม่. Search
+  engines are told not to index it (`vercel.json`).
+- **Account › ลิงก์ที่แชร์** (`/account/links`): the open links, each with its category and period, รวม
+  ธุรกรรม or เฉพาะยอด, until when, and ยกเลิกลิงก์ (at once, no confirmation).
 - **Left out page** (`/reports/excluded`, "ไม่รวมในรายงาน"): one line on what the switch does,
   then the period's left-out rows in day cards.
 - **Look** (moved from DESIGN.md, 2026-12-12):
@@ -303,6 +351,11 @@ tile, N2 a pill on the สุทธิ line, **N3** icons on the breakdown card.
 (`report-net-4.html`): N3 with no heading, S1 icon + word or **S2 icons only**, both styles.
 Chosen: N3 / S2, then (from the app) ovals on the top right; pairing by name only; the cross
 link "รับคืน ฿1,000 · อาหาร (รายรับ) ›" on a category page was dropped.
+
+**Sharing by link** (owner, 2026-12): a random token, not a JWT, so one link can be cancelled. In a
+demo the link side was first hidden; the owner didn't find it and asked for it shown with the
+button off, like Account's rows. รูป | ลิงก์ was first a full-width tab row; it became the ➕ sheet's
+header switch, which takes no room from the preview.
 
 **Decided while building** (owner, from the Playwright screenshots): the previous period is
 named by its dates (rule 12); a wallet with only transfers shows its summary, not the empty

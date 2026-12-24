@@ -119,6 +119,7 @@ One line per feature; the details are in its spec and its section of
 | 31  | Live updates of sharing       | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17)                                                                                                                                                                                                                    |
 | DP  | Design polish                 | —   | ✅  | small UI rounds, each a section in [history](docs/history.md): DP balance chips, one-line notices, card corners, several tags; NA rolling numbers and the category hero; RO reorder mode; AW wallets in Account; LT the list toolbar; RA recurring add; FT the Finance tab; RB report balances; RS sharing a category report as a picture. Rules in [design](web/DESIGN.md) and each feature's doc |
 | 32  | Optimistic start              | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions)                                                                                                                                                                                               |
+| 33  | Share a report by link        | ✅  | ✅  | a category report as a public page for 1, 7 or 30 days, listed and cancelled in Account. [spec](docs/features/report.md) (rule 19)                                                                                                                                                                                                                       |
 | XL  | Excel export                  | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6)                                                                                                                                                                                          |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
@@ -248,15 +249,9 @@ Agreed with the user. Do not re-propose alternatives unless asked.
   app for real, set up production by [docs/deploy.md](docs/deploy.md) (Vercel `main`, its own
   Turso, Resend and Turnstile keys, the daily cron jobs) and run every migration on its database
   first.
-- **Share a category report by link** (after RS, owner 2026-12, agreed as the second round; mock-up
-  [report-share.html](docs/features/mockups/report-share.html) C1–C4): a second tab "ลิงก์" in the
-  share sheet and a public page without signing in. Agreed: the figures **as they were when
-  shared** (a snapshot the device sends, so the API repeats no report rules); transactions are
-  sent only when แสดงธุรกรรม is on, never hidden on the page alone; a random token stored as a
-  hash (not a JWT, so a link can be cancelled at once), good for 1, 7 (default) or 30 days, then
-  deleted; no name of who shares; the links listed in Account with "ยกเลิกลิงก์". Needs a table,
-  endpoints and a line in the privacy notice, which says today that only people you share
-  wallets with see your data.
+- **One look for the switches** (after #33, owner 2026-12): the debt sheet's ยืม / ให้ยืม could move to
+  the sheet header's switch (`app-sheet-switch`), and the full-width segmented tracks could get its
+  sliding thumb. When to use which: DESIGN.md → Sheets and forms.
 - **The H3 hero card on events and debts** (after RS, owner 2026-12): DESIGN.md → Hero card. An
   event: income / net below; a debt keeps its progress bar.
 - **Budget** (was #11, moved here after #10 by the owner: never used in Money Lover, and the
