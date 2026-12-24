@@ -79,7 +79,7 @@ describe('App', () => {
     const tabs = [...compiled.querySelectorAll('nav a')].map(
       (a) => a.getAttribute('aria-label') ?? a.textContent.trim()
     )
-    expect(tabs).toEqual(['ธุรกรรม', 'กระเป๋า', 'รายงาน', 'ตั้งค่า'])
+    expect(tabs).toEqual(['ธุรกรรม', 'การเงิน', 'รายงาน', 'ตั้งค่า'])
     expect(compiled.querySelector('nav button')?.getAttribute('aria-label')).toBe('เพิ่มธุรกรรม')
     expect(compiled.querySelector('h1')?.textContent).toContain('ธุรกรรม')
   })

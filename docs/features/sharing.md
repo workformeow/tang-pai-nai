@@ -156,9 +156,9 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
   dot on the Account tab while invites to me are pending. Live updates and their toasts: rule 17.
 - **Book switcher** (16.2): the own books, then "แชร์กับฉัน": one row per owner's book
   (name · ของ <owner> · how many wallets · role). Picking one makes every tab show it:
-  Transactions (the shared wallets), Wallets (their balances, no wallet actions or debts),
+  Transactions (the shared wallets), Finance (their total and กิจกรรม; no cards or other rows),
   Reports ("รายงานดูได้เฉพาะสมุดของคุณ"); ➕ and a row open the usual transaction sheet (no
-  event or repeat rows: none are shared). Offline: the group is disabled, a shared book in use
+  event or repeat rows and no transfer switch: none are shared). Offline: the group is disabled, a shared book in use
   shows "ใช้งานไม่ได้ขณะออฟไลน์" with a way back. 16.1's "แชร์กับฉัน" section of the Wallets tab
   and `/wallets/shared/:id` are gone.
 - The data lives in `SharingService` (memory only), loaded after the shell's first render with a

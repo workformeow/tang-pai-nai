@@ -125,7 +125,7 @@ export class WalletService {
    */
   totals = computed<CurrencyTotal[]>(() => this.sumByCurrency(this.wallets()))
 
-  /** The part of `totals()` in archived wallets (the Wallets tab's archived heading, #27). */
+  /** The part of `totals()` in archived wallets (Account › กระเป๋า's archived heading, #27). */
   archivedTotals = computed<CurrencyTotal[]>(() => this.sumByCurrency(this.archived()))
 
   /** Open credit cards, in order (credit-card rule 6). */

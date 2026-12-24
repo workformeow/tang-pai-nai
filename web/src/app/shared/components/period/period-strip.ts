@@ -9,11 +9,12 @@ export interface PeriodChip {
 
 /**
  * The period chips under a tab's header (transaction.md → Web screens, DESIGN.md §2): one row
- * that scrolls sideways without a scrollbar, the chosen chip kept in view.
+ * that scrolls sideways without a scrollbar, the chosen chip kept in view. `[stripEnd]` stays put
+ * at its right end (the "ดูตาม" button).
  */
 @Component({
   selector: 'app-period-strip',
-  host: { class: 'block' },
+  host: { class: 'flex items-center pb-2' },
   templateUrl: './period-strip.html',
 })
 export class PeriodStrip {

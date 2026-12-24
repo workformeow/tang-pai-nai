@@ -65,14 +65,14 @@ New in #23: MOP, KHR, IDR, PHP, MMK, INR, AED, CHF, TRY, CAD, NZD.
 5. `sortOrder` (ties broken by `code`) is the order inside the picker's groups and the fallback
    of rule 6.
 6. **Lists per currency follow the book's wallet order** (owner, #23: the user orders wallets
-   already): the Wallets tab's totals and the cards' owed totals, the Transactions tab's summary
+   already): the Finance tab's totals and the cards' owed totals, the Transactions tab's summary
    table rows, Reports' summary cards and currency chips, an event's money. A currency sits where its
    first wallet sits in the book's order (archived wallets included); one with no wallet goes
    after, by rule 5.
 7. **Amounts always use the currency's `minorUnit`** for display and input (`formatMoney`,
    `formatAmount`, the amount field, the keypad); never `Intl.NumberFormat`'s default digits for a
    currency (they differ, e.g. IDR). With `minorUnit` 0 the keypad's "." is off.
-8. Where more than one currency is listed (the Wallets tab's totals), each line starts with the
+8. Where more than one currency is listed (the Finance tab's totals), each line starts with the
    flag and the code: `narrowSymbol` gives "$" to USD, SGD, HKD, MOP, AUD, CAD, NZD and "¥" to both
    JPY and CNY.
 9. **Groups and flags are hard-coded in the web app** (display only, owner 2026-11): code → group
@@ -106,8 +106,8 @@ no admin role.
 - **Amount keypads** (the transaction, transfer, debt and debt entry sheets): the wallet's flag
   and code beside the amount (not pickable: it is the wallet's); the quick-amount row only in a
   THB wallet (`QuickAmountsService.forCurrency`); "." off with `minorUnit` 0 (rule 7).
-- **Wallets tab**: rule 8 on the totals when there is more than one currency (one currency looks
-  as before); the flag and code under the name of a wallet that isn't THB.
+- **Finance tab**: rule 8 on the totals when there is more than one currency (one currency looks
+  as before). **Account › กระเป๋า**: the flag and code under the name of a wallet that isn't THB.
 - **Transactions tab** (owner, 2026-11): with more than one currency in view, one table, a row
   per currency, no chips (they read as a filter of the list); the list keeps every currency
   (transaction.md → Web screens).

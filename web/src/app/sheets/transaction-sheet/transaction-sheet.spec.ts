@@ -12,7 +12,7 @@ import { findOp, getRow, listOps, OfflineService, putRow, SyncService } from '@/
 import type { LocalDatabase } from '@/core/offline'
 import { openTestDatabase } from '@/core/offline/testing-db'
 import { occurrenceId, RecurringService } from '@/core/recurring'
-import { QuickAmountsService, TransactionService } from '@/core/transaction'
+import { QuickAmountsService, TransactionService, TransferService } from '@/core/transaction'
 import { TransactionSheet } from './transaction-sheet'
 
 describe('TransactionSheet', () => {
@@ -498,6 +498,79 @@ describe('TransactionSheet', () => {
     expect(button(th.transactions.save)?.disabled).toBe(true)
   })
 
+  describe('the switch to a transfer (transfer.md → Web screens)', () => {
+    const tab = (name: string) =>
+      [...body().querySelectorAll<HTMLElement>('app-form-switch [role="tab"]')].find(
+        (el) => el.textContent.trim() === name
+      )
+    const root = document.documentElement
+
+    afterEach(() => delete root.dataset['sheetSwap'])
+
+    it('hands the wallet, amount, date and note to the transfer form, and keeps the rest', async () => {
+      await open({ mode: 'create', walletId: 'Card', occurredOn: '2026-11-02' })
+      expect(tab(th.transactions.formTransaction)?.getAttribute('aria-selected')).toBe('true')
+      // The heading stays for screen readers.
+      expect(body().querySelector('h2.sr-only')?.textContent.trim()).toBe(
+        th.transactions.createHeading
+      )
+      await keys('1', '8', '5')
+      await click('หมวดหมู่ ', true)
+      await click('Food')
+      tab(th.transactions.formTransfer)?.click()
+      expect(root.dataset['sheetSwap']).toBe('now')
+      expect(TestBed.inject(TransferService).sheet()).toMatchObject({
+        mode: 'create',
+        occurredOn: '2026-11-02',
+        values: { fromWalletId: 'Card', toWalletId: '', amount: 18500, note: '' },
+        draft: { type: 'expense', values: { categoryId: 'Food' } },
+      })
+      // The transfer form closes this one once it is open; the last to close ends the swap.
+      transactions.sheet.set(null)
+      await settle()
+      fixture.componentInstance.finish()
+      expect(root.dataset['sheetSwap']).toBe('done')
+      await open({ mode: 'create' })
+      fixture.componentInstance.finish()
+      expect(root.dataset['sheetSwap']).toBeUndefined()
+    })
+
+    it('starts on income / expense, closing a transfer form it was switched from', async () => {
+      const transfers = TestBed.inject(TransferService)
+      transfers.open({ mode: 'create' })
+      await open({ mode: 'create' })
+      expect(transfers.sheet()).toBeNull()
+      expect(tab(th.transactions.formTransaction)?.getAttribute('aria-selected')).toBe('true')
+    })
+
+    it('is only on a plain add with two open wallets', async () => {
+      const values = {
+        walletId: 'Cash',
+        categoryId: 'Food',
+        amount: 100,
+        occurredOn: '2026-11-02',
+        note: '',
+        excludeFromReport: false,
+      }
+      const id = transactions.save(null, values)
+      for (const state of [
+        { mode: 'edit', id },
+        { mode: 'create', repeat: true },
+        { mode: 'create', eventId: 'e1' },
+        { mode: 'create', values: { ...values, debtId: 'd1' } },
+        { mode: 'create', values, occurrence: { ruleId: 'r1', on: '2026-11-02' } },
+      ] as const) {
+        await open(state)
+        expect(tab(th.transactions.formTransfer)).toBeUndefined()
+      }
+      await open({ mode: 'create' })
+      expect(tab(th.transactions.formTransfer)).toBeDefined()
+      wallet('Card', { sortOrder: 1, isArchived: true })
+      await settle()
+      expect(tab(th.transactions.formTransfer)).toBeUndefined()
+    })
+  })
+
   describe('a shared book (sharing rules 10, 11)', () => {
     const useShared = (role: 'editor' | 'viewer') => {
       offline.sharedActive.set(true)
@@ -524,11 +597,12 @@ describe('TransactionSheet', () => {
       offline.sharedActive.set(false)
     })
 
-    it('is the same form, without "ทำซ้ำ" (no rules are shared)', async () => {
+    it('is the same form, without "ทำซ้ำ" or the switch (no rules or transfers are shared)', async () => {
       useShared('editor')
       await open({ mode: 'create' })
       await click(th.transactions.more)
       expect(button(th.recurring.repeat, true)).toBeUndefined()
+      expect(body().querySelector('app-form-switch')).toBeNull()
       expect(button(th.transactions.save)?.disabled).toBe(false)
     })
 

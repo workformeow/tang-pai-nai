@@ -5,30 +5,15 @@ import { lucideChevronLeft } from '@ng-icons/lucide'
 import { BookService } from '@/core/book'
 import { NavHistory, PageTitleStrategy, parentOf } from '@/core/routing'
 import { WalletService } from '@/core/wallet'
-import {
-  currentUrl,
-  isBookTab,
-  isReportCurrencies,
-  isReportsTab,
-  isTransactionsTab,
-} from '@/layout/book-routes'
+import { currentUrl, isBookTab, isReportsTab, isTransactionsTab } from '@/layout/book-routes'
 import { BookSwitcher } from '@/layout/book-switcher/book-switcher'
-import { ReportUnitMenu } from '@/layout/report-unit-menu/report-unit-menu'
 import { SyncStatus } from '@/layout/sync-status/sync-status'
 import { TransactionsHeader } from '@/layout/transactions-header/transactions-header'
 import { UpdateBanner } from '@/layout/update-banner/update-banner'
 
 @Component({
   selector: 'app-header',
-  imports: [
-    TranslocoPipe,
-    NgIcon,
-    SyncStatus,
-    UpdateBanner,
-    BookSwitcher,
-    TransactionsHeader,
-    ReportUnitMenu,
-  ],
+  imports: [TranslocoPipe, NgIcon, SyncStatus, UpdateBanner, BookSwitcher, TransactionsHeader],
   providers: [provideIcons({ lucideChevronLeft })],
   host: {
     class:
@@ -46,14 +31,10 @@ export class AppHeader {
   /** The book tabs show the current book instead of the title (book.md → Web screens). */
   /** A page inside a tab has a ‹: back where it was opened from, else up (`NavHistory`). */
   parent = computed(() => parentOf(this.url()))
-  /** The Reports tab's own page shares the Transactions tab's header (report.md Q2–Q3). */
-  reportsHeader = computed(() => isReportsTab(this.url()))
-  /** "ดูตาม" on the all-currencies page, the Reports tab's own units (#24). */
-  unitMenu = computed(() => isReportCurrencies(this.url()))
-  /** The Transactions tab's own header, once its first-wallet step is done (wallet rule 12). */
+  /** The header the Transactions and Reports tabs share (report.md Q2–Q3), once its first-wallet step is done (wallet rule 12). */
   transactionsHeader = computed(
     () =>
-      (isTransactionsTab(this.url()) || this.reportsHeader()) &&
+      (isTransactionsTab(this.url()) || isReportsTab(this.url())) &&
       this.bookService.current() !== null &&
       this.walletService.hasWallet()
   )

@@ -2,7 +2,7 @@
 
 > Status: **Built** in #18 (agreed with the owner, mock-up `docs/features/mockups/credit-card.html`).
 > Builds on [wallet.md](wallet.md) and [transfer.md](transfer.md). API: a column on `wallets`
-> (`features/wallet`). Web: `core/wallet`, the Wallets tab, `sheets/wallet-sheet`,
+> (`features/wallet`). Web: `core/wallet`, the Finance tab, `sheets/wallet-sheet`,
 > `sheets/transfer-sheet`, the Transactions tab.
 
 ## Purpose
@@ -54,10 +54,12 @@ a bill is paid with **one transfer** from a counted wallet to the card.
    rules, same row, same undo.
 5. **Transfer sheet** (opened any other way): when the destination is a card that owes money, a
    chip "ใช้ยอดค้าง <amount>" under the amount fills the amount owed in.
-6. **Wallets tab**: open cards leave the wallet list for their own section **บัตรเครดิต (n)**
-   under the actions, each with its amount owed (expense colour) and a **ชำระ** button while it
+6. **Finance tab** (the Wallets tab until 2026-12): open cards have their own section
+   **บัตรเครดิต (n)** under the total, each with its amount owed (expense colour) and a **ชำระ** button while it
    owes something; the heading's right side shows the total owed per currency. Under ยอดรวม a
    small line "หลังหักหนี้บัตร <total − owed>" per currency, only while a card owes money (Q1).
+   Account › กระเป๋า lists the cards in a section of their own too, with what they owe and no
+   ชำระ; tapping one there edits it.
    Archived cards go to the archived group like any wallet. Reorder mode keeps one order for all
    wallets (`sortOrder`); the sections show them in that order.
 7. **Transactions tab, one card in view**: the header's figure is labelled "ค้างจ่าย" (the
@@ -89,7 +91,7 @@ None: the column travels through `/sync/push` and `/sync/pull` (`SyncWalletRow`)
 - **Wallet form**: a **บัตรเครดิต** switch above "ไม่รวมในยอดรวม", with the line
   "รายจ่ายนับในรายงาน · ชำระบัตรด้วยการโอน". While it is on, "ไม่รวมในยอดรวม" is on and disabled,
   with the line "บัตรเครดิตไม่รวมในยอดรวมเสมอ".
-- **Wallets tab**: rule 6 (mock-up frame 1).
+- **Finance tab**: rule 6 (mock-up frame 1).
 - **Pay sheet**: rule 4 (frame 3); its title is "ชำระบัตร", the destination row isn't a picker.
 - **Card in the Transactions tab**: rule 7 (frame 4).
 - **Cards on "ทุกกระเป๋า"**: rule 10 (the row's square wallet corner, 2026-12, after the

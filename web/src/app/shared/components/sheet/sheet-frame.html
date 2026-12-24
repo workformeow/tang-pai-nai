@@ -1,4 +1,7 @@
-<div class="grid min-h-13 grid-cols-[5.5rem_minmax(0,1fr)_5.5rem] items-center">
+<div
+  class="grid min-h-13 items-center"
+  [class]="titleHidden() ? 'grid-cols-[auto_1fr]' : 'grid-cols-[5.5rem_minmax(0,1fr)_5.5rem]'"
+>
   <div class="justify-self-start">
     <button
       hlmBtn
@@ -16,7 +19,12 @@
       />
     </button>
   </div>
-  <h2 hlmDrawerTitle class="truncate text-center text-lg font-semibold">{{ title() }}</h2>
+  <h2
+    hlmDrawerTitle
+    [class]="titleHidden() ? 'sr-only' : 'truncate text-center text-lg font-semibold'"
+  >
+    {{ title() }}
+  </h2>
   <!-- The header icons share one glass capsule, as on iOS. -->
   <div class="flex justify-self-end rounded-full has-[button]:tpn-glass [&_button]:rounded-full">
     <ng-content select="[sheetActions]" />

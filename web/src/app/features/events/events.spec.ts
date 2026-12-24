@@ -40,9 +40,7 @@ describe('Events pages and sheet', () => {
   beforeEach(async () => {
     toastState.dismiss()
     localStorage.clear()
-    setup = await setUpEvents('2026-11-09', [
-      { path: 'transactions/events', children: eventsRoutes },
-    ])
+    setup = await setUpEvents('2026-11-09', [{ path: 'finance/events', children: eventsRoutes }])
     db = setup.db
     events = TestBed.inject(EventService)
     setup.event('cm', { name: 'เชียงใหม่' })
@@ -75,7 +73,7 @@ describe('Events pages and sheet', () => {
   })
 
   it('lists open events with their expense, the current ones tagged, finished ones folded', async () => {
-    await harness.navigateByUrl('/transactions/events')
+    await harness.navigateByUrl('/finance/events')
     await settle()
     expect(text()).toContain('ยังไม่จบ (2)')
     expect(text()).toContain('เชียงใหม่')
@@ -92,7 +90,7 @@ describe('Events pages and sheet', () => {
   })
 
   it('shows an event’s totals, its categories and its rows by day (rule 4)', async () => {
-    await harness.navigateByUrl('/transactions/events/cm')
+    await harness.navigateByUrl('/finance/events/cm')
     await settle()
     expect(text()).toContain('฿8,640.00')
     expect(text()).toContain('+500.00')
@@ -106,7 +104,7 @@ describe('Events pages and sheet', () => {
   })
 
   it('finishes and reopens the trip, and adds a row tagged to it (rules 5, 6)', async () => {
-    await harness.navigateByUrl('/transactions/events/cm')
+    await harness.navigateByUrl('/finance/events/cm')
     await settle()
     await click(th.events.close)
     expect(events.item('cm')?.event.isClosed).toBe(true)
@@ -118,7 +116,7 @@ describe('Events pages and sheet', () => {
   })
 
   it('creates an event from the sheet: today’s start, an optional end not before it', async () => {
-    await harness.navigateByUrl('/transactions/events')
+    await harness.navigateByUrl('/finance/events')
     await settle()
     await click(th.events.add)
     const name = body().querySelector<HTMLInputElement>(
@@ -150,7 +148,7 @@ describe('Events pages and sheet', () => {
   })
 
   it('deletes an event after asking: its rows stay (rule 7)', async () => {
-    await harness.navigateByUrl('/transactions/events/cm')
+    await harness.navigateByUrl('/finance/events/cm')
     await settle()
     await click(th.events.edit)
     await click(th.events.delete)

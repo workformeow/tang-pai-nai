@@ -5,7 +5,7 @@
 > transaction and recurring handlers too). Web: `core/debt` (`DebtService`),
 > `core/wallet/debt-tables.ts` (the tables and their SQL, read by name by wallets, categories,
 > transactions, recurring rules and reports), `features/debts` (the pages under
-> `/wallets/debts` and their sheets). Mock-up: [mockups/debt.html](mockups/debt.html) (frame
+> `/finance/debts` and their sheets). Mock-up: [mockups/debt.html](mockups/debt.html) (frame
 > numbers below). Builds on [transaction.md](transaction.md), [transfer.md](transfer.md),
 > [recurring.md](recurring.md) and [offline-sync.md](offline-sync.md).
 
@@ -166,16 +166,14 @@ linked transactions and rule → the rule's occurrences.
 
 ## Web screens
 
-Mock-up frames in brackets. Where (Q9): the Wallets tab's card and the ⋮ menu (Account ›
-ข้อมูลของฉัน had a row until 2026-11: debts are data, not settings, and two ways in are enough).
+Mock-up frames in brackets. Where: the Finance tab's row, since 2026-12 the only way in
+(Q9's Wallets tab card and ⋮ row, and Account's row until 2026-11, are gone).
 
-- **Wallets tab** (1): under the total, above the wallets (2026-11: 20 wallets pushed it out of
-  sight), a titled card **"ยืม-คืน"**: "ยืมมา · ต้องคืน n
-  รายการ" (left amount, expense colour) and "ให้ยืม · รอรับคืน n รายการ" (income colour, "เลย
-  กำหนด n" in red), each opening the debts page on that tab. ยอดรวม stays the wallets' total
-  (Q8; "หลังหักหนี้" is an option). With no open debt either way it is one row, "ไม่มีหนี้ค้าง ›",
-  to the debts page.
-- **Debts page** `/wallets/debts` (2, 10): tabs ยืมมา | ให้ยืม, the total left, open debts by due
+- **Finance tab** (1): the row **"ยืม-คืน"** under "ติดตาม", always there: "ต้องคืน n · รอรับคืน n
+  · เลยกำหนด n" (the last in red) and at its right what is left each way, borrowed in the expense
+  colour and lent in the income colour, a line per currency; "ไม่มีหนี้ค้าง" with none open. It
+  opens the debts page. ยอดรวม stays the wallets' total (Q8; "หลังหักหนี้" is an option).
+- **Debts page** `/finance/debts` (2, 10): tabs ยืมมา | ให้ยืม, the total left, open debts by due
   date (none last): badge (the category's for `repaid`, a muted hand otherwise), person, note and
   "คืนแล้ว x จาก y" with a thin bar, a "ผ่อน" tag, the left amount and the due date (overdue in
   red), under "ยังไม่ปิด (n)", the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (the
@@ -188,7 +186,7 @@ Mock-up frames in brackets. Where (Q9): the Wallets tab's card and the ⋮ menu 
   (two radio rows, borrowed only); "ผ่อนเป็นงวด" (the repeat view of #12 plus a count); under
   "เพิ่มเติม" "กำหนดคืน". Editing changes person, note, due date only (amounts are entries);
   delete in the header (12).
-- **Debt page** `/wallets/debts/:id` (5, 7): the left amount large, the bar, paid / total, due,
+- **Debt page** `/finance/debts/:id` (5, 7): the left amount large, the bar, paid / total, due,
   how it counts; the next instalment (its rule) when there is one; buttons **คืนเงิน** /
   **รับคืน** (main), **ยืมเพิ่ม** / **ให้ยืมเพิ่ม** (gold tint), **ปิดหนี้** (outline); the history,
   newest first, each row opening its sheet.
@@ -203,22 +201,21 @@ Mock-up frames in brackets. Where (Q9): the Wallets tab's card and the ⋮ menu 
   signed by the money in the wallet. The summary card gets a line **"หนี้ (ยืม/คืน)"** with the
   view's signed entry net when not zero (like "โอน"). Linked transactions carry a small hand
   mark after the category name; their form shows "หนี้: แม่ ›" under เพิ่มเติม.
-- **The ⋮ menu** (11): "ยืม-คืน ›".
 - **Reports**: no new screen; the summary chips get "หนี้" like "โอนเงิน" when the period has
   entries.
 - **Sync sheet**: a refused debt reads "หนี้ · แม่", an entry "คืนเงิน · แม่ · 2,000.00"; "แก้"
   opens the debt page (`FIX_ROUTES`).
 - **Delete confirms**: a wallet can't be deleted with entries (rule 9); a category says it is
   used by n debts; the book's counts "หนี้ n รายการ".
-- **Look** (moved from DESIGN.md, 2026-12-12): the Wallets tab card's rows have a muted hand
-  badge, "เลยกำหนด n" in `text-destructive`, the left amount in the expense / income colour; the
+- **Look** (moved from DESIGN.md, 2026-12-12): the Finance tab's row has a muted hand
+  badge, "เลยกำหนด n" in `text-destructive`, the left amounts in the expense / income colour; the
   debts page's tabs are `app-tab-row`, "คืนแล้ว x จาก y" `text-xs` with no symbol over a 6px bar
   (brand gold for borrowed, income green for lent), the due date red when overdue, closed rows
   at 65% opacity; the debt page is a hero card (DESIGN.md §6) with its actions in one row
   (main, gold tint, outline), history rows tagged "รายจ่าย" / "รายรับ" when counted and a muted
   note when not.
 
-Glossary: ยืม-คืน / Loans (the section: the card, the ⋮ row, the page title; owner 2026-11,
+Glossary: ยืม-คืน / Loans (the section: the Finance tab's row, the page title; owner 2026-11,
 after หนี้สิน, หนี้ / เงินกู้ and ยืมมา | ให้ยืม read as three names for one thing), หนี้ / debt (one
 of them: แก้ไขหนี้, ปิดหนี้, ลบหนี้, "หนี้: แม่ ›"; adding one says which way: เพิ่มรายการยืม /
 Add money borrowed, เพิ่มรายการให้ยืม / Add money lent), ยืมมา / Borrowed, ให้ยืม / Lent, คืนเงิน / Repay,

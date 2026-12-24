@@ -66,7 +66,7 @@ export type EventSheetState =
   /** "Fix" of a rejected event op, with the refused values. */
   | { mode: 'fix'; opId: string; id: string }
 
-export const EVENTS_ROUTE = '/transactions/events'
+export const EVENTS_ROUTE = '/finance/events'
 
 export const EVENT_LIMITS = {
   NAME_MAX: 50,

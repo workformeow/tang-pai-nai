@@ -21,10 +21,13 @@
           <form [formGroup]="form" class="flex min-h-0 flex-1 flex-col" (ngSubmit)="save()">
             <app-sheet-frame
               [title]="heading() | transloco"
+              [titleHidden]="canSwitch()"
               [leadingLabel]="'sheet.close' | transloco"
               (leading)="finish()"
             >
-              @if (rule(); as current) {
+              @if (canSwitch()) {
+                <app-form-switch sheetActions kind="transaction" (switched)="toTransfer()" />
+              } @else if (rule(); as current) {
                 <!-- A recurring rule (recurring.md → Web screens): pause / resume, delete. -->
                 <div sheetActions class="flex">
                   <button

@@ -87,10 +87,10 @@ The row shape is in OpenAPI (`SyncBookRow`).
 Glossary: สมุด / Book (DESIGN.md §11).
 
 - **Create step** (rule 5): the Transactions tab shows an empty state "สร้างสมุดแรก" with one
-  line on what a book is and a "สร้างสมุด" button that opens the book form. The Wallets
+  line on what a book is and a "สร้างสมุด" button that opens the book form. The Finance
   and Reports tabs show the same empty state, and the ➕ button goes to the Transactions tab
   while there is no book.
-- **No wallet yet**: once a book exists, the Transactions and Wallets tabs show the
+- **No wallet yet**: once a book exists, the Transactions and Finance tabs show the
   first-wallet step (wallet rule 12, #6.2).
 - **Book form** (a compact sheet, DESIGN.md §6; reworked in #6.2): the icon on its colour and
   the name on one row; tapping the icon opens an "ไอคอนและสี" view (colour swatches, the curated
@@ -99,18 +99,18 @@ Glossary: สมุด / Book (DESIGN.md §11).
   categories go with the book (categories from 7.2). Used for create and edit; "fix" of
   a rejected book op opens it with the refused values (`FIX_ROUTES` →
   `/account/books?fix=<opId>`). Closing never asks: unsaved input goes with the sheet.
-- **Book switcher** (decided at the start of #6.1): on the Transactions, Wallets and Reports
+- **Book switcher** (decided at the start of #6.1): on the Transactions, Finance and Reports
   tabs the header's left side shows the current book: one glass capsule with its icon and a
-  ▾, the same on every tab (owner, 2026-11; the name was there on the Wallets tab only, and the
-  header changed shape between tabs). The Wallets tab shows its title in the centre. Tapping it opens a sheet: the books in order with a check on the current one, "จัดการ
+  ▾, the same on every tab (owner, 2026-11; the name was there on the second tab only, and the
+  header changed shape between tabs). The Finance tab shows its title in the centre. Tapping it opens a sheet: the books in order with a check on the current one, "จัดการ
   สมุด" as a header icon and "เพิ่มสมุด" (hidden at 20) as the sheet's button. The Account tab keeps its page title.
   With no book yet (rule 5) the capsule holds a muted book icon instead (label "เลือกสมุด") and
   opens the same sheet; it shows once the device knows its books, never during the first pull.
 - **Account tab** (owner, 2026-12, [mock-up](mockups/account-wallets.html) A1): the group
   "สมุดที่ใช้อยู่" holds one row, the current book by its own badge and name with "ทั้งหมด n
   สมุด" under it, opening Account › สมุด. Under it "ข้อมูลในสมุดนี้" lists what the book holds,
-  side by side: กระเป๋า (the Wallets tab, "ใช้อยู่ n ใบ · เก็บถาวร n"), หมวดหมู่ ("รายจ่าย n ·
-  รายรับ n"), แท็ก, แชร์กระเป๋า, รายการซ้ำ and ส่งออกไฟล์ Excel, each with a count rather
+  side by side: กระเป๋า (`/account/wallets`, "ใช้อยู่ n ใบ · เก็บถาวร n"), หมวดหมู่ ("รายจ่าย n ·
+  รายรับ n"), แท็ก, แชร์กระเป๋า and ส่งออกไฟล์ Excel, each with a count rather
   than the book's name. Wallets and categories are siblings of a book, so a category no longer
   reads as part of a wallet. With no book yet the second group is "ข้อมูลของฉัน", every row
   "ยังไม่มีสมุด".
@@ -126,7 +126,7 @@ Glossary: สมุด / Book (DESIGN.md §11).
 ## Interactions
 
 - **Wallet (#6.2)**: `wallets.bookId` (required); a wallet push is rejected when its book
-  isn't the user's live book. The Wallets tab lists the current book's wallets.
+  isn't the user's live book. Account › กระเป๋า lists the current book's wallets.
 - **Category (#7)**: one category set per book, `categories.bookId`; a wallet can hide
   categories it doesn't use. The default set is written **by the device that creates the
   book**, in the same local write as the book (decided at the start of #6.1, so two

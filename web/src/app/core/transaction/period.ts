@@ -1,7 +1,7 @@
 import { addDays, addMonths, fromDay, toDay } from '@/shared/utils'
 import type { DayRange } from './transaction.type'
 
-/** "ดูตาม" in the ⋮ menu (transaction.md → Web screens). */
+/** "ดูตาม" at the end of the period strip (transaction.md → Web screens). */
 export type PeriodUnit = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'all' | 'custom'
 
 export const PERIOD_UNITS: readonly PeriodUnit[] = [

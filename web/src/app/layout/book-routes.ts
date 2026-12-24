@@ -4,15 +4,15 @@ import { NavigationEnd, Router } from '@angular/router'
 import { filter, map } from 'rxjs'
 
 /** The tabs that show a book's data: the switcher and the create step live there. */
-const BOOK_TABS = ['/transactions', '/wallets', '/reports']
+const BOOK_TABS = ['/transactions', '/finance', '/reports']
 
 /** The tabs that need a wallet: the first-wallet step lives there (wallet rule 12). */
-const WALLET_TABS = ['/transactions', '/wallets']
+const WALLET_TABS = ['/transactions', '/finance']
 
 const under = (tabs: readonly string[], url: string): boolean =>
   tabs.some((tab) => url === tab || url.startsWith(`${tab}/`) || url.startsWith(`${tab}?`))
 
-/** A book tab's URL. e.g. `isBookTab('/wallets/debts')` → `true`, `isBookTab('/account')` → `false` */
+/** A book tab's URL. e.g. `isBookTab('/finance/debts')` → `true`, `isBookTab('/account')` → `false` */
 export const isBookTab = (url: string): boolean => under(BOOK_TABS, url)
 
 /**
@@ -44,10 +44,3 @@ export const isReportsTab = (url: string): boolean => url.split(/[?#]/)[0] === '
  * e.g. `isTransactionsTab('/transactions#top')` → `true`
  */
 export const isTransactionsTab = (url: string): boolean => url.split(/[?#]/)[0] === '/transactions'
-
-/**
- * The all-currencies report page (#24), whose header holds the Reports tab's "ดูตาม".
- * e.g. `isReportCurrencies('/reports/currencies')` → `true`
- */
-export const isReportCurrencies = (url: string): boolean =>
-  url.split(/[?#]/)[0] === '/reports/currencies'

@@ -40,6 +40,7 @@ Owner's rule (2026-11): one name per thing, the same in the UI, the code, the AP
 | --------------------- | --------------------------------------------- | -------------------------------------- |
 | สมุด / Book            | `book`, `books`, `bookId`, `BookService`      | A set of wallets and categories (#6.1) |
 | โปรไฟล์ / Profile      | `user`, `AuthUser`, `UserProfile`, `/auth/me` | The person: display name, email        |
+| การเงิน / Finance      | `finance`, `/finance`, `FinancePage`          | The second tab: total, cards, ติดตาม    |
 | ซ่อน / Hidden          | `isHidden`, `setHidden`, `hiddenBy`           | A category off in every wallet (#27)   |
 | ไม่ใช้ / Off (Not used) | `unusedCategoryIds`, `isUnusedIn`, `unusedIn` | A category off in one wallet (#27)     |
 | เก็บถาวร / Archived    | `isArchived`                                  | A wallet only; still in the total      |

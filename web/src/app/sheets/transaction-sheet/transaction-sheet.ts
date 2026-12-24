@@ -43,7 +43,12 @@ import {
   toRule as toRuleRow,
 } from '@/core/recurring'
 import type { RepeatValues } from '@/core/recurring'
-import { QuickAmountsService, TRANSACTION_LIMITS, TransactionService } from '@/core/transaction'
+import {
+  QuickAmountsService,
+  TRANSACTION_LIMITS,
+  TransactionService,
+  TransferService,
+} from '@/core/transaction'
 import type {
   EventOption,
   TagOption,
@@ -72,6 +77,8 @@ import { TagChip } from '@/shared/components/tag-chip'
 import { WalletPick, walletPickItem } from '@/shared/components/wallet-pick'
 import { addDays, amountText, toDay, parseMajor } from '@/shared/utils'
 import { EventPick } from '@/sheets/event-pick/event-pick'
+import { FormSwap } from '@/sheets/form-swap'
+import { FormSwitch } from '@/sheets/form-switch/form-switch'
 import { RepeatView } from '@/sheets/repeat-view/repeat-view'
 import { TagPick } from '@/sheets/tag-pick/tag-pick'
 import { TransactionCategoryPick } from '@/sheets/transaction-category-pick/transaction-category-pick'
@@ -117,6 +124,7 @@ type StartState<M extends TransactionSheetState['mode']> = Extract<
     RepeatView,
     TransactionCategoryPick,
     EventPick,
+    FormSwitch,
     TagPick,
     TagChip,
   ],
@@ -151,6 +159,8 @@ export class TransactionSheet {
   private recurringService = inject(RecurringService)
   private quickAmountsService = inject(QuickAmountsService)
   private syncService = inject(SyncService)
+  private transferService = inject(TransferService)
+  private formSwap = inject(FormSwap)
 
   walletIcon = WALLET_DEFAULT_ICON
   categoryIcon = CATEGORY_DEFAULT_ICON as UserIcon
@@ -240,6 +250,23 @@ export class TransactionSheet {
       default:
         return 'transactions.createHeading'
     }
+  })
+  /**
+   * The header's switch to a transfer: a plain add with two wallets to move money between. Not for
+   * an event's or a debt's row or a due bill, which stay transactions, nor in a shared book, which
+   * has no transfers (sharing rule 11).
+   */
+  canSwitch = computed(() => {
+    const state = this.state()
+    return (
+      state?.mode === 'create' &&
+      !state.repeat &&
+      !state.occurrence &&
+      !state.eventId &&
+      !state.values?.debtId &&
+      !this.bookService.isShared() &&
+      this.walletService.openWallets().length >= 2
+    )
   })
   /** Why nothing can be saved: a viewer of a shared book, else no network / server. */
   readOnlyKey = computed(() => {
@@ -410,6 +437,9 @@ export class TransactionSheet {
           this.start(state)
         }
         this.open.set(state !== null)
+        if (state) {
+          this.transferService.sheet.set(null) // switched from a transfer
+        }
       })
     })
     // Event rule 5: while adding, the date picks the event until one is chosen by hand.
@@ -492,7 +522,7 @@ export class TransactionSheet {
       return
     }
     this.finish()
-    void this.router.navigate(['/wallets/debts', id])
+    void this.router.navigate(['/finance/debts', id])
   }
 
   // ── Template actions: header and footer ───────────────────────────────────
@@ -507,20 +537,45 @@ export class TransactionSheet {
     toast.success(this.t(rule.isPaused ? 'recurring.resumed' : 'recurring.paused2'))
   }
 
+  /** The header's switch: a transfer with the same wallet, amount, date and note. */
+  toTransfer(): void {
+    const { type, walletId, note, occurredOn, categoryId, excludeFromReport } =
+      this.form.getRawValue()
+    const amount = this.typedAmount()
+    this.formSwap.start()
+    this.transferService.open({
+      mode: 'create',
+      occurredOn,
+      values: { fromWalletId: walletId, toWalletId: '', amount, occurredOn, note },
+      draft: {
+        type: type as CategoryType,
+        values: {
+          walletId,
+          categoryId,
+          amount,
+          occurredOn,
+          note,
+          excludeFromReport,
+          eventId: this.eventId(),
+          tagIds: this.chosenTagIds(),
+        },
+      },
+    })
+  }
+
   /**
    * "Copy" (8.2): "เพิ่มธุรกรรม" with the form's values and today's date; the row being edited
    * stays as it was saved.
    */
   copy(): void {
     const value = this.form.getRawValue()
-    const amount = parseMajor(value.amount, this.minorUnit())
     this.transactionService.open({
       mode: 'create',
       type: value.type as CategoryType,
       values: {
         walletId: value.walletId,
         categoryId: value.categoryId,
-        amount: amount.ok && amount.minor > 0 ? amount.minor : 0,
+        amount: this.typedAmount(),
         occurredOn: this.transactionService.today(),
         note: value.note,
         excludeFromReport: value.excludeFromReport,
@@ -620,6 +675,11 @@ export class TransactionSheet {
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
   finish(): void {
     this.form.markAsPristine()
+    if (this.transactionService.sheet() === null) {
+      this.formSwap.settle()
+      return
+    }
+    this.formSwap.end()
     this.transactionService.sheet.set(null)
   }
 
@@ -808,6 +868,12 @@ export class TransactionSheet {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /** The amount in minor units; 0 while it is empty or not a number. */
+  private typedAmount(): number {
+    const amount = parseMajor(this.form.controls.amount.value, this.minorUnit())
+    return amount.ok && amount.minor > 0 ? amount.minor : 0
+  }
 
   /** A wallet's minor unit, read from the control (the validator runs before `wallet()` updates). */
   private minorUnitOf(walletId: string): number {

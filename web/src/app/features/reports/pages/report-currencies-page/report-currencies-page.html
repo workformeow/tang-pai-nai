@@ -4,7 +4,14 @@
   [selected]="periodService.tab()"
   [label]="'transactions.periods' | transloco"
   (chosen)="periodService.select($event)"
-/>
+>
+  <app-period-unit-menu
+    stripEnd
+    [units]="units"
+    [unit]="periodService.unit()"
+    (chosen)="periodService.chooseUnit($event)"
+  />
+</app-period-strip>
 <div class="flex flex-col gap-3 px-4 pt-1 pb-4" appSwipe (swiped)="periodService.move($event)">
   @if (reportService.tagOptions().length > 0 || reportService.activeTags().length > 0) {
     <!-- The same tag filter as Reports (tag.md → Reports): one choice for both pages. -->

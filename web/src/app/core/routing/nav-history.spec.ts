@@ -27,8 +27,16 @@ describe('parentOf', () => {
     expect(parentOf('/reports')).toBeNull()
   })
 
+  it('goes up from a page of the Finance tab: a debt or an event to its list, a list to the tab', () => {
+    for (const page of ['debts', 'recurring', 'events', 'activity']) {
+      expect(parentOf(`/finance/${page}?x=1`)).toBe('/finance')
+    }
+    expect(parentOf('/finance/debts/d1')).toBe('/finance/debts')
+    expect(parentOf('/finance/events/e1#x')).toBe('/finance/events')
+  })
+
   it('has no parent on a tab itself or elsewhere', () => {
-    for (const url of ['/account', '/account?x=1', '/wallets', '/accounts/x', '/']) {
+    for (const url of ['/account', '/account?x=1', '/finance', '/accounts/x', '/']) {
       expect(parentOf(url)).toBeNull()
     }
   })
@@ -43,8 +51,8 @@ describe('sharing pages (sharing.md)', () => {
 describe('levelOf', () => {
   it('counts the ‹ steps up to the tab', () => {
     expect(levelOf('/transactions')).toBe(0)
-    expect(levelOf('/account/recurring')).toBe(1)
-    expect(levelOf('/wallets/debts/d1?entry=e1')).toBe(2)
+    expect(levelOf('/account/tags')).toBe(1)
+    expect(levelOf('/finance/debts/d1?entry=e1')).toBe(2)
   })
 })
 
@@ -81,7 +89,7 @@ describe('NavHistory', () => {
 
   it('goes back to the page it came from, keeping that tab lit', async () => {
     await go('/transactions')
-    await go('/account/recurring')
+    await go('/account/tags')
     expect(nav.tab()).toBe('transactions')
     expect(nav.step()).toBe(1_001)
     await back()
@@ -92,7 +100,7 @@ describe('NavHistory', () => {
 
   it('lights the page’s own tab when opened from that tab', async () => {
     await go('/account')
-    await go('/account/recurring')
+    await go('/account/tags')
     expect(nav.tab()).toBe('account')
     await back()
     expect(location.path()).toBe('/account')
@@ -100,8 +108,8 @@ describe('NavHistory', () => {
 
   it('keeps the tab it came from down a deeper page, and back up again', async () => {
     await go('/transactions')
-    await go('/wallets/debts')
-    await go('/wallets/debts/d1')
+    await go('/finance/debts')
+    await go('/finance/debts/d1')
     expect(nav.tab()).toBe('transactions')
     expect(nav.step()).toBe(1_002)
     await back()
@@ -111,19 +119,19 @@ describe('NavHistory', () => {
   })
 
   it('goes up to the parent from a page opened directly, replacing it', async () => {
-    await go('/wallets/debts/d1')
-    expect(nav.tab()).toBe('wallets')
+    await go('/finance/debts/d1')
+    expect(nav.tab()).toBe('finance')
     await back()
-    expect(location.path()).toBe('/wallets/debts')
+    expect(location.path()).toBe('/finance/debts')
     await back()
-    expect(location.path()).toBe('/wallets')
+    expect(location.path()).toBe('/finance')
   })
 
   it('does not slide when the tab changes', async () => {
     await go('/transactions')
-    await go('/account/recurring')
-    await go('/wallets')
-    expect(nav.tab()).toBe('wallets')
+    await go('/account/tags')
+    await go('/finance')
+    expect(nav.tab()).toBe('finance')
     expect(nav.step()).toBe(1_001)
   })
 })

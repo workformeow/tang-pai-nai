@@ -288,13 +288,13 @@ describe('SyncSheet', () => {
     expect(navigate).toHaveBeenCalledWith(['/account/books'], { queryParams: { fix: 'op-1' } })
   })
 
-  it('opens the wallet sheet on the Wallets tab to fix a rejected wallet', async () => {
+  it('opens the wallet sheet on the page that manages wallets to fix a rejected wallet', async () => {
     sync.rejected.set([{ ...rejectedOp, table: 'wallets', row: { id: 'w1', name: 'บัตร' } }])
     await open()
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     expect(text()).toContain(th.sync.tablewallets)
     button(th.sync.fix)?.click()
-    expect(navigate).toHaveBeenCalledWith(['/wallets'])
+    expect(navigate).toHaveBeenCalledWith(['/account/wallets'])
     await fixture.whenStable()
     expect(wallets.openFix).toHaveBeenCalledWith('op-1')
   })

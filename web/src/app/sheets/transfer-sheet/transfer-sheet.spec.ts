@@ -190,6 +190,52 @@ describe('TransferSheet', () => {
     expect(toastState.toasts()).toEqual([])
   })
 
+  it('switches back to income / expense with its values, and what that form held', async () => {
+    const draft = {
+      type: 'income' as const,
+      values: {
+        walletId: 'Cash',
+        categoryId: 'Salary',
+        amount: 100,
+        occurredOn: '2026-11-01',
+        note: 'old',
+        excludeFromReport: true,
+      },
+    }
+    await open({
+      mode: 'create',
+      occurredOn: '2026-11-02',
+      values: {
+        fromWalletId: 'Bank',
+        toWalletId: '',
+        amount: 5000,
+        occurredOn: '2026-11-02',
+        note: 'n',
+      },
+      draft,
+    })
+    await click(th.transactions.formTransaction)
+    expect(TestBed.inject(TransactionService).sheet()).toEqual({
+      mode: 'create',
+      type: 'income',
+      occurredOn: '2026-11-02',
+      values: {
+        ...draft.values,
+        walletId: 'Bank',
+        amount: 5000,
+        occurredOn: '2026-11-02',
+        note: 'n',
+      },
+    })
+    delete document.documentElement.dataset['sheetSwap']
+  })
+
+  it('has no switch when paying a card', async () => {
+    wallet('Visa', { sortOrder: 4, isCreditCard: true, initialBalance: -5000 })
+    await open({ mode: 'create', pay: 'Visa' })
+    expect(body().querySelector('app-form-switch')).toBeNull()
+  })
+
   it('needs a wallet to send to and an amount above 0', async () => {
     await open({ mode: 'create' })
     await submit()
@@ -247,7 +293,7 @@ describe('TransferSheet', () => {
       toWalletId: 'Visa',
       amount: 840000,
     })
-    // The Wallets tab shows what's left owed: no toast.
+    // The Finance tab shows what's left owed: no toast.
     expect(toastState.toasts()).toEqual([])
     // The next bill starts from the wallet this one was paid from.
     expect(transfers.payFromId('Visa')).toBe('Bank')

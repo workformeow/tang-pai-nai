@@ -5,14 +5,15 @@
   "nav": {
     "main": "เมนูหลัก",
     "transactions": "ธุรกรรม",
-    "wallets": "กระเป๋า",
+    "finance": "การเงิน",
     "add": "เพิ่มธุรกรรม",
     "reports": "รายงาน",
     "account": "ตั้งค่า"
   },
   "title": {
     "transactions": "ธุรกรรม",
-    "wallets": "กระเป๋า",
+    "finance": "การเงิน",
+    "walletsManage": "จัดการกระเป๋า",
     "reports": "รายงาน",
     "account": "ตั้งค่า",
     "signIn": "เข้าสู่ระบบ",
@@ -135,7 +136,10 @@
     "copy": "คัดลอกเป็นธุรกรรมใหม่",
     "frequent": "ใช้บ่อย",
     "allCategories": "ทั้งหมด",
-    "cardOwed": "ยอดค้าง {{amount}}"
+    "cardOwed": "ยอดค้าง {{amount}}",
+    "formSwitch": "ประเภทที่จะเพิ่ม",
+    "formTransaction": "รับ/จ่าย",
+    "formTransfer": "โอนเงิน"
   },
   "wallets": {
     "firstHeading": "เพิ่มกระเป๋าใบแรก",
@@ -182,6 +186,7 @@
     "orderHint": "กดค้างที่ปุ่มจับแล้วลากเพื่อเรียงลำดับ",
     "dragItem": "ย้าย {{name}} (กดค้างแล้วลาก หรือใช้ปุ่มลูกศร)",
     "editItem": "แก้ไข {{name}} ยอดเงิน {{balance}}",
+    "bookLabel": "กระเป๋าของสมุด",
     "limit": "มีกระเป๋าที่ใช้อยู่ครบ 20 ใบแล้ว เก็บถาวรหรือลบใบที่ไม่ใช้ก่อนจึงจะเพิ่มได้",
     "iconHeading": "ไอคอนและสี",
     "changeIcon": "เปลี่ยนไอคอนและสี",
@@ -197,7 +202,6 @@
     "actionsHeading": "จัดการกระเป๋า",
     "archiveNote": "ซ่อนจากรายการและการเลือก ยอดเงินยังนับในยอดรวมตามเดิม",
     "unarchiveNote": "กลับมาอยู่ในรายการกระเป๋าและให้เลือกได้อีกครั้ง",
-    "sharedListHeading": "กระเป๋าที่แชร์ให้ฉัน ({{count}})",
     "creditCard": "บัตรเครดิต",
     "creditCardHint": "รายจ่ายนับในรายงาน · ชำระบัตรด้วยการโอน",
     "creditCardExcluded": "บัตรเครดิตไม่รวมในยอดรวมเสมอ",
@@ -208,6 +212,20 @@
     "nothingOwed": "ไม่มียอดค้าง",
     "pay": "ชำระ",
     "payItem": "ชำระ {{name}} ยอดค้าง {{amount}}"
+  },
+  "finance": {
+    "track": "ติดตาม",
+    "debtsBorrowed": "ต้องคืน {{count}}",
+    "debtsLent": "รอรับคืน {{count}}",
+    "debtsNone": "ไม่มีหนี้ค้าง",
+    "recurringNext": "ถัดไป {{name}} · {{date}}",
+    "recurringIdle": "ไม่มีรายการที่ใช้อยู่",
+    "recurringNone": "ยังไม่มีรายการ",
+    "eventSpent": "{{name}} · ใช้ไปแล้ว",
+    "eventStarts": "{{name}} · เริ่ม {{date}}",
+    "eventsIdle": "ไม่มีอีเวนต์ที่เปิดอยู่",
+    "eventsNone": "ยังไม่มีอีเวนต์",
+    "activityHint": "ใครทำอะไรในกระเป๋าที่แชร์"
   },
   "categories": {
     "title": "หมวดหมู่",
@@ -369,7 +387,8 @@
     "overviewEmpty": "ช่วงนี้ยังไม่มีความเคลื่อนไหวในสกุลเงินใดเลย",
     "walletCount": "{{count}} กระเป๋า",
     "walletCountOne": "1 กระเป๋า",
-    "hidden": "ซ่อนอยู่"
+    "hidden": "ซ่อนอยู่",
+    "allCurrencies": "ทุกสกุล"
   },
   "account": {
     "appearance": "การแสดงผล",
@@ -462,8 +481,6 @@
     },
     "quickAmounts": "ปุ่มจำนวนเงินด่วน",
     "quickAmountsHint": "แถว 20 · 50 · 100 · 500 · 1,000 เหนือแป้นตัวเลขตอนเพิ่มธุรกรรม แตะแล้วบวกเพิ่ม",
-    "recurring": "รายการซ้ำ",
-    "recurringHint": "{{count}} รายการ",
     "export": "ส่งออกไฟล์ Excel",
     "exportHint": "ธุรกรรม หมวดหมู่ และกระเป๋า",
     "sharing": "แชร์กระเป๋า",
@@ -1011,7 +1028,6 @@
     "needsOnline": "ต้องออนไลน์ก่อนจึงจะแก้ไขโปรไฟล์ได้"
   },
   "activity": {
-    "menu": "กิจกรรม",
     "intro": "การเปลี่ยนแปลงในกระเป๋าที่แชร์ 90 วันล่าสุด",
     "empty": "ไม่มีการเปลี่ยนแปลงในช่วง 90 วัน",
     "added": "เพิ่ม",
@@ -1044,9 +1060,6 @@
   },
   "transfers": {
     "title": "โอนเงิน",
-    "open": "โอนเงิน",
-    "menu": "เมนู",
-    "menuBack": "กลับไปเมนู",
     "summaryLine": "โอน",
     "toWallet": "โอนไปยัง {{name}}",
     "fromWallet": "ได้รับจาก {{name}}",
@@ -1072,7 +1085,6 @@
   },
   "recurring": {
     "title": "รายการซ้ำ",
-    "menu": "รายการซ้ำ",
     "repeat": "ทำซ้ำ",
     "none": "ไม่ทำซ้ำ",
     "fromRule": "จากรายการซ้ำ",
@@ -1176,7 +1188,6 @@
     "stoppedDebt": "หนี้ “{{name}}” ปิดแล้ว"
   },
   "debts": {
-    "menu": "ยืม-คืน",
     "borrowed": "ยืมมา",
     "lent": "ให้ยืม",
     "direction": "ยืมมาหรือให้ยืม",
@@ -1369,12 +1380,6 @@
     "paidUp": "คืนครบ",
     "forgiven": "ยกหนี้",
     "limit": "สมุดหนึ่งมีหนี้ที่ยังไม่ปิดได้ไม่เกิน 100 รายการ",
-    "walletsHeading": "ยืม-คืน",
-    "walletsNone": "ไม่มีหนี้ค้าง",
-    "walletsLine": {
-      "borrowed": "ต้องคืน · {{count}} รายการ",
-      "lent": "รอรับคืน · {{count}} รายการ"
-    },
     "overdueCount": "เลยกำหนด {{count}}",
     "summaryLine": "หนี้ (ยืม/คืน)",
     "linked": "หนี้",
@@ -1392,7 +1397,6 @@
     }
   },
   "events": {
-    "menu": "อีเวนต์",
     "field": "อีเวนต์",
     "none": "ไม่ผูก",
     "unlink": "นำออกจากอีเวนต์",

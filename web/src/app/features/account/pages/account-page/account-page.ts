@@ -9,7 +9,6 @@ import {
   lucideLogOut,
   lucidePalette,
   lucidePencil,
-  lucideRepeat,
   lucideScrollText,
   lucideShapes,
   lucideTag,
@@ -79,7 +78,6 @@ interface AccountGroup {
       lucideLogOut,
       lucidePalette,
       lucidePencil,
-      lucideRepeat,
       lucideScrollText,
       lucideShapes,
       lucideTag,
@@ -153,8 +151,7 @@ export class AccountPage {
         key: book ? 'inBook' : 'data',
         items: [
           {
-            // The Wallets tab itself: one page for wallets, opened from here too.
-            link: '/wallets',
+            link: '/account/wallets',
             icon: 'lucideWallet',
             label: 'account.wallets',
             hint: book ? this.walletsHint(t) : none,
@@ -183,14 +180,6 @@ export class AccountPage {
             hint: this.isDemo() ? t('demo.notAllowed') : book ? this.sharingHint(book.id, t) : none,
             badge: this.sharingService.inviteCount(),
             disabled: this.isDemo(),
-          },
-          {
-            link: '/account/recurring',
-            icon: 'lucideRepeat',
-            label: 'account.recurring',
-            hint: book
-              ? t('account.recurringHint', { count: this.bookService.ruleCount(book.id) })
-              : none,
           },
           {
             link: '/account/export',

@@ -159,7 +159,7 @@ describe('WalletService', () => {
       { currencyCode: 'THB', minorUnit: 2, amount: -1674026 },
       { currencyCode: 'JPY', minorUnit: 0, amount: 15000 },
     ])
-    // The archived part of it, for the Wallets tab's archived heading.
+    // The archived part of it, for the wallets page's archived heading.
     expect(service.archivedTotals()).toEqual([{ currencyCode: 'THB', minorUnit: 2, amount: 999 }])
   })
 

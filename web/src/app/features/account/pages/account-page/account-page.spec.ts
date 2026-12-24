@@ -77,7 +77,6 @@ describe('AccountPage', () => {
             isShared: signal(false),
             shared: signal(null),
             books: signal([{}, {}]),
-            ruleCount: () => 2,
           },
         },
         {
@@ -118,8 +117,8 @@ describe('AccountPage', () => {
     expect(link?.querySelector('app-icon-badge')).toBeTruthy()
   })
 
-  it('lists wallets first in "ข้อมูลในสมุดนี้", opening the Wallets tab', () => {
-    const link = page().querySelector('a[href="/wallets"]')
+  it('lists wallets first in "ข้อมูลในสมุดนี้", opening the page that manages them', () => {
+    const link = page().querySelector('a[href="/account/wallets"]')
     expect(link?.closest('section')?.querySelector('h2')?.textContent.trim()).toBe(
       th.account.group.inBook
     )
@@ -159,11 +158,10 @@ describe('AccountPage', () => {
     const links = [...page().querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(links).toEqual([
       '/account/books',
-      '/wallets',
+      '/account/wallets',
       '/account/categories',
       '/account/tags',
       '/account/sharing',
-      '/account/recurring',
       '/account/export',
       '/account/security',
       '/account/appearance',
@@ -176,12 +174,11 @@ describe('AccountPage', () => {
     expect(text).toContain('รายจ่าย 18 · รายรับ 5')
     expect(text).toContain('ทั้งหมด 2 แท็ก')
     expect(text).toContain(th.account.sharingHint)
-    // Recurring (#12): how many rules the book holds.
-    expect(text).toContain('2 รายการ')
     expect(text).toContain(th.account.exportHint)
-    // Debts and events are data, not settings (owner, 2026-11): reached from their tabs.
-    expect(text).not.toContain(th.debts.menu)
-    expect(text).not.toContain(th.events.menu)
+    // Data to look at, not settings (owner, 2026-12): on the Finance tab.
+    expect(text).not.toContain(th.title.debts)
+    expect(text).not.toContain(th.title.recurring)
+    expect(text).not.toContain(th.title.events)
     expect(text).toContain('TH · ตามระบบ · Midnight Gold')
     // Install (install.md): not installed yet.
     expect(text).toContain(th.account.installHintNo)

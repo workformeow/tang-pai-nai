@@ -64,6 +64,8 @@ import { Slide } from '@/shared/components/slide'
 import { WalletPick, walletPickItem } from '@/shared/components/wallet-pick'
 import type { WalletPickItem } from '@/shared/components/wallet-pick'
 import { addDays, amountText, formatMoney, toDay, parseMajor } from '@/shared/utils'
+import { FormSwap } from '@/sheets/form-swap'
+import { FormSwitch } from '@/sheets/form-switch/form-switch'
 import { RepeatView } from '@/sheets/repeat-view/repeat-view'
 import { toRuleValues } from './transfer-values'
 import type { TransferFormGroup } from './transfer-form.type'
@@ -75,8 +77,8 @@ type StartState<M extends TransferSheetState['mode']> = Extract<TransferSheetSta
 /**
  * The transfer form (docs/features/transfer.md → Web screens; owner's choice Q4 in #9: a sheet
  * of its own): one card of rows told apart by their icons: from wallet, ⇅ swap, to wallet (each
- * with its balance), amount (the calculator keypad), note (its own view), date. Create (the ⋮
- * menu, the Wallets tab), pay a credit card (credit-card rule 4), edit (either row of a transfer;
+ * with its balance), amount (the calculator keypad), note (its own view), date. Create (➕ and
+ * its header's switch), pay a credit card (credit-card rule 4), edit (either row of a transfer;
  * copy and delete in the header), "fix" a rejected op, and a transfer recurring rule (rule mode).
  * Opened through `TransferService.open()`; the shell loads it on first use.
  */
@@ -99,6 +101,7 @@ type StartState<M extends TransferSheetState['mode']> = Extract<TransferSheetSta
     Slide,
     RepeatRow,
     RepeatView,
+    FormSwitch,
   ],
   providers: [
     provideIcons({
@@ -128,6 +131,7 @@ export class TransferSheet {
   private recurringService = inject(RecurringService)
   private quickAmountsService = inject(QuickAmountsService)
   private syncService = inject(SyncService)
+  private formSwap = inject(FormSwap)
 
   sides: readonly Side[] = ['from', 'to']
   walletIcon = WALLET_DEFAULT_ICON
@@ -194,6 +198,11 @@ export class TransferSheet {
   paying = computed(() => {
     const state = this.state()
     return state?.mode === 'create' && state.pay ? state.pay : null
+  })
+  /** The header's switch back to income / expense: a plain add, not a card's payment or a due one. */
+  canSwitch = computed(() => {
+    const state = this.state()
+    return state?.mode === 'create' && !state.repeat && !state.occurrence && !state.pay
   })
   /** The book the transfer belongs to (rule 1: it never moves). */
   private bookId = computed(() => {
@@ -339,6 +348,9 @@ export class TransferSheet {
           this.start(state)
         }
         this.open.set(state !== null)
+        if (state) {
+          this.transactionService.sheet.set(null) // switched from income / expense
+        }
       })
     })
   }
@@ -436,16 +448,37 @@ export class TransferSheet {
     toast.success(this.t(rule.isPaused ? 'recurring.resumed' : 'recurring.paused2'))
   }
 
+  /** The header's switch: a transaction with the same wallet, amount, date and note. */
+  toTransaction(): void {
+    const state = this.state()
+    const draft = state?.mode === 'create' ? state.draft : undefined
+    const { fromWalletId, note, occurredOn } = this.form.getRawValue()
+    this.formSwap.start()
+    this.transactionService.open({
+      mode: 'create',
+      type: draft?.type,
+      occurredOn,
+      values: {
+        categoryId: '',
+        excludeFromReport: false,
+        ...draft?.values,
+        walletId: fromWalletId,
+        amount: this.typedAmount(),
+        occurredOn,
+        note,
+      },
+    })
+  }
+
   /** "Copy": a new transfer with the form's values, dated today. */
   copy(): void {
     const value = this.form.getRawValue()
-    const amount = parseMajor(value.amount, this.minorUnit())
     this.transferService.open({
       mode: 'create',
       values: {
         fromWalletId: value.fromWalletId,
         toWalletId: value.toWalletId,
-        amount: amount.ok && amount.minor > 0 ? amount.minor : 0,
+        amount: this.typedAmount(),
         occurredOn: this.transactionService.today(),
         note: value.note,
       },
@@ -499,7 +532,7 @@ export class TransferSheet {
       this.recurringService.create(toRuleValues(repeat, values))
       done = 'recurring.created'
     } else {
-      // A card's payment too: the Wallets tab shows what's left owed.
+      // A card's payment too: the Finance tab shows what's left owed.
       this.transferService.save(this.editingId(), values)
     }
     if (done) {
@@ -543,6 +576,11 @@ export class TransferSheet {
   /** Saved, deleted, ✕, a swipe down, the backdrop or Escape: unsaved input goes (DESIGN.md §6). */
   finish(): void {
     this.form.markAsPristine()
+    if (this.transferService.sheet() === null) {
+      this.formSwap.settle()
+      return
+    }
+    this.formSwap.end()
     this.transferService.sheet.set(null)
   }
 
@@ -570,7 +608,7 @@ export class TransferSheet {
     }
   }
 
-  /** The ⋮ menu or the Wallets tab, a copy, a due bill (recurring rule 10) or the rules page's +. */
+  /** The ➕ sheet's switch, a copy, a due bill (recurring rule 10) or the rules page's +. */
   private startCreate(state: StartState<'create'>): void {
     const copied = state.values ?? null
     const viewing = this.transactionService.viewWallet()
@@ -592,7 +630,7 @@ export class TransferSheet {
       toWalletId: toId,
       amount: amountText(copied?.amount ?? 0, this.minorUnitOf(fromId)),
       note: copied?.note ?? '',
-      occurredOn: state.occurrence?.on ?? this.transactionService.today(),
+      occurredOn: state.occurrence?.on ?? state.occurredOn ?? this.transactionService.today(),
     })
     this.dropUnfitTo()
     this.keypad.open.set(true)
@@ -674,6 +712,12 @@ export class TransferSheet {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /** The amount in minor units; 0 while it is empty or not a number. */
+  private typedAmount(): number {
+    const amount = parseMajor(this.form.controls.amount.value, this.minorUnit())
+    return amount.ok && amount.minor > 0 ? amount.minor : 0
+  }
 
   /** Open wallets of `currency` (any when null) except `except`, and `current` if it isn't. */
   private choices(

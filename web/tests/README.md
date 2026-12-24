@@ -188,7 +188,8 @@ and **per IP**. Every test comes from 127.0.0.1, so 20 sign-ups in a run would h
   (step 4). 2 tests, steady over `--repeat-each=3`.
 - **Step 3** (2026-11-26): `tests/first-wallet.spec.ts` on `withBook` (the first fixture that
   pushes data) — เพิ่มกระเป๋า → ชื่อกระเป๋า, ยอดเงินเริ่มต้น 1500 → บันทึก → the toast,
-  the Transactions tab with "ยอดรวม ฿1,500.00", "sync แล้ว", and the Wallets tab lists it. Right
+  the Transactions tab with "ยอดรวม ฿1,500.00", "sync แล้ว", and Account › กระเป๋า lists it with its
+  balance while the Finance tab counts it (the Wallets tab until 2026-12-24). Right
   after a sheet closes, `ariaSnapshot()` still shows only the dialog: the page comes back into
   the accessibility tree when the close animation ends (not an app bug; `expect` waits through
   it). 2 tests, steady over `--repeat-each=3`.

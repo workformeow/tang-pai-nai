@@ -4,7 +4,7 @@
 > `api/src/features/recurring/` (sync handler only) and the sync service's `keepsStored` /
 > `sameChange` hooks. Web: `core/recurring` (`RecurringService`, `schedule.ts`,
 > `occurrence-id.ts`, `describe.ts`), `sheets/repeat-view` / `repeat-row` in the transaction
-> and transfer sheets, `features/account/pages/recurring-page`, `features/transactions`
+> and transfer sheets, `features/recurring`, `features/transactions`
 > (`components/due-sheet`, the due card, the upcoming rows). Mock-up:
 > [mockups/recurring.html](mockups/recurring.html). Builds on [transaction.md](transaction.md), [transfer.md](transfer.md) and
 > [offline-sync.md](offline-sync.md).
@@ -205,7 +205,8 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   29th–31st get a line on short months (4).
 - **Transfer form** (Q4): the same row and view, in a card of its own under the date row (the
   transfer form has no "เพิ่มเติม").
-- **Rules page** (5, 7) Account › ข้อมูลในสมุดนี้ › **"รายการซ้ำ"**, also from the ⋮ menu (11):
+- **Rules page** (5, 7) `/finance/recurring`, from the Finance tab's row **"รายการซ้ำ"** (what is
+  due, else the next rule with its date and amount; until 2026-12 an Account row and the ⋮ menu):
   "ใช้อยู่" (by next date), "หยุดไว้", "สิ้นสุดแล้ว (n)" folded; a row = badge (wallet badge
   on its corner), category · note (a transfer: "โอนเงิน กสิกร → ออมทรัพย์"), the schedule and
   next date (or the due date, or why it stopped), the signed amount; "ถามก่อน" as a small tag.
@@ -220,7 +221,7 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
 - **Rule sheet** (6): the transaction (or transfer) sheet in rule mode, "แก้ไขรายการซ้ำ", with
   pause / resume and delete in the header, and a line "ครั้งถัดไป … · บันทึกแล้ว n ครั้ง".
 - **Transactions tab** (8–11): the ↻ mark on rows from a rule; the "ถึงกำหนด" card and sheet;
-  the projected rows in "อนาคต"; the ⋮ menu's new row "รายการซ้ำ ›".
+  the projected rows in "อนาคต".
 - **A recorded occurrence** opened in the form (12): "เพิ่มเติม" open, with a row "จากรายการซ้ำ ·
   ทุกเดือน วันที่ 1 ›" that opens the rule. Deleting it skips that occurrence (it is never made
   again).
@@ -228,8 +229,7 @@ Mock-up: [mockups/recurring.html](mockups/recurring.html) (frame numbers below).
   "โอนเงิน กสิกร → ออมทรัพย์ · 5,000.00"); "แก้" opens the rules page, which opens the rule's
   sheet with the refused values (`FIX_ROUTES`).
 - **Wallet, category and book delete confirms** count the rules that go with them
-  ("รายการซ้ำ n รายการที่ใช้กระเป๋านี้จะถูกลบด้วย"). Account › ข้อมูลในสมุดนี้ has the row
-  "รายการซ้ำ · n รายการ".
+  ("รายการซ้ำ n รายการที่ใช้กระเป๋านี้จะถูกลบด้วย").
 - **Look** (moved from DESIGN.md, 2026-12-12):
   - the form's "ทำซ้ำ" row: the repeat icon, "ไม่ทำซ้ำ" or the rule in `text-brand` semibold,
     its end and how it records in a muted line; the "ทำซ้ำ" view is a card of radio rows
@@ -276,7 +276,8 @@ Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถ
   month's last day; end by date or count; no "several weekdays" (Out of scope).
 - **Q4 Transfers.** yes, the same rule table (`kind`), from the transfer form.
 - **Q5 Where.** the form row under เพิ่มเติม, Account › รายการซ้ำ + the ⋮ menu
-  row, the due card on the Transactions tab, projected rows in "อนาคต".
+  row, the due card on the Transactions tab, projected rows in "อนาคต". (The first two
+  ways in became the Finance tab's row in 2026-12.)
 - **Q6 Editing.** a rule edit changes what isn't recorded yet; a recorded
   occurrence is edited or deleted like any row (delete = skip); a due one can be edited before
   it is recorded (rule 10); no edit of a single future occurrence ahead of time.

@@ -143,7 +143,10 @@ export type TransferSheetState =
   | {
       mode: 'create'
       fromWalletId?: string
+      occurredOn?: string
       values?: TransferValues
+      /** What the transaction form held when ➕ was switched to a transfer, to switch back to. */
+      draft?: { type: CategoryType; values: TransactionValues }
       repeat?: boolean
       occurrence?: { ruleId: string; on: string }
       /** Pay this credit card (credit-card rule 4): it is the to wallet, the amount owed the amount. */

@@ -102,10 +102,10 @@ describe('BottomTabBar', () => {
   it('Classic: marks the active tab by colour and weight only, with no pill behind the icon', () => {
     style.set('classic')
     const fixture = render()
-    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/wallets"]')
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/finance"]')
     expect(link?.className).toContain('[&.active]:text-brand')
     expect(link?.innerHTML).not.toContain('bg-muted')
-    expect(link?.textContent).toContain(th.nav.wallets)
+    expect(link?.textContent).toContain(th.nav.finance)
   })
 
   it('Liquid Glass: icon-only tabs named for screen readers, ➕ after the last tab', () => {
@@ -115,7 +115,7 @@ describe('BottomTabBar', () => {
     const links = [...element.querySelectorAll('a')]
     expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
       th.nav.transactions,
-      th.nav.wallets,
+      th.nav.finance,
       th.nav.reports,
       th.nav.account,
     ])

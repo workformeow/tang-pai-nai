@@ -2,10 +2,8 @@ import { NgTemplateOutlet } from '@angular/common'
 import { Component, computed, inject, model, signal } from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideCheck, lucideChevronDown, lucidePlus, lucideWallet } from '@ng-icons/lucide'
-import { HlmButton } from '@spartan-ng/helm/button'
+import { lucideCheck, lucideChevronDown, lucideWallet } from '@ng-icons/lucide'
 import { HlmDrawerImports } from '@spartan-ng/helm/drawer'
-import { BookService } from '@/core/book'
 import { LanguageService } from '@/core/i18n'
 import { TransactionService } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
@@ -16,28 +14,18 @@ import { formatMoney } from '@/shared/utils'
 
 /**
  * The Transactions tab's wallet switcher (transaction.md → Web screens): "ทุกกระเป๋า" with the
- * total, the open wallets with their balances, "เพิ่มกระเป๋า", then the archived ones folded.
- * Adding closes this sheet and opens the wallet sheet over the same page (owner, 2026-11: no
- * page change, the view stays as it was).
+ * total, the open wallets with their balances, then the archived ones folded. It only switches:
+ * wallets are added and edited on Account › กระเป๋า (owner, 2026-12).
  */
 @Component({
   selector: 'app-view-wallet-sheet',
-  imports: [
-    NgTemplateOutlet,
-    TranslocoPipe,
-    NgIcon,
-    HlmButton,
-    HlmDrawerImports,
-    IconBadge,
-    SheetFrame,
-  ],
-  providers: [provideIcons({ lucideCheck, lucideChevronDown, lucidePlus, lucideWallet })],
+  imports: [NgTemplateOutlet, TranslocoPipe, NgIcon, HlmDrawerImports, IconBadge, SheetFrame],
+  providers: [provideIcons({ lucideCheck, lucideChevronDown, lucideWallet })],
   templateUrl: './view-wallet-sheet.html',
 })
 export class ViewWalletSheet {
   walletService = inject(WalletService)
   private transactionService = inject(TransactionService)
-  bookService = inject(BookService)
   private languageService = inject(LanguageService)
 
   open = model(false)
@@ -66,11 +54,6 @@ export class ViewWalletSheet {
       this.walletService.minorUnit(wallet.currencyCode),
       this.languageService.locale()
     )
-  }
-
-  add(): void {
-    this.open.set(false)
-    this.walletService.open({ mode: 'create' })
   }
 
   pick(id: string | null): void {
