@@ -49,7 +49,7 @@ themselves (a pull request's preview must not change the staging database).
 
 - Cloudflare dashboard → Turnstile → Add widget, **one per environment** (staging, production).
   Hostnames: the web's host for that environment (e.g. `<project>-git-develop-<team>.vercel.app`
-  for staging, plus `localhost` so the Docker `staging` profile works; your own domain for
+  for staging, plus `localhost` so Docker with staging's values in `api/.env` works; your own domain for
   production). Widget mode **Managed**. No DNS change and no
   Cloudflare proxy (orange cloud) is needed: keep the web's DNS record **DNS only**, Vercel
   serves it.

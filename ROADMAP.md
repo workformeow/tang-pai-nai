@@ -47,27 +47,29 @@ repo, one PR can change spec, API and web together.
 **One feature (or one part of it, e.g. Auth 4.3) = one new Claude session = one branch = one PR.**
 Start a fresh session for each instead of continuing an old one. The new session knows nothing of
 earlier chats: it learns only from the repo (this file, the feature's spec, the `AGENTS.md` files
-and `DESIGN.md`). So a session ends by writing down everything the next one needs (step 4), and a
+and `DESIGN.md`). So a feature ends by writing down everything the next one needs (step 4), and a
 decision agreed in chat but not in the repo is lost.
 
-0. **Feature doc**. Write or refine `docs/features/<feature>.md` (template in that folder's
-   `README.md`), agree on it, and commit it on its own (`docs(<feature>): ...`). It is the shared spec
-   for API and web.
+0. **Agree on it**. The owner's questions answered in chat, or a choice made on a mock-up in
+   `docs/features/mockups/`; an existing feature's doc is read first.
 1. **API**. Drizzle schema + migration + seed, then the feature (entity → repository port → service →
-   Drizzle adapter → schema/controller/routes), following `AGENTS.md` §6 and §8.
-2. **Web**. Screens under `src/app/features/<feature>/`, following the web repo's `AGENTS.md`.
-3. **Tests**. Once the feature works end to end (manual checks: `curl` for the API, Playwright for
-   the web) and the owner confirms the behavior, write the tests for both apps as the last commits
-   of the PR (see `api/AGENTS.md` §9 Testing). Not earlier: tests against code that is still
-   changing just get rewritten.
-4. **Hand off** to the next session. In this file: move the feature to ✅ with a one-line note,
-   and add any new locked decision or backlog item. In [`docs/history.md`](docs/history.md): a
-   "Done" section on top (what was decided, found and checked; known issues; tests left pending
-   for a feature that is still experimental). Rules that apply beyond the feature go where they
-   belong (`AGENTS.md`, `DESIGN.md`, the feature's doc), not only in the PR or the chat.
+   Drizzle adapter → schema/controller/routes), following `api/AGENTS.md` §6 and §8.
+2. **Web**. Screens under `src/app/features/<feature>/`, following `web/AGENTS.md` and
+   `web/DESIGN.md`.
+3. **Rounds until OK**. Only code and i18n change: show the result, list what the docs will
+   need, and wait (root `CLAUDE.md` → Working rules). Manual checks: `curl` for the API,
+   Playwright for the web.
+4. **Finish, once the owner says OK**: the tests for both apps (`api/AGENTS.md` §9,
+   `web/AGENTS.md` §7), then the docs, then the checks and the commits
+   ([`CONTRIBUTING.md`](CONTRIBUTING.md)). Docs = the feature's doc
+   (`docs/features/<feature>.md`, template in that folder's `README.md`); in this file the
+   feature at ✅ with a one-line note and any new locked decision or backlog item; in
+   [`docs/history.md`](docs/history.md) a "Done" section on top (what was decided, found and
+   checked; known issues; tests left pending for a feature that is still experimental). Rules
+   that apply beyond the feature go where they belong (`AGENTS.md`, `DESIGN.md`), not only in
+   the PR or the chat.
 
-Small, separate commits per step. Each PR gets a Vercel preview URL, so check it on a phone before
-merging.
+Each PR gets a Vercel preview URL, so check it on a phone before merging.
 
 ---
 
@@ -76,52 +78,52 @@ merging.
 One line per feature; the details are in its spec and its section of
 [`docs/history.md`](docs/history.md).
 
-| #   | Feature / phase                | API | Web | Notes                                                                                                                                       |
-| --- | ------------------------------ | --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Starter repos                  | ✅  | ✅  | API from `node-express-ts-starter`; Angular 22 + Tailwind + shared lint                                                                     |
-| 1   | Local dev workflow             | ✅  | ✅  | both apps locally, `/api` dev proxy, notifier (email / SMS providers), no API keys needed                                                   |
-| 2   | Database foundation            | ✅  | —   | Drizzle + `@libsql/client`; local file DB, Turso in prod; migrations, seed                                                                  |
-| 3   | App shell                      | —   | ✅  | PWA (offline app shell), bottom tab bar, dark mode                                                                                          |
-| 4   | Auth                           | ✅  | ✅  | email code + link, password, Google, Security page, phone OTP. [spec](docs/features/auth.md)                                                |
-| 4a  | Offline sync foundation        | ✅  | ✅  | encrypted local DB, optional PIN, outbox, `/sync/push` + `/pull`, sync pill. [spec](docs/features/offline-sync.md)                          |
-| 5   | Currency                       | ✅  | ✅  | master table, THB default, pulled to the device. [spec](docs/features/currency.md)                                                          |
-| 6   | Book + Wallet                  | ✅  | ✅  | 6.1 books; 6.2 wallets, `tpn` icons. [book](docs/features/book.md) · [wallet](docs/features/wallet.md)                                      |
-| 7   | Category                       | ✅  | ✅  | 7.1 categories and the default set; 7.2 off per wallet; 7.3 merge. [spec](docs/features/category.md)                                        |
-| 8   | Transaction                    | ✅  | ✅  | the form and number keypad, the Transactions tab, real balances, quick amounts. [spec](docs/features/transaction.md)                        |
-| 9   | Transfer                       | ✅  | ✅  | two linked rows of one `transfers` row, outside income / expense. [spec](docs/features/transfer.md)                                         |
-| 10  | Reports                        | —   | ✅  | computed on the device: summary with balances, trend, by category with drill-down. [spec](docs/features/report.md)                          |
-| 11  | Budget                         | ⏸   | ⏸   | moved to the Backlog after #10 (owner: not used in Money Lover; reports cover it)                                                           |
-| 12  | Recurring transactions         | ✅  | ✅  | rules recorded on the device when due (or asked first), "อนาคต" shows what comes. [spec](docs/features/recurring.md)                        |
-| 13  | Debt / loan                    | ✅  | ✅  | borrowed / lent, counted once per debt, instalments as rules, the ยืม-คืน card. [spec](docs/features/debt.md)                               |
-| 14  | Event / trip                   | ✅  | ✅  | events per book, one per transaction, totals computed, default by date. [spec](docs/features/event.md)                                      |
-| 15  | Export + move transactions     | —   | ✅  | Account › ส่งออกไฟล์ Excel (CSV until XL), "ย้ายรายการ" in the category sheet; search and filters cut. [spec](docs/features/export.md) |
-| 16  | Family sharing                 | ✅  | ✅  | 16.1 invites per person; 16.2 shared books in the switcher, online only. [spec](docs/features/sharing.md)                                   |
-| 16R | Shared components              | —   | ✅  | `date-row` and `wallet-pick` moved to `shared/components`                                                                                   |
-| 17  | Deploy (Vercel)                | ✅  | ✅  | **staging only** (`develop`); production waits until the family uses it for real. [steps](docs/deploy.md)                                   |
-| 18  | Credit card                    | ✅  | ✅  | out of the total, counted in "ทุกกระเป๋า", paid by one transfer. [spec](docs/features/credit-card.md)                                       |
-| 19  | Loading                        | —   | ✅  | splash until the first page, a creeping bar for slow pages, a new device waits for its first pull. [spec](docs/features/loading.md)        |
-| 20  | Live sync                      | ✅  | ✅  | a poke after a push that applied something; `local` SSE in dev, Ably on Vercel. [spec](docs/features/live-sync.md)                          |
-| 21  | Shared activity                | —   | ✅  | who added, edited or deleted which transaction in a shared book, 90 days. [spec](docs/features/shared-activity.md)                          |
-| 22  | Privacy & account deletion     | ✅  | ✅  | a privacy notice open without sign-in; delete the account at once. [spec](docs/features/privacy.md)                                         |
-| 23  | Currency picker                | ✅  | ✅  | 25 travel currencies, a flag grid per continent, Reports one currency at a time. [spec](docs/features/currency.md)                          |
-| 24  | Currency overview              | —   | ✅  | every currency of the Reports period side by side, from the Reports ⋮. [spec](docs/features/currency-overview.md)                           |
-| 25  | Demo                           | ✅  | ✅  | ทดลองใช้ Demo: a seeded demo user of its own, deleted at จบ Demo or after 24 h. [spec](docs/features/demo.md)                               |
-| WR  | Web clean-code refactor        | —   | ✅  | one file per template / style / spec, `layout/` vs `sheets/`, large files split by readability                                              |
-| E2E | End-to-end tests (Playwright)  | —   | ✅  | sign-up to sign-out smoke paths against the real API, in CI (`e2e.yml`). [plan](web/tests/README.md)                                        |
-| 26  | Category actions + copy        | —   | ✅  | the category form's action rows; "เพิ่มหมวดหมู่รายรับ/รายจ่าย" copies to the other type. [spec](docs/features/category.md) (rule 16) |
-| 27  | Archive cleanup                | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`); per wallet "ไม่ใช้"; a wallet's archive hides only. [spec](docs/features/category.md)                  |
-| 28  | Tags                           | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, an export column. [spec](docs/features/tag.md)                               |
-| 29  | Style (Liquid Glass)           | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                    |
-| 30  | Net view in Reports            | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                |
-| 31  | Live updates of sharing        | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17) |
-| DP  | Design polish                  | —   | ✅  | balance chips, one-line notices, square card corners, the Reports filter in the card, several tags. [mock-ups](docs/features/mockups/design-polish-2.html) |
-| 32  | Optimistic start               | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions) |
-| NA  | Rolling numbers + category hero | —   | ✅  | big figures roll when they change; a report category's card lit by its colour; its own money by its name. [design](web/DESIGN.md) §8 |
-| XL  | Excel export                   | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6) |
-| RO  | Reorder mode                   | —   | ✅  | a ⇅ / ✓ icon button for categories, wallets and books; holding a row enters the mode. [mock-up](docs/features/mockups/reorder-mode.html) · [design](web/DESIGN.md) §8 |
-| AW  | Wallets in Account             | —   | ✅  | Account: "สมุดที่ใช้อยู่" on its own, then "ข้อมูลในสมุดนี้" from กระเป๋า (the Wallets tab) to export, with counts. [mock-up](docs/features/mockups/account-wallets.html) · [book](docs/features/book.md) |
-| LT  | List toolbar                   | —   | ✅  | every list page's heading row holds ⇅ and ＋, sticking under the header; no add button at the end of a list. [mock-up](docs/features/mockups/list-add.html) · [design](web/DESIGN.md) §6 |
-| RA  | Recurring add                  | —   | ✅  | the rules page's ＋ asks รายรับ / รายจ่าย or โอนระหว่างกระเป๋า in a sheet; no "เริ่ม" over the form's date. [spec](docs/features/recurring.md) (Web screens) |
+| #   | Feature / phase                 | API | Web | Notes                                                                                                                                                                                         |
+| --- | ------------------------------- | --- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Starter repos                   | ✅  | ✅  | API from `node-express-ts-starter`; Angular 22 + Tailwind + shared lint                                                                                                                       |
+| 1   | Local dev workflow              | ✅  | ✅  | both apps locally, `/api` dev proxy, notifier (email / SMS providers), no API keys needed                                                                                                     |
+| 2   | Database foundation             | ✅  | —   | Drizzle + `@libsql/client`; local file DB, Turso in prod; migrations, seed                                                                                                                    |
+| 3   | App shell                       | —   | ✅  | PWA (offline app shell), bottom tab bar, dark mode                                                                                                                                            |
+| 4   | Auth                            | ✅  | ✅  | email code + link, password, Google, Security page; phone OTP built but hidden on the web (`PHONE_FEATURE`). [spec](docs/features/auth.md)                                                    |
+| 4a  | Offline sync foundation         | ✅  | ✅  | encrypted local DB, optional PIN, outbox, `/sync/push` + `/pull`, sync pill. [spec](docs/features/offline-sync.md)                                                                            |
+| 5   | Currency                        | ✅  | ✅  | master table, THB default, pulled to the device. [spec](docs/features/currency.md)                                                                                                            |
+| 6   | Book + Wallet                   | ✅  | ✅  | 6.1 books; 6.2 wallets, `tpn` icons. [book](docs/features/book.md) · [wallet](docs/features/wallet.md)                                                                                        |
+| 7   | Category                        | ✅  | ✅  | 7.1 categories and the default set; 7.2 off per wallet; 7.3 merge. [spec](docs/features/category.md)                                                                                          |
+| 8   | Transaction                     | ✅  | ✅  | the form and number keypad, the Transactions tab, real balances, quick amounts. [spec](docs/features/transaction.md)                                                                          |
+| 9   | Transfer                        | ✅  | ✅  | two linked rows of one `transfers` row, outside income / expense. [spec](docs/features/transfer.md)                                                                                           |
+| 10  | Reports                         | —   | ✅  | computed on the device: summary with balances, trend, by category with drill-down. [spec](docs/features/report.md)                                                                            |
+| 11  | Budget                          | ⏸   | ⏸   | moved to the Backlog after #10 (owner: not used in Money Lover; reports cover it)                                                                                                             |
+| 12  | Recurring transactions          | ✅  | ✅  | rules recorded on the device when due (or asked first), "อนาคต" shows what comes. [spec](docs/features/recurring.md)                                                                          |
+| 13  | Debt / loan                     | ✅  | ✅  | borrowed / lent, counted once per debt, instalments as rules, the ยืม-คืน card. [spec](docs/features/debt.md)                                                                                   |
+| 14  | Event / trip                    | ✅  | ✅  | events per book, one per transaction, totals computed, default by date. [spec](docs/features/event.md)                                                                                        |
+| 15  | Export + move transactions      | —   | ✅  | Account › ส่งออกไฟล์ Excel (an .xlsx since XL), "ย้ายรายการ" in the category sheet; search and filters cut. [spec](docs/features/export.md)                                                      |
+| 16  | Family sharing                  | ✅  | ✅  | 16.1 invites per person; 16.2 shared books in the switcher, online only. [spec](docs/features/sharing.md)                                                                                     |
+| 16R | Shared components               | —   | ✅  | `date-row` and `wallet-pick` moved to `shared/components`                                                                                                                                     |
+| 17  | Deploy (Vercel)                 | ✅  | ✅  | **staging only** (`develop`); production waits until the family uses it for real. [steps](docs/deploy.md)                                                                                     |
+| 18  | Credit card                     | ✅  | ✅  | out of the total, counted in "ทุกกระเป๋า", paid by one transfer. [spec](docs/features/credit-card.md)                                                                                           |
+| 19  | Loading                         | —   | ✅  | splash until the first page, a creeping bar for slow pages, a new device waits for its first pull. [spec](docs/features/loading.md)                                                           |
+| 20  | Live sync                       | ✅  | ✅  | a poke after a push that applied something; `local` SSE in dev, Ably on Vercel. [spec](docs/features/live-sync.md)                                                                            |
+| 21  | Shared activity                 | —   | ✅  | who added, edited or deleted which transaction in a shared book, 90 days. [spec](docs/features/shared-activity.md)                                                                            |
+| 22  | Privacy & account deletion      | ✅  | ✅  | a privacy notice open without sign-in; delete the account at once. [spec](docs/features/privacy.md)                                                                                           |
+| 23  | Currency picker                 | ✅  | ✅  | 25 travel currencies, a flag grid per continent, Reports one currency at a time. [spec](docs/features/currency.md)                                                                            |
+| 24  | Currency overview               | —   | ✅  | every currency of the Reports period side by side, from the Reports ⋮. [spec](docs/features/currency-overview.md)                                                                             |
+| 25  | Demo                            | ✅  | ✅  | ทดลองใช้ Demo: a seeded demo user of its own, deleted at จบ Demo or after 24 h. [spec](docs/features/demo.md)                                                                                  |
+| WR  | Web clean-code refactor         | —   | ✅  | one file per template / style / spec, `layout/` vs `sheets/`, large files split by readability                                                                                                |
+| E2E | End-to-end tests (Playwright)   | —   | ✅  | sign-up to sign-out smoke paths against the real API, in CI (`e2e.yml`). [plan](web/tests/README.md)                                                                                          |
+| 26  | Category actions + copy         | —   | ✅  | the category form's action rows; "เพิ่มหมวดหมู่รายรับ/รายจ่าย" copies to the other type. [spec](docs/features/category.md) (rule 16)                                                                |
+| 27  | Archive cleanup                 | ✅  | ✅  | categories: one "ซ่อน" (`isHidden`); per wallet "ไม่ใช้"; a wallet's archive hides only. [spec](docs/features/category.md)                                                                       |
+| 28  | Tags                            | ✅  | ✅  | labels per book on transactions and rules, filters in Reports, an export column. [spec](docs/features/tag.md)                                                                                 |
+| 29  | Style (Liquid Glass)            | —   | ✅  | Liquid Glass (default) or Classic, beside theme and mode. [spec](docs/features/style.md)                                                                                                      |
+| 30  | Net view in Reports             | —   | ✅  | รายรับ / รายจ่าย / สุทธิ switch on the breakdown; สุทธิ pairs categories by name. [spec](docs/features/report.md) (rule 17)                                                                         |
+| 31  | Live updates of sharing         | ✅  | ✅  | a `sharing` poke on `user:`; the Account dot and a toast with ดู, never opening by itself. [spec](docs/features/sharing.md) (rule 17)                                                          |
+| DP  | Design polish                   | —   | ✅  | balance chips, one-line notices, square card corners, the Reports filter in the card, several tags. [mock-ups](docs/features/mockups/design-polish-2.html)                                    |
+| 32  | Optimistic start                | —   | ✅  | a device that remembers its user opens at once, the session checked in the background; a session-ended page. [spec](docs/features/auth.md) (Interactions)                                     |
+| NA  | Rolling numbers + category hero | —   | ✅  | big figures roll when they change; a report category's card lit by its colour; its own money by its name. [design](web/DESIGN.md) §8                                                          |
+| XL  | Excel export                    | —   | ✅  | the export is an .xlsx: typed cells (a wallet "True" stays True), sheets for transactions, categories and wallets. [spec](docs/features/export.md) (rules 5–6)                                |
+| RO  | Reorder mode                    | —   | ✅  | a ⇅ / ✓ icon button for categories, wallets and books; holding a row enters the mode. [mock-up](docs/features/mockups/reorder-mode.html) · [design](web/DESIGN.md) §8                         |
+| AW  | Wallets in Account              | —   | ✅  | Account: "สมุดที่ใช้อยู่" on its own, then "ข้อมูลในสมุดนี้" from กระเป๋า (the Wallets tab) to export, with counts. [mock-up](docs/features/mockups/account-wallets.html) · [book](docs/features/book.md) |
+| LT  | List toolbar                    | —   | ✅  | every list page's heading row holds ⇅ and ＋, sticking under the header; no add button at the end of a list. [mock-up](docs/features/mockups/list-add.html) · [design](web/DESIGN.md) §6      |
+| RA  | Recurring add                   | —   | ✅  | the rules page's ＋ asks รายรับ / รายจ่าย or โอนระหว่างกระเป๋า in a sheet; no "เริ่ม" over the form's date. [spec](docs/features/recurring.md) (Web screens)                                        |
 
 ✅ done · 🚧 in progress · ⬜ not started · ⏸ deferred to the backlog · — not applicable
 
@@ -220,9 +222,10 @@ Agreed with the user. Do not re-propose alternatives unless asked.
 
 **Auth** (full spec: [docs/features/auth.md](docs/features/auth.md))
 
-- Three ways to sign in (all built, #4): **email**, **Google**, or **phone OTP** (SMS, only for a number already
-  verified on an existing account; no sign-up by phone). Email defaults to **passwordless** (one 6-digit OTP +
-  magic link in the same email). A user may **optionally set a password** and then sign in with
+- Three ways to sign in (all built in #4): **email**, **Google**, or **phone OTP** (SMS, only for
+  a number already verified on an existing account; no sign-up by phone). Phone is hidden on the
+  web behind `PHONE_FEATURE` until it's finished. Email defaults to **passwordless** (one 6-digit
+  OTP + magic link in the same email). A user may **optionally set a password** and then sign in with
   email + password.
 - **The `users` table holds no password.** Credentials live in their own tables
   (`password_credentials`, `user_identities`).

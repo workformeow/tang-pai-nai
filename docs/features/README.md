@@ -4,34 +4,35 @@ One file per feature: **what it does and the rules it enforces**, in plain langu
 AI can understand a feature without reading its code. These docs are the shared spec for both
 `api/` and `web/`.
 
-| Feature                    | Doc                                          | Status                    |
-| -------------------------- | -------------------------------------------- | ------------------------- |
-| Auth                       | [auth.md](auth.md)                           | Built (4.1–4.4b)          |
-| Currency                   | [currency.md](currency.md)                   | Built (#5, #23)           |
-| Book                       | [book.md](book.md)                           | Built (6.1)               |
-| Wallet                     | [wallet.md](wallet.md)                       | Built (6.2, #27)          |
-| Category                   | [category.md](category.md)                   | Built (7.1–7.3, #26, #27) |
-| Transaction                | [transaction.md](transaction.md)             | Built (8.1, 8.2)          |
-| Transfer                   | [transfer.md](transfer.md)                   | Built (#9)                |
-| Report                     | [report.md](report.md)                       | Built (#10, web only)     |
-| Recurring                  | [recurring.md](recurring.md)                 | Built (#12)               |
-| Debt / loan                | [debt.md](debt.md)                           | Built (#13)               |
-| Event / trip               | [event.md](event.md)                         | Built (#14)               |
-| Tag                        | [tag.md](tag.md)                             | Built (#28)               |
-| Excel export               | [export.md](export.md)                       | Built (#15, web only)     |
-| Family sharing             | [sharing.md](sharing.md)                     | Built (16.1, 16.2)        |
-| Credit card                | [credit-card.md](credit-card.md)             | Built (#18)               |
-| Offline & sync             | [offline-sync.md](offline-sync.md)           | Built (4a.1, 4a.2)        |
-| Install (PWA)              | [install.md](install.md)                     | Built (web only)          |
-| Loading                    | [loading.md](loading.md)                     | Built (#19, web only)     |
-| Live sync                  | [live-sync.md](live-sync.md)                 | Built (#20)               |
-| Shared activity            | [shared-activity.md](shared-activity.md)     | Built (#21, web only)     |
-| Privacy & account deletion | [privacy.md](privacy.md)                     | Built (#22)               |
-| Currency overview          | [currency-overview.md](currency-overview.md) | Built (#24, web only)     |
-| Demo                       | [demo.md](demo.md)                           | Built (#25)               |
-| Style (Liquid Glass)       | [style.md](style.md)                         | Built (#29, web only)     |
+| Feature                    | Doc                                          |
+| -------------------------- | -------------------------------------------- |
+| Auth                       | [auth.md](auth.md)                           |
+| Currency                   | [currency.md](currency.md)                   |
+| Book                       | [book.md](book.md)                           |
+| Wallet                     | [wallet.md](wallet.md)                       |
+| Category                   | [category.md](category.md)                   |
+| Transaction                | [transaction.md](transaction.md)             |
+| Transfer                   | [transfer.md](transfer.md)                   |
+| Report                     | [report.md](report.md)                       |
+| Recurring                  | [recurring.md](recurring.md)                 |
+| Debt / loan                | [debt.md](debt.md)                           |
+| Event / trip               | [event.md](event.md)                         |
+| Tag                        | [tag.md](tag.md)                             |
+| Excel export               | [export.md](export.md)                       |
+| Family sharing             | [sharing.md](sharing.md)                     |
+| Credit card                | [credit-card.md](credit-card.md)             |
+| Offline & sync             | [offline-sync.md](offline-sync.md)           |
+| Install (PWA)              | [install.md](install.md)                     |
+| Loading                    | [loading.md](loading.md)                     |
+| Live sync                  | [live-sync.md](live-sync.md)                 |
+| Shared activity            | [shared-activity.md](shared-activity.md)     |
+| Privacy & account deletion | [privacy.md](privacy.md)                     |
+| Currency overview          | [currency-overview.md](currency-overview.md) |
+| Demo                       | [demo.md](demo.md)                           |
+| Style (Liquid Glass)       | [style.md](style.md)                         |
 
-Order of work and project-wide decisions live in [`../../ROADMAP.md`](../../ROADMAP.md), not here.
+Whether a feature is built, the order of work and project-wide decisions live in
+[`../../ROADMAP.md`](../../ROADMAP.md) (Status), not here.
 
 ## What goes where
 
@@ -48,10 +49,11 @@ Don't repeat another file's content; link to it instead, because duplicates drif
 
 ## Workflow
 
-1. **Before coding** a feature, write (or update) its doc and agree on it. Commit it on its own
-   (`docs(<feature>): ...`).
-2. Build the feature against the doc (API first, then web).
-3. If a rule changes while building, update the doc **in the same commit** as the code.
+1. **Before coding**, read the feature's doc if it has one, and agree with the owner on what
+   changes (in chat, or a mock-up in `mockups/`).
+2. Build it (API first, then web) in rounds of code and i18n only, until the owner says OK.
+3. **Then** write or update the doc, with `ROADMAP.md` and `docs/history.md`, as the `docs`
+   commit of the same PR (root `CLAUDE.md` → Working rules, `CONTRIBUTING.md` → Commits).
 4. If the doc and the code disagree, the code wins, so fix the doc.
 
 ## Template

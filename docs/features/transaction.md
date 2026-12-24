@@ -23,7 +23,7 @@ a few taps from the centre ➕.
 - Recurring rules ([recurring.md](recurring.md), #12: a rule records its occurrences as
   ordinary transactions with `recurringId`), events / trips (#14), attachments and receipt photos, the AI / chat
   entry of the reference app (backlog).
-- Search and filter beyond month + wallet: dropped at the start of #15 (owner); CSV export is in
+- Search and filter beyond month + wallet: dropped at the start of #15 (owner); the Excel export is in
   Account ([export.md](export.md)).
 
 ## Data model

@@ -15,8 +15,9 @@ decisions), then the feature's doc in `docs/features/`, then the `AGENTS.md` of 
 
 - There is no root `package.json`. `cd api` or `cd web` before any npm command. The two apps share
   nothing at build time.
-- Build a feature as a vertical slice: spec in `docs/features/` → API → web → update `ROADMAP.md`
-  and `docs/history.md` (details in ROADMAP → "How we build a feature").
+- Build a feature as a vertical slice: agree with the owner on what it does (in chat, or a
+  mock-up in `docs/features/mockups/`) → API → web → once it's OK, its spec in `docs/features/`,
+  `ROADMAP.md` and `docs/history.md` (next rule; details in ROADMAP → "How we build a feature").
 - **Edit until the owner says OK, then finish** (owner's rule, 2026-11): during a change, touch only
   the code and the i18n files, show the result and wait. Specs, `docs/features/*`, `ROADMAP.md`,
   `docs/history.md`, the checks below and the commit / PR come once, after the owner says the
@@ -35,14 +36,14 @@ decisions), then the feature's doc in `docs/features/`, then the `AGENTS.md` of 
 
 Owner's rule (2026-11): one name per thing, the same in the UI, the code, the API and the docs.
 
-| UI (TH / EN)            | Code, API, database                           | What it is                             |
-| ----------------------- | --------------------------------------------- | -------------------------------------- |
-| สมุด / Book             | `book`, `books`, `bookId`, `BookService`      | A set of wallets and categories (#6.1) |
-| โปรไฟล์ / Profile       | `user`, `AuthUser`, `UserProfile`, `/auth/me` | The person: display name, email        |
-| ซ่อน / Hidden           | `isHidden`, `setHidden`, `hiddenBy`           | A category off in every wallet (#27)   |
+| UI (TH / EN)          | Code, API, database                           | What it is                             |
+| --------------------- | --------------------------------------------- | -------------------------------------- |
+| สมุด / Book            | `book`, `books`, `bookId`, `BookService`      | A set of wallets and categories (#6.1) |
+| โปรไฟล์ / Profile      | `user`, `AuthUser`, `UserProfile`, `/auth/me` | The person: display name, email        |
+| ซ่อน / Hidden          | `isHidden`, `setHidden`, `hiddenBy`           | A category off in every wallet (#27)   |
 | ไม่ใช้ / Off (Not used) | `unusedCategoryIds`, `isUnusedIn`, `unusedIn` | A category off in one wallet (#27)     |
-| เก็บถาวร / Archived     | `isArchived`                                  | A wallet only; still in the total      |
-| สไตล์ / Style           | `style`, `StyleId`, `data-style`, `tpn-style` | Classic or Liquid Glass (#29)          |
+| เก็บถาวร / Archived    | `isArchived`                                  | A wallet only; still in the total      |
+| สไตล์ / Style          | `style`, `StyleId`, `data-style`, `tpn-style` | Classic or Liquid Glass (#29)          |
 
 Never use `profile` for a book. Until 2026-11 books were called profiles, so the migrations that
 shipped before then (`api/drizzle/0006_profiles.sql`, device steps 1–15) still say `profiles`;

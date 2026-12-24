@@ -14,7 +14,17 @@ two disagree, fix this file in the same change.
 
 REST API of Tang Pai Nai: **Node.js 26 (ESM) + Express 5 + TypeScript 6**, Zod (env + request
 validation), Winston (logging), **Drizzle + libsql** (SQLite locally, Turso in production),
-deployed on Vercel. Bootstrapped from `node-express-ts-starter`.
+deployed on Vercel. Bootstrapped from `node-express-ts-starter` and kept in step with it.
+
+**Different from the starter on purpose** (owner, 2026-12; don't "fix" them when comparing):
+`AppError.withCode()` and the extra domain errors (`BadRequestError`, `ForbiddenError`,
+`GoneError`, `TooManyRequestsError` + `Retry-After`); this project's env schema and
+`.env.example`; Drizzle + libsql (`core/database/client.ts` + `schema/`) instead of
+`node:sqlite`, with the `NO_DB` lint rule; the extra middleware in `core/http`,
+`cookie-parser` and `trust proxy`; Docker on `NODE_ENV=production`, copying `drizzle/` and
+creating `logs/` and `data/`; Scalar without the test-request buttons and no `/` → `/docs`
+redirect; ESLint's `scripts/**` block (its own `tsconfig.json`); `x.entity.ts` for a feature's
+domain types (the starter's `x.type.ts`).
 
 Most user data is written on the device and reaches the API through **sync** (§4); REST routes
 exist for auth, sharing, live and master data.

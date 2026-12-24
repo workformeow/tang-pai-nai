@@ -5,7 +5,9 @@ What was built and decided, one section per feature or change, newest first. Mov
 and what comes next, and links here for the details. A section is written when its work lands
 (ROADMAP → "How we build a feature", step 4) and isn't rewritten afterwards: where a later
 change contradicts an older section, the newer section, the feature's doc and the code are
-right. Refactor plans that were followed step by step are in [`plans/`](plans/).
+right. The step-by-step refactor plans of 2026-12 (`docs/plans/`) were removed once done; what
+they kept on purpose is in `api/AGENTS.md` §1 and `web/AGENTS.md` §5 (Lint), and git has the
+rest.
 
 ---
 
