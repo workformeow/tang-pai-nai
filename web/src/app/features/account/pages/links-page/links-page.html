@@ -17,11 +17,19 @@
         <h2 id="links-books" class="text-sm font-medium text-muted-foreground">
           {{ 'reportLinks.books' | transloco: { count: bookLinks().length } }}
         </h2>
-        <app-book-link-rows
-          named="book"
-          [links]="bookLinks()"
-          (choose)="sheet.set({ view: 'edit', link: $event })"
-        />
+        <ul
+          class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
+        >
+          @for (link of bookLinks(); track link.id) {
+            <li>
+              <app-book-link-row
+                named="book"
+                [link]="link"
+                (choose)="sheet.set({ view: 'edit', link })"
+              />
+            </li>
+          }
+        </ul>
       </section>
     }
     @if (links.length > 0) {

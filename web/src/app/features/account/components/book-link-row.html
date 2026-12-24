@@ -1,0 +1,28 @@
+<button
+  type="button"
+  class="flex min-h-15 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+  (click)="choose.emit()"
+>
+  <span
+    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-book-link/15 text-book-link"
+    aria-hidden="true"
+    ><ng-icon name="lucideLink" size="20"
+  /></span>
+  <span class="flex min-w-0 flex-1 flex-col">
+    <span class="truncate text-base">{{
+      named() === 'book' ? link().bookName : ('bookLinks.title' | transloco)
+    }}</span>
+    <span class="text-sm text-muted-foreground">
+      @if (named() === 'book') {
+        {{ shown(link()) | transloco }} ·
+        {{ 'reportLinks.until' | transloco: { date: date(link().expiresAt) } }}
+      } @else {
+        {{
+          'bookLinks.dates'
+            | transloco: { created: day(link().createdAt), until: date(link().expiresAt) }
+        }}
+      }
+    </span>
+  </span>
+  <ng-icon name="lucideChevronRight" size="18" class="text-muted-foreground" aria-hidden="true" />
+</button>

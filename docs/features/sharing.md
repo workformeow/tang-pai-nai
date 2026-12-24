@@ -1,11 +1,12 @@
 # Family sharing
 
 > Status: **Built (16.1, 16.2, live updates #31)** — API `src/features/sharing/`, sync push
-> (`core/database/wallet-access`); web `core/sharing`, `features/account` (Account › แชร์กระเป๋า),
+> (`core/database/wallet-access`); web `core/sharing`, `features/account` (Account › การแชร์),
 > the book switcher and `layout/shared-book-step`.
 > Mock-ups: [mockups/sharing.html](mockups/sharing.html) (16.1, round 2),
 > [mockups/sharing-16.2.html](mockups/sharing-16.2.html) (16.2, round 2),
-> [mockups/sharing-live.html](mockups/sharing-live.html) (#31, round 1).
+> [mockups/sharing-live.html](mockups/sharing-live.html) (#31, round 1),
+> [mockups/sharing-add-3.html](mockups/sharing-add-3.html) (Account › การแชร์, 1C).
 
 ## Purpose
 
@@ -117,7 +118,7 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
     | Wallets changed (some left)          | member            | the switcher and the book in use update, no toast         |
     | Removed (or every wallet taken off)  | member            | in that book: back to an own book + toast; else no toast  |
 
-    A toast with ดู stays 8 s and leads to Account › แชร์กระเป๋า (no ดู while it is open); it
+    A toast with ดู stays 8 s and leads to Account › การแชร์ (no ดู while it is open); it
     never opens anything by itself. Several new invites at once are one toast ("มีคำเชิญใหม่ 2
     รายการ"). A first read of the session (app opened, back online) has nothing to compare and
     tells nothing: the dot is enough. The device that made the change already read the result,
@@ -150,10 +151,12 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 
 ## Web screens
 
-- **Account › แชร์กระเป๋า** (`/account/sharing`, a row under หมวดหมู่ with the current book
-  and how many people): invites to me (accept / decline), the book's members (role, how many
-  wallets) under the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เชิญสมาชิก", pending invites, a card per wallet shared with
-  nobody, the book's links to look at it ([book-link.md](book-link.md)), and "แชร์กับฉัน" grouped by owner (⋮ leave). Sheets: invite (email, role, wallet checklist) and member /
+- **Account › การแชร์** (`/account/sharing`, a row under หมวดหมู่ with the current book
+  and how many people): invites to me (accept / decline); two cards, "เชิญสมาชิก" and "สร้างลิงก์"
+  ([book-link.md](book-link.md)), each saying what it gives and whether an account is needed; **one
+  list**, "ใครเข้าถึงสมุด … ได้บ้าง (n)": members (role, how many wallets), pending invites (tagged
+  รอตอบรับ), then links, or "มีแค่คุณคนเดียว" once everything is read; a card per wallet shared with
+  nobody; and "แชร์กับฉัน (n)" grouped by owner (⋮ leave). Emails and expiry dates are in the sheets. Sheets: invite (email, role, wallet checklist) and member /
   pending invite (role, wallets, save; ⋮ remove, or resend / cancel). A badge on the row and a
   dot on the Account tab while invites to me are pending. Live updates and their toasts: rule 17.
 - **Book switcher** (16.2): the own books, then "แชร์กับฉัน": one row per owner's book
@@ -169,7 +172,7 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
   in use: the screens read them unchanged, and the saved snapshot (the `main` schema only) never
   holds them (offline-sync rule 15). Own sync rounds wait while a shared book is in use.
 - **Look** (moved from DESIGN.md, 2026-12-12; mock-ups `sharing.html`, `sharing-16.2.html`):
-  people are list rows with an initial in a muted circle and a role tag (`bg-muted`, `text-xs`);
+  people are list rows with an initial in a muted circle, their role and wallets on the second line;
   an invite to me is a `bg-brand/10` card with ปฏิเสธ (outline) and รับคำเชิญ (filled); wallets
   shared with nobody are `bg-brand/10` cards too; the invite / member sheet has a segmented role
   with one hint line under it, then the wallets as a switch list. Offline a `bg-destructive/10`

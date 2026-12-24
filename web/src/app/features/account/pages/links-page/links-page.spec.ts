@@ -95,7 +95,7 @@ describe('LinksPage', () => {
     await settle()
     expect(text()).toContain('สมุด (1)')
     expect(text()).toContain('รายงาน (2)')
-    const row = element().querySelector('app-book-link-rows li')?.textContent
+    const row = element().querySelector('li app-book-link-row')?.textContent
     expect(row).toContain('ทริปกองกลาง')
     expect(row).toContain(th.bookLinks.withoutNotes)
   })

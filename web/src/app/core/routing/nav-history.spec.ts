@@ -43,7 +43,7 @@ describe('parentOf', () => {
 })
 
 describe('sharing pages (sharing.md)', () => {
-  it('Account › แชร์กระเป๋า goes back to the Account tab', () => {
+  it('Account › การแชร์ goes back to the Account tab', () => {
     expect(parentOf('/account/sharing')).toBe('/account')
   })
 })
