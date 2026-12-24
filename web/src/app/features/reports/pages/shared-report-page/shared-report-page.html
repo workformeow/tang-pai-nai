@@ -13,14 +13,28 @@
         </div>
       }
       @case ('ready') {
-        @if (dates(); as dates) {
-          <p class="text-center text-sm text-muted-foreground">
-            {{ 'reports.share.asOf' | transloco: { date: dates.asOf } }}<br />
-            {{ 'reports.link.until' | transloco: { date: dates.until } }}
-          </p>
-        }
         @if (report(); as report) {
-          <app-shared-report-card [report]="report" />
+          <app-shared-report-card [report]="report">
+            @if (dates(); as dates) {
+              <dl
+                reportFooter
+                class="flex flex-wrap justify-between gap-x-2 gap-y-1 border-t border-border px-4 py-2.5 text-xs text-muted-foreground tabular-nums"
+              >
+                <div class="flex items-center gap-1">
+                  <ng-icon name="lucideClock" size="14" aria-hidden="true" />
+                  <dt>{{ 'reports.link.sharedOn' | transloco }}</dt>
+                  <dd class="font-semibold text-foreground">{{ dates.shared }}</dd>
+                </div>
+                <div class="flex items-center gap-1">
+                  <ng-icon name="lucideHourglass" size="14" aria-hidden="true" />
+                  <dt>{{ 'reports.link.expiresIn' | transloco }}</dt>
+                  <dd class="font-semibold text-foreground">
+                    {{ dates.left ?? ('reports.link.underHour' | transloco) }}
+                  </dd>
+                </div>
+              </dl>
+            }
+          </app-shared-report-card>
         }
       }
       @case ('gone') {
