@@ -51,7 +51,7 @@ import {
 } from '@/shared/components/form'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { keepWhileClosing, SheetFrame } from '@/shared/components/sheet'
+import { keepWhileClosing, SheetFrame, SheetSwitch } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
 import { WalletPick } from '@/shared/components/wallet-pick'
 import { addDays, addMonths, formatMoney, parseMajor } from '@/shared/utils'
@@ -88,6 +88,7 @@ type View = 'form' | 'wallet' | 'category' | 'note' | 'plan' | 'planWallet' | 'c
     TextareaField,
     IconBadge,
     SheetFrame,
+    SheetSwitch,
     Slide,
     DebtCategoryPick,
     DateRow,
@@ -202,17 +203,21 @@ export class DebtSheet {
   })
   note = computed(() => (this.values().note ?? '').trim())
   lastDay = computed(() => addDays(this.transactionService.today(), 365))
-  directionOptions = computed(() => {
+  directions = computed(() => {
     this.languageService.language()
-    return (['borrowed', 'lent'] as const).map((value) => ({
-      value,
-      label: this.transloco.translate(`debts.${value}`),
+    return (['borrowed', 'lent'] as const).map((id) => ({
+      id,
+      label: this.transloco.translate(`debts.${id}`),
     }))
   })
+  directionOptions = computed(() =>
+    this.directions().map(({ id, label }) => ({ value: id, label }))
+  )
 
   // ── Mode: what is being created or edited ──────────────────────────────────
 
   editing = computed(() => this.state()?.mode === 'edit')
+  creating = computed(() => this.state()?.mode === 'create')
   heading = computed(() => {
     const state = this.state()
     return state?.mode === 'edit'

@@ -1,11 +1,14 @@
 <div
-  class="track relative grid auto-cols-fr grid-flow-col"
+  class="relative grid auto-cols-fr grid-flow-col px-[3px]"
   role="tablist"
   [attr.aria-label]="label()"
-  [style.--sides]="options().length"
-  [style.--place]="place()"
 >
-  <span #thumb class="thumb rounded-full bg-primary" aria-hidden="true"></span>
+  <app-switch-thumb
+    class="rounded-full bg-primary"
+    [sides]="options().length"
+    [place]="place()"
+    [inset]="3"
+  />
   @for (option of options(); track option.id) {
     <button
       type="button"

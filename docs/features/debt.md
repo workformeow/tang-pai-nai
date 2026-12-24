@@ -179,7 +179,9 @@ Mock-up frames in brackets. Where: the Finance tab's row, since 2026-12 the only
   red), under "ยังไม่ปิด (n)", the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (the
   tab's way; the empty state's button while the tab has none); "ปิดแล้ว (n)" folded.
 - **Debt form** (3, 4), a sheet "เพิ่มรายการยืม" / "เพิ่มรายการให้ยืม" (following its own ยืมมา | ให้ยืม choice; the toast
-  too: "บันทึกรายการยืมแล้ว") / "แก้ไขหนี้": tabs ยืมมา | ให้ยืม, then the card:
+  too: "บันทึกรายการยืมแล้ว") / "แก้ไขหนี้": while adding, ยืมมา | ให้ยืม is the header's switch in the title's place (DP, 2026-12;
+  a debt that failed to save keeps its title, with the choice in the form; editing has none), then
+  the card:
   person (free text with the names used before), amount (keypad), wallet "เงินเข้ากระเป๋า" /
   "จ่ายจากกระเป๋า" (a category "ค่างวดเป็นรายจ่ายหมวด" for `repaid`), note (the transaction
   form's note view, in both debt sheets), date; "นับเป็นรายจ่าย"

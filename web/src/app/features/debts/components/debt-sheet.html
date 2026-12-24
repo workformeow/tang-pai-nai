@@ -15,10 +15,21 @@
           <form [formGroup]="form" class="flex min-h-0 flex-1 flex-col" (ngSubmit)="save()">
             <app-sheet-frame
               [title]="heading() | transloco"
+              [titleHidden]="creating()"
               [leadingLabel]="'sheet.close' | transloco"
               (leading)="finish()"
             >
-              @if (editing()) {
+              @if (creating()) {
+                <!-- Keeps the focus on the name: leaving it empty would call it an error. -->
+                <app-sheet-switch
+                  sheetActions
+                  [label]="'debts.direction' | transloco"
+                  [options]="directions()"
+                  [selected]="direction()"
+                  (mousedown)="$event.preventDefault()"
+                  (choose)="f.direction.setValue($event)"
+                />
+              } @else if (editing()) {
                 <div sheetActions class="flex">
                   <button
                     hlmBtn
@@ -47,7 +58,8 @@
                     }}
                   </p>
                 }
-                @if (!editing()) {
+                <!-- A failed debt keeps its title, which says so: its direction stays in the form. -->
+                @if (!editing() && !creating()) {
                   <app-segmented-field
                     [control]="f.direction"
                     [label]="'debts.direction' | transloco"

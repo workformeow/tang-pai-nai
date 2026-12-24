@@ -16,6 +16,24 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Sliding switches (SW, 2026-12-24)
+
+The share sheet's switch slid and every other one jumped. The owner asked for one behaviour across
+the app. Web only. Mock-up, before and after for each place:
+[switches.html](features/mockups/switches.html).
+
+- **A new debt's ยืมมา | ให้ยืม moved to the sheet's header**: two short modes that change the whole
+  form, as รับ/จ่าย | โอนเงิน. A debt that failed to save keeps its title, which says so. Tapping the
+  switch keeps the focus on the name, as leaving it empty showed its error at once.
+- **The other 14 stay where they are** and slide: they sit on pages with no sheet header, have three
+  options or a count, or are one value of a form. They keep their colours, since the accent
+  everywhere would compete with the save button.
+- **One thumb, `app-switch-thumb`**, for all of them, so the motion is changed in one place. The text
+  is semibold on every option, so nothing shifts when one is chosen.
+- **Checked**: 1,052 specs and the 28 end-to-end tests; categories, debts, a new debt, Reports and
+  the display settings in Chromium and WebKit, and reduced motion; Liquid Glass and Classic on
+  the settings page. **Not checked**: the other places on screen (same components), a real iPhone.
+
 ## Done: Sharing a report by link (#33, 2026-12-24)
 
 The second round of RS: the same category report as a page that opens without an account. API and

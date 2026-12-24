@@ -28,7 +28,7 @@ describe('SheetSwitch', () => {
     const element = fixture.nativeElement as HTMLElement
     const tabs = () => [...element.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
     const place = () =>
-      element.querySelector<HTMLElement>('[role="tablist"]')?.style.getPropertyValue('--place')
+      element.querySelector<HTMLElement>('app-switch-thumb')?.style.getPropertyValue('--place')
     return { fixture, element, tabs, place }
   }
 

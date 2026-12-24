@@ -280,9 +280,9 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   - split list: the thin bar split by category with 2px gaps; rows a 40px badge, name and
     amount, a 6px bar of its size in the category's colour, the share, one muted note, ›;
   - view switch: a full-width `tpn-segmented` capsule of three 36px-high ovals with icons only, each icon in
-    its colour (`text-income`, `text-expense`, `text-foreground`), the chosen one filled with
-    it and the icon in `text-background`; Liquid Glass tints the thumb from `--tpn-tint`
-    (`label[data-tint]`);
+    its colour (`text-income`, `text-expense`, `text-foreground`), the thumb
+    (`app-switch-thumb`) slides to the chosen one and takes its colour on the way, that icon in
+    `text-background`; Liquid Glass tints the thumb from `--tpn-tint` (`data-tint`);
   - net list: "← จ่ายสุทธิ · รับสุทธิ →" in the money colours, a 6px track with a mid line, the
     bar growing left (`bg-expense`) or right (`bg-income`).
 

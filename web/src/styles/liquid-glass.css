@@ -268,24 +268,22 @@
   }
 
   /* Segmented controls (`tpn-segmented`: the form field and the tab rows built like it): a
-     capsule with a glass thumb on the chosen option, a radio's label or a tab. */
+     capsule with a glass thumb (`app-switch-thumb`) that slides to the chosen option. */
   & .tpn-segmented {
     border-radius: calc(infinity * 1px);
     background-color: var(--lg-lens);
   }
   & .tpn-segmented > * {
     border-radius: calc(infinity * 1px);
-    transition: background-color 200ms ease-out;
   }
-  & .tpn-segmented > label:has(:checked),
-  & .tpn-segmented > [aria-selected='true'] {
+  & .tpn-segmented > app-switch-thumb {
     background-color: var(--lg-glass-thick);
     box-shadow:
       inset 0 1px 0 var(--lg-rim-hi),
       0 2px 8px -2px color-mix(in oklch, var(--foreground) 20%, transparent);
   }
-  /* A tinted option (the Reports view switch): the glass thumb takes the option's colour. */
-  & .tpn-segmented > label[data-tint]:has(:checked) {
+  /* A tinted thumb (the Reports view switch): the glass thumb takes the option's colour. */
+  & .tpn-segmented > app-switch-thumb[data-tint] {
     background-color: color-mix(in oklab, var(--tpn-tint) 80%, var(--lg-glass-thick));
   }
 

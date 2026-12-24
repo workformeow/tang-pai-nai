@@ -1,16 +1,14 @@
-import type { ElementRef } from '@angular/core'
 import {
   afterNextRender,
   Component,
   computed,
-  DOCUMENT,
-  effect,
-  inject,
+  ElementRef,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core'
+import { SwitchThumb } from '@/shared/components/switch-thumb'
 
 /** One side of `app-sheet-switch`. */
 export interface SheetSwitchOption<T extends string = string> {
@@ -22,13 +20,12 @@ export interface SheetSwitchOption<T extends string = string> {
  * [รับ/จ่าย | โอนเงิน], [รูป | ลิงก์]: which of two forms a sheet shows, at the right of its header
  * in the title's place (`titleHidden`), a thumb in the primary colour sliding to the one in
  * view. The sides are equally wide, never less than an oval. Goes in `[sheetActions]`, whose glass
- * capsule is its track. The parent acts on `choose`. The thumb moves like the bottom menu's lens
- * (a small overshoot, a squeeze on the way) but is its own: this one is a form's, in the accent.
+ * capsule is its track. The parent acts on `choose`.
  */
 @Component({
   selector: 'app-sheet-switch',
+  imports: [SwitchThumb],
   templateUrl: './sheet-switch.html',
-  styleUrl: './sheet-switch.css',
 })
 export class SheetSwitch<T extends string = string> {
   options = input.required<readonly SheetSwitchOption<T>[]>()
@@ -40,8 +37,9 @@ export class SheetSwitch<T extends string = string> {
   /** The other side was chosen; a tap on the one in view says nothing. */
   choose = output<T>()
 
-  private window = inject(DOCUMENT).defaultView
-  private thumb = viewChild.required<ElementRef<HTMLElement>>('thumb')
+  private thumb = viewChild.required<SwitchThumb, ElementRef<HTMLElement>>(SwitchThumb, {
+    read: ElementRef,
+  })
   private hasShown = signal(false)
   /** The side the thumb is on, or on its way to. */
   lit = computed(() => (this.hasShown() ? null : this.slideFrom()) ?? this.selected())
@@ -53,41 +51,11 @@ export class SheetSwitch<T extends string = string> {
       this.thumb().nativeElement.getBoundingClientRect()
       this.hasShown.set(true)
     })
-    let previous = -1
-    effect(() => {
-      const place = this.place()
-      if (previous >= 0 && place !== previous) {
-        this.squeeze()
-      }
-      previous = place
-    })
   }
 
   tap(id: T): void {
     if (id !== this.selected()) {
       this.choose.emit(id)
     }
-  }
-
-  /** The slide itself is a CSS transition; this only squeezes the thumb while it goes. */
-  private squeeze(): void {
-    const thumb = this.thumb().nativeElement
-    // Neither is in the test DOM: no motion then.
-    if (
-      typeof this.window?.matchMedia !== 'function' ||
-      this.window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof thumb.animate !== 'function'
-    ) {
-      return
-    }
-    thumb.animate(
-      [
-        { scale: '1 1' },
-        { scale: '1.18 0.88', offset: 0.35 },
-        { scale: '0.98 1.03', offset: 0.7 },
-        { scale: '1 1' },
-      ],
-      { duration: 450, easing: 'ease-out' }
-    )
   }
 }
