@@ -1,87 +1,202 @@
 <hlm-drawer [state]="open() ? 'open' : 'closed'" (closed)="open.set(false)">
   <hlm-drawer-content
     *hlmDrawerPortal
-    class="mx-auto h-[92dvh] w-full max-w-120 data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+    class="mx-auto h-[92dvh] w-full max-w-120 overflow-x-clip data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
   >
-    <app-sheet-frame
-      [title]="'reports.share.title' | transloco"
-      [leadingLabel]="'sheet.close' | transloco"
-      (leading)="open.set(false)"
-    >
-      <div class="flex h-full flex-col gap-4">
-        <!-- The very file that is sent; it scrolls on its own, so the choices stay in reach. -->
-        <div
-          #frame
-          class="min-h-40 flex-1 overflow-y-auto rounded-xl border border-border bg-muted p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          tabindex="0"
-          role="region"
-          [attr.aria-label]="'reports.share.preview' | transloco"
-          [attr.aria-busy]="isDrawing()"
-        >
-          @if (failed()) {
-            <p class="py-10 text-center text-sm text-muted-foreground" role="alert">
-              {{ 'reports.share.failed' | transloco }}
-            </p>
-          } @else if (preview(); as preview) {
-            <img
-              #picture
-              class="mx-auto w-full max-w-72 rounded-lg shadow-lg"
-              [src]="preview.url"
-              [alt]="report().name + ' ' + report().period + ' ' + report().amount"
-              (load)="imageLoaded(picture)"
-            />
+    <div class="flex min-h-0 flex-1 flex-col" [appSlide]="created() ? 1 : 0">
+      <app-sheet-frame
+        [title]="(created() ? 'reports.link.created' : 'reports.share.title') | transloco"
+        [titleHidden]="created() === null"
+        [leadingLabel]="'sheet.close' | transloco"
+        (leading)="open.set(false)"
+      >
+        @if (created() === null) {
+          <app-sheet-switch
+            sheetActions
+            [label]="'reports.share.mode' | transloco"
+            [options]="modes()"
+            [selected]="mode()"
+            (choose)="mode.set($event)"
+          />
+        }
+        @if (created(); as link) {
+          <div class="flex flex-col gap-4">
+            <section class="rounded-xl border border-border bg-card text-card-foreground">
+              <div class="flex items-start gap-3 border-b border-border px-4 py-3">
+                <ng-icon name="lucideLink" size="20" class="mt-0.5 shrink-0" aria-hidden="true" />
+                <p class="min-w-0 break-all select-all">
+                  <span class="sr-only">{{ 'reports.link.url' | transloco }}</span>
+                  {{ link.url }}
+                </p>
+              </div>
+              <div class="flex flex-col border-b border-border px-4 py-3">
+                <span class="font-medium wrap-anywhere"
+                  >{{ texts().name }} · {{ texts().period }}</span
+                >
+                <span class="text-sm text-muted-foreground">
+                  {{
+                    (link.report.transactions
+                      ? 'reports.link.withTransactions'
+                      : 'reports.link.totalsOnly'
+                    ) | transloco: { count: link.report.transactions?.count }
+                  }}
+                </span>
+              </div>
+              <div class="flex justify-between gap-3 px-4 py-3">
+                <span>{{ 'reports.link.validUntil' | transloco }}</span>
+                <span class="text-right text-muted-foreground">{{ date(link.expiresAt) }}</span>
+              </div>
+            </section>
+            <p class="text-sm text-muted-foreground">{{ 'reports.link.once' | transloco }}</p>
+          </div>
+        } @else {
+          <div class="flex h-full flex-col gap-4">
+            <!-- What is sent (a picture: the very file); it scrolls on its own, so the choices stay
+             in reach. -->
+            <div
+              #frame
+              class="min-h-40 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-muted p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="
+                (mode() === 'image' ? 'reports.share.preview' : 'reports.link.preview') | transloco
+              "
+              [attr.aria-busy]="mode() === 'image' && isDrawing()"
+            >
+              <div [appSlide]="mode() === 'link' ? 1 : 0">
+                @if (mode() === 'link') {
+                  <app-shared-report-card class="[zoom:0.8]" [report]="texts()" />
+                } @else if (failed()) {
+                  <p class="py-10 text-center text-sm text-muted-foreground" role="alert">
+                    {{ 'reports.share.failed' | transloco }}
+                  </p>
+                } @else if (preview(); as preview) {
+                  <img
+                    #picture
+                    class="mx-auto w-full max-w-72 rounded-lg shadow-lg"
+                    [src]="preview.url"
+                    [alt]="texts().name + ' ' + texts().period + ' ' + texts().amount"
+                    (load)="imageLoaded(picture)"
+                  />
+                }
+              </div>
+            </div>
+            <div
+              class="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
+            >
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span>{{ 'reports.share.transactions' | transloco }}</span>
+                <span class="text-sm text-muted-foreground">
+                  {{
+                    (count() > limit()
+                      ? 'reports.share.transactionsLimit'
+                      : 'reports.share.transactionsHint'
+                    ) | transloco: { count: count(), limit: limit() }
+                  }}
+                </span>
+              </span>
+              <hlm-switch
+                [checked]="showTransactions()"
+                [aria-label]="'reports.share.transactions' | transloco"
+                (checkedChange)="showTransactions.set($event)"
+              />
+            </div>
+            <!-- Folds open under the switch, and the preview gives way as it does. -->
+            <div
+              class="-mx-1 -mt-4 grid shrink-0 transition-[grid-template-rows,opacity,visibility] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-[opacity,visibility]"
+              [class]="
+                mode() === 'link' ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0'
+              "
+            >
+              <div class="min-h-0 overflow-hidden px-1">
+                <div class="flex flex-col gap-2 pt-4">
+                  <app-segmented-field
+                    showLabel
+                    [label]="'reports.link.days' | transloco"
+                    [control]="days"
+                    [options]="dayOptions()"
+                  />
+                  @if (createError(); as key) {
+                    <p class="text-sm text-destructive" role="alert">{{ key | transloco }}</p>
+                  } @else {
+                    <p class="text-sm text-muted-foreground">
+                      {{ linkNote() | transloco: { date: until() } }}
+                    </p>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+        <div sheetFooter class="flex gap-3 pt-3" [appFadeIn]="mode()">
+          @if (created(); as link) {
+            <button
+              hlmBtn
+              type="button"
+              class="h-11 flex-1 text-base"
+              [variant]="canSendLink ? 'outline' : 'default'"
+              (click)="copyLink(link.url)"
+            >
+              <ng-icon name="lucideCopy" size="18" aria-hidden="true" />
+              {{ 'reports.link.copy' | transloco }}
+            </button>
+            @if (canSendLink) {
+              <button
+                hlmBtn
+                type="button"
+                class="h-11 flex-1 text-base"
+                (click)="sendLink(link.url)"
+              >
+                <ng-icon name="lucideShare2" size="18" aria-hidden="true" />
+                {{ 'reports.link.send' | transloco }}
+              </button>
+            }
+          } @else if (mode() === 'link') {
+            <button
+              hlmBtn
+              type="button"
+              class="h-11 flex-1 text-base"
+              [disabled]="!canCreate()"
+              (click)="createLink()"
+            >
+              @if (isCreating()) {
+                <hlm-spinner aria-hidden="true" />
+              } @else {
+                <ng-icon name="lucideLink" size="18" aria-hidden="true" />
+              }
+              {{ 'reports.link.create' | transloco }}
+            </button>
+          } @else {
+            @if (canCopy) {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="h-11 text-base"
+                [disabled]="!isReady()"
+                (click)="copy()"
+              >
+                <ng-icon name="lucideCopy" size="18" aria-hidden="true" />
+                {{ 'reports.share.copy' | transloco }}
+              </button>
+            }
+            <button
+              hlmBtn
+              type="button"
+              class="h-11 flex-1 text-base"
+              [disabled]="!isReady()"
+              (click)="send()"
+            >
+              <ng-icon
+                size="18"
+                aria-hidden="true"
+                [name]="canShare() ? 'lucideShare2' : 'lucideDownload'"
+              />
+              {{ (canShare() ? 'reports.share.send' : 'reports.share.save') | transloco }}
+            </button>
           }
         </div>
-        <div
-          class="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
-        >
-          <span class="flex min-w-0 flex-1 flex-col">
-            <span>{{ 'reports.share.transactions' | transloco }}</span>
-            <span class="text-sm text-muted-foreground">
-              {{
-                (count() > limit
-                  ? 'reports.share.transactionsLimit'
-                  : 'reports.share.transactionsHint'
-                ) | transloco: { count: count(), limit }
-              }}
-            </span>
-          </span>
-          <hlm-switch
-            [checked]="showTransactions()"
-            [aria-label]="'reports.share.transactions' | transloco"
-            (checkedChange)="showTransactions.set($event)"
-          />
-        </div>
-      </div>
-      <div sheetFooter class="flex gap-3 pt-3">
-        @if (canCopy) {
-          <button
-            hlmBtn
-            variant="outline"
-            type="button"
-            class="h-11 text-base"
-            [disabled]="!isReady()"
-            (click)="copy()"
-          >
-            <ng-icon name="lucideCopy" size="18" aria-hidden="true" />
-            {{ 'reports.share.copy' | transloco }}
-          </button>
-        }
-        <button
-          hlmBtn
-          type="button"
-          class="h-11 flex-1 text-base"
-          [disabled]="!isReady()"
-          (click)="send()"
-        >
-          <ng-icon
-            size="18"
-            aria-hidden="true"
-            [name]="canShare() ? 'lucideShare2' : 'lucideDownload'"
-          />
-          {{ (canShare() ? 'reports.share.send' : 'reports.share.save') | transloco }}
-        </button>
-      </div>
-    </app-sheet-frame>
+      </app-sheet-frame>
+    </div>
   </hlm-drawer-content>
 </hlm-drawer>

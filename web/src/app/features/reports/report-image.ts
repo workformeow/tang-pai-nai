@@ -1,3 +1,4 @@
+import type { SharedTransaction } from '@/core/report-link'
 import type { DayGroup, ShareRow } from './report-rows'
 
 /** The most transactions one picture lists (owner's choice Q4); it says how many are left. */
@@ -17,8 +18,8 @@ export interface ReportImage {
   amount: string
   tone: 'income' | 'expense' | 'plain'
   shares: { heading: string; rows: ShareRow[] } | null
-  /** Drawn only when the person turns on "แสดงธุรกรรม". */
-  transactions: { heading: string; days: DayGroup[]; more: string | null }
+  /** Null unless the person turned on "แสดงธุรกรรม". */
+  transactions: { heading: string; days: DayGroup<SharedTransaction>[]; more: string | null } | null
   asOf: string
 }
 

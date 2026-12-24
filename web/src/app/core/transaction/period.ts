@@ -180,5 +180,32 @@ export const periodLabel = (
   }
 }
 
+/**
+ * A period by name, not by distance (`ต.ค. 2026`, `Q3 2026`, `2026`, `01/10/2026 – 15/10/2026`),
+ * for the summary's heading and a category's share line.
+ * e.g. (the app's Thai locale) `periodName('month', { from: '2026-10-01', to: '2026-10-31' }, locale)` →
+ * `'ต.ค. 2026'`; `'quarter'` from `'2026-07-01'` → `'Q3 2026'`; `'custom'` 1–15 Oct →
+ * `'01/10/2026 – 15/10/2026'`
+ */
+export const periodName = (
+  unit: PeriodUnit,
+  range: { from: string; to: string },
+  locale: string
+): string => {
+  const date = fromDay(range.from)
+  switch (unit) {
+    case 'month':
+      return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date)
+    case 'quarter':
+      return `Q${Math.floor(date.getMonth() / 3) + 1} ${date.getFullYear()}`
+    case 'year':
+      return String(date.getFullYear())
+    case 'day':
+      return dmy(range.from)
+    default:
+      return `${dmy(range.from)} – ${dmy(range.to)}`
+  }
+}
+
 /** Today on this device. */
 export const today = (): string => toDay()

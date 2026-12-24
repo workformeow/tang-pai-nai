@@ -1,0 +1,49 @@
+<div
+  class="mx-auto flex min-h-dvh max-w-120 flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+>
+  <header class="flex h-14 items-center justify-between gap-3">
+    <span class="text-base font-semibold">{{ 'app.name' | transloco }}</span>
+    <app-language-switch />
+  </header>
+  <main class="flex flex-1 flex-col gap-3 pt-1 pb-6">
+    @switch (state()) {
+      @case ('loading') {
+        <div class="flex flex-1 items-center justify-center">
+          <hlm-spinner [aria-label]="'reports.link.loading' | transloco" />
+        </div>
+      }
+      @case ('ready') {
+        @if (dates(); as dates) {
+          <p class="text-center text-sm text-muted-foreground">
+            {{ 'reports.share.asOf' | transloco: { date: dates.asOf } }}<br />
+            {{ 'reports.link.until' | transloco: { date: dates.until } }}
+          </p>
+        }
+        @if (report(); as report) {
+          <app-shared-report-card [report]="report" />
+        }
+      }
+      @case ('gone') {
+        <app-empty-state
+          class="my-auto"
+          [heading]="'reports.link.gone' | transloco"
+          [description]="'reports.link.goneText' | transloco"
+        >
+          <ng-icon name="lucideUnlink" />
+        </app-empty-state>
+      }
+      @case ('failed') {
+        <app-empty-state
+          class="my-auto"
+          [heading]="'reports.link.failed' | transloco"
+          [description]="'reports.link.failedText' | transloco"
+        >
+          <ng-icon name="lucideCloudOff" />
+        </app-empty-state>
+        <button hlmBtn type="button" class="h-11 w-full text-base" (click)="retry()">
+          {{ 'reports.link.retry' | transloco }}
+        </button>
+      }
+    }
+  </main>
+</div>
