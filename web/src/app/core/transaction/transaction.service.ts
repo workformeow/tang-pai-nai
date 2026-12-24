@@ -252,6 +252,28 @@ export class TransactionService {
     return mergeEntries(transactions, sides)
   }
 
+  /** How many live transactions those wallets of a book have in `range`. */
+  count(bookId: string, walletIds: readonly string[], { from, to }: DayRange): number {
+    const parts = [
+      'book_id = ?',
+      'deleted_at IS NULL',
+      `wallet_id IN (${walletIds.map(() => '?').join(', ')})`,
+      ...(from ? ['occurred_on >= ?'] : []),
+      ...(to ? ['occurred_on <= ?'] : []),
+    ]
+    const params = [bookId, ...walletIds, ...(from ? [from] : []), ...(to ? [to] : [])]
+    return this.read(
+      (db) =>
+        Number(
+          db.selectValue(
+            `SELECT count(*) FROM ${TRANSACTION_TABLE} WHERE ${parts.join(' AND ')}`,
+            params
+          )
+        ),
+      0
+    )
+  }
+
   /**
    * The sides of the current book's live transfers in `range` whose wallet is in
    * `walletIds` (all when null), in rule 13's order, the outgoing side first.

@@ -1,0 +1,16 @@
+<button
+  hlmBtn
+  type="button"
+  class="h-11 flex-1 text-base"
+  [variant]="canSend ? 'outline' : 'default'"
+  (click)="copy()"
+>
+  <ng-icon name="lucideCopy" size="18" aria-hidden="true" />
+  {{ 'reports.link.copy' | transloco }}
+</button>
+@if (canSend) {
+  <button hlmBtn type="button" class="h-11 flex-1 text-base" (click)="send()">
+    <ng-icon name="lucideShare2" size="18" aria-hidden="true" />
+    {{ 'reports.link.send' | transloco }}
+  </button>
+}

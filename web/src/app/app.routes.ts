@@ -14,6 +14,12 @@ export const routes: Routes = [
     title: 'title.sharedReport',
     loadComponent: async () => import('@/features/reports').then((m) => m.SharedReportPage),
   },
+  // A book shared by link, likewise.
+  {
+    path: 'b/:token',
+    title: 'title.sharedBook',
+    loadComponent: async () => import('@/features/book-link').then((m) => m.SharedBookPage),
+  },
   {
     path: '',
     component: AppShell,

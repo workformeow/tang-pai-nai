@@ -1,0 +1,21 @@
+/* The hero's light in the book's colour, as on a report (`features/reports/components/hero.css`):
+   Tailwind has no utility for a gradient of a colour that arrives as data. */
+.hero-glow {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 10rem;
+  pointer-events: none;
+  background: radial-gradient(
+    90% 100% at 12% 0%,
+    color-mix(in oklab, var(--hero-color) var(--hero-glow-mix, 20%), transparent),
+    transparent 80%
+  );
+}
+:host-context(.dark) .hero-glow {
+  background: radial-gradient(
+    90% 100% at 12% 0%,
+    color-mix(in oklab, var(--hero-color) var(--hero-glow-mix-dark, 30%), transparent),
+    transparent 80%
+  );
+}

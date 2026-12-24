@@ -6,27 +6,36 @@ import { toast } from '@spartan-ng/brain/sonner'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmSpinner } from '@spartan-ng/helm/spinner'
 import { toApiError } from '@/core/api'
+import { BookLinkService } from '@/core/book-link'
+import type { BookLink } from '@/core/book-link'
 import { LanguageService } from '@/core/i18n'
 import { ReportLinkService, sharedPeriodName } from '@/core/report-link'
 import type { ReportLink } from '@/core/report-link'
+import { BookLinkRows } from '@/features/account/components/book-link-rows'
+import { BookLinkSheet } from '@/features/account/components/book-link-sheet'
+import type { BookLinkSheetState } from '@/features/account/components/book-link-sheet'
 import { EmptyState } from '@/shared/components/empty-state'
 
 /**
- * Account › ลิงก์ที่แชร์ (mock-up report-share.html C4): the report links of mine that still open,
- * and "ยกเลิกลิงก์". Read online each time; an address can't be shown again (only its hash is kept).
+ * Account › ลิงก์ที่แชร์ (mock-up report-share.html C4): the links of mine that still open,
+ * to a book (its sheet renews, changes or cancels it) or a report ("ยกเลิกลิงก์"). Read online each time; an address can't be shown again (only its hash is kept).
  */
 @Component({
   selector: 'app-links-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, HlmSpinner, EmptyState],
+  imports: [TranslocoPipe, NgIcon, HlmButton, HlmSpinner, BookLinkRows, BookLinkSheet, EmptyState],
   providers: [provideIcons({ lucideLink })],
   templateUrl: './links-page.html',
 })
 export class LinksPage {
   reportLinkService = inject(ReportLinkService)
+  private bookLinkService = inject(BookLinkService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
 
   private links = signal<ReportLink[] | null>(null)
+  /** Every book's. */
+  bookLinks = signal<BookLink[]>([])
+  sheet = signal<BookLinkSheetState | null>(null)
   loadFailed = signal(false)
   /** The link being cancelled. */
   cancelling = signal<string | null>(null)
@@ -56,7 +65,12 @@ export class LinksPage {
   async load(): Promise<void> {
     this.loadFailed.set(false)
     try {
-      this.links.set(await this.reportLinkService.list())
+      const [links, bookLinks] = await Promise.all([
+        this.reportLinkService.list(),
+        this.bookLinkService.list(),
+      ])
+      this.links.set(links)
+      this.bookLinks.set(bookLinks)
     } catch {
       this.loadFailed.set(true)
     }

@@ -14,23 +14,7 @@ import { LanguageSwitch } from '@/features/auth'
 import { SharedReportCard } from '@/features/reports/components/shared-report-card'
 import { reportTexts } from '@/features/reports/shared-report'
 import { EmptyState } from '@/shared/components/empty-state'
-
-const HOUR_MS = 60 * 60_000
-const DAY_MS = 24 * HOUR_MS
-
-/**
- * How long a link still opens: whole days, or hours on its last day; null under an hour.
- * e.g. `timeLeft(7 * DAY_MS - 5_000, 'th-TH')` → "7 วัน"
- */
-const timeLeft = (ms: number, locale: string): string | null => {
-  if (ms < HOUR_MS) {
-    return null
-  }
-  const [unit, size] = ms < DAY_MS ? (['hour', HOUR_MS] as const) : (['day', DAY_MS] as const)
-  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(
-    Math.round(ms / size)
-  )
-}
+import { timeLeft } from '@/shared/utils'
 
 /**
  * `/s/:token` (mock-up report-share.html C2–C3): a report someone shared by link, for anyone,
