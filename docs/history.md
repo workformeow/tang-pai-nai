@@ -16,6 +16,25 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Report balances (RB, 2026-12-24)
+
+The Reports end balance was already less what the cards owe, without saying so, so it didn't match
+"ยอดรวม" on the Finance tab. Web only. Mock-up:
+[report-balances.html](features/mockups/report-balances.html).
+
+- **A, chosen**: ยอดรวม and หลังหักหนี้บัตร a line each, start › end, in the Finance tab's words; the
+  daily average moved to the chips. Turned down: B, the end total large (the start of the second
+  figure is lost); C, total − owed = after (no start at all, and a line taller).
+- **One wallet in view** is ยอดเงิน, **one card** ค้างจ่าย, as on the Transactions tab; no card debt
+  leaves ยอดรวม alone.
+- **An overpaid card or an archived one that still owes** counts in the report's หลังหักหนี้บัตร and
+  not in the Finance tab's: a report's balances must still add up with สุทธิ (report.md rule 9).
+- **The currency overview** says the same two, and its income · expense got a line of its own: beside
+  the net, "-28,439.00" was cut to "-28,4…".
+- **Checked**: 1,009 specs and the 26 end-to-end tests; tried with Demo at 375px in Thai with Liquid Glass light (every wallet,
+  one card, one wallet, last month, a tag filter, the overview) and English with Classic dark. **Not checked** on
+  screen: amounts in the millions in the app, a book with no card debt.
+
 ## Done: Finance tab (FT, 2026-12-24)
 
 After AW, wallets opened from two places (the Wallets tab and Account › กระเป๋า, one page), and ‹

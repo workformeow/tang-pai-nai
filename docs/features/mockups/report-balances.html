@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports balances mock-up (before and after card debt)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
+  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --destructive: oklch(0.58 0.2 27);
+  --glass: oklch(1 0 0 / 62%); --glass-edge: oklch(1 0 0 / 80%);
+  --mix: 9%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+    --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
+  }
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
+  --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground);
+  font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
+header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
+header.page h1 { font-size: 20px; margin: 0 0 4px; }
+header.page p { margin: 0 0 4px; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
+.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+h2.sec { max-width: 1240px; margin: 16px auto 0; padding: 0 16px; font-size: 17px; }
+.grid { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
+figure { margin: 0; width: 320px; max-width: 100%; }
+figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 54px; line-height: 1.45; }
+figcaption b { color: var(--foreground); }
+.rec { color: var(--brand); font-weight: 600; }
+.new { outline: 2px dashed var(--brand); outline-offset: 2px; }
+
+/* Phone */
+.phone { height: 600px; border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: var(--background); display: flex; flex-direction: column; position: relative; }
+.phone.strip { height: auto; }
+.body { flex: 1; overflow: hidden; padding: 14px 14px 90px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Header: Classic = a 56px bar; Liquid Glass = no bar, glass discs */
+.bar { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 4px 0 8px; background: var(--card); border-bottom: 1px solid var(--border); flex: none; }
+.bar.tab { display: grid; grid-template-columns: 1fr auto 1fr; }
+.bar .t { flex: 1; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.bar.tab .t { padding: 0; text-align: center; }
+.bar .end { display: flex; align-items: center; justify-content: flex-end; }
+.ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--foreground); border: 0; background: transparent; padding: 0; flex: none; }
+.ib .disc { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+.ib.off { opacity: .4; }
+.ib svg { width: 18px; height: 18px; }
+.ib.sync { color: oklch(0.6 0.13 155); }
+.ib.sync svg { width: 22px; height: 22px; }
+.capsule { display: flex; border-radius: 999px; }
+.capsule .ib { width: 40px; }
+.bookpill { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 4px; border-radius: 999px; justify-self: start; }
+
+[data-style="glass"] .phone { background:
+  radial-gradient(120% 60% at 0% 0%, color-mix(in oklch, var(--brand) 14%, transparent), transparent 60%),
+  radial-gradient(100% 50% at 100% 30%, oklch(0.6 0.12 250 / 14%), transparent 60%), var(--background); }
+[data-style="glass"] .bar { background: transparent; border-bottom: 0; }
+[data-style="glass"] .disc, [data-style="glass"] .capsule, [data-style="glass"] .bookpill {
+  background: var(--glass); border: 1px solid var(--glass-edge); backdrop-filter: blur(14px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
+[data-style="glass"] .capsule .disc { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+[data-style="glass"] .card { border-radius: 18px; background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 92%, var(--muted))); }
+[data-style="glass"] .row:first-child { border-radius: 18px 18px 0 0; }
+[data-style="glass"] .row:last-child { border-radius: 0 0 18px 18px; }
+[data-style="glass"] .seg { border-radius: 999px; }
+[data-style="glass"] .seg span { border-radius: 999px; }
+
+/* Content */
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.head span { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 4px 6px 14px; border-top: 1px solid var(--border); background: var(--card); }
+.row:first-child { border-top: 0; border-radius: 12px 12px 0 0; }
+.row:last-child { border-radius: 0 0 12px 12px; }
+.row.child { min-height: 48px; padding-left: 0; border-top: 0; background: transparent; }
+.row .n { flex: 1; min-width: 0; }
+.row .n small { display: block; color: var(--muted-fg); font-size: 13px; }
+.row .amt { font-variant-numeric: tabular-nums; }
+.row .chev { color: var(--muted-fg); margin-right: 8px; display: grid; }
+.row.fade { opacity: .45; }
+.tree { border-radius: 12px; background: color-mix(in oklch, var(--c) var(--mix), transparent);
+  border-left: 3px solid color-mix(in oklch, var(--c) 60%, transparent); padding: 0 4px 0 12px; margin: 0 10px 8px 34px; }
+.badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
+.badge.s { width: 32px; height: 32px; }
+.badge.s svg { width: 16px; height: 16px; }
+.seg { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; flex: none; }
+.seg span { flex: 1; text-align: center; padding: 6px; border-radius: 8px; font-size: 14px; color: var(--muted-fg); }
+.seg span.on { background: var(--card); color: var(--foreground); font-weight: 600; }
+.ib.box { border: 1px solid var(--border); background: var(--card); border-radius: 10px; }
+.ib.box svg, .ib.done svg { width: 20px; height: 20px; }
+.ib.done { background: var(--primary); color: var(--primary-fg); border-radius: 10px; }
+.btn { height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font: inherit; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.btn.main { background: var(--primary); color: var(--primary-fg); border-color: transparent; padding: 0 20px; }
+.btn.gold { background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand); border-color: transparent; }
+.hint { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.5; }
+.notice { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; color: var(--destructive); background: color-mix(in oklch, var(--destructive) 10%, transparent); }
+.hero { padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.hero small { font-size: 13px; color: var(--muted-fg); }
+.hero b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 36px 12px; }
+.empty .ic { width: 64px; height: 64px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; color: var(--muted-fg); }
+.empty .ic svg { width: 28px; height: 28px; }
+.empty b { font-size: 16px; }
+.empty p { margin: 0 0 8px; font-size: 13px; color: var(--muted-fg); }
+.more { text-align: center; color: var(--muted-fg); font-size: 13px; }
+
+/* Tab bar: Classic = a bar with ➕ raised in the centre; Liquid Glass = a capsule, ➕ beside it */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; justify-content: space-around;
+  background: var(--card); border-top: 1px solid var(--border); color: var(--muted-fg); }
+.tabbar .on { color: var(--brand); }
+.tabbar .fab { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; margin-top: -22px; box-shadow: 0 4px 12px rgb(0 0 0 / .18); }
+.tabbar .fab svg { width: 24px; height: 24px; }
+[data-style="glass"] .tabbar { left: 10px; right: 76px; bottom: 10px; height: 56px; border-radius: 999px; background: var(--glass);
+  border: 1px solid var(--glass-edge); backdrop-filter: blur(14px); box-shadow: 0 4px 16px rgb(0 0 0 / .12); }
+[data-style="glass"] .tabbar .fab { position: absolute; right: -66px; top: 0; margin: 0; width: 56px; height: 56px; }
+.tabbar .fab .lbl { display: none; }
+
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.fill { fill: currentColor; stroke: none; }
+.cmp { display: flex; flex-direction: column; gap: 10px; }
+.cmp small { font-size: 12px; color: var(--muted-fg); padding-left: 8px; }
+/* The list toolbar: the list's heading with its actions, sticky under the header */
+.tb { display: flex; align-items: center; gap: 6px; min-height: 52px; flex: none; }
+.tb .lbl { flex: 1; font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.tb.stuck { margin: -14px -14px 0; padding: 4px 14px; background: color-mix(in oklch, var(--background) 92%, transparent);
+  border-bottom: 1px solid var(--border); position: relative; z-index: 2; }
+[data-style="glass"] .tb.stuck { background: transparent; border-bottom: 0; }
+[data-style="glass"] .tb.stuck::before { content: ""; position: absolute; inset: -60px 0 -10px; z-index: -1;
+  background: linear-gradient(to bottom, var(--background) 70%, transparent); }
+.ib.add { background: color-mix(in oklch, var(--brand) 14%, transparent); color: var(--brand); border-radius: 10px; }
+.ib.add svg, .ib.box svg { width: 20px; height: 20px; }
+[data-style="glass"] .ib.box, [data-style="glass"] .ib.add, [data-style="glass"] .ib.done { border-radius: 999px; }
+.cut { margin-top: -28px; }
+.heroacts { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+.heroacts .btn { flex: 1; height: 40px; font-size: 14px; }
+.ghost { opacity: .35; }
+.label-out { font-size: 12px; color: var(--muted-fg); text-align: center; }
+/* This mock-up */
+.row:only-child { border-radius: 12px !important; }
+[data-style="glass"] .row:only-child { border-radius: 18px !important; }
+.phone { height: 700px; }
+.phone button { font: inherit; color: inherit; cursor: pointer; }
+.phone button.row { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--border); text-align: left; }
+.phone button.row:first-child { border-top: 0; }
+.phone button.ib, .phone button.link { background: transparent; border: 0; }
+.phone button.ib.add { background: color-mix(in oklch, var(--brand) 14%, transparent); }
+.phone button.ib.box { border: 1px solid var(--border); background: var(--card); }
+.phone button.ib.done { background: var(--primary); color: var(--primary-fg); }
+.phone .body { overflow-y: auto; scrollbar-width: none; }
+.phone .body > * { flex: none; }
+.link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px 0 12px; font-size: 14px !important; font-weight: 600 !important; color: var(--brand) !important; }
+.link svg { width: 16px; height: 16px; }
+.amt.neg { color: oklch(0.58 0.2 25); }
+.sq { width: 40px; height: 40px; border-radius: 10px; background: var(--muted); color: var(--muted-fg); display: grid; place-items: center; flex: none; }
+.gh { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.pay { height: 36px; padding: 0 12px; border: 0; border-radius: 10px; margin-right: 8px; background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand) !important; font-weight: 500 !important; }
+.tabbar button { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted-fg); padding: 0; }
+.tabbar button.on { color: var(--brand); }
+.tabbar .fab { flex: none; }
+.trail { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--muted); font-size: 13px; line-height: 1.6; min-height: 62px; }
+.trail b { color: var(--brand); }
+.cols { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.cols .side { flex: 1; min-width: 280px; line-height: 1.6; }
+.side h3 { font-size: 15px; margin: 0 0 6px; }
+.side ol, .side ul { margin: 0 0 16px; padding-left: 20px; }
+.side li { margin-bottom: 4px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th, table.t td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-top: 1px solid var(--border); }
+table.t th { color: var(--muted-fg); font-weight: 500; }
+.phone .toast { position: absolute; left: 14px; right: 14px; bottom: 84px; z-index: 5; padding: 10px 14px; border-radius: 12px; background: var(--foreground); color: var(--background); font-size: 13px; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.menu { position: absolute; top: 54px; right: 8px; z-index: 4; min-width: 200px; padding: 6px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.menu span { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+.phone .menu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: transparent; text-align: left; }
+.phone .menu button.on { color: var(--brand); font-weight: 600; }
+.menu.units { top: 190px; }
+.menu.units.rep { top: 106px; }
+.stripwrap { display: flex; align-items: center; flex: none; padding: 0 6px 0 0; }
+.strip { flex: 1; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 24px); }
+.strip span { flex: none; padding: 9px 12px; border-radius: 999px; font-size: 13px; color: var(--muted-fg); white-space: nowrap; }
+.strip span.on { background: var(--muted); color: var(--foreground); font-weight: 600; }
+.stripwrap .ib { border-left: 1px solid var(--border); margin-left: 4px; }
+.balance { position: relative; }
+.phone .sheet { top: 60px; }
+/* As the app's sheet header: side columns of 88px, the title in the very centre. */
+.shead { display: grid; grid-template-columns: 88px minmax(0, 1fr) 88px; align-items: center; min-height: 52px; margin: 0 -4px; flex: none; }
+.shead .t { text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.shead .r { justify-self: end; }
+.shead .tr { padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.phone .kind { display: flex; padding: 3px; border-radius: 999px; background: var(--muted); margin: 0 -14px; }
+.phone .kind button { flex: 1; min-height: 38px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-fg); font-size: 14px; white-space: nowrap; }
+.phone .kind button.on { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.shead.flex { display: flex; gap: 4px; }
+.shead.flex .t { flex: 1; min-width: 0; text-align: left; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.shead.flex .kind { margin: 0 4px 0 0; flex: none; }
+.shead.flex .kind button { padding: 0 12px; }
+.shead.flex .kind.end { margin-left: auto; }
+.phone .kind.main button.on { background: var(--primary); color: var(--primary-fg); }
+.phone button.fab { border: 0; color: var(--primary-fg); background: var(--primary); }
+.phone .tr { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in oklch, var(--brand) 12%, transparent); color: var(--brand); font-size: 14px; font-weight: 600; }
+.tr svg { width: 16px; height: 16px; }
+.balance .tr.side { position: absolute; right: 14px; top: 50%; translate: 0 -50%; }
+.balance .tr.under { margin-top: 8px; }
+.balance { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; flex: none; }
+.balance small { font-size: 13px; color: var(--muted-fg); }
+.balance b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips { display: flex; align-items: center; gap: 8px; }
+.chips .c { padding: 8px 14px; border-radius: 999px; background: var(--muted); font-size: 13px; color: var(--muted-fg); }
+.chips .c.on { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+.chips .link { margin-left: auto; }
+.meter { height: 8px; border-radius: 9px; background: var(--muted); overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--brand); }
+.phone .walletpill { max-width: 130px; }
+.walletpill .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.walletpill svg { flex: none; }
+.dim { position: absolute; inset: 0; z-index: 6; background: rgb(0 0 0 / .35); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 90px; z-index: 7; padding: 8px 14px; border-radius: 20px 20px 0 0; background: var(--background); display: flex; flex-direction: column; gap: 10px; }
+.sheet .bar { background: transparent; border: 0; padding: 0; }
+.phone .walletpill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-weight: 600; }
+.walletpill svg { width: 16px; height: 16px; }
+.amt.pos { color: oklch(0.58 0.14 155); }
+/* This mock-up: real width (375px), the Reports summary card */
+figure { width: 375px; }
+figcaption { min-height: 78px; }
+.phone { height: 640px; }
+.sum { padding: 12px 16px 16px; font-variant-numeric: tabular-nums; }
+.sum .top { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; color: var(--muted-fg); font-weight: 500; }
+.sum .top b { color: var(--foreground); font-weight: 600; }
+.flag { width: 20px; height: 14px; border-radius: 2px; background: linear-gradient(#a51931 0 17%, #fff 17% 33%, #2d2a4a 33% 67%, #fff 67% 83%, #a51931 83%); }
+.flag.jp { background: radial-gradient(circle, #bc002d 32%, #fff 35%); border: 1px solid var(--border); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tiles div { border-radius: 12px; padding: 8px 12px; }
+.tiles small { display: block; font-size: 14px; color: var(--muted-fg); }
+.tiles b { font-size: 20px; line-height: 1.25; }
+.inc { color: oklch(0.55 0.14 155); } .exp { color: oklch(0.58 0.2 25); }
+.tiles .i { background: oklch(0.6 0.14 155 / 10%); } .tiles .e { background: oklch(0.58 0.2 25 / 10%); }
+.net { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding: 0 4px; font-size: 14px; color: var(--muted-fg); }
+.net b { font-size: 16px; font-weight: 600; color: var(--foreground); }
+.bal { margin-top: 12px; padding: 12px 4px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.bal .l { display: flex; align-items: baseline; gap: 8px; }
+.bal .l + .l { margin-top: 6px; }
+.bal .k { flex: 1; min-width: 0; color: var(--muted-fg); white-space: nowrap; }
+.bal .s { color: var(--muted-fg); }
+.bal .s::after { content: "›"; margin-left: 8px; }
+.bal .f { font-weight: 600; }
+.bal .big { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.bal .f.owe { color: oklch(0.58 0.2 25); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pill { padding: 4px 10px; border-radius: 999px; background: var(--muted); color: var(--muted-fg); font-size: 12px; }
+.old { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.old .pill { margin-left: auto; }
+.skel { padding: 14px 16px; color: var(--muted-fg); font-size: 14px; }
+.skel i { display: block; height: 10px; border-radius: 9px; background: var(--muted); margin-top: 12px; }
+.ov { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ov:first-child { border-top: 0; }
+.ov p { margin: 0; display: flex; align-items: center; gap: 8px; }
+.ov p > :last-child { margin-left: auto; }
+.ov b { font-size: 18px; font-weight: 600; }
+.ov .sub { font-size: 12px; color: var(--muted-fg); margin-top: 4px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 8px 16px 32px; line-height: 1.6; }
+.scroll { overflow-x: auto; }
+</style>
+</head>
+<body data-style="glass">
+<header class="page">
+  <h1>หน้ารายงาน: ยอดรวม กับ หลังหักหนี้บัตร · mock-up</h1>
+  <p>ตอนนี้ยอดสุดท้ายในรายงานหักหนี้บัตรไปแล้วแต่ไม่ได้บอก เลยไม่ตรงกับ “ยอดรวม” ในเมนูการเงิน · แก้เฉพาะแถวยอดใต้ “สุทธิ” ส่วนอื่นของหน้าเหมือนเดิม</p>
+  <p>ตัวเลขเป็นตัวอย่าง: เดือนนี้รูดบัตร 14,500 จ่ายบัตรไป 8,852 หนี้บัตรจึงเพิ่มจาก 6,300 เป็น 11,948</p>
+  <div class="toggles">
+    <div class="toggle" role="group" aria-label="สไตล์" data-k="style"><button data-v="glass" aria-pressed="true">Liquid Glass</button><button data-v="classic" aria-pressed="false">Classic</button></div>
+    <div class="toggle" role="group" aria-label="โหมดสี" data-k="theme"><button data-v="light" aria-pressed="false">สว่าง</button><button data-v="dark" aria-pressed="false">มืด</button></div>
+  </div>
+</header>
+<h2 class="sec">1. เลือกหน้าตา</h2>
+<div class="grid">
+<figure><figcaption><b>ตอนนี้</b> · 35,099 คือยอดหลังหักหนี้บัตร แต่ไม่มีอะไรบอก</figcaption><div class="phone"><div class="bar tab"><span class="bookpill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span class="walletpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h.01M3 10h18"/></svg><span class="nm">ทุกกระเป๋า</span></span><span class="end"><span class="ib sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg></span></span></div>
+<div class="stripwrap"><div class="strip"><span>10/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+<div class="body"><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+32,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-2,801.00</b></div>
+<div class="bal old"><span class="s">37,900.00</span><span class="f">35,099.00</span><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div><div class="card skel">ตามหมวดหมู่ (ไม่เปลี่ยน)<i style="width:88%"></i><i style="width:62%"></i><i style="width:40%"></i></div></div></div></figure>
+<figure><figcaption><b>A · สองบรรทัด ต้นช่วง › ปลายช่วง</b> <span class="rec">แนะนำ</span><br>คำเดียวกับเมนูการเงิน และยังเห็นว่าทั้งสองยอดขยับจากเท่าไรเป็นเท่าไร ค่าเฉลี่ยต่อวันลงไปแถวล่าง</figcaption><div class="phone"><div class="bar tab"><span class="bookpill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span class="walletpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h.01M3 10h18"/></svg><span class="nm">ทุกกระเป๋า</span></span><span class="end"><span class="ib sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg></span></span></div>
+<div class="stripwrap"><div class="strip"><span>10/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+<div class="body"><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+32,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-2,801.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดรวม</span><span class="s">44,200.00</span><span class="f ">47,047.00</span></div><div class="l"><span class="k">หลังหักหนี้บัตร</span><span class="s">37,900.00</span><span class="f ">35,099.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div><div class="card skel">ตามหมวดหมู่ (ไม่เปลี่ยน)<i style="width:88%"></i><i style="width:62%"></i><i style="width:40%"></i></div></div></div></figure>
+<figure><figcaption><b>B · เน้นยอดปลายช่วง</b><br>อ่านยอดล่าสุดได้เร็วที่สุด แต่ยอดต้นช่วงเหลือแค่ยอดรวม ในป้ายเล็ก</figcaption><div class="phone"><div class="bar tab"><span class="bookpill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span class="walletpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h.01M3 10h18"/></svg><span class="nm">ทุกกระเป๋า</span></span><span class="end"><span class="ib sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg></span></span></div>
+<div class="stripwrap"><div class="strip"><span>10/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+<div class="body"><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+32,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-2,801.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดรวม</span><span class="big">47,047.00</span></div><div class="l"><span class="k">หลังหักหนี้บัตร</span><span class="f">35,099.00</span></div></div><div class="pills"><span class="pill">ต้นเดือน 44,200.00</span><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div><div class="card skel">ตามหมวดหมู่ (ไม่เปลี่ยน)<i style="width:88%"></i><i style="width:62%"></i><i style="width:40%"></i></div></div></div></figure>
+<figure><figcaption><b>C · แสดงการหัก</b><br>เห็นว่าหักเท่าไร แต่ไม่มียอดต้นช่วง และการ์ดสูงกว่าแบบ A หนึ่งบรรทัด</figcaption><div class="phone"><div class="bar tab"><span class="bookpill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><span class="walletpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h.01M3 10h18"/></svg><span class="nm">ทุกกระเป๋า</span></span><span class="end"><span class="ib sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></svg></span></span></div>
+<div class="stripwrap"><div class="strip"><span>10/2026</span><span>เดือนที่แล้ว</span><span class="on">เดือนนี้</span><span>อนาคต</span></div><span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+<div class="body"><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+32,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-2,801.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดรวม</span><span class="f">47,047.00</span></div><div class="l"><span class="k">ค้างจ่ายบัตร</span><span class="f owe">-11,948.00</span></div><div class="l"><span class="k">หลังหักหนี้บัตร</span><span class="f">35,099.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div><div class="card skel">ตามหมวดหมู่ (ไม่เปลี่ยน)<i style="width:88%"></i><i style="width:62%"></i><i style="width:40%"></i></div></div></div></figure>
+</div>
+<h2 class="sec">2. กรณีอื่น (วาดตามแบบ A)</h2>
+<div class="grid">
+<figure><figcaption><b>ไม่มีหนี้บัตรทั้งต้นและปลายช่วง</b><br>เหลือบรรทัดเดียว เพราะสองยอดเท่ากัน</figcaption><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+32,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-2,801.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดรวม</span><span class="s">44,200.00</span><span class="f ">41,399.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div></figure>
+<figure><figcaption><b>เลือกกระเป๋าเดียว</b><br>ใช้คำว่า “ยอดเงิน” เหมือนหน้าธุรกรรม และไม่มีเรื่องหนี้บัตร</figcaption><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+5,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-6,250.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-1,250.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดเงิน</span><span class="s">8,200.00</span><span class="f ">6,950.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 260.42/วัน</span></div></div></figure>
+<figure><figcaption><b>เลือกบัตรใบเดียว</b><br>ใช้คำว่า “ค้างจ่าย” เหมือนหน้าธุรกรรม ตัวเลขเพิ่มขึ้น = หนี้มากขึ้น</figcaption><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">0.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-14,500.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>-14,500.00</b></div>
+<div class="bal"><div class="l"><span class="k">ค้างจ่าย</span><span class="s">6,300.00</span><span class="f owe">11,948.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 604.17/วัน</span><span class="pill">โอนเงิน +8,852.00</span></div></div></figure>
+<figure><figcaption><b>ตัวเลขหลักล้าน</b><br>ยังอยู่ในบรรทัดเดียวที่จอ 375px</figcaption><div class="card sum"><div class="top">ธ.ค. 2026 · <span class="flag"></span><b>THB</b></div>
+<div class="tiles"><div class="i"><small>↙ รายรับ</small><b class="inc">+132,000.00</b></div><div class="e"><small>↗ รายจ่าย</small><b class="exp">-34,801.00</b></div></div>
+<div class="net"><span>สุทธิ</span><b>+97,199.00</b></div>
+<div class="bal"><div class="l"><span class="k">ยอดรวม</span><span class="s">1,244,200.00</span><span class="f ">1,347,047.00</span></div><div class="l"><span class="k">หลังหักหนี้บัตร</span><span class="s">1,137,900.00</span><span class="f ">1,235,099.00</span></div></div><div class="pills"><span class="pill">เฉลี่ยรายจ่าย 1,450.04/วัน</span></div></div></figure>
+<figure><figcaption><b>หน้าภาพรวมทุกสกุล</b><br>ตอนนี้เขียนว่า “ยอดสุดท้าย” เปลี่ยนเป็นคำเดียวกัน สกุลที่ไม่มีหนี้บัตรมีแค่ยอดรวม</figcaption><div class="card"><div class="ov"><p><span class="flag"></span>THB <span><span class="inc">+32,000.00</span> · <span class="exp">-34,801.00</span></span><b>-฿2,801.00</b></p><p class="sub"><span>4 กระเป๋า</span><span>ยอดรวม 47,047.00</span></p><p class="sub"><span>หลังหักหนี้บัตร 35,099.00</span></p></div><div class="ov"><p><span class="flag jp"></span>JPY <span><span class="inc">0</span> · <span class="exp">-6,200</span></span><b>-¥6,200</b></p><p class="sub"><span>1 กระเป๋า</span><span>ยอดรวม 32,300</span></p></div></div></figure>
+</div>
+<section class="wrap">
+  <h2 style="font-size:17px">กติกา</h2>
+  <ul>
+    <li><b>สุทธิไปคู่กับ “หลังหักหนี้บัตร”</b>: 37,900 − 2,801 = 35,099 ส่วนยอดรวมเพิ่มได้ทั้งที่สุทธิติดลบ เพราะของที่รูดบัตรยังไม่ได้จ่ายเงินออกไป (โอนไปกระเป๋าที่ไม่นับรวม หนี้ยืม-คืน และรายการที่ไม่รวมในรายงาน ยังทำให้ต่างได้เหมือนเดิม)</li>
+    <li>ทุกยอดเป็นยอด ณ วันสุดท้ายของช่วงที่เลือก ดูเดือนเก่าก็เห็นหนี้บัตรของตอนนั้น จึงตรงกับเมนูการเงินเมื่อช่วงนั้นรวมทุกรายการที่บันทึกไว้</li>
+    <li>บรรทัด “หลังหักหนี้บัตร” แสดงเมื่อมีหนี้บัตรที่ต้นหรือปลายช่วง</li>
+    <li>กรองด้วยแท็กแล้วไม่แสดงยอดเหล่านี้ เหมือนตอนนี้</li>
+    <li>หลายสกุล: แสดงเฉพาะสกุลที่เลือก และหักเฉพาะหนี้บัตรสกุลเดียวกัน</li>
+  </ul>
+</section>
+<script>
+document.querySelectorAll('.toggle').forEach((group) => group.addEventListener('click', (event) => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const root = group.dataset.k === 'style' ? document.body : document.documentElement
+  root.dataset[group.dataset.k] = button.dataset.v
+  group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+}))
+const dark = matchMedia('(prefers-color-scheme: dark)').matches
+document.querySelector('[data-k="theme"] [data-v="' + (dark ? 'dark' : 'light') + '"]').click()
+</script>
+</body>
+</html>

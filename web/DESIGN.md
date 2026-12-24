@@ -501,7 +501,7 @@ WCAG 2.2 AA (AXE, `AGENTS.md`):
   | Balance          | คงเหลือ (summary), ยอดเงิน (wallet) | Balance                   |                                              |
   | Transfer         | โอนเงิน                            | Transfer                  |                                              |
   | Budget           | งบประมาณ                          | Budget                    | Backlog                                      |
-  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | A period's balances (not ต้นงวด)              |
+  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | A period's two ends (not ต้นงวด), sr-only     |
   | Report           | รายงาน                            | Report                    |                                              |
   | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | ถึงกำหนด / Due, ข้าม / Skip                    |
   | Event            | อีเวนต์                             | Event                     | Not ทริป (a trip is one kind of event)        |
