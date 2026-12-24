@@ -260,7 +260,9 @@ text-destructive`) and the action it blocks is disabled.
   header's right in the title's place, the title kept for screen readers (`titleHidden`): 36px high,
   two equal ovals at least 64px wide, a thumb in the accent colour, the text one size and weight on
   both sides. Only for two modes that change the whole sheet, in short words; a page's tabs, a
-  form's value, three options or a view that needs its title keep a full-width segmented track. More steps are views in the same
+  form's value, three options or a view that needs its title keep a full-width segmented track.
+  The TH | EN switch of the pages outside the shell (`app-language-switch`) looks the same, in a
+  `tpn-glass` capsule of its own. More steps are views in the same
   sheet (§8). A sheet not needed at start loads with `@defer`. The sheet's bottom padding is
   `--tpn-sheet-pb` (`styles.css`): 16px, or the safe area + 8px where there is one, so the main
   button never sits on the iPhone home indicator; whatever covers the footer (the keypad)

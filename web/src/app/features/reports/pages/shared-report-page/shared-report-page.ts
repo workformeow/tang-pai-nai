@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideCloudOff, lucideUnlink } from '@ng-icons/lucide'
+import { lucideClock, lucideCloudOff, lucideHourglass, lucideUnlink } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmSpinner } from '@spartan-ng/helm/spinner'
 import { toApiError } from '@/core/api'
@@ -14,6 +14,23 @@ import { LanguageSwitch } from '@/features/auth'
 import { SharedReportCard } from '@/features/reports/components/shared-report-card'
 import { reportTexts } from '@/features/reports/shared-report'
 import { EmptyState } from '@/shared/components/empty-state'
+
+const HOUR_MS = 60 * 60_000
+const DAY_MS = 24 * HOUR_MS
+
+/**
+ * How long a link still opens: whole days, or hours on its last day; null under an hour.
+ * e.g. `timeLeft(7 * DAY_MS - 5_000, 'th-TH')` → "7 วัน"
+ */
+const timeLeft = (ms: number, locale: string): string | null => {
+  if (ms < HOUR_MS) {
+    return null
+  }
+  const [unit, size] = ms < DAY_MS ? (['hour', HOUR_MS] as const) : (['day', DAY_MS] as const)
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(
+    Math.round(ms / size)
+  )
+}
 
 /**
  * `/s/:token` (mock-up report-share.html C2–C3): a report someone shared by link, for anyone,
@@ -30,7 +47,7 @@ import { EmptyState } from '@/shared/components/empty-state'
     SharedReportCard,
     EmptyState,
   ],
-  providers: [provideIcons({ lucideCloudOff, lucideUnlink })],
+  providers: [provideIcons({ lucideClock, lucideCloudOff, lucideHourglass, lucideUnlink })],
   templateUrl: './shared-report-page.html',
 })
 export class SharedReportPage {
@@ -59,13 +76,14 @@ export class SharedReportPage {
   })
   dates = computed(() => {
     const opened = this.opened()
-    const format = new Intl.DateTimeFormat(this.languageService.locale(), {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })
-    return (
-      opened && { asOf: format.format(opened.createdAt), until: format.format(opened.expiresAt) }
-    )
+    if (!opened) {
+      return null
+    }
+    const locale = this.languageService.locale()
+    return {
+      shared: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(opened.createdAt),
+      left: timeLeft(opened.expiresAt - Date.now(), locale),
+    }
   })
 
   constructor() {

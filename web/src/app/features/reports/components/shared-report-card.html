@@ -1,38 +1,43 @@
 @let shown = report();
 <section
-  class="tpn-hero relative isolate flex items-start gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 text-card-foreground"
+  class="tpn-hero relative isolate overflow-hidden rounded-2xl border border-border bg-card text-card-foreground"
   [style.--hero-color]="shown.color"
 >
   <span class="hero-glow" aria-hidden="true"></span>
-  <app-icon-badge
-    class="mt-1.5"
-    [icon]="shown.icon"
-    [color]="shown.color"
-    [fallback]="categoryIcon"
-    [size]="44"
-  />
-  <div class="flex min-w-0 flex-1 flex-col items-start">
-    <h1 class="font-semibold wrap-anywhere">{{ shown.name }}</h1>
-    @if (shown.tag) {
-      <span class="hero-tag my-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-foreground">
-        {{ shown.tag }}
-      </span>
-    }
-    <p class="text-sm text-muted-foreground">
-      {{ shown.period }} ·
-      <app-currency-flag class="h-3.5 w-5 align-[-0.15em]" [code]="shown.currencyCode" />
-      {{ shown.currencyCode }}
-    </p>
-    <p
-      class="leading-tight font-bold tabular-nums"
-      [class.text-3xl]="shown.amount.length <= 14"
-      [class.text-2xl]="shown.amount.length > 14"
-      [class.text-income]="shown.tone === 'income'"
-      [class.text-expense]="shown.tone === 'expense'"
-    >
-      {{ shown.amount }}
-    </p>
+  <div class="flex items-start gap-3 p-4">
+    <app-icon-badge
+      class="mt-1.5"
+      [icon]="shown.icon"
+      [color]="shown.color"
+      [fallback]="categoryIcon"
+      [size]="44"
+    />
+    <div class="flex min-w-0 flex-1 flex-col items-start">
+      <h1 class="font-semibold wrap-anywhere">{{ shown.name }}</h1>
+      @if (shown.tag) {
+        <span
+          class="hero-tag my-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-foreground"
+        >
+          {{ shown.tag }}
+        </span>
+      }
+      <p class="text-sm text-muted-foreground">
+        {{ shown.period }} ·
+        <app-currency-flag class="h-3.5 w-5 align-[-0.15em]" [code]="shown.currencyCode" />
+        {{ shown.currencyCode }}
+      </p>
+      <p
+        class="leading-tight font-bold tabular-nums"
+        [class.text-3xl]="shown.amount.length <= 14"
+        [class.text-2xl]="shown.amount.length > 14"
+        [class.text-income]="shown.tone === 'income'"
+        [class.text-expense]="shown.tone === 'expense'"
+      >
+        {{ shown.amount }}
+      </p>
+    </div>
   </div>
+  <ng-content select="[reportFooter]" />
 </section>
 @if (shown.shares; as shares) {
   <section class="rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground">

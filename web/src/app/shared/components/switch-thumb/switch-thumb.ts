@@ -2,7 +2,7 @@ import { Component, DOCUMENT, effect, ElementRef, inject, input } from '@angular
 
 /**
  * The thumb of every switch (`app-sheet-switch`, `app-tab-row`, `app-segmented-field`, the
- * Reports view switch): it slides to the chosen side with a small overshoot and a squeeze on the
+ * Reports view switch, the TH | EN switch): it slides to the chosen side with a small overshoot and a squeeze on the
  * way, like the bottom menu's lens. Goes first in a `relative` track whose sides are equally wide
  * with no gap, each `relative` too, so its text is above the thumb. The track gives it its colour
  * and corners.
