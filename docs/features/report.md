@@ -139,7 +139,7 @@ A link (rule 19) is a row of **`report_links`** (migration `0026`), on the serve
 19. **Sharing by link** (owner, 2026-12): the same report as a page that anyone with the link reads
     without signing in.
     - **A snapshot**: the device sends the figures and the server keeps them as they were, so the
-      page doesn't follow later edits ("ข้อมูล ณ <day>") and the API repeats no report rule.
+      page doesn't follow later edits ("แชร์เมื่อ <day>") and the API repeats no report rule.
     - It holds what the picture holds (rule 18) and **never** the share of all spending, the change
       from the period before, who shares it, or the wallets. The API refuses any other field.
       Without แสดงธุรกรรม (off every time) the transactions **aren't sent**, not just hidden.
@@ -265,8 +265,10 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   with a tag "ไม่รวมหมวดหมู่ย่อย" / "Without sub-categories" under it in a tint of its colour, so
   it isn't taken for the parent's whole page (owner, 2026-12: option C of three in a mock-up).
 - **Shared report page** (`/s/:token`, public, outside the app's shell): the report card
-  (`shared-report-card`, the same as the preview), "ลิงก์ใช้ได้ถึง <day>" and the language switch;
-  no link into the app. "เปิดลิงก์นี้ไม่ได้" when it is gone; another failure offers ลองใหม่. Search
+  (`shared-report-card`, the same as the preview) and the language switch; no link into the app.
+  The total's card ends with one line, "แชร์เมื่อ <day>" and "ลิงก์หมดอายุใน <n> วัน": hours on the
+  last day, then "ไม่ถึง 1 ชั่วโมง", counted when the page opens; two lines where one doesn't fit.
+  "เปิดลิงก์นี้ไม่ได้" when it is gone; another failure offers ลองใหม่. Search
   engines are told not to index it (`vercel.json`).
 - **Account › ลิงก์ที่แชร์** (`/account/links`): the open links, each with its category and period, รวม
   ธุรกรรม or เฉพาะยอด, until when, and ยกเลิกลิงก์ (at once, no confirmation).
@@ -359,7 +361,9 @@ link "รับคืน ฿1,000 · อาหาร (รายรับ) ›" o
 **Sharing by link** (owner, 2026-12): a random token, not a JWT, so one link can be cancelled. In a
 demo the link side was first hidden; the owner didn't find it and asked for it shown with the
 button off, like Account's rows. รูป | ลิงก์ was first a full-width tab row; it became the ➕ sheet's
-header switch, which takes no room from the preview.
+header switch, which takes no room from the preview. On the page the reader opens, the dates were
+two lines above the report, then a card of their own, which read as a second heading; they became
+the last line of the total's card (`report-share-3.html`, B of three), without the times.
 
 **Decided while building** (owner, from the Playwright screenshots): the previous period is
 named by its dates (rule 12); a wallet with only transfers shows its summary, not the empty

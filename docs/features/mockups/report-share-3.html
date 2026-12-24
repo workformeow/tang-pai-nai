@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared report mock-up (one header card)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
+  --expense: oklch(0.53 0.2 27); --glow: 20%;
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
+  --expense: oklch(0.72 0.17 24); --glow: 30%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+svg { display: block; flex: none; }
+.wrap { max-width: 1640px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lead { margin: 0; color: var(--muted-fg); max-width: 72ch; font-size: 15px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tools button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 600; }
+.tools button[aria-pressed="true"] { background: var(--primary); color: oklch(0.2 0.03 265); }
+.frames { display: flex; flex-wrap: wrap; gap: 32px 24px; margin-top: 24px; align-items: flex-start; }
+figure { margin: 0; width: 375px; max-width: 100%; }
+.narrow figure { width: 320px; }
+figcaption { margin-bottom: 10px; font-size: 14px; color: var(--muted-fg); min-height: 68px; }
+figcaption b { color: var(--foreground); display: block; font-size: 15px; }
+.phone { height: 610px; overflow: hidden; border-radius: 28px; background: var(--background); box-shadow: 0 0 0 1px var(--border); }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; font-weight: 600; }
+.lang { display: flex; padding: 3px; border-radius: 99px; background: var(--muted); font-size: 14px; color: var(--muted-fg); }
+.lang span { width: 64px; height: 30px; display: grid; place-items: center; border-radius: 99px; }
+.lang .on { background: var(--primary); color: oklch(0.2 0.03 265); }
+.body { padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.muted { color: var(--muted-fg); } .sm { font-size: 14px; } .xs { font-size: 12px; }
+.num { font-variant-numeric: tabular-nums; } .exp { color: var(--expense); }
+.hero { background: radial-gradient(90% 160px at 12% 0, color-mix(in oklab, #7e22ce var(--glow), transparent), transparent 80%), var(--card); }
+.total { display: flex; gap: 12px; padding: 16px; }
+.badge { display: grid; place-items: center; border-radius: 99px; color: #fff; width: 40px; height: 40px; flex: none; background: #7e22ce; }
+.total .badge { width: 44px; height: 44px; margin-top: 6px; }
+.total b { font-weight: 600; } .big { font-size: 30px; font-weight: 700; line-height: 1.25; }
+.k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg); }
+.two { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; }
+.two > div { padding: 0 16px; } .two > div + div { border-left: 1px solid var(--border); }
+.two strong { display: block; margin-top: 4px; font-weight: 600; }
+.foot { border-top: 1px solid var(--border); }
+.one { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 16px; }
+.one strong { font-weight: 600; color: var(--foreground); }
+.rows { padding: 10px 16px; display: grid; gap: 6px; font-size: 14px; }
+.rows div { display: flex; justify-content: space-between; gap: 12px; } .rows .k { font-size: 14px; }
+.rows .v { text-align: right; } .rows strong { font-weight: 600; }
+.head { text-align: center; font-size: 14px; color: var(--muted-fg); }
+.day { padding: 8px 16px 6px; } .dh { display: flex; align-items: center; gap: 12px; } .dh > b { font-size: 32px; min-width: 44px; font-weight: 600; line-height: 1.2; }
+.dh span { flex: 1; font-size: 13px; line-height: 1.35; color: var(--muted-fg); }
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .row .t { flex: 1; min-width: 0; font-weight: 600; } .row .t small { display: block; font-weight: 400; font-size: 14px; color: var(--muted-fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>หน้ารายงานที่แชร์: รวมยอดกับข้อมูลลิงก์ไว้การ์ดเดียว</h1>
+  <p class="lead">ข้อมูลทั้งหมดเป็นข้อมูลสมมติ ทุกแบบเริ่มด้วยยอดรวม แล้วต่อด้วยธุรกรรมทันที ต่างกันแค่ส่วนล่างของการ์ดแรก</p>
+  <div class="tools">
+    <button id="theme" aria-pressed="false">โหมดมืด</button>
+    <button id="soon" aria-pressed="false">ใกล้หมดอายุ</button>
+    <button id="narrow" aria-pressed="false">จอแคบ 320px</button>
+  </div>
+  <div class="frames" id="frames"></div>
+</div>
+<script>
+const icon = (d, s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const clock = icon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')
+const glass = icon('<path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>')
+const cat = (s) => icon('<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75Z"/>', s)
+const total = `<div class="total"><span class="badge">${cat(22)}</span><div><b>แมว</b><div class="sm muted">ธ.ค. 2026 · THB</div><div class="big exp num">-400.00</div></div></div>`
+const two = (t) => `<div class="two num"><div><div class="k">${clock}แชร์เมื่อ</div><strong>24 ธ.ค. 2026</strong><div class="xs muted">15:49</div></div><div><div class="k">${glass}ลิงก์หมดอายุใน</div><strong>${t.left}</strong><div class="xs muted">ถึง ${t.until}</div></div></div>`
+const hero = (foot) => `<section class="card hero">${total}<div class="foot">${foot}</div></section>`
+const row = (name, note, amount) => `<div class="row"><span class="badge">${cat(20)}</span><div class="t">${name}<small>${note}</small></div><span class="exp num">${amount}</span></div>`
+const list = `<div class="head">2 รายการ</div><section class="card day"><div class="dh"><b class="num">20</b><span>วันอาทิตย์<br>ธันวาคม 2026</span><strong class="num">-400.00</strong></div>${row('อาหารแมว', 'ถุงใหญ่', '-320.00')}${row('ของเล่นแมว', 'ไม้ตกแมว', '-80.00')}</section>`
+const options = [
+  ['ตอนนี้', 'ข้อมูลลิงก์มาก่อนยอด เลยเหมือนมีหัวข้อสองอัน', (t) => `<section class="card">${two(t)}</section><section class="card hero">${total}</section>`],
+  ['A สองช่องใต้ยอด', 'ข้อมูลครบเท่าเดิม แค่ย้ายมาอยู่ใต้ยอด', (t) => hero(two(t))],
+  ['B บรรทัดเดียวใต้ยอด (แนะนำ)', 'ยอดเด่นที่สุด และเห็นธุรกรรมเร็วที่สุด ไม่แสดงเวลาและวันหมดอายุเต็ม', (t) => hero(`<div class="one num"><span class="k">${clock}<span>แชร์เมื่อ <strong>24 ธ.ค. 2026</strong></span></span><span class="k">${glass}<span>ลิงก์หมดอายุใน <strong>${t.left}</strong></span></span></div>`)],
+  ['C สองแถวแบบใบเสร็จ', 'หัวข้อซ้าย ค่าขวา ข้อมูลครบ สูงพอๆ กับ A', (t) => hero(`<div class="rows num"><div><span class="k">${clock}แชร์เมื่อ</span><span class="v">24 ธ.ค. 2026 15:49</span></div><div><span class="k">${glass}ลิงก์หมดอายุใน</span><span class="v"><strong>${t.left}</strong><br><span class="xs muted">ถึง ${t.until}</span></span></div></div>`)],
+]
+const state = { theme: false, soon: false, narrow: false }
+const draw = () => {
+  const t = state.soon ? { left: 'ไม่ถึง 1 ชั่วโมง', until: '24 ธ.ค. 2026 16:20' } : { left: '7 วัน', until: '31 ธ.ค. 2026 15:49' }
+  document.documentElement.dataset.theme = state.theme ? 'dark' : 'light'
+  const frames = document.getElementById('frames')
+  frames.classList.toggle('narrow', state.narrow)
+  frames.innerHTML = options.map(([name, why, body]) => `<figure><figcaption><b>${name}</b>${why}</figcaption><div class="phone"><div class="bar">ตังค์ไปไหน<div class="lang"><span class="on">TH</span><span>EN</span></div></div><div class="body">${body(t)}${list}</div></div></figure>`).join('')
+}
+for (const key of Object.keys(state)) {
+  document.getElementById(key).addEventListener('click', (event) => {
+    state[key] = !state[key]
+    event.currentTarget.setAttribute('aria-pressed', state[key])
+    draw()
+  })
+}
+draw()
+</script>
+</body>
+</html>

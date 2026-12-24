@@ -16,6 +16,21 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: The language switch and the shared page's dates (LS, 2026-12-24)
+
+Two things the owner saw on a report opened by link. Web only. Mock-up of the second:
+[report-share-3.html](features/mockups/report-share-3.html).
+
+- **TH | EN slides too**: SW had missed it. It is on the sign-in pages and the shared report, and
+  now looks like the sheets' header switch (รับ/จ่าย | โอนเงิน), the accent thumb included. First
+  tried with a white thumb; the owner preferred this one.
+- **The link's dates are the last line of the total's card** (B of three): "แชร์เมื่อ 24 ธ.ค. 2026" and
+  "ลิงก์หมดอายุใน 7 วัน". What is left is said instead of a date to count from. In a card of their own
+  above the total they read as a second heading.
+- **Checked**: 1,059 specs and the 28 end-to-end tests (Chromium and WebKit); both pages at 375 px and
+  the shared page at 320 px, Liquid Glass and Classic, light and dark, Thai and English; the share
+  sheet's preview in a demo. **Not checked**: a real iPhone.
+
 ## Done: Motion on the report pages (RM, 2026-12-24)
 
 Changing the month rolled the first card's figures and swapped everything under it at once, so the
