@@ -578,6 +578,7 @@ describe('cleanup', () => {
       rateLimitBuckets: 0,
       invites: 0,
       reportLinks: 0,
+      bookLinks: 0,
       demoUsers: 0,
     })
     ctx.advance(AUTH_LIMITS.CHALLENGE_TTL_MS + 1)
