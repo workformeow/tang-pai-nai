@@ -82,10 +82,10 @@ is seeded on the server and pulled to the device like any account's.
    2. เตรียมเครื่อง (the local database exists);
    3. ดาวน์โหลดกระเป๋าและหมวดหมู่ (the pull's master and book tables are in);
    4. ดาวน์โหลดรายการ n รายการ (`SyncService.pulledRows`, until the round ends);
-   then it goes straight to the **Transactions** tab. A failed step shows its error and
-   **ลองใหม่**, which pulls again (decided while building: going back to `/auth/demo` would
-   make a second demo and leave the first for the cron). The rows come in one pull page, so
-   lines 3 and 4 tick together.
+      then it goes straight to the **Transactions** tab. A failed step shows its error and
+      **ลองใหม่**, which pulls again (decided while building: going back to `/auth/demo` would
+      make a second demo and leave the first for the cron). The rows come in one pull page, so
+      lines 3 and 4 tick together.
 
 **While in a demo**
 
@@ -95,7 +95,7 @@ is seeded on the server and pulled to the device like any account's.
    demo". The API refuses the same routes for a demo user with `403 DEMO_NOT_ALLOWED`, so
    nothing can send a mail or an SMS from a demo: `PUT` / `DELETE /auth/password`,
    `/auth/reauth/*`, `POST` / `DELETE /auth/phone`, `/auth/phone/confirm`, `POST` / `DELETE
-   /auth/google/link`, `GET /auth/account/deletion`, `DELETE /auth/account`, and sharing's
+/auth/google/link`, `GET /auth/account/deletion`, `DELETE /auth/account`, and sharing's
    invite, resend and accept (its reads still answer, empty: the app asks at start). A demo's
    address never gets a sign-in mail either. The web's Account and Security rows show turned
    off, and their pages send a typed address back to Account. The profile card shows "บัญชี
@@ -122,11 +122,11 @@ is seeded on the server and pulled to the device like any account's.
 
 ## Endpoints
 
-| Method | Path              | Auth   | What                                                         |
-| ------ | ----------------- | ------ | ------------------------------------------------------------ |
+| Method | Path              | Auth   | What                                                          |
+| ------ | ----------------- | ------ | ------------------------------------------------------------- |
 | POST   | `/auth/demo`      | —      | `{ botToken, lang }`; creates the demo user and seed (rule 4) |
 | DELETE | `/auth/demo`      | Bearer | จบ Demo: deletes the caller, a demo user only (rule 12)       |
-| GET    | `/auth/providers` | —      | Gains `demo` (rule 1)                                        |
+| GET    | `/auth/providers` | —      | Gains `demo` (rule 1)                                         |
 
 Error codes: `DEMO_DISABLED` (404, checked before the bot check), `DEMO_NOT_ALLOWED` (403),
 `NOT_DEMO` (403, `DELETE /auth/demo` from a real account), `DEMO_LIMIT` (a rejected op),

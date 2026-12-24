@@ -105,15 +105,15 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
     `GET /sharing/with-me` again (and the owner's view of every book it has read this
     session), compares, and says what changed:
 
-    | Change                               | Poked              | The open app                                                  |
-    | ------------------------------------ | ------------------ | ------------------------------------------------------------- |
-    | Invite (a verified, signed-up email) | invitee            | Account tab dot; toast "<owner> เชิญคุณเข้าสมุด <book>" + ดู   |
-    | Cancel                               | invitee            | the dot and the card go, no toast                             |
-    | Accept                               | owner, invitee     | owner: toast "<name> รับคำเชิญเข้าสมุด <book> แล้ว" (+ ดู)      |
-    | Decline, leave                       | owner, the member  | the owner's page updates, no toast                            |
-    | Role changed                         | member             | toast "สิทธิ์ของคุณในสมุด <book> เปลี่ยนเป็น<role>"; book re-read |
-    | Wallets changed (some left)          | member             | the switcher and the book in use update, no toast             |
-    | Removed (or every wallet taken off)  | member             | in that book: back to an own book + toast; else no toast      |
+    | Change                               | Poked             | The open app                                              |
+    | ------------------------------------ | ----------------- | --------------------------------------------------------- |
+    | Invite (a verified, signed-up email) | invitee           | Account tab dot; toast "<owner> เชิญคุณเข้าสมุด <book>" + ดู   |
+    | Cancel                               | invitee           | the dot and the card go, no toast                         |
+    | Accept                               | owner, invitee    | owner: toast "<name> รับคำเชิญเข้าสมุด <book> แล้ว" (+ ดู)      |
+    | Decline, leave                       | owner, the member | the owner's page updates, no toast                        |
+    | Role changed                         | member            | toast "สิทธิ์ของคุณในสมุด <book> เปลี่ยนเป็น<role>"; book re-read |
+    | Wallets changed (some left)          | member            | the switcher and the book in use update, no toast         |
+    | Removed (or every wallet taken off)  | member            | in that book: back to an own book + toast; else no toast  |
 
     A toast with ดู stays 8 s and leads to Account › แชร์กระเป๋า (no ดู while it is open); it
     never opens anything by itself. Several new invites at once are one toast ("มีคำเชิญใหม่ 2
@@ -127,19 +127,19 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
 
 All behind `authenticate`; anything the caller may not see is `404`.
 
-| Method | Path                                           | What                                              |
-| ------ | ---------------------------------------------- | ------------------------------------------------- |
-| GET    | `/sharing/books/:bookId`                 | Owner: members, pending invites, unshared wallets |
-| POST   | `/sharing/books/:bookId/invites`         | Owner: invite `{ email, role, walletIds, lang }`  |
-| POST   | `/sharing/invites/:id/resend`                  | Owner: send the mail again `{ lang }`             |
-| DELETE | `/sharing/invites/:id`                         | Owner: cancel                                     |
-| PUT    | `/sharing/books/:bookId/members/:userId` | Owner: `{ role, walletIds }` (empty = remove)     |
-| DELETE | `/sharing/books/:bookId/members/:userId` | Owner: remove                                     |
-| GET    | `/sharing/with-me`                             | Member: invites to me (with their book) + shares grouped by book |
-| POST   | `/sharing/invites/:id/accept`                  | Member: accept                                    |
-| POST   | `/sharing/invites/:id/decline`                 | Member: decline                                   |
-| DELETE | `/sharing/with-me/:bookId`                  | Member: leave that owner's book                |
-| GET    | `/sharing/with-me/:bookId/rows`             | Member: a shared book's rows `?since=&limit=`  |
+| Method | Path                                     | What                                                             |
+| ------ | ---------------------------------------- | ---------------------------------------------------------------- |
+| GET    | `/sharing/books/:bookId`                 | Owner: members, pending invites, unshared wallets                |
+| POST   | `/sharing/books/:bookId/invites`         | Owner: invite `{ email, role, walletIds, lang }`                 |
+| POST   | `/sharing/invites/:id/resend`            | Owner: send the mail again `{ lang }`                            |
+| DELETE | `/sharing/invites/:id`                   | Owner: cancel                                                    |
+| PUT    | `/sharing/books/:bookId/members/:userId` | Owner: `{ role, walletIds }` (empty = remove)                    |
+| DELETE | `/sharing/books/:bookId/members/:userId` | Owner: remove                                                    |
+| GET    | `/sharing/with-me`                       | Member: invites to me (with their book) + shares grouped by book |
+| POST   | `/sharing/invites/:id/accept`            | Member: accept                                                   |
+| POST   | `/sharing/invites/:id/decline`           | Member: decline                                                  |
+| DELETE | `/sharing/with-me/:bookId`               | Member: leave that owner's book                                  |
+| GET    | `/sharing/with-me/:bookId/rows`          | Member: a shared book's rows `?since=&limit=`                    |
 
 Error codes: `SHARE_SELF`, `SHARE_ALREADY_MEMBER`, `SHARE_INVITE_PENDING` (409),
 `SHARE_MEMBER_LIMIT` (409), `SHARE_WALLETS_INVALID` (422), `SHARE_INVITE_EMPTY` (409),
@@ -187,4 +187,3 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 - Sync (16.2): who may write a wallet is `@/core/database/wallet-access` (`walletAccess`), read by
   `features/sync`; the transactions handler's `shared` hook says which fields an editor keeps.
 - Auth: the invitee signs in the usual way; matching uses `users.email` + `emailVerifiedAt`.
-

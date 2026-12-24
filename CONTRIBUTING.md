@@ -6,10 +6,10 @@
 
 ## Main branches
 
-| Branch    | What it is                       | Deploys to                                   |
-| --------- | -------------------------------- | -------------------------------------------- |
+| Branch    | What it is                       | Deploys to                                       |
+| --------- | -------------------------------- | ------------------------------------------------ |
 | `develop` | merged work, waiting to be tried | **staging** on Vercel ([deploy](docs/deploy.md)) |
-| `main`    | the released version             | production (later)                           |
+| `main`    | the released version             | production (later)                               |
 
 - **Never commit to `develop` or `main` directly.** Every change goes on its own branch and
   through a PR into `develop`.
@@ -29,19 +29,19 @@
 
 Examples: `feat/web-xlsx-export`, `fix/web-button-submit`, `feat/api-tags`, `docs/contributing`.
 
-| Type       | Use when                                                   |
-| ---------- | ---------------------------------------------------------- |
-| `feat`     | adding something the user can see or do                    |
-| `fix`      | fixing a bug                                               |
-| `refactor` | changing code without changing behavior                    |
-| `perf`     | making it faster or lighter                                |
-| `test`     | adding or fixing tests only                                |
-| `docs`     | documentation only                                         |
-| `style`    | formatting, import order (no logic change)                 |
-| `chore`    | upkeep: dependencies, config, scripts                      |
-| `build`    | build system or packaging                                  |
-| `ci`       | GitHub Actions (`.github/workflows/`)                      |
-| `revert`   | reverting an earlier commit                                |
+| Type       | Use when                                   |
+| ---------- | ------------------------------------------ |
+| `feat`     | adding something the user can see or do    |
+| `fix`      | fixing a bug                               |
+| `refactor` | changing code without changing behavior    |
+| `perf`     | making it faster or lighter                |
+| `test`     | adding or fixing tests only                |
+| `docs`     | documentation only                         |
+| `style`    | formatting, import order (no logic change) |
+| `chore`    | upkeep: dependencies, config, scripts      |
+| `build`    | build system or packaging                  |
+| `ci`       | GitHub Actions (`.github/workflows/`)      |
+| `revert`   | reverting an earlier commit                |
 
 ## Commits
 

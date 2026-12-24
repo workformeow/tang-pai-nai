@@ -42,13 +42,13 @@ order below and sets `minorUnit` 0 for LAK and TWD (2 in 0005) **only if no wall
 
 The set (#23), in `sortOrder` order; **bold** = `minorUnit` 0, the rest 2:
 
-| Group (web)   | Codes                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| เอเชีย        | THB, **JPY**, **KRW**, CNY, HKD, MOP, **TWD**, SGD, MYR, **VND**, **LAK**, **KHR**, **IDR**, PHP, **MMK**, INR |
-| ตะวันออกกลาง  | AED                                                                                                    |
-| ยุโรป         | EUR, GBP, CHF, TRY                                                                                     |
-| อเมริกา       | USD, CAD                                                                                               |
-| โอเชียเนีย    | AUD, NZD                                                                                               |
+| Group (web) | Codes                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| เอเชีย       | THB, **JPY**, **KRW**, CNY, HKD, MOP, **TWD**, SGD, MYR, **VND**, **LAK**, **KHR**, **IDR**, PHP, **MMK**, INR |
+| ตะวันออกกลาง | AED                                                                                                            |
+| ยุโรป        | EUR, GBP, CHF, TRY                                                                                             |
+| อเมริกา      | USD, CAD                                                                                                       |
+| โอเชียเนีย    | AUD, NZD                                                                                                       |
 
 New in #23: MOP, KHR, IDR, PHP, MMK, INR, AED, CHF, TRY, CAD, NZD.
 
