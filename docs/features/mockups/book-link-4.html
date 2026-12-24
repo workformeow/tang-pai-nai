@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book link mock-up (round 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
+  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
+  --expense: oklch(0.53 0.2 27); --income: oklch(0.5 0.13 155); --glow: 20%;
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
+  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
+  --expense: oklch(0.72 0.17 24); --income: oklch(0.78 0.15 155); --glow: 30%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+svg { display: block; flex: none; }
+.wrap { max-width: 1640px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 48px 0 4px; }
+.lead { margin: 0; color: var(--muted-fg); max-width: 72ch; font-size: 15px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; position: sticky; top: 0; z-index: 2; background: var(--background); }
+.tools button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 600; }
+.tools button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.frames { display: flex; flex-wrap: wrap; gap: 32px 24px; margin-top: 20px; align-items: flex-start; }
+figure { margin: 0; width: 375px; max-width: 100%; }
+.narrow figure { width: 320px; }
+figcaption { margin-bottom: 10px; font-size: 14px; color: var(--muted-fg); min-height: 72px; }
+figcaption b { color: var(--foreground); display: block; font-size: 15px; }
+.phone { height: 720px; overflow: hidden auto; border-radius: 28px; background: var(--background); box-shadow: 0 0 0 1px var(--border); display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 0 16px; font-weight: 600; }
+.lang { display: flex; padding: 3px; border-radius: 99px; background: var(--muted); font-size: 14px; color: var(--muted-fg); }
+.lang span { width: 52px; height: 30px; display: grid; place-items: center; border-radius: 99px; }
+.lang .on { background: var(--primary); color: var(--on-primary); }
+.body { padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; flex: none; }
+.muted { color: var(--muted-fg); } .sm { font-size: 14px; } .xs { font-size: 12px; }
+.num { font-variant-numeric: tabular-nums; } .exp { color: var(--expense); } .inc { color: var(--income); }
+.hero { overflow: hidden; background: radial-gradient(90% 160px at 12% 0, color-mix(in oklab, #0369a1 var(--glow), transparent), transparent 80%), var(--card); }
+.total { display: flex; gap: 12px; padding: 16px; }
+.badge { display: grid; place-items: center; border-radius: 99px; color: #fff; width: 40px; height: 40px; flex: none; }
+.total .badge { width: 44px; height: 44px; margin-top: 6px; }
+.big { font-size: 30px; font-weight: 700; line-height: 1.35; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--muted); font-size: 14px; font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; border-top: 1px solid var(--border); }
+.two > div { padding: 0 16px; min-width: 0; } .two > div + div { border-left: 1px solid var(--border); }
+.two strong { display: block; font-weight: 600; }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-fg); }
+.k { display: flex; align-items: center; gap: 5px; } .line strong { color: var(--foreground); font-weight: 600; }
+.seg { display: flex; padding: 4px; border-radius: 12px; background: var(--muted); flex: none; }
+.seg button { flex: 1; min-height: 40px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--muted-fg); text-align: center; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px #0002; }
+.day { padding: 8px 16px 6px; } .dh { display: flex; align-items: center; gap: 12px; } .dh > b { font-size: 32px; min-width: 44px; font-weight: 600; line-height: 1.2; }
+.dh > span { flex: 1; font-size: 13px; line-height: 1.35; color: var(--muted-fg); }
+.dh strong { font-weight: 600; text-align: right; } .dh strong small { display: block; font: inherit; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; width: 100%; }
+.row .t { flex: 1; min-width: 0; } .row .t small { display: block; font-size: 14px; color: var(--muted-fg); overflow-wrap: anywhere; }
+.day .t { font-weight: 600; } .day .t small { font-weight: 400; }
+.list { padding: 0 16px; } .list > * + * { border-top: 1px solid var(--border); }
+.meter { height: 6px; border-radius: 99px; background: var(--muted); overflow: hidden; margin-top: 6px; } .meter i { display: block; height: 100%; border-radius: 99px; }
+.split { display: flex; justify-content: space-between; gap: 8px; }
+.sec { font-size: 14px; font-weight: 500; color: var(--muted-fg); margin: 8px 0 -4px; display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.plus { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; color: var(--brand); background: color-mix(in oklab, var(--primary) 20%, transparent); }
+.sq { width: 40px; height: 40px; border-radius: 12px; background: var(--muted); display: grid; place-items: center; flex: none; }
+.sw { width: 46px; height: 28px; border-radius: 99px; background: var(--muted-fg); padding: 3px; flex: none; opacity: .55; } .sw::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 99px; background: #fff; transition: transform .2s; }
+[aria-checked="true"] .sw { background: var(--primary); opacity: 1; } [aria-checked="true"] .sw::after { transform: translateX(18px); }
+.row:disabled { opacity: .5; cursor: default; }
+.sheet { flex: 1; min-height: 0; margin-top: 44px; display: flex; flex-direction: column; background: var(--background); border-radius: 22px 22px 0 0; }
+.dim { background: color-mix(in oklab, var(--foreground) 35%, var(--background)); overflow: hidden; }
+[data-theme="dark"] .dim { background: #05070d; }
+.sheet .bar b { flex: 1; text-align: center; font-weight: 600; } .ic { width: 44px; height: 44px; display: grid; place-items: center; margin: 0 -10px; }
+.sheet .body { flex: 1; min-height: 0; overflow: auto; }
+.foot { display: flex; gap: 12px; padding: 12px 16px 16px; }
+.btn { flex: 1; min-height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; background: var(--primary); color: var(--on-primary); }
+.btn.out { background: var(--card); color: var(--foreground); border: 1px solid var(--border); } .btn.red { color: var(--expense); }
+.empty { margin: auto 0; min-height: 480px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.empty .sq { width: 56px; height: 56px; border-radius: 99px; margin-bottom: 8px; }
+.notes { max-width: 80ch; padding-left: 20px; font-size: 15px; } .notes li { margin: 8px 0; }
+p { margin: 0; }
+.mini { padding: 12px 16px; } .mini + .mini { border-top: 1px solid var(--border); }
+.mini .split { align-items: center; } .mini .who { display: flex; align-items: center; gap: 10px; min-width: 0; } .mini .badge { width: 36px; height: 36px; }
+.mini .amt { font-size: 22px; font-weight: 700; line-height: 1.35; text-align: right; }
+.mini .meter { height: 8px; margin: 8px 0 4px; } .mini b { font-weight: 600; }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 0 4px; margin: -4px 0; font-size: 12px; color: var(--muted-fg); } .under strong { font-weight: 600; color: var(--foreground); }
+.opts { display: grid; gap: 8px; margin-top: 12px; max-width: 720px; } .opts button { display: flex; gap: 10px; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 15px; }
+.opts button[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); } .opts i { font-style: normal; font-weight: 700; color: var(--brand); }
+h3 { font-size: 15px; margin: 20px 0 0; }
+.phone { position: relative; } .phone > .body { flex: 1; }
+.strip { display: flex; align-items: center; margin: -4px -16px 0; position: relative; flex: none; }
+.chips { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; padding: 0 8px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chips button { min-height: 40px; flex: none; border-radius: 99px; padding: 0 14px; font-size: 14px; white-space: nowrap; color: var(--muted-fg); }
+.chips button[aria-selected="true"] { background: var(--muted); color: var(--foreground); font-weight: 600; }
+.unit { position: relative; padding: 0 12px 0 4px; flex: none; }
+.unit > button { width: 36px; height: 36px; border-radius: 99px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--border); position: relative; } .unit > button::after { content: ""; position: absolute; inset: -5px; }
+.menu { position: absolute; right: 12px; top: 100%; margin-top: 4px; z-index: 1; min-width: 192px; padding: 6px 0; border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 8px 24px #0003; }
+.menu button { display: flex; width: 100%; min-height: 44px; padding: 0 16px; align-items: center; justify-content: space-between; } .menu button[aria-checked="true"] { color: var(--brand); font-weight: 600; }
+.over { position: absolute; inset: 0; background: #0007; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; } .field input { font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); color-scheme: light; } [data-theme="dark"] .field input { color-scheme: dark; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; } .pair > div { padding: 8px 16px; } .pair > div + div { border-left: 1px solid var(--border); } .pair strong { display: block; font-weight: 600; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; } .pick button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 600; }
+.pick button[aria-checked="true"] { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.label { font-size: 14px; font-weight: 600; margin: 8px 0 -4px; }
+.result { display: flex; gap: 10px; padding: 12px 16px; font-size: 14px; align-items: flex-start; } .result svg { color: var(--brand); margin-top: 1px; } .result b { font-weight: 600; }
+.date { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; position: relative; } .date span { flex: 1; } .date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .date:focus-within { outline: 2px solid var(--brand); }
+.drop { border-top: 1px solid var(--border); } .drop button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; } .drop button + button { border-top: 1px solid var(--border); } .drop button span:first-child { flex: 1; } .drop [aria-checked="true"] { color: var(--brand); font-weight: 600; }
+.tick { width: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ลิงก์ดูสมุด (รอบ 4): หน้าสร้างลิงก์</h1>
+  <p class="lead">เลือกช่วงที่จะให้ดูได้ในแตะเดียว และเห็นทันทีว่าคนที่เปิดลิงก์จะเห็นอะไร วันนี้ในตัวอย่างคือ 24 ธ.ค. 2026 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p>
+  <div class="tools" id="tools"></div>
+  <div id="page"></div>
+</div>
+<script type="module">
+const icon = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const I = {
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  glass: '<path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.500-3.500C21 6 21.500 4 21 3c-1-.500-3 0-4.500 1.500L13 8 4.800 6.200c-.500-.100-.900.100-1.100.500l-.300.500c-.200.500-.100 1 .300 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.300.400.800.500 1.300.300l.500-.200c.400-.300.600-.700.500-1.200Z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710"/><path d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710"/>',
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.090 10.370A6 6 0 1 1 10.340 18M7 6h1v4M16.710 13.880l.700.710-2.820 2.820"/>',
+  bed: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+  car: '<path d="M5 17H3v-5l2-6h12l4 6v5h-2M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  food: '<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/>',
+  ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 11v2M13 17v2"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', back: '<path d="m15 18-6-6 6-6"/>', go: '<path d="m9 18 6-6-6-6"/>', plus: '<path d="M5 12h14M12 5v14"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+  send: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.590 13.510 6.830 3.980M15.410 6.510l-6.820 3.980"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.700L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.700L3 16M8 16H3v5"/>',
+  unlink: '<path d="m18.840 12.250 1.720-1.710a5 5 0 0 0-7.070-7.070l-1.720 1.710M5.170 11.750l-1.710 1.710a5 5 0 0 0 7.070 7.070l1.710-1.710M8 2v3M2 8h3M16 19v3M19 16h3"/>',
+  range: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M3 10h18M8 2v4M17 14h-6M13 18H7M7 14h.010M17 18h.010"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1ZM14 8H8M16 12H8M13 16H8"/>',
+  down: '<path d="m6 9 6 6 6-6"/>', eye: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>', cal: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+}
+const TODAY = '2026-12-24', FIRST = '2025-03-01'
+const at = (day) => new Date(`${day}T00:00:00Z`)
+const thai = (day, options) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', { timeZone: 'UTC', ...options }).format(at(day))
+const date = (day) => `${thai(day, { day: 'numeric', month: 'short' })} ${day.slice(0, 4)}`
+// 6 rows a month since March 2025.
+const DAYS = Array.from({ length: 22 }, (_, m) => ['01', '03', '07', '12', '18', '23'].map((d) => `${2025 + Math.floor((m + 2) / 12)}-${String(((m + 2) % 12) + 1).padStart(2, '0')}-${d}`)).flat()
+const presets = [['all', 'ทั้งหมด', null], ['month', 'เดือนนี้', '2026-12-01'], ['three', '3 เดือนล่าสุด', '2026-10-01'], ['year', 'ปีนี้', '2026-01-01'], ['custom', 'กำหนดเอง', null]]
+
+const state = { dark: true, narrow: false, range: 'all', day: '2026-11-21', open: false, transactions: true, notes: true, wallet: true, days: 7 }
+const tools = { dark: 'โหมดมืด', narrow: 'จอแคบ 320px' }
+const since = () => (state.range === 'custom' ? state.day : presets.find((p) => p[0] === state.range)[2])
+const name = () => presets.find((p) => p[0] === state.range)[1]
+const count = () => DAYS.filter((d) => !since() || d >= since()).length
+
+const badge = `<span class="badge" style="background:#2563eb">${icon(I.wallet)}</span>`
+const sw = (key, title, hint = '', lead = '', off = false) => `<button class="row" role="switch" aria-checked="${state[key] && !off}" data-flip="${key}" ${off ? 'disabled' : ''}>${lead}<span class="t">${title}${hint ? `<small>${hint}</small>` : ''}</span><span class="sw"></span></button>`
+const label = (text) => `<div class="label">${text}</div>`
+const wallets = () => label(`กระเป๋าที่แสดง (${state.wallet ? 1 : 0}/1)`) + `<section class="card list">${sw('wallet', 'เงินสด', '', badge)}</section>`
+const shows = () => `<section class="card list">${sw('transactions', 'แสดงธุรกรรม', 'ปิดไว้จะเห็นเฉพาะยอดรวมและหมวดหมู่')}${sw('notes', 'แสดงโน้ต', 'ผู้ที่มีลิงก์จะอ่านโน้ตได้ทุกรายการ', '', !state.transactions)}</section>`
+const life = () => label('ลิงก์ใช้ได้') + `<div class="seg">${[[1, '1 วัน'], [7, '7 วัน'], [30, '30 วัน']].map(([v, l]) => `<button data-days="${v}" aria-pressed="${state.days === v}">${l}</button>`).join('')}</div><p class="sm muted">ถึง ${{ 1: '25 ธ.ค. 2026', 7: '31 ธ.ค. 2026', 30: '23 ม.ค. 2027' }[state.days]} · ต่ออายุได้ภายหลัง · ทุกคนที่มีลิงก์เปิดดูได้</p>`
+const dateField = () => `<label class="card date">${icon(I.cal)}<span>ตั้งแต่ <b>${thai(state.day, { weekday: 'short' })} ${date(state.day)}</b></span>${icon(I.down, 18)}<input type="date" aria-label="แสดงตั้งแต่วันที่" value="${state.day}" min="${FIRST}" max="${TODAY}"></label>`
+const result = () => `<div class="result card" aria-live="polite">${icon(I.eye)}<div>${since() ? `เห็นรายการตั้งแต่ <b>${date(since())}</b> เป็นต้นไป` : `เห็นรายการ<b>ทั้งหมด</b> ตั้งแต่ ${date(FIRST)}`}<div class="muted">ตอนนี้มี ${count()} รายการ${since() ? ' · เงินที่เหลือจากก่อนหน้านั้นรวมเป็นยอดยกมา' : ''}</div></div></div>`
+
+const old = () => label('แสดงตั้งแต่') + `<div class="seg"><button data-range="all" aria-pressed="${state.range === 'all'}">ทั้งหมด</button><button data-range="custom" aria-pressed="${state.range !== 'all'}">เลือกวันที่</button></div>${state.range === 'all' ? '' : `<section class="card split" style="padding:8px 16px;align-items:center">${icon(I.cal)}<button class="ic" data-step="-1" aria-label="วันก่อนหน้า">${icon(I.back)}</button><b style="flex:1;text-align:center;font-weight:600">${date(since() ?? state.day)}</b><button class="ic" data-step="1" aria-label="วันถัดไป">${icon(I.go)}</button></section><p class="sm muted">รายการก่อนวันที่เลือกจะไม่แสดง แต่เงินที่เหลือจะนับเป็นยอดยกมา</p>`}`
+const optionA = () => label('ช่วงที่ให้ดู') + `<div class="pick" role="radiogroup" aria-label="ช่วงที่ให้ดู">${presets.map(([id, text]) => `<button role="radio" data-range="${id}" aria-checked="${state.range === id}">${text}</button>`).join('')}</div>${state.range === 'custom' ? dateField() : ''}${result()}`
+const optionB = () => label('ช่วงที่ให้ดู') + `<section class="card" style="overflow:hidden"><button class="row" style="padding:8px 16px" data-open aria-expanded="${state.open}">${icon(I.range)}<span class="t">${name()}<small>${since() ? `ตั้งแต่ ${date(since())}` : 'ทุกรายการในสมุด'} · ${count()} รายการ</small></span><span class="muted" style="${state.open ? 'transform:rotate(180deg)' : ''}">${icon(I.down, 18)}</span></button>${state.open ? `<div class="drop" role="radiogroup" aria-label="ช่วงที่ให้ดู">${presets.map(([id, text, from]) => `<button role="radio" data-range="${id}" aria-checked="${state.range === id}"><span>${text}</span><span class="sm muted">${from ? `ตั้งแต่ ${date(from)}` : ''}</span><span class="tick">${state.range === id ? icon(I.check, 18) : ''}</span></button>`).join('')}</div>` : ''}</section>${state.range === 'custom' ? dateField() : ''}${since() ? '<p class="sm muted">เงินที่เหลือจากก่อนหน้านั้นรวมเป็นยอดยกมา</p>' : ''}`
+
+const sheet = (body) => `<div class="phone dim" style="height:780px"><div class="sheet"><div class="bar" style="flex:none"><span class="ic">${icon(I.x)}</span><b>สร้างลิงก์ดูสมุด</b><span class="ic"></span></div><div class="body">${body}</div><div class="foot"><div class="btn">${icon(I.link, 18)}สร้างลิงก์</div></div></div></div>`
+const fig = (title, why, html) => `<figure><figcaption><b>${title}</b>${why}</figcaption>${html}</figure>`
+const draw = () => {
+  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
+  document.getElementById('tools').innerHTML = Object.entries(tools).map(([k, l]) => `<button data-flip="${k}" aria-pressed="${state[k]}">${l}</button>`).join('')
+  const page = document.getElementById('page')
+  page.className = state.narrow ? 'narrow' : ''
+  const scrolls = [...page.querySelectorAll('.sheet .body')].map((e) => e.scrollTop)
+  page.innerHTML = `<div class="frames">${[
+    fig('ของเดิม', 'ไว้เทียบ ต้องเลือกวันที่เองทุกครั้ง และลูกศรเลื่อนทีละวัน', sheet(wallets() + shows() + old() + life())),
+    fig('A ปุ่มช่วงสำเร็จรูป (แนะนำ)', 'ย้ายขึ้นบนสุด แตะครั้งเดียวจบ มีบรรทัดบอกว่าคนที่เปิดลิงก์จะเห็นตั้งแต่วันไหน กี่รายการ', sheet(optionA() + wallets() + shows() + life())),
+    fig('B แถวเดียว กดแล้วกางตัวเลือก', 'หน้าสั้นและโล่งกว่า เห็นวันที่ของทุกตัวเลือกก่อนเลือก แต่ต้องแตะสองครั้ง', sheet(optionB() + wallets() + shows() + life())),
+  ].join('')}</div>`
+  ;[...page.querySelectorAll('.sheet .body')].forEach((e, i) => (e.scrollTop = scrolls[i] ?? 0))
+}
+document.addEventListener('click', (event) => {
+  // On a computer a click on a date field only focuses it; this opens its calendar.
+  if (event.target.matches('.date input')) { try { event.target.showPicker() } catch { /* not allowed here */ } return }
+  const d = event.target.closest('button')?.dataset
+  if (!d) return
+  if (d.flip) state[d.flip] = !state[d.flip]
+  else if (d.range) Object.assign(state, { range: d.range, open: false })
+  else if (d.days) state.days = Number(d.days)
+  else if (d.step) { const day = at(since()); day.setUTCDate(day.getUTCDate() + Number(d.step)); Object.assign(state, { range: 'custom', day: day.toISOString().slice(0, 10) }) }
+  else if ('open' in d) state.open = !state.open
+  else return
+  draw()
+})
+document.addEventListener('change', (event) => { if (event.target.matches('.date input') && event.target.value) { state.day = event.target.value; draw() } })
+draw()
+</script>
+</body>
+</html>

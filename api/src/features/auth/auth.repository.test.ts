@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { createDatabase } from '@/core/database/client'
 import { demoRowCount } from '@/core/database/demo-rows'
 import {
+  bookLinks,
   categories,
   books,
   reportLinks,
@@ -188,6 +189,30 @@ describe('deleteExpired', () => {
       rateLimitBuckets: 0,
       invites: 0,
     })
+  })
+})
+
+describe('deleteExpiredBookLinks', () => {
+  it('removes a book’s link the moment it ends', async () => {
+    const owner = await repo.createUser({ email: 'owner@example.com', displayName: 'o' })
+    const at = { createdAt: 1, updatedAt: 1, changeSeq: 1, updatedBy: owner.id }
+    const book = { id: 'trip', userId: owner.id, name: 'trip', icon: 'i', color: 'c', sortOrder: 0 }
+    await database.insert(books).values({ ...book, ...at })
+    const link = (tokenHash: string, expiresAt: Date) => ({
+      userId: owner.id,
+      bookId: book.id,
+      tokenHash,
+      walletIds: [],
+      showTransactions: true,
+      showNotes: true,
+      createdAt: 1,
+      expiresAt: expiresAt.getTime(),
+    })
+    await database.insert(bookLinks).values([link('ended', AT), link('live', later(1))])
+
+    await expect(repo.deleteExpiredBookLinks(AT)).resolves.toBe(1)
+    const left = await database.select().from(bookLinks)
+    expect(left.map((row) => row.tokenHash)).toEqual(['live'])
   })
 })
 

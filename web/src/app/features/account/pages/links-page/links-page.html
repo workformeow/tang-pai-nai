@@ -12,7 +12,22 @@
     </button>
   }
   @if (rows(); as links) {
+    @if (bookLinks().length > 0) {
+      <section class="flex flex-col gap-2" aria-labelledby="links-books">
+        <h2 id="links-books" class="text-sm font-medium text-muted-foreground">
+          {{ 'reportLinks.books' | transloco: { count: bookLinks().length } }}
+        </h2>
+        <app-book-link-rows
+          named="book"
+          [links]="bookLinks()"
+          (choose)="sheet.set({ view: 'edit', link: $event })"
+        />
+      </section>
+    }
     @if (links.length > 0) {
+      <h2 class="-mb-2 text-sm font-medium text-muted-foreground">
+        {{ 'reportLinks.reports' | transloco: { count: links.length } }}
+      </h2>
       <ul
         class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
       >
@@ -44,6 +59,8 @@
           </li>
         }
       </ul>
+    }
+    @if (links.length + bookLinks().length > 0) {
       <p class="text-sm text-muted-foreground">{{ 'reportLinks.note' | transloco }}</p>
     } @else {
       <app-empty-state
@@ -59,3 +76,6 @@
     </div>
   }
 </div>
+@defer (when sheet()) {
+  <app-book-link-sheet [state]="sheet()" (closed)="sheet.set(null)" (changed)="load()" />
+}

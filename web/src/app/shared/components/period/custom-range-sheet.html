@@ -24,6 +24,14 @@
             <p role="alert" class="-mt-2 text-sm text-destructive">
               {{ 'transactions.customOrder' | transloco }}
             </p>
+          } @else if (form.hasError('early')) {
+            <p role="alert" class="-mt-2 text-sm text-destructive">
+              {{ 'transactions.customEarly' | transloco: { date: minText() } }}
+            </p>
+          } @else if (form.hasError('late')) {
+            <p role="alert" class="-mt-2 text-sm text-destructive">
+              {{ 'transactions.customLate' | transloco: { date: maxText() } }}
+            </p>
           }
         </div>
         <div sheetFooter class="pt-3">

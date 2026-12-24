@@ -59,7 +59,7 @@ test('shares a category report by a link that a guest opens until it is cancelle
 
   await test.step('the guest can no longer open it', async () => {
     await guest.reload()
-    await expect(guest.getByText('เปิดลิงก์นี้ไม่ได้')).toBeVisible()
+    await expect(guest.getByText('ลิงก์นี้ใช้ไม่ได้แล้ว')).toBeVisible()
     await expect(guest.getByText('ข้าวกล่อง')).toBeHidden()
   })
   await guestContext.close()

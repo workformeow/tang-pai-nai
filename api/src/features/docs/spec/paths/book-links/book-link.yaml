@@ -1,0 +1,93 @@
+patch:
+  tags:
+    - Book links
+  summary: 'Renew a link, or change what it shows'
+  description: >-
+    `{ days }` alone renews it from now; the whole view alone changes what it shows. The address stays the same. Not for a demo account.
+  operationId: bookLinksUpdate
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [days]
+              properties:
+                days: { type: integer, enum: [1, 7, 30] }
+            - $ref: '../../components/models/book-link-view.schema.yaml'
+  responses:
+    '200':
+      description: 'The link as it is now'
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, timestamp, data]
+            properties:
+              message: { type: string }
+              timestamp: { type: string, format: date-time }
+              data: { $ref: '../../components/models/book-link.schema.yaml' }
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+    '403':
+      description: '`DEMO_NOT_ALLOWED` for a demo account'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '404':
+      description: 'No such live link of the caller'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '409':
+      description: '`BOOK_LINK_WALLETS_INVALID`'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '422':
+      description: 'Invalid input, part of the view, or both at once'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+delete:
+  tags:
+    - Book links
+  summary: 'Cancel a link'
+  description: >-
+    The link stops opening at once.
+  operationId: bookLinksDelete
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    '200':
+      description: 'Done'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/message-response.schema.yaml'
+    '401':
+      $ref: '../../components/responses/error.response.yaml'
+    '404':
+      description: 'No such link of the caller'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

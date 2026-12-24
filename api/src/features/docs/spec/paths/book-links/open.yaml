@@ -1,0 +1,41 @@
+post:
+  tags:
+    - Book links
+  summary: 'Open a shared book'
+  description: >-
+    Public. Reads the book as it is now, on the days asked for, never outside those its owner shows. A POST, so the token stays out of URLs and request logs. Never cached. Says nothing of who shared it or of the wallets.
+  operationId: bookLinksOpen
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [token, range]
+          properties:
+            token: { type: string, maxLength: 100 }
+            range: { $ref: '../../components/models/book-link-days.schema.yaml' }
+            wholeIfShort:
+              type: boolean
+              default: false
+              description: 'The first look: answers everything shown, whatever `range`, when that is 31 days at most or has a last day'
+  responses:
+    '200':
+      description: 'The book'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/book-link-opened-response.schema.yaml'
+    '404':
+      description: 'Expired, cancelled or never existed: one answer for all'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'
+    '422':
+      description: 'No token, or days that are not valid'
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/models/error.schema.yaml'

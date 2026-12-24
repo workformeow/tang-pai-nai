@@ -16,6 +16,36 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Looking at a book by link (#34, 2026-12-24)
+
+One or two people keep a trip's pooled money and the other ten want to see it. Sharing a wallet needs
+the app and an account, and a report's link is one category, frozen. API and web, migrations
+`0027_book_links`, `0028_book_link_show_from`, `0029_book_link_show_to`. Spec:
+[book-link.md](features/book-link.md). Mock-ups: [book-link.html](features/mockups/book-link.html)
+(the ways and the owner's screens), [book-link-2.html](features/mockups/book-link-2.html) (the card),
+[book-link-3.html](features/mockups/book-link-3.html) (the reader's period),
+[book-link-4.html](features/mockups/book-link-4.html) (the owner's range).
+
+- **Read live**, unlike a report's link: the reader has nothing on the device to go stale. So the API
+  adds the money up itself, for the first time outside sharing.
+- **C1**: name left, balance right, "ใช้ไป x จาก y" under a bar. The first card took half the screen.
+- **A year's book raised two questions**: the reader needs a filter, and the owner a first day. A
+  ‹ month › switch came first; the owner wanted the app's own picker, month at first. It sits on top
+  (A), so the whole page follows it. Turned down: under a balance that stands still (B).
+- **Short books and links with a last day open whole**: by month, a trip from 28 Nov to 2 Dec opened on
+  its last two days.
+- **ช่วงที่ให้ดู is one row that slides open** (B), with a last day. The first form (ทั้งหมด | เลือกวันที่ and an
+  arrow per day) took dozens of taps for "three months", and a mouse click didn't open the
+  calendar. Turned down: a row of chips (A).
+- **What is outside the range is never told**: the days asked for are clamped to the link's before
+  any query, balances included. A ready-made range is saved as its first day; it doesn't roll.
+- **Report links changed a little**: one limit of 20 for both kinds, two groups on ลิงก์ที่แชร์, and
+  "ลิงก์นี้ใช้ไม่ได้แล้ว" when one is gone.
+- **Checked**: 805 API and 1,104 web specs, the 30 end-to-end tests in Chromium and WebKit (one new: share
+  some days, open as a guest, a later change, cancel); the flow by hand at 375 and 320 px on a
+  12-month book and a trip over a month's end. **Not checked**: a real phone (the date pickers, how
+  smooth the slide is), a link running out in real time.
+
 ## Done: The language switch and the shared page's dates (LS, 2026-12-24)
 
 Two things the owner saw on a report opened by link. Web only. Mock-up of the second:

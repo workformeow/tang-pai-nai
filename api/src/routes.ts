@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { authRouter } from '@/features/auth'
+import { bookLinkRouter } from '@/features/book-link'
 import { currencyRouter } from '@/features/currency'
 import { docsRouter } from '@/features/docs'
 import { healthRouter } from '@/features/health'
@@ -25,6 +26,7 @@ router.use('/currencies', currencyRouter)
 router.use('/sync', syncRouter)
 router.use('/sharing', sharingRouter)
 router.use('/report-links', reportLinkRouter)
+router.use('/book-links', bookLinkRouter)
 router.use('/live', liveRouter)
 router.use('/docs', docsRouter)
 

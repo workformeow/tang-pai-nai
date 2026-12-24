@@ -8,12 +8,20 @@ import type { DaySpan } from './custom-range-sheet'
 @Component({
   imports: [CustomRangeSheet],
   template: `
-    <app-custom-range-sheet [(open)]="open" [range]="range()" (applied)="applied.push($event)" />
+    <app-custom-range-sheet
+      [(open)]="open"
+      [range]="range()"
+      [min]="min()"
+      [max]="max()"
+      (applied)="applied.push($event)"
+    />
   `,
 })
 class Host {
   open = signal(false)
   range = signal<DaySpan>({ from: '2026-09-15', to: '2026-10-14' })
+  min = signal<string | null>(null)
+  max = signal<string | null>(null)
   applied: DaySpan[] = []
 }
 
@@ -57,6 +65,31 @@ describe('CustomRangeSheet', () => {
     fixture.detectChanges()
     expect(host.applied).toEqual([{ from: '2026-10-20', to: '2026-10-31' }])
     expect(host.open()).toBe(false)
+    fixture.destroy()
+  })
+
+  it('refuses days outside the ones it may choose from', async () => {
+    const fixture = TestBed.createComponent(Host)
+    const host = fixture.componentInstance
+    host.min.set('2026-09-20')
+    host.max.set('2026-10-10')
+    host.open.set(true)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    const [from, to] = dates()
+    const enter = (input: HTMLInputElement, day: string) => {
+      input.value = day
+      input.dispatchEvent(new Event('input'))
+      apply()
+      fixture.detectChanges()
+    }
+    enter(from, '2026-09-19')
+    expect(document.body.textContent).toContain('เลือกได้ตั้งแต่วันที่ 20 ก.ย. 2026')
+    enter(from, '2026-09-20')
+    expect(document.body.textContent).toContain('เลือกได้ถึงวันที่ 10 ต.ค. 2026')
+    expect(host.applied).toEqual([])
+    enter(to, '2026-10-10')
+    expect(host.applied).toEqual([{ from: '2026-09-20', to: '2026-10-10' }])
     fixture.destroy()
   })
 })

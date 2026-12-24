@@ -6,10 +6,15 @@ import { lucideChevronRight, lucideEllipsisVertical, lucideMail } from '@ng-icon
 import { toast } from '@spartan-ng/brain/sonner'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
+import { BookLinkService } from '@/core/book-link'
+import type { BookLink } from '@/core/book-link'
 import { LanguageService } from '@/core/i18n'
 import { SharingService } from '@/core/sharing'
 import type { InviteToMe, ShareGroup } from '@/core/sharing'
 import { WalletService } from '@/core/wallet'
+import { BookLinkRows } from '@/features/account/components/book-link-rows'
+import { BookLinkSheet } from '@/features/account/components/book-link-sheet'
+import type { BookLinkSheetState } from '@/features/account/components/book-link-sheet'
 import { ShareSheet } from '@/features/account/pages/sharing-page/share-sheet'
 import type { ShareSheetState } from '@/features/account/pages/sharing-page/share-sheet'
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
@@ -22,12 +27,22 @@ import { ListToolbar } from '@/shared/components/list-toolbar'
  */
 @Component({
   selector: 'app-sharing-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, IconBadge, ListToolbar, ShareSheet],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    BookLinkRows,
+    BookLinkSheet,
+    IconBadge,
+    ListToolbar,
+    ShareSheet,
+  ],
   providers: [provideIcons({ lucideChevronRight, lucideEllipsisVertical, lucideMail })],
   templateUrl: './sharing-page.html',
 })
 export class SharingPage {
   sharingService = inject(SharingService)
+  private bookLinkService = inject(BookLinkService)
   private bookService = inject(BookService)
   private walletService = inject(WalletService)
   private languageService = inject(LanguageService)
@@ -36,6 +51,7 @@ export class SharingPage {
 
   walletIcon = WALLET_DEFAULT_ICON
   sheet = signal<ShareSheetState | null>(null)
+  linkSheet = signal<BookLinkSheetState | null>(null)
   busy = signal(false)
   loadError = signal<string | null>(null)
 
@@ -51,6 +67,8 @@ export class SharingPage {
       .map((id) => this.walletService.byId(id))
       .filter((wallet) => wallet !== null)
   )
+  private allLinks = signal<BookLink[]>([])
+  links = computed(() => this.allLinks().filter((link) => link.bookId === this.book()?.id))
   invites = computed(() => this.sharingService.withMe()?.invites ?? [])
   groups = computed(() => this.sharingService.withMe()?.shares ?? [])
 
@@ -120,12 +138,22 @@ export class SharingPage {
     })
   }
 
+  async loadLinks(): Promise<void> {
+    try {
+      this.allLinks.set(await this.bookLinkService.list())
+    } catch (error) {
+      this.loadError.set(this.sharingService.failure(error))
+    }
+  }
+
   private async load(bookId: string): Promise<void> {
     try {
       await Promise.all([this.sharingService.loadOwner(bookId), this.sharingService.loadWithMe()])
       this.loadError.set(null)
     } catch (error) {
       this.loadError.set(this.sharingService.failure(error))
+      return
     }
+    await this.loadLinks()
   }
 }

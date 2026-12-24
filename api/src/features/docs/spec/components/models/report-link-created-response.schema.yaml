@@ -8,6 +8,10 @@ properties:
     required: [id, token, createdAt, expiresAt]
     properties:
       id: { type: string, format: uuid }
-      token: { type: string, description: 'Answered this once; the link is `<web>/s/<token>`' }
+      token:
+        {
+          type: string,
+          description: 'Answered this once; the link is `<web>/s/<token>`, or `<web>/b/<token>` for a book',
+        }
       createdAt: { type: integer, description: Epoch ms }
       expiresAt: { type: integer, description: Epoch ms }

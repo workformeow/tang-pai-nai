@@ -19,6 +19,7 @@ when its commit lands. Status in [`ROADMAP.md`](../../ROADMAP.md) (row E2E) and 
 | 8    | Sign out → sign-in page, local data wiped                                  | ✅    |
 | 9    | Into CI (`.github/workflows/e2e.yml` at the repo root), once steady        | ✅    |
 | 10   | Share a category report by link → a guest opens it → cancelled             | ✅    |
+| 11   | Share some days of a book by link → a guest reads them live → cancelled    | ✅    |
 | —    | Later, if wanted: one journey test through the UI end to end (`test.step`) | ⬜    |
 | —    | Backlog: UI text from `th.json` / `en.json`, then an English run           | ⬜    |
 
@@ -77,6 +78,7 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 | `tests/sign-out.spec.ts`          | step 8: sign out from the Account tab, the vault gone, still signed out after a reload                                                           |
 | `tests/first-transaction.spec.ts` | step 4: add a transaction through the UI, reload, read it back from the server                                                                   |
 | `tests/report-link.spec.ts`       | step 10: share a category report by link, open it in a browser with no session, cancel it                                                        |
+| `tests/book-link.spec.ts`         | step 11: share some days of a book by link, open it with no session, see a later change, cancel it                                               |
 
 ## Decisions
 

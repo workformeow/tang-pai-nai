@@ -1,0 +1,220 @@
+<hlm-drawer [state]="state() ? 'open' : 'closed'" (closed)="closed.emit()">
+  <hlm-drawer-content
+    *hlmDrawerPortal
+    class="mx-auto h-[92dvh] w-full max-w-120 overflow-x-clip data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+  >
+    @if (current(); as current) {
+      <div class="flex min-h-0 flex-1 flex-col" [appSlide]="view() === 'form' ? 0 : 1">
+        <app-sheet-frame
+          [title]="
+            (view() === 'created'
+              ? 'reports.link.created'
+              : current.view === 'create'
+                ? 'bookLinks.add'
+                : 'bookLinks.title'
+            ) | transloco
+          "
+          [leadingIcon]="view() === 'confirm' ? 'back' : 'close'"
+          [leadingLabel]="(view() === 'confirm' ? 'sheet.back' : 'sheet.close') | transloco"
+          (leading)="view() === 'confirm' ? view.set('form') : closed.emit()"
+        >
+          <div class="flex flex-col gap-4">
+            @switch (view()) {
+              @case ('created') {
+                <app-link-card
+                  [url]="url()"
+                  [name]="book().name"
+                  [detail]="shown() | transloco"
+                  [until]="date(expiresAt())"
+                />
+                <p class="text-sm text-muted-foreground">{{ 'bookLinks.once' | transloco }}</p>
+              }
+              @case ('confirm') {
+                <div class="flex flex-col gap-2">
+                  <p class="text-base font-semibold">
+                    {{ 'bookLinks.cancelHeading' | transloco: { name: book().name } }}
+                  </p>
+                  <p class="text-sm text-muted-foreground">
+                    {{ 'bookLinks.cancelText' | transloco }}
+                  </p>
+                </div>
+              }
+              @default {
+                <form
+                  id="book-link-form"
+                  class="flex flex-col gap-4"
+                  [formGroup]="form"
+                  (ngSubmit)="submit()"
+                >
+                  @if (current.view === 'edit') {
+                    <section
+                      class="flex justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-card-foreground"
+                    >
+                      <span>{{ 'reports.link.validUntil' | transloco }}</span>
+                      <span class="text-right text-muted-foreground">{{ date(expiresAt()) }}</span>
+                    </section>
+                    <div class="flex flex-col gap-2">
+                      <app-segmented-field
+                        showLabel
+                        [label]="'bookLinks.renewHeading' | transloco"
+                        [control]="form.controls.days"
+                        [options]="dayOptions()"
+                      />
+                      <button
+                        hlmBtn
+                        variant="outline"
+                        type="button"
+                        class="h-11 text-base"
+                        [disabled]="busy() || !bookLinkService.canCall()"
+                        (click)="renew()"
+                      >
+                        {{ 'bookLinks.renew' | transloco: { date: until() } }}
+                      </button>
+                    </div>
+                  }
+                  <app-book-link-range
+                    [value]="value().range"
+                    [today]="today()"
+                    [bookId]="book().id"
+                    [walletIds]="pickedIds()"
+                    (changed)="form.controls.range.setValue($event)"
+                  />
+                  <div class="flex flex-col gap-2">
+                    <span class="px-1 text-sm font-medium text-muted-foreground">{{
+                      'bookLinks.wallets'
+                        | transloco: { count: picked().length, total: walletItems().length }
+                    }}</span>
+                    @if (walletItems().length === 0) {
+                      <p class="text-sm text-muted-foreground">
+                        {{ 'sharing.noWallets' | transloco }}
+                      </p>
+                    } @else {
+                      <app-toggle-list-field
+                        [control]="form.controls.offWalletIds"
+                        [label]="'bookLinks.title' | transloco"
+                        [items]="walletItems()"
+                      />
+                      @if (picked().length === 0) {
+                        <p class="px-1 text-sm text-destructive">
+                          {{ 'sharing.pickOne' | transloco }}
+                        </p>
+                      }
+                    }
+                  </div>
+                  <div
+                    class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
+                  >
+                    <div class="flex items-center gap-3 px-4 py-3">
+                      <span class="flex min-w-0 flex-1 flex-col">
+                        <span>{{ 'bookLinks.transactions' | transloco }}</span>
+                        <span class="text-sm text-muted-foreground">{{
+                          'bookLinks.transactionsHint' | transloco
+                        }}</span>
+                      </span>
+                      <hlm-switch
+                        [checked]="value().showTransactions"
+                        [aria-label]="'bookLinks.transactions' | transloco"
+                        (checkedChange)="form.controls.showTransactions.setValue($event)"
+                      />
+                    </div>
+                    <div
+                      class="flex items-center gap-3 px-4 py-3"
+                      [class.opacity-50]="!value().showTransactions"
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col">
+                        <span>{{ 'bookLinks.notes' | transloco }}</span>
+                        <span class="text-sm text-muted-foreground">{{
+                          'bookLinks.notesHint' | transloco
+                        }}</span>
+                      </span>
+                      <hlm-switch
+                        [checked]="value().showTransactions && value().showNotes"
+                        [disabled]="!value().showTransactions"
+                        [aria-label]="'bookLinks.notes' | transloco"
+                        (checkedChange)="form.controls.showNotes.setValue($event)"
+                      />
+                    </div>
+                  </div>
+                  @if (current.view === 'create') {
+                    <div class="flex flex-col gap-2">
+                      <app-segmented-field
+                        showLabel
+                        [label]="'reports.link.days' | transloco"
+                        [control]="form.controls.days"
+                        [options]="dayOptions()"
+                      />
+                      <p class="text-sm text-muted-foreground">
+                        {{ 'bookLinks.note' | transloco: { date: until() } }}
+                      </p>
+                    </div>
+                  } @else {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      type="button"
+                      class="h-11 text-destructive"
+                      [disabled]="busy() || !bookLinkService.canCall()"
+                      (click)="view.set('confirm')"
+                    >
+                      {{ 'reportLinks.cancel' | transloco }}
+                    </button>
+                  }
+                </form>
+              }
+            }
+            @if (!bookLinkService.canCall()) {
+              <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {{ 'bookLinks.needsOnline' | transloco }}
+              </p>
+            } @else if (error(); as key) {
+              <p
+                class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                role="alert"
+              >
+                {{ key | transloco }}
+              </p>
+            }
+          </div>
+          <div sheetFooter class="flex gap-3 pt-3">
+            @switch (view()) {
+              @case ('created') {
+                <app-link-actions [url]="url()" />
+              }
+              @case ('confirm') {
+                <button
+                  hlmBtn
+                  variant="destructive"
+                  type="button"
+                  class="h-11 flex-1 text-base"
+                  [disabled]="busy() || !bookLinkService.canCall()"
+                  (click)="cancel()"
+                >
+                  {{ 'reportLinks.cancel' | transloco }}
+                </button>
+              }
+              @default {
+                <button
+                  hlmBtn
+                  type="submit"
+                  form="book-link-form"
+                  class="h-11 flex-1 text-base"
+                  [disabled]="!canSubmit()"
+                >
+                  @if (busy()) {
+                    <hlm-spinner aria-hidden="true" />
+                  } @else if (current.view === 'create') {
+                    <ng-icon name="lucideLink" size="18" aria-hidden="true" />
+                  }
+                  {{
+                    (current.view === 'create' ? 'reports.link.create' : 'bookLinks.save')
+                      | transloco
+                  }}
+                </button>
+              }
+            }
+          </div>
+        </app-sheet-frame>
+      </div>
+    }
+  </hlm-drawer-content>
+</hlm-drawer>

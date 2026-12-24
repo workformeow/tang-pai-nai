@@ -35,6 +35,7 @@ import { ReportImageService } from '@/features/reports/report-image.service'
 import { reportTexts } from '@/features/reports/shared-report'
 import { FadeIn } from '@/shared/components/fade'
 import { SegmentedField } from '@/shared/components/form'
+import { LinkActions, LinkCard } from '@/shared/components/link-created'
 import { SheetFrame, SheetSwitch } from '@/shared/components/sheet'
 import { Slide } from '@/shared/components/slide'
 import { canShareFile, deliverFile, toDay } from '@/shared/utils'
@@ -81,6 +82,8 @@ const freshOnOpen = <T>(open: () => boolean, start: T): WritableSignal<T> =>
     HlmDrawerImports,
     HlmSpinner,
     HlmSwitch,
+    LinkActions,
+    LinkCard,
     SegmentedField,
     SharedReportCard,
     SheetFrame,
@@ -170,7 +173,6 @@ export class ReportShareSheet {
   )
   createError = freshOnOpen<string | null>(this.open, null)
   created = freshOnOpen<Created | null>(this.open, null)
-  canSendLink = 'share' in (this.document.defaultView?.navigator ?? {})
 
   constructor() {
     effect((onCleanup) => {
@@ -254,26 +256,6 @@ export class ReportShareSheet {
       )
     } finally {
       this.isCreating.set(false)
-    }
-  }
-
-  async copyLink(url: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(url)
-      toast.success(this.transloco.translate('reports.link.copied'))
-    } catch {
-      toast.error(this.transloco.translate('reports.link.copyFailed'))
-    }
-  }
-
-  async sendLink(url: string): Promise<void> {
-    try {
-      await navigator.share({ url })
-    } catch (error) {
-      // Closing the phone's own sheet isn't a failure.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        await this.copyLink(url)
-      }
     }
   }
 

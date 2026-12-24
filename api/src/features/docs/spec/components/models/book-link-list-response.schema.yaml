@@ -1,0 +1,8 @@
+type: object
+required: [message, timestamp, data]
+properties:
+  message: { type: string }
+  timestamp: { type: string, format: date-time }
+  data:
+    type: array
+    items: { $ref: './book-link.schema.yaml' }

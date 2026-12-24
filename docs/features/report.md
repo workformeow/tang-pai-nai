@@ -145,13 +145,13 @@ A link (rule 19) is a row of **`report_links`** (migration `0026`), on the serve
       Without แสดงธุรกรรม (off every time) the transactions **aren't sent**, not just hidden.
       With it, the **500 newest**, cut at a whole day so each day's net is right, then "และอีก n
       รายการ" (a single longer day is cut).
-    - It lasts **1, 7 (default) or 30 days**, at most **20 open links** per user
-      (`REPORT_LINK_LIMIT`). Expired ones stop opening at once and are deleted by the daily
+    - It lasts **1, 7 (default) or 30 days**, at most **20 open links** per user, links to a book
+      included (`REPORT_LINK_LIMIT`, [book-link.md](book-link.md) rule 3). Expired ones stop opening at once and are deleted by the daily
       cleanup (auth.md rule 20).
     - The token is random and only its **hash** is stored, so the link is shown **once**, when it is
       made. The page sends the token to the API in a request body, as its request logs keep addresses.
     - **Cancelling** (Account › ลิงก์ที่แชร์) deletes it at once. Expired, cancelled and never existed
-      all read the same: "เปิดลิงก์นี้ไม่ได้".
+      all read the same: "ลิงก์นี้ใช้ไม่ได้แล้ว".
     - Making, listing and cancelling need the network. A **demo** can look at the link side but not
       make one (demo.md rule 9). Deleting the account deletes its links.
 
@@ -268,10 +268,11 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
   (`shared-report-card`, the same as the preview) and the language switch; no link into the app.
   The total's card ends with one line, "แชร์เมื่อ <day>" and "ลิงก์หมดอายุใน <n> วัน": hours on the
   last day, then "ไม่ถึง 1 ชั่วโมง", counted when the page opens; two lines where one doesn't fit.
-  "เปิดลิงก์นี้ไม่ได้" when it is gone; another failure offers ลองใหม่. Search
+  "ลิงก์นี้ใช้ไม่ได้แล้ว" when it is gone; another failure offers ลองใหม่. Search
   engines are told not to index it (`vercel.json`).
 - **Account › ลิงก์ที่แชร์** (`/account/links`): the open links, each with its category and period, รวม
-  ธุรกรรม or เฉพาะยอด, until when, and ยกเลิกลิงก์ (at once, no confirmation).
+  ธุรกรรม or เฉพาะยอด, until when, and ยกเลิกลิงก์ (at once, no confirmation). Links to a book are a
+  group of their own above them ([book-link.md](book-link.md)).
 - **Left out page** (`/reports/excluded`, "ไม่รวมในรายงาน"): one line on what the switch does,
   then the period's left-out rows in day cards.
 - **Look** (moved from DESIGN.md, 2026-12-12):

@@ -149,6 +149,19 @@ describe('TransactionService', () => {
 
   afterEach(() => db.close())
 
+  it('counts the live transactions of some wallets within some days', () => {
+    transaction('t1', { occurredOn: '2026-11-01' })
+    transaction('t2', { occurredOn: '2026-11-30', excludeFromReport: true })
+    transaction('t3', { occurredOn: '2026-12-01' })
+    transaction('t4', { occurredOn: '2026-11-15', walletId: 'card' })
+    transaction('t5', { occurredOn: '2026-11-15', deletedAt: 5 })
+    expect(service.count('p1', ['cash'], november)).toBe(2)
+    expect(service.count('p1', ['cash', 'card'], { from: null, to: null })).toBe(4)
+    expect(service.count('p1', ['cash'], { from: '2026-11-30', to: null })).toBe(2)
+    expect(service.count('p1', [], november)).toBe(0)
+    expect(service.count('p2', ['cash'], november)).toBe(0)
+  })
+
   describe('activity (docs/features/shared-activity.md)', () => {
     // ActivityService reads the same database and TransactionService.today().
     const activity = () => TestBed.inject(ActivityService)

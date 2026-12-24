@@ -6,7 +6,7 @@ import { authService } from './index'
 try {
   const removed = await authService.cleanup()
   logger.info(
-    `[Auth] Cleanup removed ${removed.challenges} challenges, ${removed.sessions} sessions, ${removed.rateLimitBuckets} rate-limit buckets, ${removed.invites} wallet invites, ${removed.reportLinks} report links, ${removed.demoUsers} demo users`
+    `[Auth] Cleanup removed ${removed.challenges} challenges, ${removed.sessions} sessions, ${removed.rateLimitBuckets} rate-limit buckets, ${removed.invites} wallet invites, ${removed.reportLinks} report links, ${removed.bookLinks} book links, ${removed.demoUsers} demo users`
   )
 } finally {
   client.close()

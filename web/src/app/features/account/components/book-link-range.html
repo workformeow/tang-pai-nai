@@ -1,0 +1,123 @@
+<div class="flex flex-col">
+  <span class="mb-2 px-1 text-sm font-medium text-muted-foreground">{{
+    'bookLinks.range' | transloco
+  }}</span>
+  <div class="overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
+    <button
+      type="button"
+      class="flex min-h-15 w-full items-center gap-3 px-4 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+      aria-controls="book-link-ranges"
+      [attr.aria-expanded]="isOpen()"
+      (click)="isOpen.set(!isOpen())"
+    >
+      <ng-icon
+        name="lucideCalendarRange"
+        size="20"
+        class="shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span>{{ 'bookLinks.ranges.' + value().choice | transloco }}</span>
+        <span class="text-sm text-muted-foreground tabular-nums">{{ summary() }}</span>
+      </span>
+      <ng-icon
+        name="lucideChevronDown"
+        size="18"
+        class="shrink-0 text-muted-foreground transition-transform duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+        [class.rotate-180]="isOpen()"
+        aria-hidden="true"
+      />
+    </button>
+    <div
+      id="book-link-ranges"
+      class="grid transition-[grid-template-rows,opacity,visibility] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-[opacity,visibility]"
+      [class]="isOpen() ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0'"
+    >
+      <div
+        class="min-h-0 divide-y divide-border overflow-hidden"
+        role="group"
+        [attr.aria-label]="'bookLinks.range' | transloco"
+      >
+        @for (item of choices(); track item.id) {
+          <button
+            type="button"
+            class="flex min-h-12 w-full items-center gap-3 px-4 text-left first:border-t first:border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+            [class.font-semibold]="item.id === value().choice"
+            [class.text-brand]="item.id === value().choice"
+            [attr.aria-pressed]="item.id === value().choice"
+            (click)="choose(item.id)"
+          >
+            <span class="flex-1">{{ 'bookLinks.ranges.' + item.id | transloco }}</span>
+            <span class="text-sm font-normal text-muted-foreground tabular-nums">{{
+              item.since
+            }}</span>
+            <span class="flex w-4.5 shrink-0" aria-hidden="true">
+              @if (item.id === value().choice) {
+                <ng-icon name="lucideCheck" size="18" />
+              }
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+  <div
+    class="-mx-1 grid transition-[grid-template-rows,opacity,visibility] duration-250 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-[opacity,visibility]"
+    [class]="
+      value().choice === 'custom' ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0'
+    "
+  >
+    <div class="min-h-0 overflow-hidden px-1">
+      <div
+        class="mt-2 divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
+      >
+        @for (end of ends(); track end.id) {
+          <div class="flex items-center">
+            <label
+              class="relative flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-xl px-4 has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset"
+            >
+              <span class="w-12 shrink-0 text-sm text-muted-foreground">{{
+                (end.id === 'from' ? 'bookLinks.rangeFrom' : 'bookLinks.rangeTo') | transloco
+              }}</span>
+              <span class="flex-1 font-medium tabular-nums">{{
+                end.text || ('bookLinks.rangeLatest' | transloco)
+              }}</span>
+              <ng-icon
+                name="lucideCalendar"
+                size="18"
+                class="shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="date"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                min="2000-01-01"
+                max="2099-12-31"
+                [value]="end.day"
+                (click)="openPicker($event)"
+                (change)="pick(end.id, $event)"
+              />
+            </label>
+            @if (end.id === 'to' && end.day) {
+              <button
+                type="button"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                [attr.aria-label]="'bookLinks.rangeNoEnd' | transloco"
+                (click)="changed.emit({ choice: 'custom', from: value().from, to: '' })"
+              >
+                <ng-icon name="lucideX" size="18" aria-hidden="true" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  @if (isBackwards()) {
+    <p class="mt-2 px-1 text-sm text-destructive" role="alert">
+      {{ 'transactions.customOrder' | transloco }}
+    </p>
+  } @else if (value().choice !== 'all') {
+    <p class="mt-2 px-1 text-sm text-muted-foreground">{{ 'bookLinks.rangeHint' | transloco }}</p>
+  }
+</div>

@@ -178,6 +178,29 @@
     }
   }
 
+  @if (book(); as current) {
+    <section class="flex flex-col gap-2" aria-labelledby="sharing-links">
+      <app-list-toolbar
+        headingId="sharing-links"
+        [heading]="'bookLinks.heading' | transloco: { count: links().length }"
+        [addLabel]="'bookLinks.add' | transloco"
+        [disabled]="!sharingService.canCall()"
+        (add)="linkSheet.set({ view: 'create', book: { id: current.id, name: current.name } })"
+      />
+      @if (links().length > 0) {
+        <app-book-link-rows
+          [links]="links()"
+          (choose)="linkSheet.set({ view: 'edit', link: $event })"
+        />
+      } @else {
+        <p class="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          {{ 'bookLinks.empty' | transloco }}
+        </p>
+      }
+      <p class="text-sm text-muted-foreground">{{ 'bookLinks.hint' | transloco }}</p>
+    </section>
+  }
+
   @if (groups().length > 0) {
     <section class="flex flex-col gap-3" aria-labelledby="sharing-with-me">
       <h2 id="sharing-with-me" class="text-sm font-medium text-muted-foreground">
@@ -221,4 +244,11 @@
 </div>
 @defer (when sheet()) {
   <app-share-sheet [state]="sheet()" (closed)="sheet.set(null)" />
+}
+@defer (when linkSheet()) {
+  <app-book-link-sheet
+    [state]="linkSheet()"
+    (closed)="linkSheet.set(null)"
+    (changed)="loadLinks()"
+  />
 }

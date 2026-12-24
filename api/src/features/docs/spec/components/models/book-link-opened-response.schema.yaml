@@ -1,0 +1,77 @@
+type: object
+required: [message, timestamp, data]
+properties:
+  message: { type: string }
+  timestamp: { type: string, format: date-time }
+  data:
+    type: object
+    required: [book, currencies, transactions, showNotes, span, showTo, range, updatedAt, expiresAt]
+    properties:
+      book:
+        type: object
+        required: [name, icon, color]
+        properties:
+          name: { type: string }
+          icon: { type: string }
+          color: { type: string }
+      currencies:
+        type: array
+        description: "In the owner's wallet order. opening + income - expense = what is left"
+        items:
+          type: object
+          required: [code, minorUnit, opening, income, expense, categories]
+          properties:
+            code: { type: string, example: THB }
+            minorUnit: { type: integer, example: 2 }
+            opening:
+              {
+                type: integer,
+                description: 'Minor units, before the days read; transfers and debts folded in. May be negative',
+              }
+            income: { type: integer }
+            expense: { type: integer }
+            categories:
+              type: array
+              description: Top level, largest first
+              items:
+                type: object
+                required: [name, icon, color, type, amount]
+                properties:
+                  name: { type: string }
+                  icon: { type: string }
+                  color: { type: string }
+                  type: { type: string, enum: [income, expense] }
+                  amount: { type: integer }
+      transactions:
+        type: [object, 'null']
+        description: Null when the owner doesn't show them
+        required: [count, rows]
+        properties:
+          count: { type: integer, description: May be more than the rows }
+          rows:
+            type: array
+            description: The 500 newest, cut at a whole day
+            items:
+              type: object
+              required: [name, icon, color, type, currencyCode, occurredOn, amount, note]
+              properties:
+                name: { type: string, description: The category }
+                icon: { type: string }
+                color: { type: string }
+                type: { type: string, enum: [income, expense] }
+                currencyCode: { type: string }
+                occurredOn: { type: string, format: date }
+                amount: { type: integer }
+                note: { type: string, description: Empty when the owner doesn't show notes }
+      showNotes: { type: boolean }
+      span:
+        type: [object, 'null']
+        description: The first and last day with transactions; null without any
+        required: [first, last]
+        properties:
+          first: { type: string, format: date }
+          last: { type: string, format: date }
+      showTo: { type: [string, 'null'], format: date, description: The last day the owner shows }
+      range: { $ref: './book-link-days.schema.yaml' }
+      updatedAt: { type: integer, description: 'Epoch ms, when the money last changed' }
+      expiresAt: { type: integer, description: Epoch ms }

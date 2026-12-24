@@ -23,6 +23,8 @@ tags:
     description: Family sharing, invitations and shared books (docs/features/sharing.md)
   - name: Report links
     description: Category reports shared by link (docs/features/report.md rule 19)
+  - name: Book links
+    description: Books anyone with the link may look at (docs/features/book-link.md)
   - name: Live
     description: Live sync pokes after a push (docs/features/live-sync.md)
 
@@ -109,6 +111,12 @@ paths:
     $ref: './paths/report-links/open.yaml'
   /report-links/{id}:
     $ref: './paths/report-links/report-link.yaml'
+  /book-links:
+    $ref: './paths/book-links/book-links.yaml'
+  /book-links/open:
+    $ref: './paths/book-links/open.yaml'
+  /book-links/{id}:
+    $ref: './paths/book-links/book-link.yaml'
   /live/token:
     $ref: './paths/live/token.yaml'
   /live/events:

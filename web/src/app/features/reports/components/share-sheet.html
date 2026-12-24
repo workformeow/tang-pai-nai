@@ -21,32 +21,17 @@
         }
         @if (created(); as link) {
           <div class="flex flex-col gap-4">
-            <section class="rounded-xl border border-border bg-card text-card-foreground">
-              <div class="flex items-start gap-3 border-b border-border px-4 py-3">
-                <ng-icon name="lucideLink" size="20" class="mt-0.5 shrink-0" aria-hidden="true" />
-                <p class="min-w-0 break-all select-all">
-                  <span class="sr-only">{{ 'reports.link.url' | transloco }}</span>
-                  {{ link.url }}
-                </p>
-              </div>
-              <div class="flex flex-col border-b border-border px-4 py-3">
-                <span class="font-medium wrap-anywhere"
-                  >{{ texts().name }} · {{ texts().period }}</span
-                >
-                <span class="text-sm text-muted-foreground">
-                  {{
-                    (link.report.transactions
-                      ? 'reports.link.withTransactions'
-                      : 'reports.link.totalsOnly'
-                    ) | transloco: { count: link.report.transactions?.count }
-                  }}
-                </span>
-              </div>
-              <div class="flex justify-between gap-3 px-4 py-3">
-                <span>{{ 'reports.link.validUntil' | transloco }}</span>
-                <span class="text-right text-muted-foreground">{{ date(link.expiresAt) }}</span>
-              </div>
-            </section>
+            <app-link-card
+              [url]="link.url"
+              [name]="texts().name + ' · ' + texts().period"
+              [detail]="
+                (link.report.transactions
+                  ? 'reports.link.withTransactions'
+                  : 'reports.link.totalsOnly'
+                ) | transloco: { count: link.report.transactions?.count }
+              "
+              [until]="date(link.expiresAt)"
+            />
             <p class="text-sm text-muted-foreground">{{ 'reports.link.once' | transloco }}</p>
           </div>
         } @else {
@@ -130,27 +115,7 @@
         }
         <div sheetFooter class="flex gap-3 pt-3" [appFadeIn]="mode()">
           @if (created(); as link) {
-            <button
-              hlmBtn
-              type="button"
-              class="h-11 flex-1 text-base"
-              [variant]="canSendLink ? 'outline' : 'default'"
-              (click)="copyLink(link.url)"
-            >
-              <ng-icon name="lucideCopy" size="18" aria-hidden="true" />
-              {{ 'reports.link.copy' | transloco }}
-            </button>
-            @if (canSendLink) {
-              <button
-                hlmBtn
-                type="button"
-                class="h-11 flex-1 text-base"
-                (click)="sendLink(link.url)"
-              >
-                <ng-icon name="lucideShare2" size="18" aria-hidden="true" />
-                {{ 'reports.link.send' | transloco }}
-              </button>
-            }
+            <app-link-actions [url]="link.url" />
           } @else if (mode() === 'link') {
             <button
               hlmBtn

@@ -156,6 +156,11 @@ is public and takes the token in the body, never in the path (request logs keep 
 schema is strict: a field a device adds is refused, since anyone with the link reads it.
 `/report-links` parses bodies up to 1 MB (`app.ts`), every other route Express's 100 kB.
 
+**Book links** (spec [`book-link.md`](../docs/features/book-link.md)): `POST /book-links/open` is
+public too, and reads the book live. The reader's days are clamped to the link's own
+(`within` in the service) before any query: a new figure must take that range, never the asked one,
+or it tells what the owner left out.
+
 **Notifications** (`core/notification`): features call `notifier.send({ channel, … })` only.
 `console` providers are dev-only (refused in production) and write to stdout, never the logger.
 They print a short block (`console-writer.ts`): a heading with the recipient, then `Code  <6 digits>`

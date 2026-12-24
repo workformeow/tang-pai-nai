@@ -143,6 +143,8 @@ export interface CleanupResult {
   invites: number
   /** Shared report links past their last day. */
   reportLinks: number
+  /** Links to a book past their last day. */
+  bookLinks: number
   /** Demo users past their 24 hours (demo rule 13). */
   demoUsers: number
 }

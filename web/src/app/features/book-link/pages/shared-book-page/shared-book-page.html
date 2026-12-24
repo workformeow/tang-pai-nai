@@ -1,0 +1,196 @@
+<div
+  class="mx-auto flex min-h-dvh max-w-120 flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+>
+  <header class="flex h-14 items-center justify-between gap-3">
+    <span class="text-base font-semibold">{{ 'app.name' | transloco }}</span>
+    <app-language-switch />
+  </header>
+  @if (opened() && state() === 'ready') {
+    <app-period-strip
+      class="-mx-4"
+      [chips]="chips()"
+      [selected]="tab()"
+      [label]="'transactions.periods' | transloco"
+      (chosen)="select($event)"
+    >
+      <app-period-unit-menu
+        stripEnd
+        [units]="units"
+        [unit]="unit()"
+        (chosen)="chooseUnit($event)"
+      />
+    </app-period-strip>
+  }
+  <main
+    appSwipe
+    class="flex flex-1 flex-col gap-3 pt-1 pb-6 transition-opacity duration-200"
+    [class.opacity-60]="isTurning()"
+    [attr.aria-busy]="isTurning()"
+    (swiped)="move($event)"
+  >
+    @switch (state()) {
+      @case ('loading') {
+        <div class="flex flex-1 items-center justify-center">
+          <hlm-spinner [aria-label]="'bookLinks.loading' | transloco" />
+        </div>
+      }
+      @case ('ready') {
+        @if (opened(); as shown) {
+          <section
+            class="tpn-hero relative isolate overflow-hidden rounded-2xl border border-border bg-card text-card-foreground"
+            [style.--hero-color]="shown.book.color"
+          >
+            <span class="hero-glow" aria-hidden="true"></span>
+            @for (line of lines(); track line.code) {
+              <div class="flex flex-col gap-1 border-border px-4 py-3" [class.border-t]="!$first">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    @if ($first) {
+                      <app-icon-badge
+                        [icon]="shown.book.icon"
+                        [color]="shown.book.color"
+                        fallback="lucideWallet"
+                        [size]="36"
+                      />
+                    }
+                    <div class="min-w-0">
+                      @if ($first) {
+                        <h1 class="font-semibold wrap-anywhere">{{ shown.book.name }}</h1>
+                      }
+                      <p class="text-xs text-muted-foreground">{{ left() }} · {{ line.code }}</p>
+                    </div>
+                  </div>
+                  <p
+                    class="shrink-0 text-right font-bold tabular-nums"
+                    [class.text-xl]="line.left.length <= 13"
+                    [class.text-base]="line.left.length > 13"
+                    [class.text-expense]="line.isOver"
+                  >
+                    {{ line.left }}
+                  </p>
+                </div>
+                @if (line.total) {
+                  <span class="mt-1 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    <span
+                      class="block h-full rounded-full"
+                      [class.bg-primary]="!line.isOver"
+                      [class.bg-expense]="line.isOver"
+                      [style.width.%]="line.size"
+                    ></span>
+                  </span>
+                }
+                <p class="flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
+                  @if (line.total) {
+                    <span>{{
+                      'bookLinks.spentOf' | transloco: { spent: line.spent, total: line.total }
+                    }}</span>
+                    <span
+                      class="font-semibold"
+                      [class.text-expense]="line.isOver"
+                      [class.text-foreground]="!line.isOver"
+                      >{{ line.percent }}</span
+                    >
+                  } @else {
+                    <span>{{ 'bookLinks.spent' | transloco: { spent: line.spent } }}</span>
+                  }
+                </p>
+              </div>
+            }
+          </section>
+          @if (dates(); as dates) {
+            <dl
+              class="-my-1 flex flex-wrap justify-between gap-x-3 px-1 text-xs text-muted-foreground tabular-nums"
+            >
+              <div class="flex gap-1">
+                <dt>{{ 'bookLinks.updated' | transloco }}</dt>
+                <dd class="font-semibold text-foreground">{{ dates.updated }}</dd>
+              </div>
+              <div class="flex gap-1">
+                <dt>{{ 'reports.link.expiresIn' | transloco }}</dt>
+                <dd class="font-semibold text-foreground">
+                  {{ dates.left ?? ('reports.link.underHour' | transloco) }}
+                </dd>
+              </div>
+            </dl>
+          }
+          @if (shown.transactions) {
+            <app-tab-row
+              [label]="'bookLinks.view' | transloco"
+              [tabs]="views()"
+              [selected]="view()"
+              (choose)="choose($event)"
+            />
+          }
+          @if (view() === 'transactions' && days().length > 0) {
+            <app-day-cards [days]="days()" [fallback]="categoryIcon" />
+            @if (more() > 0) {
+              <p class="text-center text-sm text-muted-foreground">
+                {{ 'reports.share.more' | transloco: { count: more() } }}
+              </p>
+            }
+          } @else {
+            @if (view() === 'categories' && currencyTabs().length > 1) {
+              <app-tab-row
+                [label]="'bookLinks.currency' | transloco"
+                [tabs]="currencyTabs()"
+                [selected]="currency()"
+                (choose)="currency.set($event)"
+              />
+            }
+            @for (part of view() === 'categories' ? breakdowns() : []; track part.key) {
+              <section
+                class="rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground"
+              >
+                <h2 class="flex justify-between gap-3 text-sm font-medium text-muted-foreground">
+                  <span>{{ part.key | transloco }}</span>
+                  <span class="tabular-nums">{{ part.total }}</span>
+                </h2>
+                <app-share-bars [rows]="part.rows" [fallback]="categoryIcon" />
+              </section>
+            } @empty {
+              <app-empty-state
+                class="my-auto"
+                [heading]="
+                  (shown.span ? 'bookLinks.noneInPeriod' : 'bookLinks.noTransactions') | transloco
+                "
+              >
+                <ng-icon name="lucideReceiptText" />
+              </app-empty-state>
+            }
+          }
+        }
+      }
+      @case ('gone') {
+        <app-empty-state
+          class="my-auto"
+          [heading]="'reports.link.gone' | transloco"
+          [description]="'reports.link.goneText' | transloco"
+        >
+          <ng-icon name="lucideUnlink" />
+        </app-empty-state>
+      }
+      @case ('failed') {
+        <app-empty-state
+          class="my-auto"
+          [heading]="'bookLinks.failed' | transloco"
+          [description]="'reports.link.failedText' | transloco"
+        >
+          <ng-icon name="lucideCloudOff" />
+        </app-empty-state>
+        <button hlmBtn type="button" class="h-11 w-full text-base" (click)="retry()">
+          {{ 'reports.link.retry' | transloco }}
+        </button>
+      }
+    }
+  </main>
+</div>
+@defer (when customSheet()) {
+  <app-custom-range-sheet
+    [(open)]="customSheet"
+    [range]="custom()"
+    [min]="opened()?.span?.first ?? null"
+    [max]="opened()?.showTo ?? null"
+    [locale]="locale()"
+    (applied)="show('custom', $event)"
+  />
+}
