@@ -15,7 +15,7 @@ per currency, like Money Lover.
 ## Out of scope
 
 - Sharing (inviting members, roles) lives in [sharing.md](sharing.md) (#16, Account ›
-  การแชร์). The `wallet_members` table exists from this feature on (offline-sync rules
+  แชร์กระเป๋า). The `wallet_members` table exists from this feature on (offline-sync rules
   13–16).
 - A wallet **type** (cash / bank / card / …). Dropped at the start of #6: the icon says what the
   wallet is.

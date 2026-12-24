@@ -333,7 +333,7 @@ text-destructive`) and the action it blocks is disabled.
   stay, disabled. A list of several kinds keeps one ＋, which opens a short pick sheet of the kinds,
   each named with a line of examples (รายการซ้ำ: "รายรับ / รายจ่าย", "โอนระหว่างกระเป๋า"), never
   a second add button; with one kind possible it opens that form at once. A page that adds **two
-  different things** (การแชร์: a member, a link) has no toolbar: two equal cards on top, each a tinted
+  different things** (แชร์กระเป๋า: a member, a link) has no toolbar: two equal cards on top, each a tinted
   icon circle, the action's name and what it does, over one list (owner, 2026-12,
   [mock-up](../docs/features/mockups/sharing-add-3.html)). An action on the
   whole page rather than the list (คืนเงิน on a debt's page) sits on the page's hero card

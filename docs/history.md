@@ -16,6 +16,21 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: The sharing page is แชร์กระเป๋า again (fix, 2026-12-24)
+
+"การแชร์" read as an abstract noun beside กระเป๋า, หมวดหมู่ and แท็ก, and didn't say what is shared. Wording
+only, in the web and the API's invitation email; no migration. Spec: [sharing.md](features/sharing.md)
+(Web screens).
+
+- **The row and the page are แชร์กระเป๋า / Share wallets**, and so are the texts that send people there
+  (no open links, the invitation email). This turns round the name given in "One page for sharing" below:
+  a member and a link both open only the wallets ticked, and a new wallet isn't shared by itself.
+- **Turned down**: "แชร์" alone (in a money app it can read as a วงแชร์, a savings circle) and "แชร์สมุด"
+  (it promises every wallet of the book).
+- **Unchanged**: "ใครเข้าถึงสมุด … ได้บ้าง" and "ออกจากการแชร์", which read well in a sentence.
+- **Checked**: 809 API and 1,108 web specs, the build. **Not checked**: the end-to-end tests, the page by
+  hand in the app.
+
 ## Done: A transfer's incoming row on top (fix, 2026-12-24)
 
 "ทุกกระเป๋า" shows a transfer as two rows recorded at the same moment, the outgoing one on top (#9,

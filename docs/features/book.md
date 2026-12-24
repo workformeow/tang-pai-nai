@@ -110,7 +110,7 @@ Glossary: สมุด / Book (DESIGN.md §11).
   "สมุดที่ใช้อยู่" holds one row, the current book by its own badge and name with "ทั้งหมด n
   สมุด" under it, opening Account › สมุด. Under it "ข้อมูลในสมุดนี้" lists what the book holds,
   side by side: กระเป๋า (`/account/wallets`, "ใช้อยู่ n ใบ · เก็บถาวร n"), หมวดหมู่ ("รายจ่าย n ·
-  รายรับ n"), แท็ก, การแชร์ and ส่งออกไฟล์ Excel, each with a count rather
+  รายรับ n"), แท็ก, แชร์กระเป๋า and ส่งออกไฟล์ Excel, each with a count rather
   than the book's name. Wallets and categories are siblings of a book, so a category no longer
   reads as part of a wallet. With no book yet the second group is "ข้อมูลของฉัน", every row
   "ยังไม่มีสมุด".

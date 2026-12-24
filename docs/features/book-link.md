@@ -2,7 +2,7 @@
 
 > Status: **Built** (#34) — API `src/features/book-link/`; web `core/book-link`,
 > `features/book-link` (the public page `/b/:token`), `features/account` (`book-link-sheet`,
-> `book-link-range`, `book-link-row`, on Account › การแชร์ and Account › ลิงก์ที่แชร์).
+> `book-link-range`, `book-link-row`, on Account › แชร์กระเป๋า and Account › ลิงก์ที่แชร์).
 > Mock-ups: [book-link.html](mockups/book-link.html) (S1–S5), [book-link-2.html](mockups/book-link-2.html)
 > (the page, C1), [book-link-3.html](mockups/book-link-3.html) (its period, A),
 > [book-link-4.html](mockups/book-link-4.html) (the owner's range, B).
@@ -79,7 +79,7 @@ The token goes in the body, as request logs keep addresses.
 
 ## Web screens
 
-- **Account › การแชร์** ([sharing.md](sharing.md)): the card "สร้างลิงก์" makes one; the book's links are
+- **Account › แชร์กระเป๋า** ([sharing.md](sharing.md)): the card "สร้างลิงก์" makes one; the book's links are
   the last rows of "ใครเข้าถึงสมุด … ได้บ้าง", told apart by their days ("สร้าง 24 ธ.ค. · ถึง 31 ธ.ค. 2026").
   A link's icon is teal (`--book-link`) wherever it is listed. **Account › ลิงก์ที่แชร์** lists the links of every book beside the report links.
 - **The sheet**: ช่วงที่ให้ดู first, then the wallets, แสดงธุรกรรม / แสดงโน้ต, how long it lasts. The range is
