@@ -86,6 +86,13 @@ Raw OTPs, link tokens and refresh tokens are **never stored**, only their hashes
 - **Rotation + reuse detection**: every `/auth/refresh` revokes the presented token and issues a new
   one (`replacedById` links them). If a token that was **already rotated** is presented again, treat
   it as theft and **revoke the whole family** (every session row with that `familyId`).
+  - **Except a lost answer** (owner, 2026-12-24): within **60 seconds** of the rotation, and while
+    the replacement hasn't been rotated or revoked itself, the old token gets another replacement
+    in the same family and the unused one is revoked. A reload or a dropped connection can lose
+    the answer with the new cookie; without this the device was signed out and its local data
+    wiped. After 60 seconds, once the replacement was used, or after a sign-out, it is refused as
+    above. The cost: a stolen token also works in that window, and is caught at the next reuse
+    outside it.
 - **Session** = the newest non-revoked, non-expired row of a family. `GET /auth/sessions` lists one
   entry per family.
 - Sign-in and `/auth/refresh` both answer `{ accessToken, expiresIn, user }`, so a reload needs one

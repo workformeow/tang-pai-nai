@@ -84,6 +84,56 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('ธุรกรรม')
   })
 
+  describe('the splash (loading.md rule 1)', () => {
+    let splash: HTMLElement
+    beforeEach(() => {
+      splash = document.createElement('div')
+      splash.id = 'boot-splash'
+      document.body.append(splash)
+    })
+    afterEach(() => {
+      splash.remove()
+    })
+    const has = (name: string) => splash.classList.contains(name)
+
+    it('stays while a cancelled first navigation gives way to another, until its page shows', async () => {
+      const router = TestBed.inject(Router)
+      let release: () => void = () => undefined
+      const held = new Promise<boolean>((resolve) => {
+        release = () => resolve(true)
+      })
+      router.resetConfig([
+        {
+          path: 'first',
+          canActivate: [async () => new Promise<boolean>(() => undefined)],
+          children: [],
+        },
+        { path: 'second', canActivate: [async () => held], children: [] },
+      ])
+      TestBed.createComponent(App)
+      void router.navigateByUrl('/first')
+      const second = router.navigateByUrl('/second')
+      await new Promise((resolve) => setTimeout(resolve))
+      expect(has('boot-out')).toBe(false)
+      expect(has('boot-failed')).toBe(false)
+
+      release()
+      await second
+      expect(has('boot-out')).toBe(true)
+    })
+
+    it('offers a retry when the first page cannot load', async () => {
+      const router = TestBed.inject(Router)
+      router.resetConfig([
+        { path: 'broken', loadComponent: async () => Promise.reject(new Error('no chunk')) },
+      ])
+      TestBed.createComponent(App)
+      await expect(router.navigateByUrl('/broken')).rejects.toThrow('no chunk')
+      expect(has('boot-failed')).toBe(true)
+      expect(has('boot-out')).toBe(false)
+    })
+  })
+
   it('fades the page in when the bottom tab changes, not inside a tab', async () => {
     signIn()
     const animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation)

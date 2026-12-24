@@ -1437,24 +1437,44 @@ export const createAuthService = ({
     })
   }
 
+  /**
+   * The session a presented token may rotate: its own, or, when it was rotated moments ago, its
+   * replacement while that is still unused. The answer to that rotation was lost (a reload, a
+   * dropped connection), so the browser still holds the old token. `null`: revoked or reused.
+   */
+  const rotatableSession = async (presented: Session, at: Date): Promise<Session | null> => {
+    if (!presented.revokedAt) {
+      return presented
+    }
+    const isRecent = at.getTime() - presented.revokedAt.getTime() <= L.REFRESH_LEEWAY_MS
+    if (!presented.replacedById || !isRecent) {
+      return null
+    }
+    const active = await authRepo.findActiveSession(presented.familyId)
+    return active?.id === presented.replacedById ? active : null
+  }
+
   /** Rotation + reuse detection (Tokens & session). */
-  const refresh = async (
+  const rotate = async (
     refreshToken: string | undefined,
-    client: ClientContext
+    client: ClientContext,
+    retriesLeft: number
   ): Promise<SignInResult> => {
     const at = now()
-    const session = refreshToken
+    const presented = refreshToken
       ? await authRepo.findSessionByTokenHash(sha256(refreshToken))
       : null
-    if (!session) {
+    if (!presented) {
       throw sessionExpired()
     }
-    if (session.revokedAt) {
-      if (session.replacedById) {
-        await revokeForReuse(session.familyId, session.userId, at)
+    const session = await rotatableSession(presented, at)
+    if (!session) {
+      if (presented.replacedById) {
+        await revokeForReuse(presented.familyId, presented.userId, at)
       }
       throw sessionRevoked()
     }
+    const isReissue = session.id !== presented.id
     const end = Math.min(session.expiresAt.getTime(), session.absoluteExpiresAt.getTime())
     if (end <= at.getTime()) {
       throw sessionExpired()
@@ -1473,6 +1493,10 @@ export const createAuthService = ({
       if (!(await repo.markSessionRotated(session.id, id, at))) {
         return null
       }
+      if (isReissue) {
+        // This answer may get lost too: the presented token then leads to the newest one.
+        await repo.setSessionReplacement(presented.id, id)
+      }
       return issueSession(
         repo,
         {
@@ -1487,13 +1511,25 @@ export const createAuthService = ({
         at
       )
     })
-    // Another request rotated this token first: the same token was used twice.
     if (!rotated) {
+      // Another request rotated it in between (a reload overtaking the first): look again.
+      if (retriesLeft > 0) {
+        return rotate(refreshToken, client, retriesLeft - 1)
+      }
       await revokeForReuse(session.familyId, session.userId, at)
       throw sessionRevoked()
     }
+    if (isReissue) {
+      logger.info('[Auth] Refresh token replaced again: its replacement was never used', {
+        userId: user.id,
+        sessionFamilyId: session.familyId,
+      })
+    }
     return signedIn(await profileOf(user), session.familyId, rotated)
   }
+
+  const refresh = async (refreshToken: string | undefined, client: ClientContext) =>
+    rotate(refreshToken, client, L.REFRESH_RETRIES)
 
   /** Rule 17: revokes the whole family of the presented token. Unknown tokens are a no-op. */
   const signOut = async (refreshToken: string | undefined) => {

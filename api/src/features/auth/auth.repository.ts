@@ -351,6 +351,11 @@ const createAuthQueries = (db: Executor) => {
       return rows.length > 0
     },
 
+    /** Points a rotated session at a newer replacement, when the first one never arrived. */
+    setSessionReplacement: async (id: string, replacedById: string) => {
+      await db.update(sessions).set({ replacedById }).where(eq(sessions.id, id))
+    },
+
     /** Revokes every still-active session of the family; returns how many. */
     revokeFamily: async (familyId: string, at: Date): Promise<number> => {
       const rows = await db

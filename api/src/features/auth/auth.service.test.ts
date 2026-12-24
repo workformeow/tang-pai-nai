@@ -428,6 +428,7 @@ describe('refresh', () => {
     const ctx = await setup()
     const signedIn = await signIn(ctx)
     const refreshed = await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+    ctx.advance(AUTH_LIMITS.REFRESH_LEEWAY_MS + 1)
 
     await expect(ctx.service.refresh(signedIn.refreshToken, CLIENT)).rejects.toMatchObject({
       status: 401,
@@ -437,6 +438,63 @@ describe('refresh', () => {
       code: AuthErrorCode.SESSION_REVOKED,
     })
     expect((await ctx.repo.state()).sessions.every((session) => session.revokedAt)).toBe(true)
+  })
+
+  it('replaces a rotated token again while its replacement is unused (a lost answer)', async () => {
+    const ctx = await setup()
+    const signedIn = await signIn(ctx)
+    await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+    ctx.advance(AUTH_LIMITS.REFRESH_LEEWAY_MS / 2)
+    await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+    ctx.advance(AUTH_LIMITS.REFRESH_LEEWAY_MS / 2)
+
+    const last = await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+
+    const { sessions } = await ctx.repo.state()
+    expect(new Set(sessions.map((session) => session.familyId)).size).toBe(1)
+    expect(sessions.filter((session) => !session.revokedAt)).toHaveLength(1)
+    await expect(ctx.service.refresh(last.refreshToken, CLIENT)).resolves.toBeDefined()
+  })
+
+  it('treats a rotated token as theft once its replacement was used, however soon', async () => {
+    const ctx = await setup()
+    const signedIn = await signIn(ctx)
+    const second = await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+    await ctx.service.refresh(second.refreshToken, CLIENT)
+
+    await expect(ctx.service.refresh(signedIn.refreshToken, CLIENT)).rejects.toMatchObject({
+      code: AuthErrorCode.SESSION_REVOKED,
+    })
+    expect((await ctx.repo.state()).sessions.every((session) => session.revokedAt)).toBe(true)
+  })
+
+  it('refuses a rotated token right after a sign-out', async () => {
+    const ctx = await setup()
+    const signedIn = await signIn(ctx)
+    const refreshed = await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+    await ctx.service.signOut(refreshed.refreshToken)
+
+    await expect(ctx.service.refresh(signedIn.refreshToken, CLIENT)).rejects.toMatchObject({
+      code: AuthErrorCode.SESSION_REVOKED,
+    })
+  })
+
+  it('looks again when another request rotates the token in between', async () => {
+    const ctx = await setup()
+    const signedIn = await signIn(ctx)
+    const transaction = ctx.repo.transaction
+    let isFirst = true
+    vi.spyOn(ctx.repo, 'transaction').mockImplementation(async (work) => {
+      if (isFirst) {
+        isFirst = false
+        await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+      }
+      return transaction(work)
+    })
+
+    const refreshed = await ctx.service.refresh(signedIn.refreshToken, CLIENT)
+
+    await expect(ctx.service.refresh(refreshed.refreshToken, CLIENT)).resolves.toBeDefined()
   })
 
   it('answers SESSION_EXPIRED without a token or for an unknown one', async () => {

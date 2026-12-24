@@ -16,6 +16,10 @@ export const AUTH_LIMITS = {
   EMAILS_PER_DAY_WINDOW_MS: DAY,
   SESSION_IDLE_MS: 30 * DAY,
   SESSION_ABSOLUTE_MS: 180 * DAY,
+  /** How long a rotated token still works while its replacement is unused (Tokens & session). */
+  REFRESH_LEEWAY_MS: MINUTE,
+  /** Looks again this often when requests with one token overtake each other. */
+  REFRESH_RETRIES: 3,
   CLEANUP_AFTER_MS: 7 * DAY,
   USER_AGENT_MAX: 255,
   /** Rule 12: failed password checks, per email and per IP. */

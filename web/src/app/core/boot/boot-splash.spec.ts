@@ -36,10 +36,19 @@ describe('BootSplash', () => {
     expect(element()).toBeNull()
   })
 
+  it('says at once that no page could open, and still goes when one does (rule 1)', () => {
+    bootSplash.failed()
+    expect(splash.classList.contains('boot-failed')).toBe(true)
+    expect(element()).toBe(splash)
+    bootSplash.done()
+    expect(splash.classList.contains('boot-out')).toBe(true)
+  })
+
   it('does nothing on a page without a splash', () => {
     splash.remove()
     expect(() => {
       bootSplash.step('auth')
+      bootSplash.failed()
       bootSplash.done()
     }).not.toThrow()
   })

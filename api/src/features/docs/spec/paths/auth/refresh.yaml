@@ -5,7 +5,8 @@ post:
   description: >-
     Revokes the presented refresh token and issues a new one in the same session family (30 days
     idle, 180 days absolute). A token that was already rotated is treated as theft and revokes
-    the whole family. Requires `Origin` to be the web app's origin.
+    the whole family, except within 60 seconds while its replacement is unused (a lost answer):
+    it is replaced again. Requires `Origin` to be the web app's origin.
   operationId: refresh
   security:
     - refreshCookie: []
