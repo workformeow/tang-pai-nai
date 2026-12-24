@@ -14,12 +14,13 @@ import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideCloud } from '@ng-icons/lucide'
 import { CATEGORY_DEFAULT_ICON } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
-import { signedAmount, TransactionService } from '@/core/transaction'
+import { TransactionService } from '@/core/transaction'
 import type { TransactionItem } from '@/core/transaction'
 import { WalletService } from '@/core/wallet'
+import { dayGroups } from '@/features/reports/report-rows'
 import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { addDays, formatAmount, fromDay } from '@/shared/utils'
+import { addDays, formatAmount } from '@/shared/utils'
 
 /** The rows a drill-down page draws at a time (transaction.md → Volume). */
 const PAGE = 100
@@ -54,73 +55,25 @@ export class ReportDayList {
   days = computed(() => {
     this.languageService.language()
     const locale = this.languageService.locale()
-    const all = this.items()
     const today = this.transactionService.today()
     const wallets = new Map(this.walletService.wallets().map((wallet) => [wallet.id, wallet]))
     const pending = this.transactionService.pendingIds()
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' })
-    const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
     const money = (minor: number, code: string) =>
       formatAmount(minor, this.walletService.minorUnit(code), locale, true)
-    const groups: {
-      day: string
-      number: string
-      title: string
-      subtitle: string
-      total: string
-      items: {
-        item: TransactionItem
-        amount: string
-        positive: boolean
-        wallet: { icon: string; color: string; name: string; isCreditCard: boolean } | null
-        pending: boolean
-      }[]
-    }[] = []
-    const sums = new Map<string, number>()
-    for (const item of all) {
-      sums.set(
-        item.occurredOn,
-        (sums.get(item.occurredOn) ?? 0) + signedAmount(item.amount, item.type)
-      )
-    }
-    for (const item of all.slice(0, this.limit())) {
-      let group = groups.at(-1)
-      if (group?.day !== item.occurredOn) {
-        const date = fromDay(item.occurredOn)
-        group = {
-          day: item.occurredOn,
-          number: item.occurredOn.slice(8, 10),
-          title:
-            item.occurredOn === today
-              ? this.transloco.translate('transactions.today')
-              : item.occurredOn === addDays(today, -1)
-                ? this.transloco.translate('transactions.yesterday')
-                : weekday.format(date),
-          subtitle: monthYear.format(date),
-          // One currency per page (the report's), so one figure per day.
-          total: money(sums.get(item.occurredOn) ?? 0, item.currencyCode),
-          items: [],
-        }
-        groups.push(group)
-      }
-      const wallet = this.showWallet() ? wallets.get(item.walletId) : undefined
-      const signed = signedAmount(item.amount, item.type)
-      group.items.push({
-        item,
-        amount: money(signed, item.currencyCode),
-        positive: signed > 0,
-        wallet: wallet
-          ? {
-              icon: wallet.icon,
-              color: wallet.color,
-              name: wallet.name,
-              isCreditCard: wallet.isCreditCard,
-            }
-          : null,
-        pending: pending.has(item.id),
-      })
-    }
-    return groups
+    const dayWord = (day: string) =>
+      day === today
+        ? this.transloco.translate('transactions.today')
+        : day === addDays(today, -1)
+          ? this.transloco.translate('transactions.yesterday')
+          : null
+    return dayGroups(this.items(), this.limit(), locale, money, dayWord).map((group) => ({
+      ...group,
+      rows: group.rows.map((row) => ({
+        ...row,
+        wallet: (this.showWallet() ? wallets.get(row.item.walletId) : undefined) ?? null,
+        pending: pending.has(row.item.id),
+      })),
+    }))
   })
 
   constructor() {

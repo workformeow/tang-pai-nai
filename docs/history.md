@@ -16,6 +16,33 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Sharing a category report (RS, 2026-12-24)
+
+The owner wanted to send someone one category's figures. Sharing a wallet shows all of its
+transactions and no report, and a screenshot has the app's menus in it. Web only. Mock-ups:
+[report-share.html](features/mockups/report-share.html) (the ways to share),
+[report-share-2.html](features/mockups/report-share-2.html) (the card).
+
+- **A picture first, a link later**: the picture needs no API and works offline. The link is agreed
+  and waits in the Backlog. Turned down: a mode that hides the menus for a screenshot (a long
+  list takes several), a text copy.
+- **One choice, แสดงธุรกรรม**, off each time. The share of all spending and the figure before were
+  switches in the first idea; now they are never in the picture, since 8,612 as 42.1% tells the
+  whole month's spending.
+- **Q1–Q4**: notes go with the transactions; no name of who shares; the theme in use, not always
+  light; at most 50 rows, then how many are left, not several pictures.
+- **The category card is H3**: badge, name and amount on top, two figures below, share in its corner
+  (the first mock-up had it in the header; the owner: it belongs to the content). The share bar
+  and the earlier figure went. Turned down: H1 (all left, one line of context), H2 (centred, near
+  the old one). The owner wants H3 as the model for other pages: DESIGN.md → Hero card.
+- **Painted on a canvas by hand**, no library: the preview is the file itself. A long picture is
+  drawn at less than 3x, as Safari has a limit on a canvas.
+- **`deliverFile`** came out of the Excel export, for both. Its download link closed the open sheet
+  (a click outside it), so it sits outside `<body>`.
+- **Checked**: 1,021 specs and the 26 end-to-end tests; the flow in Chromium and WebKit at phone size
+  with Liquid Glass, dark and light, 64 transactions, a long Thai name. **Not checked**: a real
+  phone's share sheet (it was simulated), "คัดลอกรูป", English and Classic on screen.
+
 ## Done: Report balances (RB, 2026-12-24)
 
 The Reports end balance was already less what the cards owe, without saying so, so it didn't match

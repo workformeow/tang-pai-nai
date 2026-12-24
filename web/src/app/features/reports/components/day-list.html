@@ -16,7 +16,7 @@
       <span class="text-base font-semibold tabular-nums">{{ group.total }}</span>
     </div>
     <ul>
-      @for (row of group.items; track row.item.id) {
+      @for (row of group.rows; track row.item.id) {
         <li>
           <button
             type="button"

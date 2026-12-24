@@ -7,6 +7,8 @@ import type { LocalDatabase } from '@/core/offline'
 import { PageTitleStrategy } from '@/core/routing'
 import type { TransactionService } from '@/core/transaction'
 import { PeriodService } from '@/core/transaction'
+import type { ReportImage } from '@/features/reports/report-image'
+import { ReportImageService } from '@/features/reports/report-image.service'
 import { setUpReports } from '@/features/reports/report-testing'
 import { ReportCategoryPage } from './report-category-page'
 
@@ -14,10 +16,17 @@ describe('ReportCategoryPage', () => {
   let fixture: ComponentFixture<ReportCategoryPage>
   let db: LocalDatabase
   let transactions: TransactionService
+  let transaction: Awaited<ReturnType<typeof setUpReports>>['transaction']
   const params = new BehaviorSubject(convertToParamMap({ id: 'food' }))
 
   const element = () => fixture.nativeElement as HTMLElement
   const text = () => element().textContent.replace(/\s+/g, ' ')
+  const name = () => element().querySelector('.hero-name')?.textContent.trim()
+  /** Each figure under the amount, then what it is of or from. */
+  const facts = () =>
+    [...element().querySelectorAll('dl > div')].map((fact) =>
+      ['dd', 'dt'].map((tag) => fact.querySelector(tag)?.textContent.trim()).join(' ')
+    )
   const settle = async () => {
     fixture.detectChanges()
     await fixture.whenStable()
@@ -31,7 +40,7 @@ describe('ReportCategoryPage', () => {
   const title = () => TestBed.inject(PageTitleStrategy).pageTitle()
 
   beforeEach(async () => {
-    ;({ db, transactions } = await setUpReports([
+    ;({ db, transactions, transaction } = await setUpReports([
       { provide: ActivatedRoute, useValue: { paramMap: params } },
     ]))
   })
@@ -44,20 +53,13 @@ describe('ReportCategoryPage', () => {
   it('shows a parent: its total and share, the period before, its children and its own money by its own name (Q4–Q5, E4)', async () => {
     await open({ id: 'food' })
     expect(title()).toBe('food')
-    // The page is one currency, named in the card's corner (currency rule 8).
+    // The page is one currency, named beside the category (currency rule 8).
     expect(element().querySelector('section app-currency-flag')).not.toBeNull()
-    // Its name under the icon, as a sub-category's path (owner, 2026-11-17).
-    expect(element().querySelector('section > span.mt-3')?.textContent.trim()).toBe('food')
+    expect(name()).toBe('food')
     expect(text()).toContain('THB')
     expect(text()).toContain('-1,300.00')
-    expect(text()).toContain('89.7% ของรายจ่าย · ต.ค. 2026')
-    // E4: the change as a chip, then the figure before.
-    expect(element().querySelector('.tpn-hero-chip')?.textContent.trim()).toBe('มากขึ้น 900.00')
-    expect(text()).toContain('เทียบกับ ก.ย. 2026: 400.00')
-    // The bar of its share of the type.
-    expect(
-      parseFloat(element().querySelector<HTMLElement>('.hero-bar')?.style.width ?? '')
-    ).toBeCloseTo(89.66, 1)
+    // H3: its share of the type, and the change from the period before (E4).
+    expect(facts()).toEqual(['89.7% ของรายจ่าย', 'มากขึ้น 900.00 จาก ก.ย. 2026'])
     const rows = [...element().querySelectorAll<HTMLAnchorElement>('app-report-share-list a')]
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/reports/category/food/direct',
@@ -75,10 +77,10 @@ describe('ReportCategoryPage', () => {
     await open({ id: 'food', sub: 'direct' })
     // Option C (owner, 2026-12): the parent's name, and a tag for what it leaves out.
     expect(title()).toBe('food')
-    expect(element().querySelector('section > span.mt-3')?.textContent.trim()).toBe('food')
+    expect(name()).toBe('food')
     expect(element().querySelector('.hero-tag')?.textContent.trim()).toBe(th.reports.directOnly)
     expect(text()).toContain('-1,000.00')
-    expect(text()).toContain('76.9% ของfood')
+    expect(facts()[0]).toBe('76.9% ของfood')
     expect(element().querySelector('app-report-share-list')).toBeNull()
     expect(text()).toContain('ข้าวกล่อง')
     fixture.destroy()
@@ -87,6 +89,56 @@ describe('ReportCategoryPage', () => {
     expect(element().querySelector('.hero-tag')).toBeNull()
     expect(text()).toContain('food › coffee')
     expect(element().querySelectorAll('app-report-day-list li')).toHaveLength(1)
+  })
+
+  it('shows its share alone when the period before had nothing', async () => {
+    await open({ id: 'fun' })
+    expect(facts()).toEqual(['10.3% ของรายจ่าย'])
+  })
+
+  it('shares a picture without the share of all spending or the change; transactions only when asked', async () => {
+    const drawn: [ReportImage, boolean][] = []
+    vi.spyOn(TestBed.inject(ReportImageService), 'draw').mockImplementation(
+      async (image, withTransactions) => {
+        drawn.push([image, withTransactions])
+        return Promise.resolve({ blob: new Blob(['x']), transactionsTop: null })
+      }
+    )
+    URL.createObjectURL = () => 'blob:test'
+    URL.revokeObjectURL = () => undefined
+    await open({ id: 'food' })
+    const shareButton = `button[aria-label="${th.reports.share.title}"]`
+    element().querySelector<HTMLButtonElement>(shareButton)?.click()
+    await settle()
+    const [image, withTransactions] = drawn[0]
+    expect(withTransactions).toBe(false)
+    expect(image).toMatchObject({
+      name: 'food',
+      period: 'ต.ค. 2026',
+      currencyCode: 'THB',
+      amount: '-1,300.00',
+      tone: 'expense',
+      tag: null,
+    })
+    expect(image.shares?.rows.map((row) => row.money)).toEqual(['1,000.00', '300.00'])
+    expect(image.transactions.days.map((day) => day.total)).toEqual(['-300.00', '-1,000.00'])
+    expect(image.transactions.more).toBeNull()
+    const said = JSON.stringify(image)
+    expect(said).not.toContain('89.7')
+    expect(said).not.toContain('900.00')
+    document.querySelector<HTMLButtonElement>('app-sheet-frame [role="switch"]')?.click()
+    await settle()
+    expect(drawn.at(-1)?.[1]).toBe(true)
+  })
+
+  it('lists 50 transactions in a picture and says how many are left (Q4)', async () => {
+    for (let i = 0; i < 51; i++) {
+      transaction('2026-10-10', 'coffee', 100)
+    }
+    await open({ id: 'food' })
+    const report = fixture.componentInstance.shareReport()
+    expect(report?.transactions.days.flatMap((day) => day.rows)).toHaveLength(50)
+    expect(report?.transactions.more).toBe('และอีก 3 รายการ')
   })
 
   it('opens the transaction sheet from a row', async () => {
@@ -100,6 +152,8 @@ describe('ReportCategoryPage', () => {
     TestBed.inject(PeriodService).select(0)
     await settle()
     expect(text()).toContain(th.reports.noneInPeriod)
+    // Nothing to share.
+    expect(element().querySelector(`button[aria-label="${th.reports.share.title}"]`)).toBeNull()
   })
 
   it('says so for a category that is gone, or a child under another parent', async () => {

@@ -1,5 +1,5 @@
-/* The hero's light: the category's colour (`--hero-color`, a user colour) from the top centre,
-   fading out by the figure; a little stronger in dark mode, where a tint reads weaker. Liquid
+/* The hero's light: the category's colour (`--hero-color`, a user colour) from the corner of its
+   badge, fading out by the figure; a little stronger in dark mode, where a tint reads weaker. Liquid
    Glass raises both mixes (`liquid-glass.css`). Tailwind has no utility for a gradient of a
    colour that arrives as data. */
 .hero-glow {
@@ -9,33 +9,17 @@
   height: 10rem;
   pointer-events: none;
   background: radial-gradient(
-    75% 100% at 50% 0%,
+    90% 100% at 12% 0%,
     color-mix(in oklab, var(--hero-color) var(--hero-glow-mix, 20%), transparent),
     transparent 80%
   );
 }
 :host-context(.dark) .hero-glow {
   background: radial-gradient(
-    75% 100% at 50% 0%,
+    90% 100% at 12% 0%,
     color-mix(in oklab, var(--hero-color) var(--hero-glow-mix-dark, 30%), transparent),
     transparent 80%
   );
-}
-
-/* A soft ring of the same colour round the badge, and a glow under it. */
-.hero-badge {
-  background: color-mix(in oklab, var(--hero-color) 18%, transparent);
-  box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--hero-color) 80%, transparent);
-}
-
-.hero-bar {
-  background: var(--hero-color);
-  transition: width 400ms cubic-bezier(0.3, 1.2, 0.5, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-bar {
-    transition: none;
-  }
 }
 
 /* "ไม่รวมหมวดหมู่ย่อย" on the parent's own money: a tint of its colour, text in the foreground. */
