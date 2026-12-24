@@ -20,6 +20,7 @@ AI can understand a feature without reading its code. These docs are the shared 
 | Tag                        | [tag.md](tag.md)                             |
 | Excel export               | [export.md](export.md)                       |
 | Family sharing             | [sharing.md](sharing.md)                     |
+| Book link                  | [book-link.md](book-link.md)                 |
 | Credit card                | [credit-card.md](credit-card.md)             |
 | Offline & sync             | [offline-sync.md](offline-sync.md)           |
 | Install (PWA)              | [install.md](install.md)                     |

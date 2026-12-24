@@ -36,12 +36,14 @@ minimum the backlog's "open sign-up obligations" (PDPA) asked for.
    - what is kept: email, display name, password hash (if set), sign-in sessions (device and
      browser name, IP at sign-in), and the user's own data (books, wallets, categories,
      transactions, transfers, debts, events, recurring rules). A report shared by link is kept as a
-     copy until it expires or is cancelled (report.md rule 19);
+     copy until it expires or is cancelled (report.md rule 19); a link to a book keeps no copy, only
+     what it shows (book-link.md);
    - where: the servers of our cloud providers, with a bot check at sign-in (named by kind, not
      by vendor: the notice prints no Turso, Vercel, Resend or Turnstile, owner 2026-11); a copy
      of the user's data is kept **encrypted on each signed-in device** (offline-sync rule 4);
    - who sees it: only the user, the people they share wallets with (sharing.md), and anyone with
-     the link of a report the user shared, that report only (report.md rule 19); never sold
+     the link of a report or a book the user shared, that report or book only (report.md rule 19,
+     book-link.md rules 6–7); never sold
      or given to anyone else; no ads or analytics;
    - how to delete it: Account › ความปลอดภัย › ลบบัญชี (rule 5), which also wipes this device;
      the providers' backups and logs expire on their own; ทดลองใช้ Demo keeps no personal data

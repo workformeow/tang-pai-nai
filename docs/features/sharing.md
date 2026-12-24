@@ -22,6 +22,8 @@ there (owner's choice at the start of 16.2, mock-up round 2).
 - Sharing a whole book, categories, rules, debts, events or tags ([tag.md](tag.md) rule 8: an
   editor's edit keeps the row's stored tags). Shared wallets count in **no**
   report or total of the member (report.md: own wallets only).
+- Looking at a whole book without an account: a link does that ([book-link.md](book-link.md)), listed
+  on the same page.
 - Joining by link: an invitation is matched on the **verified email** only (auth.md).
 
 ## Data model
@@ -151,7 +153,7 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 - **Account › แชร์กระเป๋า** (`/account/sharing`, a row under หมวดหมู่ with the current book
   and how many people): invites to me (accept / decline), the book's members (role, how many
   wallets) under the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เชิญสมาชิก", pending invites, a card per wallet shared with
-  nobody, and "แชร์กับฉัน" grouped by owner (⋮ leave). Sheets: invite (email, role, wallet checklist) and member /
+  nobody, the book's links to look at it ([book-link.md](book-link.md)), and "แชร์กับฉัน" grouped by owner (⋮ leave). Sheets: invite (email, role, wallet checklist) and member /
   pending invite (role, wallets, save; ⋮ remove, or resend / cancel). A badge on the row and a
   dot on the Account tab while invites to me are pending. Live updates and their toasts: rule 17.
 - **Book switcher** (16.2): the own books, then "แชร์กับฉัน": one row per owner's book
@@ -183,7 +185,8 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 
 - Reads `wallets`, `books`, `categories`, `transactions`, `transfers`, `debts`,
   `debt_entries`, `users` and `rate_limit_buckets` through `@/core/database/schema`, never other
-  features.
+  features; transfers and debts per wallet (rule 9) are `@/core/database/other-money`, shared with
+  book links.
 - Sync (16.2): who may write a wallet is `@/core/database/wallet-access` (`walletAccess`), read by
   `features/sync`; the transactions handler's `shared` hook says which fields an editor keeps.
 - Auth: the invitee signs in the usual way; matching uses `users.email` + `emailVerifiedAt`.
