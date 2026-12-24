@@ -6,7 +6,7 @@ import type { BookLink } from '@/core/book-link'
 import { LanguageService } from '@/core/i18n'
 import { viewKey } from '@/features/account/book-link-view'
 
-/** A book link in a list: on การแชร์ told apart by its days, on ลิงก์ที่แชร์ by its book. */
+/** A book link in a list: on แชร์กระเป๋า told apart by its days, on ลิงก์ที่แชร์ by its book. */
 @Component({
   selector: 'app-book-link-row',
   imports: [TranslocoPipe, NgIcon],

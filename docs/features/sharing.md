@@ -1,12 +1,12 @@
 # Family sharing
 
 > Status: **Built (16.1, 16.2, live updates #31)** — API `src/features/sharing/`, sync push
-> (`core/database/wallet-access`); web `core/sharing`, `features/account` (Account › การแชร์),
+> (`core/database/wallet-access`); web `core/sharing`, `features/account` (Account › แชร์กระเป๋า),
 > the book switcher and `layout/shared-book-step`.
 > Mock-ups: [mockups/sharing.html](mockups/sharing.html) (16.1, round 2),
 > [mockups/sharing-16.2.html](mockups/sharing-16.2.html) (16.2, round 2),
 > [mockups/sharing-live.html](mockups/sharing-live.html) (#31, round 1),
-> [mockups/sharing-add-3.html](mockups/sharing-add-3.html) (Account › การแชร์, 1C).
+> [mockups/sharing-add-3.html](mockups/sharing-add-3.html) (Account › แชร์กระเป๋า, 1C).
 
 ## Purpose
 
@@ -118,7 +118,7 @@ Schema: `api/src/core/database/schema/sharing.ts` (invites) and `wallet.ts` (mem
     | Wallets changed (some left)          | member            | the switcher and the book in use update, no toast         |
     | Removed (or every wallet taken off)  | member            | in that book: back to an own book + toast; else no toast  |
 
-    A toast with ดู stays 8 s and leads to Account › การแชร์ (no ดู while it is open); it
+    A toast with ดู stays 8 s and leads to Account › แชร์กระเป๋า (no ดู while it is open); it
     never opens anything by itself. Several new invites at once are one toast ("มีคำเชิญใหม่ 2
     รายการ"). A first read of the session (app opened, back online) has nothing to compare and
     tells nothing: the dot is enough. The device that made the change already read the result,
@@ -151,7 +151,7 @@ Push results for editors (16.2): `rejected` with `STALE` or `NOT_SHARED`.
 
 ## Web screens
 
-- **Account › การแชร์** (`/account/sharing`, a row under หมวดหมู่ with the current book
+- **Account › แชร์กระเป๋า** (`/account/sharing`, a row under หมวดหมู่ with the current book
   and how many people): invites to me (accept / decline); two cards, "เชิญสมาชิก" and "สร้างลิงก์"
   ([book-link.md](book-link.md)), each saying what it gives and whether an account is needed; **one
   list**, "ใครเข้าถึงสมุด … ได้บ้าง (n)": members (role, how many wallets), pending invites (tagged

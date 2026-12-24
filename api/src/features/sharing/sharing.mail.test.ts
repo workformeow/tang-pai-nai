@@ -17,7 +17,7 @@ describe('buildInviteMail', () => {
     expect(text).toContain('Alice เชิญคุณเป็นผู้ดูของกระเป๋า Home, Cash')
     expect(text).toContain('http://localhost:4200/auth/sign-in?email=bob%2B1%40example.com')
     // The page's name in the app (web i18n `account.sharing`).
-    expect(text).toContain('ตั้งค่า › การแชร์')
+    expect(text).toContain('ตั้งค่า › แชร์กระเป๋า')
     expect(text).toContain('2569')
   })
 
@@ -25,7 +25,7 @@ describe('buildInviteMail', () => {
     const { subject, text } = buildInviteMail({ ...mail, walletNames: ['Home'], lang: 'en' })
     expect(subject).toBe('Alice shared wallets with you in Tang Pai Nai')
     expect(text).toContain('Alice invited you as a viewer of the wallet: Home')
-    expect(text).toContain('Settings › Sharing')
+    expect(text).toContain('Settings › Share wallets')
     expect(text).toContain('23 November 2026')
   })
 })
