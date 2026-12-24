@@ -42,6 +42,27 @@ describe('ReportsPage', () => {
     db.close()
   })
 
+  it("shows the balances before and after card debt, or the chosen wallet's (rule 9)", async () => {
+    const balances = () =>
+      [...element().querySelectorAll('app-report-summary-card p')].map((row) =>
+        row.textContent.replace(/\s+/g, ' ').trim()
+      )
+    const line = (label: string, start: string, end: string) =>
+      `${label} ${th.reports.start} ${start} ${th.reports.end} ${end}`
+    setup.wallet('card', { sortOrder: 1, isCreditCard: true, excludeFromTotal: true })
+    await settle()
+    expect(balances()).toEqual([
+      line(th.wallets.total, '9,600.00', '58,250.00'),
+      line(th.reports.afterCards, '9,600.00', '57,450.00'),
+    ])
+    transactions.selectWallet('card')
+    await settle()
+    expect(balances()).toEqual([line(th.wallets.owed, '0.00', '800.00')])
+    transactions.selectWallet('cash')
+    await settle()
+    expect(balances()).toEqual([line(th.transactions.balance, '9,600.00', '58,250.00')])
+  })
+
   it('shows the H1 summary: income and expense first, the net, the balances and the notes (rules 9–11)', () => {
     const card = (element().querySelector('app-report-summary-card')?.textContent ?? '').replace(
       /\s+/g,
@@ -56,6 +77,9 @@ describe('ReportsPage', () => {
     expect(card).toContain('57,450.00')
     expect(card).toContain('เฉลี่ยรายจ่าย 46.77/วัน')
     expect(card).toContain('โอนเงิน -500.00')
+    // No card debt: ยอดรวม alone.
+    expect(card).toContain(th.wallets.total)
+    expect(card).not.toContain(th.reports.afterCards)
     const excluded = element().querySelector<HTMLAnchorElement>('a[href="/reports/excluded"]')
     expect(excluded?.textContent).toContain('ไม่รวมในรายงาน 1 รายการ')
     expect(excluded?.textContent).toContain('-200.00')

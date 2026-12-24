@@ -182,11 +182,25 @@ describe('ReportService', () => {
         start: 9600,
         // start + net − the left-out row − the transfer out of view.
         end: 9600 + 48550 - 200 - 500,
+        cardStart: 0,
+        cardEnd: 0,
         // 1,450 / 31 days, rounded half up to the minor unit.
         perDay: 47,
       },
     ])
     expect(service.hasData()).toBe(true)
+  })
+
+  it("tells the credit cards' part of the balances, at each end of the period (rule 9)", () => {
+    const card = { sortOrder: 1, isCreditCard: true, excludeFromTotal: true }
+    wallet('card', { ...card, initialBalance: -6300 })
+    // In October the card spent 300, sent 500 out and got 100.
+    expect(service.summaries()[0]).toMatchObject({
+      start: 9600 - 6300,
+      end: 57450 - 6300,
+      cardStart: -6300,
+      cardEnd: -7000,
+    })
   })
 
   it('filters the whole page by tags (any of them, a row once) or by "no tag"; transfers count 0 then (tag rule 9)', () => {
