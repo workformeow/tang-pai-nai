@@ -26,7 +26,7 @@ import type { ShareSheetState } from '@/features/account/pages/sharing-page/shar
 import { IconBadge, WALLET_DEFAULT_ICON } from '@/shared/components/icon-badge'
 
 /**
- * Account › การแชร์ (docs/features/sharing.md → Web screens): invites to me, the two ways to share
+ * Account › แชร์กระเป๋า (docs/features/sharing.md → Web screens): invites to me, the two ways to share
  * the current book, everyone who can open it in one list (members, pending invites, links),
  * wallets shared with nobody, and what others share with me. Online only; offline it shows what was read this session.
  */
