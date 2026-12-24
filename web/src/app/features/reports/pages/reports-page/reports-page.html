@@ -60,6 +60,7 @@
       <app-report-summary-card
         [line]="line"
         [period]="view.period()"
+        [wallet]="reportService.viewWallet()"
         [balances]="reportService.activeTags().length === 0"
       >
         @if (reportService.tagOptions().length > 0 || reportService.activeTags().length > 0) {

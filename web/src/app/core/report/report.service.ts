@@ -78,6 +78,12 @@ interface FullRange {
   to: string
 }
 
+/** A currency's balance (rule 9): every wallet in view, and the credit cards among them. */
+interface Balance {
+  all: number
+  cards: number
+}
+
 /** Days from `from` to `to`, both counted. */
 const dayCount = (from: string, to: string): number =>
   Math.round((fromDay(to).getTime() - fromDay(from).getTime()) / 86_400_000) + 1
@@ -141,6 +147,8 @@ export class ReportService {
 
   /** "ทุกกระเป๋า" or the wallet chosen on either tab (Q3). */
   walletIds = this.transactionService.viewWalletIds
+  /** The chosen wallet, null on "ทุกกระเป๋า". */
+  viewWallet = this.transactionService.viewWallet
 
   /** The tabs' "ทุกกระเป๋า": out of the total left out, credit cards kept. */
   private countedWallets = computed(() =>
@@ -439,8 +447,10 @@ export class ReportService {
           debt: tags.length > 0 ? 0 : line.debt,
           excludedCount: left.count,
           excluded: left.sum,
-          start: start.get(line.currencyCode) ?? 0,
-          end: end.get(line.currencyCode) ?? 0,
+          start: start.get(line.currencyCode)?.all ?? 0,
+          end: end.get(line.currencyCode)?.all ?? 0,
+          cardStart: start.get(line.currencyCode)?.cards ?? 0,
+          cardEnd: end.get(line.currencyCode)?.cards ?? 0,
           // Rounded half up to the minor unit, in integers; none for a period still to come.
           perDay:
             dayCount(range.from, range.to) > 1 && range.from <= today
@@ -452,25 +462,30 @@ export class ReportService {
 
   /**
    * Rule 9: the wallets' balance per currency at the end of `day` (transaction rule 12:
-   * `initialBalance`, every live transaction, transfers in − out), one aggregate.
+   * `initialBalance`, every live transaction, transfers in − out), one aggregate; `cards` is the
+   * credit cards' part of it.
    */
-  private balancesAt(day: string, walletIds: readonly string[]): Map<string, number> {
-    const sums = new Map<string, number>()
+  private balancesAt(day: string, walletIds: readonly string[]): Map<string, Balance> {
+    const sums = new Map<string, Balance>()
     const bookId = this.bookService.current()?.id
     if (!bookId || walletIds.length === 0) {
       return sums
+    }
+    const add = (code: string, amount: number, isCard: boolean) => {
+      const sum = sums.get(code) ?? { all: 0, cards: 0 }
+      sums.set(code, { all: sum.all + amount, cards: sum.cards + (isCard ? amount : 0) })
     }
     const inWallets = walletIds.map(() => '?').join(', ')
     const ids = new Set(walletIds)
     for (const wallet of this.walletService.wallets()) {
       if (ids.has(wallet.id)) {
-        sums.set(wallet.currencyCode, (sums.get(wallet.currencyCode) ?? 0) + wallet.initialBalance)
+        add(wallet.currencyCode, wallet.initialBalance, wallet.isCreditCard)
       }
     }
     const rows = this.read(
       (db) =>
         db.selectObjects(
-          `SELECT w.currency_code AS currency, sum(x.amount) AS total
+          `SELECT w.currency_code AS currency, w.is_credit_card AS card, sum(x.amount) AS total
            FROM (
              SELECT t.wallet_id AS wallet_id,
                CASE WHEN c.type = 'income' THEN t.amount ELSE -t.amount END AS amount
@@ -492,7 +507,7 @@ export class ReportService {
                AND e.wallet_id IN (${inWallets})
            ) x
            JOIN ${WALLET_TABLE} w ON w.id = x.wallet_id
-           GROUP BY w.currency_code`,
+           GROUP BY w.currency_code, w.is_credit_card`,
           [
             ...[bookId, day, ...walletIds],
             ...[bookId, day, ...walletIds],
@@ -503,8 +518,7 @@ export class ReportService {
       []
     )
     for (const row of rows) {
-      const code = String(row['currency'])
-      sums.set(code, (sums.get(code) ?? 0) + Number(row['total']))
+      add(String(row['currency']), Number(row['total']), Number(row['card']) === 1)
     }
     return sums
   }

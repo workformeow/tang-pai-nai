@@ -46,36 +46,36 @@
     <app-rolling-number class="text-base font-semibold tabular-nums" [value]="m.net" />
   </div>
   @if (balances()) {
-    <!-- One line (owner, 2026-12): start › end, and the daily average at its end. -->
-    <div
-      class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border pt-3 text-sm tabular-nums"
-    >
-      <span class="shrink-0 text-muted-foreground">
-        <span class="sr-only">{{ 'reports.start' | transloco }}</span>
-        {{ m.start }}
-      </span>
-      <ng-icon
-        name="lucideChevronRight"
-        size="14"
-        class="shrink-0 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <span class="shrink-0 font-semibold">
-        <span class="sr-only">{{ 'reports.end' | transloco }}</span>
-        {{ m.end }}
-      </span>
-      @if (m.perDay; as perDay) {
-        <span
-          class="ml-auto shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
-        >
-          {{ 'reports.perDay' | transloco: { amount: perDay } }}
-        </span>
+    <!-- Rule 9: start › end, a line per balance (owner, 2026-12: before and after card debt). -->
+    <div class="mt-3 flex flex-col gap-1.5 border-t border-border px-1 pt-3 text-sm tabular-nums">
+      @for (row of balanceRows(); track row.label) {
+        <p class="flex flex-wrap items-center justify-end gap-x-2">
+          <span class="flex-1 whitespace-nowrap text-muted-foreground">
+            {{ row.label | transloco }}
+          </span>
+          <span class="flex items-center gap-2">
+            <span class="text-muted-foreground">
+              <span class="sr-only">{{ 'reports.start' | transloco }}</span>
+              {{ row.start }}
+            </span>
+            <ng-icon
+              name="lucideChevronRight"
+              size="14"
+              class="shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span class="font-semibold" [class.text-expense]="row.owes">
+              <span class="sr-only">{{ 'reports.end' | transloco }}</span>
+              {{ row.end }}
+            </span>
+          </span>
+        </p>
       }
     </div>
   }
-  @if ((m.perDay && !balances()) || m.transfer || m.debt || line().excludedCount > 0) {
+  @if (m.perDay || m.transfer || m.debt || line().excludedCount > 0) {
     <div class="mt-3 flex flex-wrap gap-1.5">
-      @if (!balances() && m.perDay; as perDay) {
+      @if (m.perDay; as perDay) {
         <span class="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
           {{ 'reports.perDay' | transloco: { amount: perDay } }}
         </span>

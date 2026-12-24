@@ -6,7 +6,7 @@ import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
 import { PERIOD_UNITS, PeriodService } from '@/core/transaction'
 import { TagFilter } from '@/features/reports/components/tag-filter'
-import { reportView } from '@/features/reports/report-view'
+import { balanceLines, reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
 import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
@@ -50,7 +50,10 @@ export class ReportCurrenciesPage {
       income: formatAmount(line.income, line.minorUnit, locale, true),
       expense: formatAmount(-line.expense, line.minorUnit, locale, true),
       net: formatMoney(line.net, line.currencyCode, line.minorUnit, locale, true),
-      end: formatMoney(line.end, line.currencyCode, line.minorUnit, locale),
+      balances: balanceLines(line, null).map((row) => ({
+        label: row.label,
+        end: formatMoney(row.end, line.currencyCode, line.minorUnit, locale),
+      })),
       wallets: counts.get(line.currencyCode) ?? 0,
     }))
   })

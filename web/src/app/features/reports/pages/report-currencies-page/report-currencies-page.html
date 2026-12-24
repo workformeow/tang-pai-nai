@@ -34,25 +34,12 @@
     >
       @for (row of rows(); track row.code) {
         <li class="flex flex-col gap-1 border-b border-border py-3 last:border-b-0">
-          <div class="flex items-center gap-3">
-            <span class="flex w-16 shrink-0 items-center gap-1.5 text-sm font-semibold">
+          <div class="flex items-center gap-2">
+            <span class="flex shrink-0 items-center gap-1.5 text-sm font-semibold">
               <app-currency-flag class="h-3.5 w-5" [code]="row.code" />
               {{ row.code }}
             </span>
-            <span class="min-w-0 flex-1 truncate text-sm tabular-nums">
-              <span class="sr-only">{{ 'categories.income' | transloco }}</span>
-              <span class="text-income">{{ row.income }}</span>
-              <span class="text-muted-foreground" aria-hidden="true"> · </span>
-              <span class="sr-only">{{ 'categories.expense' | transloco }}</span>
-              <span class="text-expense">{{ row.expense }}</span>
-            </span>
-            <span class="shrink-0 text-lg font-semibold tabular-nums">
-              <span class="sr-only">{{ 'reports.net' | transloco }}</span>
-              {{ row.net }}
-            </span>
-          </div>
-          <div class="flex justify-between gap-3 pl-19 text-xs text-muted-foreground">
-            <span>
+            <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
               @if (row.wallets > 0) {
                 {{
                   'reports.walletCount' + (row.wallets === 1 ? 'One' : '')
@@ -60,11 +47,29 @@
                 }}
               }
             </span>
-            <!-- A balance counts every row: none while a tag filter is on (as the summary card). -->
-            @if (reportService.activeTags().length === 0) {
-              <span class="tabular-nums">{{ 'reports.end' | transloco }} {{ row.end }}</span>
-            }
+            <span class="shrink-0 text-lg font-semibold tabular-nums">
+              <span class="sr-only">{{ 'reports.net' | transloco }}</span>
+              {{ row.net }}
+            </span>
           </div>
+          <!-- A line of its own: beside the net, amounts of five digits were cut. -->
+          <p class="text-sm tabular-nums">
+            <span class="sr-only">{{ 'categories.income' | transloco }}</span>
+            <span class="text-income">{{ row.income }}</span>
+            <span class="text-muted-foreground" aria-hidden="true"> · </span>
+            <span class="sr-only">{{ 'categories.expense' | transloco }}</span>
+            <span class="text-expense">{{ row.expense }}</span>
+          </p>
+          <!-- A balance counts every row: none while a tag filter is on (as the summary card). -->
+          @if (reportService.activeTags().length === 0) {
+            <p
+              class="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums"
+            >
+              @for (balance of row.balances; track balance.label) {
+                <span>{{ balance.label | transloco }} {{ balance.end }}</span>
+              }
+            </p>
+          }
         </li>
       }
     </ul>
