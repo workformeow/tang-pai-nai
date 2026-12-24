@@ -24,8 +24,12 @@ anything that is already fast.
 
 1. **Splash** (`index.html`, plain HTML and CSS, no Angular): the app icon and "ตังค์ไปไหน" on the
    theme's background (the existing theme script picks light / dark and the palette), shown from
-   the first paint until the **first navigation ends** (a page, sign-in, the lock screen or "open
-   in another tab"), then faded out (150 ms) and removed from the page.
+   the first paint until the **first page is on screen** (a page, sign-in, the lock screen or "open
+   in another tab"), then faded out (150 ms) and removed from the page. A navigation cancelled for
+   another one (a session that ends during the start) doesn't count: the splash waits for the
+   next. When the page **can't load**, the splash says so at once: "เปิดแอปไม่สำเร็จ /
+   กรุณาตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง" (The app couldn't open. / Check your internet
+   connection, then try again.) with rule 3's button.
 2. After **1 s** the splash adds a bar under the name and one line on what it waits for:
    - `app`: กำลังโหลดแอป / Loading the app (until Angular starts the first navigation);
    - `auth`: กำลังตรวจสอบการเข้าสู่ระบบ / Checking your sign-in (the shell guard's
@@ -60,8 +64,8 @@ anything that is already fast.
 
 - `index.html`: the splash markup, its CSS and a small script (the 1 s / 10 s timers, the retry
   button). The theme script sets the splash's colours.
-- `core/boot`: `BootSplash` sets the step and removes the splash after the first navigation; it
-  does nothing when the page has no splash (tests).
+- `core/boot`: `BootSplash` sets the step, says when no page could load and removes the splash once
+  one is on screen (`App` listens to the router); it does nothing when the page has no splash (tests).
 - `core/offline/offline.guard.ts` (`shellGuard`) sets `auth`, then `data`.
 - `layout/nav-progress/nav-progress.ts` (`app-nav-progress`): the page progress bar, in `App`'s template.
 - `layout/app-shell/app-shell.ts`: the `loading` gate's loader (rule 4).

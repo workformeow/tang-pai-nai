@@ -16,6 +16,26 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: A lost refresh answer and the blank start (fix, 2026-12-24)
+
+The owner's dev app showed only its background, and Ctrl+F5 didn't help. Two bugs in a row; both could
+happen in production. API and web, no migration. Specs: [auth.md](features/auth.md) (Tokens &
+session), [loading.md](features/loading.md) rule 1.
+
+- **A lost answer looked like theft**: a reload cut `/auth/refresh` off after the API had rotated the
+  token, so the browser sent the old one again; the family was revoked and the local data wiped,
+  unsynced entries included. The old token now gets another replacement for 60 seconds while the first
+  one is unused.
+- **The splash left too early**: the ended session cancelled the first navigation for sign-in, and the
+  splash went with the cancelled one. With sign-in's chunk slow or failing, nothing was left on screen.
+  It now waits for a page, and offers a retry at once when that page can't load.
+- **Left as is**: an answer lost for more than 60 seconds (the app closed, reopened later) still ends
+  the session; a chunk that fails after the start still leaves the user on the page they were on.
+- **Checked**: 809 API and 1,107 web specs, the build; both bugs reproduced in Chromium before the fix and
+  gone after it. End-to-end: 29 of 30; WebKit's sign-out test fails now and then on finding the
+  deleted vault, on `develop` too (3 of 16 runs, 4 of 16 with the fix). **Not checked**: a real phone,
+  the tunnel.
+
 ## Done: Looking at a book by link (#34, 2026-12-24)
 
 One or two people keep a trip's pooled money and the other ten want to see it. Sharing a wallet needs
