@@ -1,0 +1,17 @@
+type: object
+required: [message, timestamp, data]
+properties:
+  message: { type: string }
+  timestamp: { type: string, format: date-time }
+  data:
+    type: array
+    items:
+      type: object
+      required: [id, name, period, withTransactions, createdAt, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, description: The category }
+        period: { $ref: './report-link-period.schema.yaml' }
+        withTransactions: { type: boolean }
+        createdAt: { type: integer, description: Epoch ms }
+        expiresAt: { type: integer, description: Epoch ms }

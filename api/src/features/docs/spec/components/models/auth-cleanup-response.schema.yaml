@@ -10,7 +10,7 @@ properties:
     example: '2026-01-01T00:00:00.000Z'
   data:
     type: object
-    required: [challenges, sessions, rateLimitBuckets, invites, demoUsers]
+    required: [challenges, sessions, rateLimitBuckets, invites, reportLinks, demoUsers]
     properties:
       challenges:
         type: integer
@@ -25,6 +25,9 @@ properties:
         type: integer
         description: Wallet invites more than 7 days past expiry (they hold someone's email)
         example: 1
+      reportLinks:
+        type: integer
+        description: Shared report links past their last day
       demoUsers:
         type: integer
         description: Demo users created more than 24 hours ago, deleted with all their data

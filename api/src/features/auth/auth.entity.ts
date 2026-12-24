@@ -141,6 +141,8 @@ export interface CleanupResult {
   rateLimitBuckets: number
   /** Wallet invites nobody answered before they expired; they hold someone's email. */
   invites: number
+  /** Shared report links past their last day. */
+  reportLinks: number
   /** Demo users past their 24 hours (demo rule 13). */
   demoUsers: number
 }
