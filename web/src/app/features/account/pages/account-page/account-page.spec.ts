@@ -164,6 +164,7 @@ describe('AccountPage', () => {
       '/account/sharing',
       '/account/export',
       '/account/security',
+      '/account/links',
       '/account/appearance',
       '/account/install',
       '/account/device',
@@ -253,11 +254,16 @@ describe('AccountPage', () => {
       expect(page().textContent).not.toContain('demo.invalid')
     })
 
-    it('shows sharing turned off, with the note and no link', () => {
+    it('shows sharing and shared links turned off, with the note and no link', () => {
       expect(page().querySelector('a[href="/account/sharing"]')).toBeNull()
-      const row = page().querySelector('[aria-disabled="true"]')
-      expect(row?.textContent).toContain(th.account.sharing)
-      expect(row?.textContent).toContain(th.demo.notAllowed)
+      expect(page().querySelector('a[href="/account/links"]')).toBeNull()
+      const rows = [...page().querySelectorAll('[aria-disabled="true"]')]
+      expect(rows).toHaveLength(2)
+      expect(rows[0].textContent).toContain(th.account.sharing)
+      expect(rows[1].textContent).toContain(th.account.links)
+      for (const row of rows) {
+        expect(row.textContent).toContain(th.demo.notAllowed)
+      }
     })
 
     it('ends the demo after asking once: deleted at once, the device wiped, no push first', async () => {

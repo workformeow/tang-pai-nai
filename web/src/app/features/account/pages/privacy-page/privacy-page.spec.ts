@@ -46,6 +46,7 @@ describe('PrivacyPage (privacy.md rules 1–2)', () => {
       expect(text()).toContain(th.privacy.heading[key])
     }
     expect(text()).toContain(th.privacy.who2)
+    expect(text()).toContain(th.privacy.who3)
     expect(text()).not.toContain(th.privacy.testVersion)
   })
 

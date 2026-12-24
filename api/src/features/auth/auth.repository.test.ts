@@ -5,6 +5,7 @@ import { demoRowCount } from '@/core/database/demo-rows'
 import {
   categories,
   books,
+  reportLinks,
   sessions,
   transactions,
   users,
@@ -187,6 +188,24 @@ describe('deleteExpired', () => {
       rateLimitBuckets: 0,
       invites: 0,
     })
+  })
+})
+
+describe('deleteExpiredReportLinks', () => {
+  it('removes a shared report the moment its link ends', async () => {
+    const owner = await repo.createUser({ email: 'owner@example.com', displayName: 'o' })
+    const link = (tokenHash: string, expiresAt: Date) => ({
+      userId: owner.id,
+      tokenHash,
+      content: {},
+      createdAt: 1,
+      expiresAt: expiresAt.getTime(),
+    })
+    await database.insert(reportLinks).values([link('ended', AT), link('live', later(1))])
+
+    await expect(repo.deleteExpiredReportLinks(AT)).resolves.toBe(1)
+    const left = await database.select().from(reportLinks)
+    expect(left.map((row) => row.tokenHash)).toEqual(['live'])
   })
 })
 

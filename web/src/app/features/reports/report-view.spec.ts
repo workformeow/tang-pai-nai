@@ -1,17 +1,4 @@
-import { balanceLines, periodName, sharePercent } from './report-view'
-
-describe('periodName', () => {
-  it('names a period by its dates, ค.ศ. in both languages', () => {
-    const october = { from: '2026-10-01', to: '2026-10-31' }
-    expect(periodName('month', october, 'th-TH-u-ca-gregory')).toBe('ต.ค. 2026')
-    expect(periodName('month', october, 'en-GB')).toBe('Oct 2026')
-    expect(periodName('quarter', october, 'en-GB')).toBe('Q4 2026')
-    expect(periodName('year', { from: '2026-01-01', to: '2026-12-31' }, 'th')).toBe('2026')
-    expect(periodName('custom', { from: '2026-09-15', to: '2026-10-14' }, 'th')).toBe(
-      '15/09/2026 – 14/10/2026'
-    )
-  })
-})
+import { balanceLines, sharePercent } from './report-view'
 
 describe('sharePercent', () => {
   it('rounds to one decimal and is 0% of nothing', () => {
@@ -63,11 +50,6 @@ const locale = 'th-TH-u-ca-gregory'
 
 describe('doc examples (report-view.ts)', () => {
   it('match the e.g. lines', () => {
-    expect(periodName('month', { from: '2026-10-01', to: '2026-10-31' }, locale)).toBe('ต.ค. 2026')
-    expect(periodName('quarter', { from: '2026-07-01', to: '2026-09-30' }, locale)).toBe('Q3 2026')
-    expect(periodName('custom', { from: '2026-10-01', to: '2026-10-15' }, locale)).toBe(
-      '01/10/2026 – 15/10/2026'
-    )
     expect(sharePercent(1, 3, locale)).toBe('33.3%')
     expect(sharePercent(5, 0, locale)).toBe('0%')
   })
