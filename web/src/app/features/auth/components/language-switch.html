@@ -1,17 +1,26 @@
-<div
-  role="group"
-  class="flex rounded-full bg-muted p-1 text-sm"
-  [attr.aria-label]="'account.language' | transloco"
->
-  @for (language of languages; track language.id) {
-    <button
-      type="button"
-      class="min-h-11 rounded-full px-3 text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:bg-background aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-sm"
-      [attr.lang]="language.id"
-      [attr.aria-pressed]="languageService.language().id === language.id"
-      (click)="select(language.id)"
-    >
-      {{ language.label }}
-    </button>
-  }
+<!-- Drawn like the sheets' header switch (`app-sheet-switch`), but a choice, not tabs. -->
+<div class="tpn-glass rounded-full">
+  <div
+    role="group"
+    class="relative grid auto-cols-fr grid-flow-col px-[3px]"
+    [attr.aria-label]="'account.language' | transloco"
+  >
+    <app-switch-thumb
+      class="rounded-full bg-primary"
+      [sides]="languages.length"
+      [place]="place()"
+      [inset]="3"
+    />
+    @for (language of languages; track language.id) {
+      <button
+        type="button"
+        class="tpn-hit flex h-9 min-w-16 items-center justify-center rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:text-primary-foreground"
+        [attr.lang]="language.id"
+        [attr.aria-pressed]="languageService.language().id === language.id"
+        (click)="select(language.id)"
+      >
+        {{ language.label }}
+      </button>
+    }
+  </div>
 </div>

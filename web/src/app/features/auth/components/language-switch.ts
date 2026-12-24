@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core'
+import { Component, computed, inject } from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { LANGUAGES, LanguageService } from '@/core/i18n'
 import type { Language } from '@/core/i18n'
+import { SwitchThumb } from '@/shared/components/switch-thumb'
 
 /**
  * TH | EN, for screens before sign-in (the account page isn't reachable yet). The codes read the
@@ -9,12 +10,15 @@ import type { Language } from '@/core/i18n'
  */
 @Component({
   selector: 'app-language-switch',
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, SwitchThumb],
   templateUrl: './language-switch.html',
 })
 export class LanguageSwitch {
   languageService = inject(LanguageService)
   languages = LANGUAGES
+  place = computed(() =>
+    this.languages.findIndex((language) => language.id === this.languageService.language().id)
+  )
 
   select(id: Language): void {
     this.languageService.setLanguage(id).catch((error: unknown) => {
