@@ -138,6 +138,7 @@ border-border` (cards), `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, 
 | Error, offline, destructive | `text-destructive`, `bg-destructive/10`                            |
 | Lines                       | `border-border`                                                    |
 | Income / expense amounts    | `text-income` / `text-expense`                                     |
+| A link to view a book       | `text-book-link`, `bg-book-link/15` (its icon only)                |
 
 - **Money and status colours are the same green / red in every theme**, so their meaning never
   changes with the look; `--income` / `--expense` pass 4.5:1 on `--background` and `--card`.
@@ -145,6 +146,8 @@ border-border` (cards), `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, 
 - **The accent is for "you are here" and "do this", nothing else**: the ➕, the one primary
   button, the active tab, the selected option, the focus ring. Never decoration, headings or
   amounts.
+- **`--book-link` is teal in every theme** (`styles.css`; owner, 2026-12): it tells a link from the
+  people in the same list, so it can't be the accent, which changes with the theme.
 
 **User colours** (book, wallet and category `color`) arrive as data and are the only raw
 colours allowed: the icon circle's background, always with a **white glyph**. Never text on
@@ -329,7 +332,10 @@ text-destructive`) and the action it blocks is disabled.
   is removed at the limit (the "limit" line stays under the list) and in order mode; offline both
   stay, disabled. A list of several kinds keeps one ＋, which opens a short pick sheet of the kinds,
   each named with a line of examples (รายการซ้ำ: "รายรับ / รายจ่าย", "โอนระหว่างกระเป๋า"), never
-  a second add button; with one kind possible it opens that form at once. An action on the
+  a second add button; with one kind possible it opens that form at once. A page that adds **two
+  different things** (การแชร์: a member, a link) has no toolbar: two equal cards on top, each a tinted
+  icon circle, the action's name and what it does, over one list (owner, 2026-12,
+  [mock-up](../docs/features/mockups/sharing-add-3.html)). An action on the
   whole page rather than the list (คืนเงิน on a debt's page) sits on the page's hero card
   instead. The app header never takes a page's actions: it is the app's
   (‹ or the book, the title, the sync status).

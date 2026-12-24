@@ -16,6 +16,27 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: One page for sharing (SP, 2026-12-24)
+
+The links to view a book (#34) gave แชร์กระเป๋า a second ＋ that looked just like the first, and up to
+five headings of equal weight. Web, plus two words in the API's invitation email; no migration. Specs:
+[sharing.md](features/sharing.md), [book-link.md](features/book-link.md) (Web screens). Mock-ups:
+[sharing-add.html](features/mockups/sharing-add.html) (text buttons),
+[sharing-add-2.html](features/mockups/sharing-add-2.html) (three layouts),
+[sharing-add-3.html](features/mockups/sharing-add-3.html) (the colours).
+
+- **Two cards, then one list** (layout 1): each card says what it gives before it is tapped, and members,
+  pending invites and links answer one question, who can open this book. Turned down: a card per
+  way (still many headings), tabs (an open link is easily forgotten behind one).
+- **Plain cards, colour in the icons only** (1C): two gold cards shouted equally. A link is teal, a new
+  token that is the same in every theme. Turned down: one gold card (1A), a gold and a teal one (1B).
+- **The page is now การแชร์ / Sharing**: a link shares the book, not a wallet. The invitation email
+  named the old page, and the tab by its old name; it now says ตั้งค่า › การแชร์.
+- **"มีแค่คุณคนเดียว" waits for both reads**, so it never shows while a link is still loading.
+- **Checked**: 809 API and 1,108 web specs, the build, the 30 end-to-end tests in Chromium and WebKit; by
+  hand at 375 px in Thai: dark Liquid Glass and light Classic, empty, full and offline, with members and
+  invites made up. **Not checked**: a real phone, English on screen, Indigo Night and Plum in the app.
+
 ## Done: A lost refresh answer and the blank start (fix, 2026-12-24)
 
 The owner's dev app showed only its background, and Ctrl+F5 didn't help. Two bugs in a row; both could

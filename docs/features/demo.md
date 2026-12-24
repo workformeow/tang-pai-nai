@@ -91,7 +91,7 @@ is seeded on the server and pulled to the device like any account's.
 
 9. **Turned off, with a note** (owner, 2026-11-17: shown disabled, not hidden): change email,
    set or change a password, link Google, add a phone, share a book (invite, Account ›
-   แชร์กระเป๋า), make a report link (report.md rule 19: its side of the share sheet opens, only
+   การแชร์), make a report link (report.md rule 19: its side of the share sheet opens, only
    สร้างลิงก์ is off; Account › ลิงก์ที่แชร์), make or change a book link (book-link.md), delete the account. Each shows "ใช้ไม่ได้ในโหมด Demo" / "Not available in the
    demo". The API refuses the same routes for a demo user with `403 DEMO_NOT_ALLOWED`, so
    nothing can send a mail or an SMS from a demo: `PUT` / `DELETE /auth/password`,
