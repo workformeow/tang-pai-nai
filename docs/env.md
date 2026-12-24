@@ -104,10 +104,10 @@ chats and commits.
 
 ### Live sync ([live-sync.md](features/live-sync.md))
 
-| Name            | Required  | Default    | What                                                                                                                                                      |
-| --------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LIVE_PROVIDER` | no        | `disabled` | `disabled` (timed rounds only), `local` (a stream from this API: one process, local and Docker `dev`; `setup-env` sets it in `.env.dev`), `ably` (Vercel) |
-| `ABLY_API_KEY`  | with ably | unset      | **secret**, the key of this environment's own Ably app (staging's never in production)                                                                    |
+| Name            | Required  | Default    | What                                                                                                                                          |
+| --------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIVE_PROVIDER` | no        | `disabled` | `disabled` (timed rounds only), `local` (a stream from this API: one process, local and Docker; the value in `.env.example`), `ably` (Vercel) |
+| `ABLY_API_KEY`  | with ably | unset      | **secret**, the key of this environment's own Ably app (staging's never in production)                                                        |
 
 Never `local` on Vercel: each function instance has its own listeners, and a stream would hold a
 function open.

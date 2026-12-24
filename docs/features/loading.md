@@ -66,8 +66,8 @@ anything that is already fast.
 - `layout/nav-progress/nav-progress.ts` (`app-nav-progress`): the page progress bar, in `App`'s template.
 - `layout/app-shell/app-shell.ts`: the `loading` gate's loader (rule 4).
 
-## Open questions
+## Decisions
 
-None. Settled 2026-11-15 (owner, from the mock-up): splash frames 2–4 with wording option ก, one
+Settled 2026-11-15 (owner, from the mock-up): splash frames 2–4 with wording option ก, one
 loader on a new device, no bar for background sync, the creeping bar for page changes, no
 preloading for now.

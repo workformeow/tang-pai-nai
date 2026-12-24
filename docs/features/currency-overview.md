@@ -42,7 +42,7 @@ None. Every figure is an aggregate over the local database, read like the Report
    debts never income or expense.
 6. **The way in shows only while the book's counted wallets hold more than one currency.**
 7. A shared book in use doesn't show it, as with every report page (sharing.md: the Reports
-. The Reports tag filter ([tag.md](tag.md) rule 9) applies here too, with the same chip on
+   . The Reports tag filter ([tag.md](tag.md) rule 9) applies here too, with the same chip on
    top; the end balance hides while it is on.
 
 ## Endpoints
@@ -70,9 +70,7 @@ None.
   next to the Reports tab's own signals; the period signals are shared.
 - `formatMoney(…, signed)` (`@/shared/utils`) writes the signed net.
 
-## Open questions
-
-None.
+## Decisions
 
 **Decided while building** (owner, 2026-11-17): the name is **ภาพรวม** / **Overview**, not
 "ภาพรวมทุกสกุล"; a currency with no money moving in the period has no row; "n กระเป๋า" counts

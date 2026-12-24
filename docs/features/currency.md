@@ -1,11 +1,10 @@
 # Currency
 
-> Status: the master table was built with offline sync 4a.2 (#5): code in
-> `api/src/features/currency/`, the web app reads the pulled copy from its local database
-> (`currencies` table). **#23 Currency picker: built** (owner, 2026-11, from the mock-ups
-> `mockups/currency-picker.html` (the picker is layout **2B**), `mockups/currency-picker-2.html`
-> (the transaction sheet, the Wallets tab) and `mockups/report-currency.html` (Reports, **B**)):
-> migration `0022_currency_picker`, `sheets/currency-pick`, `shared/components/currency-flag`.
+> Status: **Built** (#5 with offline sync 4a.2; #23 the picker). API: `api/src/features/currency/`,
+> migration `0022_currency_picker`. Web: the pulled `currencies` table, `sheets/currency-pick`,
+> `shared/components/currency-flag`. Mock-ups of #23: `mockups/currency-picker.html` (the picker
+> is layout **2B**), `mockups/currency-picker-2.html` (the transaction sheet, the Wallets tab),
+> `mockups/report-currency.html` (Reports, **B**).
 
 ## Purpose
 
@@ -43,13 +42,13 @@ order below and sets `minorUnit` 0 for LAK and TWD (2 in 0005) **only if no wall
 
 The set (#23), in `sortOrder` order; **bold** = `minorUnit` 0, the rest 2:
 
-| Group (web)   | Codes                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| เอเชีย        | THB, **JPY**, **KRW**, CNY, HKD, MOP, **TWD**, SGD, MYR, **VND**, **LAK**, **KHR**, **IDR**, PHP, **MMK**, INR |
-| ตะวันออกกลาง  | AED                                                                                                    |
-| ยุโรป         | EUR, GBP, CHF, TRY                                                                                     |
-| อเมริกา       | USD, CAD                                                                                               |
-| โอเชียเนีย    | AUD, NZD                                                                                               |
+| Group (web) | Codes                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| เอเชีย       | THB, **JPY**, **KRW**, CNY, HKD, MOP, **TWD**, SGD, MYR, **VND**, **LAK**, **KHR**, **IDR**, PHP, **MMK**, INR |
+| ตะวันออกกลาง | AED                                                                                                            |
+| ยุโรป        | EUR, GBP, CHF, TRY                                                                                             |
+| อเมริกา      | USD, CAD                                                                                                       |
+| โอเชียเนีย    | AUD, NZD                                                                                                       |
 
 New in #23: MOP, KHR, IDR, PHP, MMK, INR, AED, CHF, TRY, CAD, NZD.
 

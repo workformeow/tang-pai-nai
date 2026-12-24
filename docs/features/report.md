@@ -15,7 +15,7 @@ transactions as the Transactions tab and never stores a total (ROADMAP → Money
 
 ## Out of scope
 
-- Budgets (in the backlog since #10), events / trips (#14), CSV export (#15, [export.md](export.md); search and filters were dropped).
+- Budgets (in the backlog since #10), events / trips (#14), the Excel export (#15, [export.md](export.md); search and filters were dropped).
 - Converting between currencies (ROADMAP → Backlog "FX / multi-currency reports"): every figure
   is in one currency at a time.
 - Shared wallets seen as a member (#16): the report covers the signed-in user's own wallets.
@@ -221,7 +221,7 @@ Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md 
 - **Transfer**: never income or expense (transfer rule 5).
 - **Budget** (backlog) would reuse the by-category aggregate.
 
-## Open questions
+## Decisions
 
 **Settled at the start of #10** (owner, round 1 of the mock-up):
 

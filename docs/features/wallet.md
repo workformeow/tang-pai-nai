@@ -1,12 +1,9 @@
 # Wallet
 
-> Status: **Built** in #6.2; `hiddenCategoryIds` and the "หมวดหมู่ที่ใช้" row in 7.2. API:
-> `api/src/features/wallet/` (sync handler only; tables `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets` (Wallets tab),
-> `layout/` (wallet sheet, first-wallet step). Rules 4's and 6's "has transactions" and the
-> real balance came with #8.1 (device + server check for the currency); members (#16).
-> #27 (archive cleanup): archiving only hides a wallet, its money still counts in the total
-> (rules 6–7); `hiddenCategoryIds` became `unusedCategoryIds`; the form's archive and delete
-> became action rows.
+> Status: **Built** (6.2; the category list per wallet in 7.2, real balances in #8.1, members in
+> #16, archive cleanup in #27). API: `api/src/features/wallet/` (sync handler only; tables
+> `wallets` and `wallet_members`). Web: `core/wallet` (`WalletService`), `features/wallets`
+> (Wallets tab), `sheets/wallet-sheet`, `layout/wallet-first-step`.
 
 ## Purpose
 
@@ -175,7 +172,7 @@ books (OpenAPI `SyncWalletRow`). Online `GET`s for members of shared wallets arr
 The owner's wallets live in the local database and change through sync (offline-sync rules
 8–12). Shared wallets follow offline-sync rules 13–16 from #16.
 
-## Open questions
+## Decisions
 
 Settled before 6.2 (owner, in the 6.1 session):
 
@@ -204,5 +201,5 @@ Settled before 6.2 (owner, in the 6.1 session):
 - **Wallet filter and time range on the Transactions tab** (#8, owner's direction, Money
   Lover style): the wallet switcher sits at the **header centre**, and a **⋮ menu** at the
   header right holds the filters: view by day / month (default, the current month) / quarter /
-  year / all / custom range. Layout to confirm at the start of #8 (see transaction.md → Open
-  questions).
+  year / all / custom range. Layout to confirm at the start of #8 (see transaction.md →
+  Decisions).

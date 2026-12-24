@@ -1,6 +1,6 @@
 # Recurring transactions
 
-> Status: **Built** (#12; Open questions: what the owner settled). API:
+> Status: **Built** (#12; Decisions: what the owner settled). API:
 > `api/src/features/recurring/` (sync handler only) and the sync service's `keepsStored` /
 > `sameChange` hooks. Web: `core/recurring` (`RecurringService`, `schedule.ts`,
 > `occurrence-id.ts`, `describe.ts`), `sheets/repeat-view` / `repeat-row` in the transaction
@@ -260,7 +260,7 @@ Glossary: รายการซ้ำ / Recurring, ทำซ้ำ / Repeat, ถ
 - **Book**: `BOOK_CHILD_TABLES` (rule 16).
 - **Reports**: read recorded rows only (projected ones never count).
 
-## Open questions
+## Decisions
 
 **Settled at the start of #12** (owner: "ตามเสนอ", every proposal of round 1 of the mock-up):
 

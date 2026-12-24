@@ -1,12 +1,10 @@
 # Offline & sync
 
-> Status: **Built** (rules 1–12; rules 13 and 15 with sharing 16.1, 14 and 16 with 16.2: [sharing.md](sharing.md)). Built in two parts
-> (decided at the start of #4a, one PR each): **4a.1** trusted device, encrypted local database,
-> PIN lock and the wipe rules (rules 1–7, web only: the API already answers `SESSION_REVOKED` /
-> `SESSION_EXPIRED`); **4a.2** sync (rules 8–12: sync tables, `/sync/push`, `/sync/pull`,
-> outbox, sync status). Server code lives in `api/src/features/sync/` with the per-table
-> registry in `api/src/core/sync/`. The web side (local database, outbox, sync rounds, app lock)
-> lives in `web/src/app/core/offline/`; the sync pill and sheet in `web/src/app/layout/`.
+> Status: **Built** (4a.1: rules 1–7; 4a.2: rules 8–12; rules 13–16 with sharing 16.1 and 16.2,
+> [sharing.md](sharing.md)). API: `api/src/features/sync/`, the per-table registry in
+> `api/src/core/sync/`. Web: `web/src/app/core/offline/` (local database, vault, outbox, sync
+> rounds), `features/auth/pages/lock-page` (PIN lock), `layout/sync-status` and
+> `sheets/sync-sheet`.
 
 ## Purpose
 
@@ -109,7 +107,7 @@ its row for a second create quietly: [recurring.md](recurring.md) rule 9).
 
 ### Device: local database (web)
 
-- **Engine** (decided at the start of #4a after a spike, see Open questions): the official SQLite
+- **Engine** (decided at the start of #4a after a spike, see Decisions): the official SQLite
   WASM build (`@sqlite.org/sqlite-wasm`) running **in memory**. The whole database is
   exported, encrypted (rule 4) and saved as **one snapshot in IndexedDB** (`tpn-vault`); opening
   the app decrypts it back into memory. The wasm file is copied to `/sqlite/` and prefetched by the service worker, so it
@@ -379,7 +377,7 @@ opens.
 - **App shell (#3)** provides the service worker and storage persistence only. The local database
   and sync arrive with #4a.
 
-## Open questions
+## Decisions
 
 - **Local database library**: decided at the start of #4a, **SQLite WASM in memory + one
   encrypted snapshot in IndexedDB** (Data model → Device). Spike in headless Chromium with made-up
@@ -405,6 +403,9 @@ opens.
   tables synced in 4a.2), rather than a table that exists only in the API tests: that way the
   web app's outbox, offline writes, two devices, conflicts and rejections can be tried for real.
 - **Sync status**: decided at the start of 4a.2, one pill in the header (Web screens).
+
+## Open questions
+
 - **Auto-lock timeout** 5 min and **PIN length** 6: adjustable in settings later? (With the PIN
   optional since after #16.2, a choice of timeout, e.g. at once / 1 / 5 / 15 min, is the next step
   for those who keep it on.)

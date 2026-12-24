@@ -1,10 +1,9 @@
 # Transaction
 
-> Status: **8.1 built** (the table, the form, the Transactions tab with its Money Lover header,
-> real balances, the "has transactions" rules of wallets and categories). **8.2 built**: quick
-> amounts, toasts on top, "ใช้บ่อย" categories, copy, save and add another, the last type. API: `api/src/features/transaction/`
-> (sync handler only). Web: `core/transaction` (`TransactionService`, `period.ts`),
-> `layout/transactions-header`, `sheets/transaction-sheet`, `sheets/view-wallet-sheet`,
+> Status: **Built** (8.1 the table, the form and the Transactions tab; 8.2 quick amounts, "ใช้บ่อย",
+> copy, save and add another). API: `api/src/features/transaction/` (sync handler only). Web:
+> `core/transaction` (`TransactionService`, `period.ts`), `layout/transactions-header`,
+> `sheets/transaction-sheet`, `sheets/view-wallet-sheet`,
 > `shared/components/period/custom-range-sheet`, `features/transactions` (the Transactions tab).
 
 ## Purpose
@@ -23,7 +22,7 @@ a few taps from the centre ➕.
 - Recurring rules ([recurring.md](recurring.md), #12: a rule records its occurrences as
   ordinary transactions with `recurringId`), events / trips (#14), attachments and receipt photos, the AI / chat
   entry of the reference app (backlog).
-- Search and filter beyond month + wallet: dropped at the start of #15 (owner); CSV export is in
+- Search and filter beyond month + wallet: dropped at the start of #15 (owner); the Excel export is in
   Account ([export.md](export.md)).
 
 ## Data model
@@ -297,7 +296,7 @@ delete online only (offline-sync rules 13–16, [sharing](sharing.md) rules 10�
   parent category's total includes its children's. `list` takes a filter (categories, counted
   or left-out rows, a currency) for the report's pages.
 
-## Open questions
+## Decisions
 
 Settled at the start of #8 (owner): the Money Lover header comes in 8.1 rather than a temporary
 month stepper (no build-then-remove); no time of day (rule 13); archived wallets and categories

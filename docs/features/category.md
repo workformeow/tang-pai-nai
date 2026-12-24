@@ -1,24 +1,12 @@
 # Category
 
-> Status: **Built** in #7: 7.1 (categories, the default set, Account › หมวดหมู่) and 7.2
-> (hiding per wallet, rule 13, from the wallet form and the category form). Revised at the start
-> of #7 (one set per book, the default set written with the book, a wallet can hide
-> categories). API: `api/src/features/category/` (sync handler only), `wallets.unusedCategoryIds`
-> in `features/wallet`. Web: `core/category` (`CategoryService`),
-> `core/book/default-categories.ts`, `core/wallet/unused-categories.ts`,
-> `sheets/category-sheet`, `sheets/wallet-sheet`, `features/account/pages/categories-page`.
-> #8.1 made rules 4 and 6's "has transactions" real (type: device + server check) and built the
-> transaction form's picker; sub-categories show in their parent's tinted panel (DESIGN.md §6).
-> **7.3 (merge, rule 15): built** (PR #26, tests in the follow-up): `core/database/category-merge.ts`
-> and the sync hooks `resolve` / `followUp` on the API; `core/category/category-merge.ts`,
-> `CategoryService.merge` and the sheet's `merge` view (`sheets/category-merge`: pick, then confirm) on the web.
-> **#26 (action rows and copy to the other type, rule 16): built**, web only:
-> `CategoryService.openCopy` / `copyParent`, the sheet's `actions` rows.
-> **#27 (archive cleanup): built.** One "ซ่อน" (hide) replaces archive and the derived
-> "ปิดใช้งาน": `isArchived` became `isHidden` and `hiddenCategoryIds` became
-> `unusedCategoryIds` ("ไม่ใช้"), migration `0024_archive_cleanup` and device step 17
-> (rules 2, 7, 11, 13). Mock-up: [mockups/archive-cleanup.html](mockups/archive-cleanup.html)
-> (owner's choice L1).
+> Status: **Built** (7.1–7.3, #26, #27). API: `api/src/features/category/` (sync handler only),
+> `core/database/category-merge.ts` (merge, rule 15), `wallets.unusedCategoryIds` in
+> `features/wallet`. Web: `core/category` (`CategoryService`, `category-merge.ts`),
+> `core/book/default-categories.ts`, `core/wallet/unused-categories.ts`, `sheets/category-sheet`,
+> `sheets/category-merge`, `sheets/category-move`, `features/account/pages/categories-page`.
+> Mock-up of #27: [mockups/archive-cleanup.html](mockups/archive-cleanup.html) (the owner chose
+> L1). How each part was built: [history](../history.md).
 
 ## Purpose
 
@@ -354,7 +342,7 @@ Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อ
   counts as income or expense. Reports and budgets group by category; a parent's total includes
   its children.
 
-## Open questions
+## Decisions
 
 Settled at the start of 7.3 (owner; mock-up of the views:
 [mockups/category-merge.html](mockups/category-merge.html)): a category merges into **any**

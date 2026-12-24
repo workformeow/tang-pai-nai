@@ -174,6 +174,13 @@ enforced and auto-fixed by `npm run fix`. Don't turn an injected class into a ty
 **Formatting** — Prettier: 2 spaces, single quotes, no semicolons, trailing commas `es5`, width
 100; Tailwind classes sorted by `prettier-plugin-tailwindcss`.
 
+**Lint** — the API's baseline (ROADMAP → Locked decisions) plus what only Angular needs:
+`angular-eslint` and its template rules, `component-max-inline-declarations`,
+`local/component-folder`, the layers (`layerConfigs`, `ownFeatureConfigs`) and
+`tseslint.configs.stylistic`. Node-only rules (`n/*`, `no-process-env`) stay out. Updating
+packages: [`docs/updating-dependencies.md`](../docs/updating-dependencies.md) (`@angular/*`
+with `ng update`, never `ncu`).
+
 **TypeScript** — `strict`; no `any` (`unknown` + narrowing); unused params start with `_`; every
 Promise awaited or handled; only `console.warn` / `console.error`. A pure function's doc shows
 what it returns with real calls (owner's rule), checked by its spec:

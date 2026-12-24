@@ -1,6 +1,6 @@
 # Debt / loan
 
-> Status: **Built** (#13; Open questions: what the owner settled). API: `api/src/features/debt/`
+> Status: **Built** (#13; Decisions: what the owner settled). API: `api/src/features/debt/`
 > (two sync handlers), `api/src/core/database/debt-link.ts` (a row's `debtId`, read by the
 > transaction and recurring handlers too). Web: `core/debt` (`DebtService`),
 > `core/wallet/debt-tables.ts` (the tables and their SQL, read by name by wallets, categories,
@@ -234,7 +234,7 @@ Forgive, ผ่อน / Instalment, กำหนดคืน / Due.
 - **Reports**: entries count only in the balances (rule 7).
 - **Book**: `BOOK_CHILD_TABLES` (rule 10).
 
-## Open questions
+## Decisions
 
 **Decided while building** (owner: "ยืนยัน", from the Playwright screenshots): a forgiven rest
 is two rows in one wallet (rule 4); "ผ่อนเป็นงวด" is monthly only; a `debt` rule's schedule

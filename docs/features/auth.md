@@ -1,14 +1,11 @@
 # Auth
 
-> Status: **4.1 built** (email code + magic link, sessions, sign-out, `/auth/me`); **4.2 built**
-> (optional password, recent auth, step-up code); **4.3 built** (Google sign-in); **4.4a built**
-> (Account › Security: sessions, linking / unlinking Google, mail on credential change, rules
-> 28–31); **4.4b built** (phone OTP, rules 21–27); **profile built** (display name, rule 33). See
-> [history](../history.md#done-auth-4).
-> Code lives in `src/features/auth/`, token helpers in
-> `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`.
-> Adapted from `tripsurance-be/src/features/auth/` (refresh rotation, sessions, httpOnly cookie,
-> dummy-hash timing guard); what changed from it and why is in
+> Status: **Built** (4.1–4.4b, the display name, #32 optimistic start); phone (4.4b) is hidden
+> on the web behind `PHONE_FEATURE`. API: `src/features/auth/`, token helpers in
+> `src/core/security/`, the `authenticate` middleware in `src/core/http/authenticate.ts`. Web:
+> `core/auth`, `features/auth`. Adapted from `tripsurance-be/src/features/auth/` (refresh
+> rotation, sessions, httpOnly cookie, dummy-hash timing guard). How each part was built:
+> [history](../history-before-2026-12.md#done-auth-4); what changed from tripsurance and why:
 > [history](../history.md#done-docs-refactor-designmd-and-auth-2026-12-12).
 
 ## Purpose
@@ -420,32 +417,32 @@ SMS provider prints the code, so the whole flow is testable without an SMS accou
 
 All live under `/auth`, on the public router. "Bearer" = needs `authenticate`.
 
-| Method | Path                     | Auth   | What                                                           | Part |
-| ------ | ------------------------ | ------ | -------------------------------------------------------------- | ---- |
-| POST   | `/auth/email/start`      | —      | Send code + magic link (always `202`)                          | 4.1  |
-| POST   | `/auth/email/verify`     | —      | `{ email, code }` or `{ token }` → user + access token; cookie | 4.1  |
-| POST   | `/auth/password/sign-in` | —      | Email + password → user + access token; cookie                 | 4.2  |
-| PUT    | `/auth/password`         | Bearer | Set or change password (recent auth); revokes other sessions   | 4.2  |
-| DELETE | `/auth/password`         | Bearer | Remove password (recent auth)                                  | 4.2  |
-| POST   | `/auth/reauth/start`     | Bearer | Mail a step-up code to the user's own email (rule 13)          | 4.2  |
-| POST   | `/auth/reauth/verify`    | Bearer | `{ code }` → `authTime` = now on the current session family    | 4.2  |
-| POST   | `/auth/phone/start`      | —      | Send SMS code to a verified number (always `202`)              | 4.4b |
-| POST   | `/auth/phone/verify`     | —      | `{ phone, code }` → user + access token; cookie                | 4.4b |
-| POST   | `/auth/phone`            | Bearer | Add or change number (recent auth): send `verify_phone` code   | 4.4b |
-| POST   | `/auth/phone/confirm`    | Bearer | `{ code }` → save the number as verified                       | 4.4b |
-| DELETE | `/auth/phone`            | Bearer | Remove the number (recent auth)                                | 4.4b |
-| GET    | `/auth/providers`        | —      | `{ google, phone, botCheckSiteKey }` (rules 14, 21, 32)        | 4.3  |
-| GET    | `/auth/google/start`     | —      | Redirect to Google (PKCE + state + nonce)                      | 4.3  |
-| GET    | `/auth/google/callback`  | —      | Finish Google sign-in or link; redirects to web                | 4.3  |
-| POST   | `/auth/google/link`      | Bearer | Start linking Google (recent auth) → `{ authorizationUrl }`    | 4.4a |
-| DELETE | `/auth/google/link`      | Bearer | Unlink Google (recent auth)                                    | 4.4a |
-| POST   | `/auth/refresh`          | cookie | Rotate refresh token → new access token                        | 4.1  |
-| POST   | `/auth/sign-out`         | cookie | Revoke current session; clear cookie                           | 4.1  |
-| GET    | `/auth/me`               | Bearer | Current user + `hasPassword` (4.2) + `identities` (4.3)        | 4.1  |
+| Method | Path                     | Auth   | What                                                           | Part    |
+| ------ | ------------------------ | ------ | -------------------------------------------------------------- | ------- |
+| POST   | `/auth/email/start`      | —      | Send code + magic link (always `202`)                          | 4.1     |
+| POST   | `/auth/email/verify`     | —      | `{ email, code }` or `{ token }` → user + access token; cookie | 4.1     |
+| POST   | `/auth/password/sign-in` | —      | Email + password → user + access token; cookie                 | 4.2     |
+| PUT    | `/auth/password`         | Bearer | Set or change password (recent auth); revokes other sessions   | 4.2     |
+| DELETE | `/auth/password`         | Bearer | Remove password (recent auth)                                  | 4.2     |
+| POST   | `/auth/reauth/start`     | Bearer | Mail a step-up code to the user's own email (rule 13)          | 4.2     |
+| POST   | `/auth/reauth/verify`    | Bearer | `{ code }` → `authTime` = now on the current session family    | 4.2     |
+| POST   | `/auth/phone/start`      | —      | Send SMS code to a verified number (always `202`)              | 4.4b    |
+| POST   | `/auth/phone/verify`     | —      | `{ phone, code }` → user + access token; cookie                | 4.4b    |
+| POST   | `/auth/phone`            | Bearer | Add or change number (recent auth): send `verify_phone` code   | 4.4b    |
+| POST   | `/auth/phone/confirm`    | Bearer | `{ code }` → save the number as verified                       | 4.4b    |
+| DELETE | `/auth/phone`            | Bearer | Remove the number (recent auth)                                | 4.4b    |
+| GET    | `/auth/providers`        | —      | `{ google, phone, botCheckSiteKey }` (rules 14, 21, 32)        | 4.3     |
+| GET    | `/auth/google/start`     | —      | Redirect to Google (PKCE + state + nonce)                      | 4.3     |
+| GET    | `/auth/google/callback`  | —      | Finish Google sign-in or link; redirects to web                | 4.3     |
+| POST   | `/auth/google/link`      | Bearer | Start linking Google (recent auth) → `{ authorizationUrl }`    | 4.4a    |
+| DELETE | `/auth/google/link`      | Bearer | Unlink Google (recent auth)                                    | 4.4a    |
+| POST   | `/auth/refresh`          | cookie | Rotate refresh token → new access token                        | 4.1     |
+| POST   | `/auth/sign-out`         | cookie | Revoke current session; clear cookie                           | 4.1     |
+| GET    | `/auth/me`               | Bearer | Current user + `hasPassword` (4.2) + `identities` (4.3)        | 4.1     |
 | PATCH  | `/auth/me`               | Bearer | `{ displayName }`: edit the profile (rule 33)                  | 2026-11 |
-| GET    | `/auth/sessions`         | Bearer | Active sessions (one per family), current one flagged          | 4.4a |
-| DELETE | `/auth/sessions/:id`     | Bearer | Revoke one other session family                                | 4.4a |
-| DELETE | `/auth/sessions`         | Bearer | Revoke all other session families → `{ revoked }`              | 4.4a |
+| GET    | `/auth/sessions`         | Bearer | Active sessions (one per family), current one flagged          | 4.4a    |
+| DELETE | `/auth/sessions/:id`     | Bearer | Revoke one other session family                                | 4.4a    |
+| DELETE | `/auth/sessions`         | Bearer | Revoke all other session families → `{ revoked }`              | 4.4a    |
 
 Exact request/response shapes go in OpenAPI (`/docs`) once the endpoints are built. Every `user`
 in a response (sign-in, refresh, `/auth/me`, `PUT /auth/password`) carries `hasPassword` and
