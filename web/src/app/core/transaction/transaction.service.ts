@@ -238,7 +238,7 @@ export class TransactionService {
 
   /**
    * The list's rows (rule 13's order): `list` merged with the transfer sides in view, a
-   * transfer's outgoing side first (transfer → Web screens, Q5).
+   * transfer's incoming side first (transfer → Web screens, Q5).
    */
   entries(range: DayRange, walletIds: readonly string[] | null = null): EntryItem[] {
     const transactions = this.list(range, walletIds)
@@ -276,7 +276,7 @@ export class TransactionService {
 
   /**
    * The sides of the current book's live transfers in `range` whose wallet is in
-   * `walletIds` (all when null), in rule 13's order, the outgoing side first.
+   * `walletIds` (all when null), in rule 13's order, the incoming side first.
    */
   transferSides(range: DayRange, walletIds: readonly string[] | null = null): TransferItem[] {
     const bookId = this.bookService.current()?.id
@@ -318,7 +318,7 @@ export class TransactionService {
         db
           .selectObjects(
             `${out.sql} UNION ALL ${into.sql}
-             ORDER BY occurred_on DESC, created_at DESC, id DESC, side DESC`,
+             ORDER BY occurred_on DESC, created_at DESC, id DESC, side`,
             [...out.params, ...into.params]
           )
           .map((row) => ({

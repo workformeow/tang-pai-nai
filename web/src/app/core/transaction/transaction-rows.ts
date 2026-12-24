@@ -56,12 +56,12 @@ export const toEventOption = (row: Record<string, unknown>): EventOption => ({
 export const signedAmount = (amount: number, type: CategoryType): number =>
   type === 'income' ? amount : -amount
 
-/** Rule 13's order (negative: `a` shows first); a transfer's outgoing side before its incoming. */
+/** Rule 13's order (negative: `a` shows first); a transfer's incoming side above its outgoing. */
 const compareEntries = (a: EntryItem, b: EntryItem): number =>
   b.occurredOn.localeCompare(a.occurredOn) ||
   b.createdAt - a.createdAt ||
   b.id.localeCompare(a.id) ||
-  (a.kind === 'transfer' && a.side === 'out' ? -1 : 0)
+  (a.kind === 'transfer' && a.side === 'in' ? -1 : 0)
 
 /** Two lists in rule 13's order merged into one (one pass). */
 export const mergeEntries = (a: readonly EntryItem[], b: readonly EntryItem[]): EntryItem[] => {
