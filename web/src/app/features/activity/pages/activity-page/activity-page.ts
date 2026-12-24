@@ -43,7 +43,7 @@ interface ActivityDay {
 }
 
 /**
- * ⋮ → กิจกรรม (docs/features/shared-activity.md): who added, edited or deleted which transaction
+ * การเงิน › กิจกรรม (docs/features/shared-activity.md): who added, edited or deleted which transaction
  * in the book's shared wallets over the last 90 days, newest first, by day.
  */
 @Component({

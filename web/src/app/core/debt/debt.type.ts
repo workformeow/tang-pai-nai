@@ -163,7 +163,7 @@ export const DEBT_LIMITS = {
 } as const
 
 /** Where the debts live (debt → Web screens, Q9). */
-export const DEBTS_ROUTE = '/wallets/debts'
+export const DEBTS_ROUTE = '/finance/debts'
 
 /** Per book on the device (the interest category per debt), wiped with it. */
 export const DEBT_PREF_PREFIX = 'tpn-book:debt:'

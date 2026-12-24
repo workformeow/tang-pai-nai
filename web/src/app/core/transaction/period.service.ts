@@ -167,6 +167,15 @@ export class PeriodService {
     }
   }
 
+  /** A choice in the "ดูตาม" menu: "กำหนดเอง" asks for its range first. */
+  chooseUnit(unit: PeriodUnit): void {
+    if (unit === 'custom') {
+      this.customSheet.set(true)
+      return
+    }
+    this.selectUnit(unit)
+  }
+
   /** A custom range (from ≤ to); not remembered, so the book comes back on its unit. */
   selectCustom(range: DayRange): void {
     this.unit.set('custom')

@@ -22,17 +22,16 @@ import { formatAmount } from '@/shared/utils'
 const FIX_ROUTES: Readonly<Record<string, string>> = {
   books: '/account/books',
   categories: '/account/categories',
-  // The wallet sheet lives in the shell, so it opens on the tab itself (even its first-wallet step).
-  [WALLET_TABLE]: '/wallets',
+  [WALLET_TABLE]: '/account/wallets',
   transactions: '/transactions',
   transfers: '/transactions',
   // The rule's sheet opens from the rules page, which reads its kind (recurring.md).
-  recurring_rules: '/account/recurring',
+  recurring_rules: '/finance/recurring',
   // The debts page opens a debt's or an entry's sheet with the refused values (debt.md).
-  debts: '/wallets/debts',
-  debt_entries: '/wallets/debts',
+  debts: '/finance/debts',
+  debt_entries: '/finance/debts',
   // The events page opens the event sheet with the refused values (event.md).
-  events: '/transactions/events',
+  events: '/finance/events',
   // The tags page opens the tag sheet with the refused values (tag.md).
   tags: '/account/tags',
 }

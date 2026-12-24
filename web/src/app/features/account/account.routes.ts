@@ -43,6 +43,12 @@ export default [
     loadComponent: async () => import('./pages/books-page/books-page').then((m) => m.BooksPage),
   },
   {
+    path: 'wallets',
+    title: 'title.walletsManage',
+    loadComponent: async () =>
+      import('./pages/wallets-manage-page/wallets-manage-page').then((m) => m.WalletsManagePage),
+  },
+  {
     path: 'categories',
     title: 'title.categories',
     loadComponent: async () =>
@@ -59,12 +65,6 @@ export default [
     title: 'title.sharing',
     loadComponent: async () =>
       import('./pages/sharing-page/sharing-page').then((m) => m.SharingPage),
-  },
-  {
-    path: 'recurring',
-    title: 'title.recurring',
-    loadComponent: async () =>
-      import('./pages/recurring-page/recurring-page').then((m) => m.RecurringPage),
   },
   {
     path: 'export',

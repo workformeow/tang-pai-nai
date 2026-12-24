@@ -6,18 +6,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import {
-  lucideChevronDown,
-  lucideChevronRight,
-  lucideGripVertical,
-  lucidePlus,
-  lucideShapes,
-} from '@ng-icons/lucide'
+import { lucideChevronRight, lucideGripVertical, lucidePlus, lucideShapes } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { BookService } from '@/core/book'
 import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import type { Category, CategoryType } from '@/core/category'
 import { LanguageService } from '@/core/i18n'
+import { BookCard } from '@/features/account/components/book-card'
 import { EmptyState } from '@/shared/components/empty-state'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
@@ -38,6 +33,7 @@ import type { TabRowOption } from '@/shared/components/tab-row'
     TranslocoPipe,
     NgIcon,
     HlmButton,
+    BookCard,
     EmptyState,
     IconBadge,
     TabRow,
@@ -50,7 +46,6 @@ import type { TabRowOption } from '@/shared/components/tab-row'
   ],
   providers: [
     provideIcons({
-      lucideChevronDown,
       lucideChevronRight,
       lucideGripVertical,
       lucidePlus,

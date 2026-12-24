@@ -1,0 +1,40 @@
+<button
+  #button
+  type="button"
+  class="tpn-hit flex size-9 items-center justify-center tpn-glass rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="
+    ('transactions.viewBy' | transloco) + ' ' + ('transactions.unit.' + unit() | transloco)
+  "
+  (click)="toggle()"
+>
+  <ng-icon name="lucideCalendarRange" size="18" aria-hidden="true" />
+</button>
+@if (open()) {
+  <div
+    #menu
+    role="menu"
+    tabindex="-1"
+    class="absolute top-full right-0 z-30 mt-1 min-w-48 rounded-xl border border-border bg-popover py-1.5 text-popover-foreground shadow-lg"
+    [attr.aria-label]="'transactions.viewBy' | transloco"
+    (keydown)="onKey($event)"
+  >
+    @for (item of units(); track item) {
+      <button
+        type="button"
+        role="menuitemradio"
+        class="flex min-h-11 w-full items-center justify-between gap-6 px-4 text-left text-base focus-visible:bg-muted focus-visible:outline-none"
+        [class.font-semibold]="item === unit()"
+        [class.text-brand]="item === unit()"
+        [attr.aria-checked]="item === unit()"
+        (click)="choose(item)"
+      >
+        {{ 'transactions.unit.' + item | transloco }}
+        @if (item === unit()) {
+          <ng-icon name="lucideCheck" size="18" aria-hidden="true" />
+        }
+      </button>
+    }
+  </div>
+}

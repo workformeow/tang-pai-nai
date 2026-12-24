@@ -5,14 +5,15 @@
   "nav": {
     "main": "Main menu",
     "transactions": "Transactions",
-    "wallets": "Wallets",
+    "finance": "Finance",
     "add": "Add transaction",
     "reports": "Reports",
     "account": "Settings"
   },
   "title": {
     "transactions": "Transactions",
-    "wallets": "Wallets",
+    "finance": "Finance",
+    "walletsManage": "Manage wallets",
     "reports": "Reports",
     "account": "Settings",
     "signIn": "Sign in",
@@ -135,7 +136,10 @@
     "copy": "Copy as new",
     "frequent": "Frequent",
     "allCategories": "All",
-    "cardOwed": "Owed {{amount}}"
+    "cardOwed": "Owed {{amount}}",
+    "formSwitch": "What to add",
+    "formTransaction": "Income/Expense",
+    "formTransfer": "Transfer"
   },
   "wallets": {
     "firstHeading": "Add your first wallet",
@@ -182,6 +186,7 @@
     "orderHint": "Press and hold a handle, then drag to reorder",
     "dragItem": "Move {{name}} (press and hold, then drag, or use the arrow keys)",
     "editItem": "Edit {{name}}, balance {{balance}}",
+    "bookLabel": "Wallets of book",
     "limit": "This book uses 20 wallets. Archive or delete one you don’t use to add another.",
     "iconHeading": "Icon and colour",
     "changeIcon": "Change icon and colour",
@@ -197,7 +202,6 @@
     "actionsHeading": "Manage wallet",
     "archiveNote": "Off the list and pickers; its money still counts in the total",
     "unarchiveNote": "Back in the list and the pickers",
-    "sharedListHeading": "Shared with me ({{count}})",
     "creditCard": "Credit card",
     "creditCardHint": "Spending counts in reports · pay the bill with a transfer",
     "creditCardExcluded": "A credit card is never in the total",
@@ -208,6 +212,20 @@
     "nothingOwed": "Nothing owed",
     "pay": "Pay",
     "payItem": "Pay {{name}}, owed {{amount}}"
+  },
+  "finance": {
+    "track": "Keep track",
+    "debtsBorrowed": "{{count}} to pay back",
+    "debtsLent": "{{count}} to get back",
+    "debtsNone": "Nothing owed either way",
+    "recurringNext": "Next {{name}} · {{date}}",
+    "recurringIdle": "None active",
+    "recurringNone": "None yet",
+    "eventSpent": "{{name}} · spent so far",
+    "eventStarts": "{{name}} · starts {{date}}",
+    "eventsIdle": "None open",
+    "eventsNone": "No events yet",
+    "activityHint": "Who did what in shared wallets"
   },
   "categories": {
     "title": "Categories",
@@ -369,7 +387,8 @@
     "overviewEmpty": "No money moved in any currency in this period",
     "walletCount": "{{count}} wallets",
     "walletCountOne": "1 wallet",
-    "hidden": "Hidden"
+    "hidden": "Hidden",
+    "allCurrencies": "All currencies"
   },
   "account": {
     "appearance": "Appearance",
@@ -462,8 +481,6 @@
     },
     "quickAmounts": "Quick amount buttons",
     "quickAmountsHint": "A row of 20 · 50 · 100 · 500 · 1,000 above the keypad when adding a transaction; each tap adds",
-    "recurring": "Recurring",
-    "recurringHint": "{{count}} in total",
     "export": "Export to Excel",
     "exportHint": "Transactions, categories and wallets",
     "sharing": "Share wallets",
@@ -1011,7 +1028,6 @@
     "needsOnline": "Go online to edit your profile"
   },
   "activity": {
-    "menu": "Activity",
     "intro": "Changes in shared wallets, last 90 days",
     "empty": "No changes in the last 90 days",
     "added": "added",
@@ -1044,9 +1060,6 @@
   },
   "transfers": {
     "title": "Transfer",
-    "open": "Transfer",
-    "menu": "Menu",
-    "menuBack": "Back to menu",
     "summaryLine": "Transfers",
     "toWallet": "Sent to {{name}}",
     "fromWallet": "Received from {{name}}",
@@ -1072,7 +1085,6 @@
   },
   "recurring": {
     "title": "Recurring",
-    "menu": "Recurring",
     "repeat": "Repeat",
     "none": "Don't repeat",
     "fromRule": "From a recurring rule",
@@ -1176,7 +1188,6 @@
     "stoppedDebt": "“{{name}}” is closed"
   },
   "debts": {
-    "menu": "Loans",
     "borrowed": "Borrowed",
     "lent": "Lent",
     "direction": "Borrowed or lent",
@@ -1369,12 +1380,6 @@
     "paidUp": "Paid back",
     "forgiven": "Forgiven",
     "limit": "A book holds at most 100 open debts",
-    "walletsHeading": "Loans",
-    "walletsNone": "Nothing owed either way",
-    "walletsLine": {
-      "borrowed": "To pay back · {{count}}",
-      "lent": "To get back · {{count}}"
-    },
     "overdueCount": "{{count}} overdue",
     "summaryLine": "Debts (borrow/repay)",
     "linked": "Debt",
@@ -1392,7 +1397,6 @@
     }
   },
   "events": {
-    "menu": "Events",
     "field": "Event",
     "none": "None",
     "unlink": "Remove from the event",

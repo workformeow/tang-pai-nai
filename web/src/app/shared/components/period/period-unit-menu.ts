@@ -1,32 +1,33 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core'
+import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideCalendarRange, lucideCheck, lucideChevronDown } from '@ng-icons/lucide'
-import { PERIOD_UNITS, PeriodService } from '@/core/transaction'
-import type { PeriodUnit } from '@/core/transaction'
+import { lucideCalendarRange, lucideCheck } from '@ng-icons/lucide'
 
 /**
- * "ดูตาม" at the top right of a report page that has no ⋮ (the all-currencies page, #24): the
- * period both tabs share (`PeriodService`), so a change here is theirs too.
+ * "ดูตาม": the calendar button pinned at the end of `app-period-strip` (`stripEnd`) and its menu
+ * of units (day, week, month, …), the chosen one ticked.
  */
 @Component({
-  selector: 'app-report-unit-menu',
+  selector: 'app-period-unit-menu',
   imports: [TranslocoPipe, NgIcon],
-  providers: [provideIcons({ lucideCalendarRange, lucideCheck, lucideChevronDown })],
+  providers: [provideIcons({ lucideCalendarRange, lucideCheck })],
   host: {
     class: 'relative block',
     '(document:click)': 'onDocumentClick($event)',
     '(keydown.escape)': 'close(true)',
   },
-  templateUrl: './report-unit-menu.html',
+  templateUrl: './period-unit-menu.html',
 })
-export class ReportUnitMenu {
-  periodService = inject(PeriodService)
+export class PeriodUnitMenu<T extends string = string> {
   private host = inject<ElementRef<HTMLElement>>(ElementRef)
+
+  units = input.required<readonly T[]>()
+  unit = input.required<T>()
+  chosen = output<T>()
+
   private button = viewChild.required<ElementRef<HTMLElement>>('button')
   private menu = viewChild<ElementRef<HTMLElement>>('menu')
 
-  units = PERIOD_UNITS
   open = signal(false)
 
   toggle(): void {
@@ -51,13 +52,9 @@ export class ReportUnitMenu {
     }
   }
 
-  choose(unit: PeriodUnit): void {
+  choose(unit: T): void {
     this.close(true)
-    if (unit === 'custom') {
-      this.periodService.customSheet.set(true)
-    } else {
-      this.periodService.selectUnit(unit)
-    }
+    this.chosen.emit(unit)
   }
 
   onDocumentClick(event: MouseEvent): void {
@@ -66,8 +63,12 @@ export class ReportUnitMenu {
     }
   }
 
-  /** ↑ / ↓ move between the units, Home / End to the ends (menu pattern). */
+  /** ↑ / ↓ move between the units, Home / End to the ends, Tab leaves (menu pattern). */
   onKey(event: KeyboardEvent): void {
+    if (event.key === 'Tab') {
+      this.close(false)
+      return
+    }
     const items = [
       ...(this.menu()?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
     ]

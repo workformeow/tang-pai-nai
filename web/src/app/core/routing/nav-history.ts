@@ -5,7 +5,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router'
 /**
  * Where a page inside a tab sits: `/account/<page>` → `/account` (password, phone and PIN →
  * `/account/security`); a debt's page →
- * `/wallets/debts` → `/wallets`; an event's → `/transactions/events` → `/transactions`; a report
+ * `/finance/debts` → `/finance`, an event's the same through `/finance/events`; a report
  * page one level up (`/reports/category/<id>/<sub>` → `/reports/category/<id>` → `/reports`);
  * null on a tab's own page. The header's ‹ goes there when there is no page to go back to.
  */
@@ -18,19 +18,10 @@ export const parentOf = (url: string): string | null => {
   if (/^\/account\/[^/]+/.test(path)) {
     return '/account'
   }
-  // A debt's page goes back to the debts, the debts to the Wallets tab (debt.md).
-  if (/^\/wallets\/debts\/[^/]+/.test(path)) {
-    return '/wallets/debts'
-  }
-  if (path === '/wallets/debts') {
-    return '/wallets'
-  }
-  // An event's page goes back to the events, the events to the Transactions tab (event.md).
-  if (/^\/transactions\/events\/[^/]+/.test(path)) {
-    return '/transactions/events'
-  }
-  if (path === '/transactions/events' || path === '/transactions/activity') {
-    return '/transactions'
+  // A debt's or an event's page goes back to its list, a list to the Finance tab.
+  const finance = /^\/finance\/([^/]+)(\/[^/]+)?/.exec(path)
+  if (finance) {
+    return finance[2] ? `/finance/${finance[1]}` : '/finance'
   }
   const report = /^\/reports\/category\/([^/]+)\/[^/]+/.exec(path)
   if (report) {
@@ -48,7 +39,7 @@ export const levelOf = (url: string): number => {
   return level
 }
 
-/** The URL's own bottom tab: its first segment (`/account/recurring` → `account`). */
+/** The URL's own bottom tab: its first segment (`/finance/recurring` → `finance`). */
 const ownTab = (url: string): string => url.split(/[/?#]/)[1] ?? ''
 
 interface Entry {
@@ -61,8 +52,8 @@ interface Entry {
 
 /**
  * The app's own copy of the browser history, so the header's ‹ works like a navigation stack
- * (DESIGN.md §8, owner 2026-11): it goes back to the page it was opened from (the debts from the
- * Transactions tab's ⋮ go back there, not to the Wallets tab), and only a page opened directly
+ * (DESIGN.md §8, owner 2026-11): it goes back to the page it was opened from (a debt opened from a
+ * transaction goes back to the Transactions tab, not to the debts), and only a page opened directly
  * (a link, a reload) goes up to `parentOf`. A page opened from another tab keeps that tab lit
  * in the bottom bar (`tab`), and `step` tells the shell which way a page slides in.
  */

@@ -4,12 +4,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideChartPie, lucideWallet } from '@ng-icons/lucide'
 import { LanguageService } from '@/core/i18n'
 import { ReportService } from '@/core/report'
-import { PeriodService } from '@/core/transaction'
+import { PERIOD_UNITS, PeriodService } from '@/core/transaction'
 import { TagFilter } from '@/features/reports/components/tag-filter'
 import { reportView } from '@/features/reports/report-view'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
-import { PeriodStrip, Swipe } from '@/shared/components/period'
+import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
 import { formatAmount, formatMoney } from '@/shared/utils'
 
 /**
@@ -20,7 +20,16 @@ import { formatAmount, formatMoney } from '@/shared/utils'
  */
 @Component({
   selector: 'app-report-currencies-page',
-  imports: [TranslocoPipe, NgIcon, CurrencyFlag, EmptyState, PeriodStrip, Swipe, TagFilter],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    CurrencyFlag,
+    EmptyState,
+    PeriodStrip,
+    PeriodUnitMenu,
+    Swipe,
+    TagFilter,
+  ],
   providers: [provideIcons({ lucideChartPie, lucideWallet })],
   host: { class: 'flex flex-col' },
   templateUrl: './report-currencies-page.html',
@@ -28,6 +37,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
 export class ReportCurrenciesPage {
   reportService = inject(ReportService)
   periodService = inject(PeriodService)
+  units = PERIOD_UNITS
   private languageService = inject(LanguageService)
   view = reportView()
 

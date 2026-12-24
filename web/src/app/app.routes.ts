@@ -15,24 +15,35 @@ export const routes: Routes = [
     canActivateChild: [shellGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'transactions' },
-      {
-        // Events / trips live under the Transactions tab (event.md Q6).
-        path: 'transactions/events',
-        loadChildren: async () => import('@/features/events').then((m) => m.eventsRoutes),
-      },
+      // Addresses from before the Finance tab (2026-12); the rest of the path and its query stay.
+      { path: 'wallets', redirectTo: 'finance' },
+      { path: 'account/recurring', redirectTo: 'finance/recurring' },
+      { path: 'transactions/events', redirectTo: 'finance/events' },
+      { path: 'transactions/activity', redirectTo: 'finance/activity' },
       {
         path: 'transactions',
         loadChildren: async () =>
           import('@/features/transactions').then((m) => m.transactionsRoutes),
       },
       {
-        // Debts live under the Wallets tab (debt.md Q9).
-        path: 'wallets/debts',
+        path: 'finance/debts',
         loadChildren: async () => import('@/features/debts').then((m) => m.debtsRoutes),
       },
       {
-        path: 'wallets',
-        loadChildren: async () => import('@/features/wallets').then((m) => m.walletsRoutes),
+        path: 'finance/recurring',
+        loadChildren: async () => import('@/features/recurring').then((m) => m.recurringRoutes),
+      },
+      {
+        path: 'finance/events',
+        loadChildren: async () => import('@/features/events').then((m) => m.eventsRoutes),
+      },
+      {
+        path: 'finance/activity',
+        loadChildren: async () => import('@/features/activity').then((m) => m.activityRoutes),
+      },
+      {
+        path: 'finance',
+        loadChildren: async () => import('@/features/finance').then((m) => m.financeRoutes),
       },
       {
         path: 'reports',

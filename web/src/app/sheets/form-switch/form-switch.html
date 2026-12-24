@@ -1,0 +1,13 @@
+<div class="flex" role="tablist" [attr.aria-label]="'transactions.formSwitch' | transloco">
+  @for (option of options; track option.kind) {
+    <button
+      type="button"
+      role="tab"
+      class="tpn-hit flex h-9 items-center px-3.5 text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-foreground"
+      [attr.aria-selected]="option.kind === kind()"
+      (click)="choose(option.kind)"
+    >
+      {{ option.label | transloco }}
+    </button>
+  }
+</div>

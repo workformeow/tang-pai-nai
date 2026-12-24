@@ -153,6 +153,16 @@ hlm-drawer-content[data-slot='drawer-content'] {
   --tpn-sheet-pb: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem));
   padding-bottom: var(--tpn-sheet-pb);
 }
+/* ➕'s two forms trade places (`sheets/form-swap.ts`): the drawer opening over the other doesn't
+   slide in, and the one left behind goes at once (`now`). Its scroll lock goes with it, so the page
+   behind is held here until the last form closes. */
+html[data-sheet-swap] {
+  overflow: hidden;
+}
+html[data-sheet-swap] :is([data-slot='drawer-content'], .cdk-overlay-backdrop)[data-state='open'],
+html[data-sheet-swap='now'] :is([data-slot='drawer-content'], .cdk-overlay-backdrop) {
+  animation: none !important;
+}
 /* Glass for the controls that float over a screen's top edge (owner, 2026-11, iOS style): a sheet's
    ✕ / ‹ and its header icons, the header's ‹, the date row's ‹ ›. A tinted, blurred disc with a
    soft shadow, so they read as buttons. Theme tokens only, so every palette and dark mode follow.

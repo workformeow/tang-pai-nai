@@ -43,24 +43,6 @@
               </li>
             }
           </ul>
-          <!-- As on the Wallets tab: not in a shared book (sharing rule 10), not past 20. -->
-          @if (!bookService.isShared()) {
-            @if (walletService.atLimit()) {
-              <p class="text-sm text-muted-foreground">{{ 'wallets.limit' | transloco }}</p>
-            } @else {
-              <button
-                hlmBtn
-                variant="outline"
-                type="button"
-                class="h-11 w-full"
-                [disabled]="!walletService.canWrite()"
-                (click)="add()"
-              >
-                <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
-                {{ 'wallets.add' | transloco }}
-              </button>
-            }
-          }
         </section>
         @if (walletService.archived().length > 0) {
           <section class="flex flex-col gap-3">

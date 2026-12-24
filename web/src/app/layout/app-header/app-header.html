@@ -2,7 +2,7 @@
   <h1 class="sr-only">{{ pageTitleStrategy.pageTitle() }}</h1>
   <!-- Its own chunk (initial bundle budget); the placeholder keeps the header's height. -->
   @defer (on immediate) {
-    <app-transactions-header [view]="reportsHeader() ? 'reports' : 'transactions'" />
+    <app-transactions-header />
   } @placeholder {
     <div class="h-14"></div>
   }
@@ -33,12 +33,6 @@
       <h1 class="truncate text-lg font-semibold">{{ pageTitleStrategy.pageTitle() }}</h1>
     </div>
     <div class="-mr-3 flex shrink-0 items-center">
-      @if (unitMenu()) {
-        <!-- The all-currencies page's "ดูตาม" (#24); its own chunk, like the header above. -->
-        @defer (on immediate) {
-          <app-report-unit-menu />
-        }
-      }
       <app-sync-status />
     </div>
   </div>

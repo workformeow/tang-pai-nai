@@ -41,8 +41,8 @@ import type {
 } from './recurring.type'
 import type { RuleDebt } from './rule-item'
 
-/** Where the rules page lives (Account › รายการซ้ำ). */
-export const RECURRING_ROUTE = '/account/recurring'
+/** Where the rules page lives (การเงิน › รายการซ้ำ). */
+export const RECURRING_ROUTE = '/finance/recurring'
 
 /**
  * Recurring rules on this device (docs/features/recurring.md). The device records each due
@@ -365,7 +365,7 @@ export class RecurringService {
     const rule = this.byId(id)
     if (rule?.kind === 'debt') {
       // A repayment rule is edited on its debt's page (debt rule 13).
-      void this.router.navigate(['/wallets/debts', rule.debtId], { queryParams: { rule: id } })
+      void this.router.navigate(['/finance/debts', rule.debtId], { queryParams: { rule: id } })
     } else if (rule?.kind === 'transfer') {
       this.transferService.open({ mode: 'rule', id })
     } else if (rule) {

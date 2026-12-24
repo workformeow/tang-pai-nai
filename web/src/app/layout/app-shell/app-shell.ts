@@ -42,16 +42,17 @@ import { ViewWalletSheet } from '@/sheets/view-wallet-sheet/view-wallet-sheet'
 import { WalletSheet } from '@/sheets/wallet-sheet/wallet-sheet'
 
 /**
- * Pages about the current book that a shared one doesn't have (sharing rule 10): its
- * categories, rules, debts, events, export and sharing are the owner's.
+ * Pages about the current book that a shared one doesn't have (sharing rule 10): managing
+ * its wallets, categories, rules, debts, events, export and sharing are the owner's.
  */
 const OWN_ONLY = [
+  '/account/wallets',
   '/account/categories',
-  '/account/recurring',
   '/account/export',
   '/account/sharing',
-  '/wallets/debts',
-  '/transactions/events',
+  '/finance/debts',
+  '/finance/recurring',
+  '/finance/events',
 ]
 
 /** Layout route for the signed-in tabs: header, page, fixed bottom tab bar. */
@@ -134,7 +135,7 @@ export class AppShell {
 
   /**
    * Book rule 5: the data tabs need a book (wait for a new device's first pull); wallet
-   * rule 12: the Transactions and Wallets tabs then need a wallet.
+   * rule 12: the Transactions and Finance tabs then need a wallet.
    */
   gate = computed(() => {
     const url = this.url()

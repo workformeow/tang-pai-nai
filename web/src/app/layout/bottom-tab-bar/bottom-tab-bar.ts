@@ -6,9 +6,9 @@ import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
   lucideChartPie,
   lucideCircleUser,
+  lucideCoins,
   lucidePlus,
   lucideReceiptText,
-  lucideWallet,
 } from '@ng-icons/lucide'
 import { BookService } from '@/core/book'
 import { NavHistory } from '@/core/routing'
@@ -32,7 +32,7 @@ interface Tab {
   selector: 'app-bottom-tab-bar',
   imports: [TranslocoPipe, RouterLink, NgIcon],
   providers: [
-    provideIcons({ lucideChartPie, lucideCircleUser, lucidePlus, lucideReceiptText, lucideWallet }),
+    provideIcons({ lucideChartPie, lucideCircleUser, lucideCoins, lucidePlus, lucideReceiptText }),
   ],
   templateUrl: './bottom-tab-bar.html',
 })
@@ -124,7 +124,7 @@ export class BottomTabBar {
   /** Classic puts the ➕ between the 2nd and 3rd tab; Liquid Glass after the 4th. */
   tabs: readonly Tab[] = [
     { path: '/transactions', label: 'nav.transactions', icon: 'lucideReceiptText' },
-    { path: '/wallets', label: 'nav.wallets', icon: 'lucideWallet' },
+    { path: '/finance', label: 'nav.finance', icon: 'lucideCoins' },
     { path: '/reports', label: 'nav.reports', icon: 'lucideChartPie' },
     { path: '/account', label: 'nav.account', icon: 'lucideCircleUser' },
   ]

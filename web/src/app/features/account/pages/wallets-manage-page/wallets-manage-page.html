@@ -1,0 +1,193 @@
+@let listed = listedWallets();
+@let cards = walletService.cards();
+@let archived = walletService.archived();
+<div class="flex flex-col gap-4 p-4">
+  @if (bookService.current()) {
+    <app-book-card [label]="'wallets.bookLabel' | transloco" />
+    @if (!walletService.canWrite()) {
+      <p class="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        {{
+          (walletService.serverDown() ? 'sync.serverDownWrite' : 'wallets.needsOnline') | transloco
+        }}
+      </p>
+    }
+    @if (walletService.hasWallet()) {
+      <section class="-mt-1 flex flex-col gap-2" aria-labelledby="wallets-open">
+        <app-list-toolbar
+          headingId="wallets-open"
+          [heading]="'wallets.listHeading' | transloco: { count: listed.length }"
+          [addLabel]="walletService.atLimit() ? null : ('wallets.add' | transloco)"
+          [canOrder]="canOrder()"
+          [(ordering)]="ordering"
+          [disabled]="!walletService.canWrite()"
+          (add)="walletService.open({ mode: 'create' })"
+        />
+        @if (listed.length > 0) {
+          <ul
+            class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground"
+            cdkDropList
+            cdkDropListLockAxis="y"
+            [cdkDropListDisabled]="!ordering()"
+            (cdkDropListDropped)="drop($event)"
+          >
+            @for (wallet of listed; track wallet.id) {
+              <li
+                class="flex min-h-14 items-center gap-3 bg-card py-2 pr-2 pl-4 first:rounded-t-xl last:rounded-b-xl"
+                cdkDrag
+                [cdkDragStartDelay]="dragDelay"
+                cdkDragPreviewClass="tpn-drag-preview"
+              >
+                <div
+                  *cdkDragPlaceholder
+                  class="min-h-14 border-2 border-dashed border-border bg-muted"
+                ></div>
+                @if (ordering()) {
+                  <app-icon-badge
+                    [icon]="wallet.icon"
+                    [color]="wallet.color"
+                    [fallback]="defaultIcon"
+                  />
+                  <span class="min-w-0 flex-1 truncate text-base">{{ wallet.name }}</span>
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    class="size-11 touch-none"
+                    cdkDragHandle
+                    [attr.aria-label]="'wallets.dragItem' | transloco: { name: wallet.name }"
+                    (keydown.arrowup)="moveBy($event, wallet.id, -1)"
+                    (keydown.arrowdown)="moveBy($event, wallet.id, 1)"
+                  >
+                    <ng-icon name="lucideGripVertical" size="20" aria-hidden="true" />
+                  </button>
+                } @else {
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: wallet }" />
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (ordering()) {
+          <p
+            class="text-sm text-muted-foreground"
+            animate.enter="tpn-hint-enter"
+            animate.leave="tpn-hint-leave"
+          >
+            {{ 'wallets.orderHint' | transloco }}
+          </p>
+        } @else if (walletService.atLimit()) {
+          <p class="text-sm text-muted-foreground">{{ 'wallets.limit' | transloco }}</p>
+        }
+      </section>
+
+      @if (cards.length > 0 && !ordering()) {
+        <section class="flex flex-col gap-3" aria-labelledby="wallets-cards">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="wallets-cards" class="text-sm font-medium text-muted-foreground">
+              {{ 'wallets.cardsHeading' | transloco: { count: cards.length } }}
+            </h2>
+            @if (owedText(); as amount) {
+              <p class="text-sm text-muted-foreground tabular-nums">
+                {{ 'wallets.owedTotal' | transloco: { amount } }}
+              </p>
+            }
+          </div>
+          <ng-container *ngTemplateOutlet="list; context: { $implicit: cards }" />
+        </section>
+      }
+
+      @if (archived.length > 0 && !ordering()) {
+        <section class="flex flex-col gap-3" aria-labelledby="wallets-archived">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="wallets-archived" class="text-sm font-medium text-muted-foreground">
+              {{ 'wallets.archivedHeading' | transloco: { count: archived.length } }}
+            </h2>
+            @if (archivedCounted(); as amount) {
+              <p class="text-sm text-muted-foreground tabular-nums">
+                {{ 'wallets.archivedCounted' | transloco: { amount } }}
+              </p>
+            }
+          </div>
+          <ng-container *ngTemplateOutlet="list; context: { $implicit: archived }" />
+        </section>
+      }
+    } @else {
+      <app-empty-state
+        [heading]="'wallets.firstHeading' | transloco"
+        [description]="'wallets.firstText' | transloco"
+      >
+        <ng-icon name="lucideWallet" />
+      </app-empty-state>
+      <button
+        hlmBtn
+        type="button"
+        class="h-11 w-full"
+        [disabled]="!walletService.canWrite()"
+        (click)="walletService.open({ mode: 'create' })"
+      >
+        <ng-icon name="lucidePlus" size="20" aria-hidden="true" />
+        {{ 'wallets.add' | transloco }}
+      </button>
+    }
+  }
+</div>
+
+<ng-template #list let-wallets>
+  <ul class="divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+    @for (wallet of wallets; track wallet.id) {
+      <li class="flex min-h-14 items-center py-2 pr-2 pl-4">
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: wallet }" />
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #row let-wallet>
+  @let owes = wallet.isCreditCard && walletService.owed(wallet) > 0;
+  <button
+    type="button"
+    class="-my-2 -mr-2 -ml-4 flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-2 pl-4 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    [attr.aria-label]="
+      'wallets.editItem' | transloco: { name: wallet.name, balance: balanceText(wallet) }
+    "
+    [appLongPress]="canOrder() && !wallet.isArchived"
+    (longPressed)="startOrdering()"
+    (click)="walletService.open({ mode: 'edit', id: wallet.id })"
+  >
+    <app-icon-badge [icon]="wallet.icon" [color]="wallet.color" [fallback]="defaultIcon" />
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="truncate text-base">{{ wallet.name }}</span>
+      @if (wallet.currencyCode !== defaultCurrency) {
+        <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <app-currency-flag class="h-3 w-4" [code]="wallet.currencyCode" />
+          {{ wallet.currencyCode }}
+        </span>
+      }
+      <!-- A card is never in the total, so only a plain wallet says it. -->
+      @if (wallet.excludeFromTotal && !wallet.isCreditCard) {
+        <span class="text-sm text-muted-foreground">{{ 'wallets.excluded' | transloco }}</span>
+      }
+      @if (wallet.isCreditCard) {
+        <span class="text-sm text-muted-foreground">
+          {{ (owes ? 'wallets.owed' : 'wallets.nothingOwed') | transloco }}
+        </span>
+      }
+      @if (walletService.pendingIds().has(wallet.id)) {
+        <span class="text-sm text-muted-foreground">{{ 'wallets.pending' | transloco }}</span>
+      }
+    </span>
+    <span
+      class="shrink-0 text-right text-base tabular-nums"
+      [class.text-expense]="owes || (!wallet.isCreditCard && walletService.balance(wallet) < 0)"
+    >
+      {{ owes ? owedOf(wallet) : balanceText(wallet) }}
+    </span>
+    <ng-icon
+      name="lucideChevronRight"
+      size="20"
+      class="shrink-0 text-muted-foreground"
+      aria-hidden="true"
+    />
+  </button>
+</ng-template>

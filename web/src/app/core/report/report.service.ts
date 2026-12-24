@@ -158,7 +158,7 @@ export class ReportService {
     }
     return counts
   })
-  /** The counted wallets hold more than one currency: the ⋮ menu's "ภาพรวม" (#24). */
+  /** The counted wallets hold more than one currency: the "ทุกสกุล ›" link (#24). */
   manyCurrencies = computed(
     () => new Set(this.countedWallets().map((wallet) => wallet.currencyCode)).size > 1
   )

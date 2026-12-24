@@ -7,7 +7,7 @@ export default [
     loadComponent: async () =>
       import('./pages/reports-page/reports-page').then((m) => m.ReportsPage),
   },
-  // Every currency side by side (#24), from the ⋮ menu.
+  // Every currency side by side (#24), from the currency row.
   {
     path: 'currencies',
     title: 'reports.overviewTitle',

@@ -29,6 +29,7 @@ import { SharingService } from '@/core/sharing'
 import {
   FUTURE,
   latestAction,
+  PERIOD_UNITS,
   PeriodService,
   TransactionService,
   TransferService,
@@ -45,7 +46,7 @@ import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
 import { MoneySummaryCard, MoneySummaryTable } from '@/shared/components/money-summary'
 import type { MoneySplit, MoneySummaryRow } from '@/shared/components/money-summary'
-import { PeriodStrip, Swipe } from '@/shared/components/period'
+import { PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
 import { RollingNumber } from '@/shared/components/rolling-number'
 import { Slide } from '@/shared/components/slide'
 import { formatAmount, formatMoney } from '@/shared/utils'
@@ -68,6 +69,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
     MoneySummaryCard,
     MoneySummaryTable,
     PeriodStrip,
+    PeriodUnitMenu,
     Swipe,
     Slide,
     DueSheet,
@@ -83,6 +85,7 @@ import { formatAmount, formatMoney } from '@/shared/utils'
 export class TransactionsPage {
   transactionService = inject(TransactionService)
   periodService = inject(PeriodService)
+  units = PERIOD_UNITS
   private transferService = inject(TransferService)
   private activityService = inject(ActivityService)
   recurringService = inject(RecurringService)
@@ -286,7 +289,7 @@ export class TransactionsPage {
       this.transferService.open({ mode: 'edit', id: item.id })
     } else if (item.kind === 'debt') {
       // A debt entry opens on its debt's page (debt → Web screens).
-      void this.router.navigate(['/wallets/debts', item.debtId], {
+      void this.router.navigate(['/finance/debts', item.debtId], {
         queryParams: { entry: item.id },
       })
     } else {

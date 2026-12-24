@@ -21,6 +21,8 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer'
 })
 export class SheetFrame {
   title = input.required<string>()
+  /** The title is for screen readers only: the actions take its place (the ➕ sheet's switch). */
+  titleHidden = input(false)
   /** X closes the sheet; ‹ goes back to the sheet's previous view. */
   leadingIcon = input<'close' | 'back'>('close')
   leadingLabel = input.required<string>()

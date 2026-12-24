@@ -34,7 +34,7 @@ import type {
 /**
  * Debts and loans on this device (docs/features/debt.md). What is left of a debt, and whether it
  * is closed, is computed from its entries and linked transactions; every write goes through the
- * outbox. Only the debts pages and the Wallets tab inject it (not the shell).
+ * outbox. Only the debts pages and the Finance tab inject it (not the shell).
  */
 @Service()
 export class DebtService {

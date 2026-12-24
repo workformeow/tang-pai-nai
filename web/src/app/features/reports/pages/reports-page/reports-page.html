@@ -4,7 +4,14 @@
   [selected]="periodService.tab()"
   [label]="'transactions.periods' | transloco"
   (chosen)="periodService.select($event)"
-/>
+>
+  <app-period-unit-menu
+    stripEnd
+    [units]="units"
+    [unit]="periodService.unit()"
+    (chosen)="periodService.chooseUnit($event)"
+  />
+</app-period-strip>
 <div class="flex flex-col gap-3 px-4 pt-1 pb-4" appSwipe (swiped)="periodService.move($event)">
   @if (!reportService.hasData() && reportService.activeTags().length > 0) {
     <!-- No rows under the filter: no summary card to hold it, so it stays here to clear. -->
@@ -18,22 +25,34 @@
   @if (reportService.hasData()) {
     @if (reportService.currencies().length > 1) {
       <!-- Q6, B in #23: the whole page is one currency at a time, chosen on top. -->
-      <div
-        class="flex flex-wrap gap-2"
-        role="tablist"
-        [attr.aria-label]="'reports.currency' | transloco"
-      >
-        @for (code of reportService.currencies(); track code) {
-          <button
-            type="button"
-            role="tab"
-            class="flex min-h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-foreground"
-            [attr.aria-selected]="code === reportService.currencyCode()"
-            (click)="reportService.chosenCurrency.set(code)"
+      <div class="flex items-center gap-2">
+        <div
+          class="flex min-w-0 flex-1 flex-wrap gap-2"
+          role="tablist"
+          [attr.aria-label]="'reports.currency' | transloco"
+        >
+          @for (code of reportService.currencies(); track code) {
+            <button
+              type="button"
+              role="tab"
+              class="flex min-h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-selected:bg-primary aria-selected:font-semibold aria-selected:text-primary-foreground"
+              [attr.aria-selected]="code === reportService.currencyCode()"
+              (click)="reportService.chosenCurrency.set(code)"
+            >
+              <app-currency-flag class="h-3.5 w-5" [code]="code" />
+              {{ code }}
+            </button>
+          }
+        </div>
+        @if (reportService.manyCurrencies()) {
+          <!-- #24: every currency side by side. -->
+          <a
+            class="flex min-h-11 shrink-0 items-center gap-0.5 rounded-md text-sm font-semibold text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            routerLink="/reports/currencies"
           >
-            <app-currency-flag class="h-3.5 w-5" [code]="code" />
-            {{ code }}
-          </button>
+            {{ 'reports.allCurrencies' | transloco }}
+            <ng-icon name="lucideChevronRight" size="16" aria-hidden="true" />
+          </a>
         }
       </div>
     }
