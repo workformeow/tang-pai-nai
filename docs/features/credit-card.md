@@ -43,7 +43,8 @@ a bill is paid with **one transfer** from a counted wallet to the card.
    day it was made, and a payment (a transfer from a counted wallet to the card) has both sides in
    view, so it adds nothing to รายรับ / รายจ่าย or the summary's "โอน" line.
    A report's balances (report rule 9) then include the cards' (negative) balances: the start and
-   end of a period are "money − card debt", which keeps end − start = net + transfers.
+   end of a period are "money − card debt", which keeps end − start = net + transfers; the report shows it as
+   หลังหักหนี้บัตร under ยอดรวม since 2026-12.
 3. **Amount owed** ("ค้างจ่าย") of a card = −balance when its balance (transaction rule 12) is
    below 0, else 0. A card paid above what it owes simply has a positive balance (no special
    line).

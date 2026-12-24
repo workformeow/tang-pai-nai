@@ -69,10 +69,17 @@ No table of its own and no new column. A report reads, for the current book:
    (transaction rule 12, transfers and `excludeFromReport` rows included) at the end of the day
    before the period, **ยอดสุดท้าย** / Ending balance = at the end of its last day. So ยอดสุดท้าย
    − ยอดเริ่มต้น = net + the view's transfer net + the `excludeFromReport` rows' signed sum. On
-   "ทุกกระเป๋า" it's the wallets of rule 2 (archived ones too, unlike ยอดรวม). Every report
+   "ทุกกระเป๋า" it's the wallets of rule 2 (archived ones too). Every report
    period has both ends (`closedRange`): "ทั้งหมด" runs from the book's first row to its last
    one or today, whichever is later; "อนาคต" from the 1st of next month to the last row, at
    least to the end of next month.
+   They are named in the Finance tab's words (owner, 2026-12,
+   [mock-up](mockups/report-balances.html) A). On "ทุกกระเป๋า": **ยอดรวม** (without the cards), and
+   under it **หลังหักหนี้บัตร** (with them) while the cards aren't at 0 at either end. The second is
+   the one that moves by สุทธิ. One wallet: **ยอดเงิน**; one card: **ค้างจ่าย** (up = owes more), or
+   ยอดเงิน when it was paid more than it owed. The end is the Finance tab's figure when the period
+   holds every row; หลังหักหนี้บัตร also differs from it with an overpaid card or an archived one that
+   still owes, which that tab leaves out and a report can't without breaking the sum above.
 10. **Average expense per day** (E3) = expense ÷ the period's days, rounded half up to the
     minor unit; for the current period, the days up to today. Shown for periods of more than
     one day with some expense, never for a period that starts after today ("อนาคต").
@@ -151,10 +158,9 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
     the headline in tiles tinted with the money colours (↙ / ↗ beside the word); the tiles
     show figures only since #30 (from #23 B until then they were buttons that chose the
     breakdown, which users didn't see as pressable), then
-    "สุทธิ" on one line, ยอดเริ่มต้น › ยอดสุดท้าย on one line under a rule as bare figures (the
-    labels for screen readers, 2026-12) with "เฉลี่ยรายจ่าย 755.84/วัน" at its end (on the next
-    line when it doesn't fit), then small chips only when they say something: "โอนเงิน −5,000.00", "ไม่รวมในรายงาน 2 รายการ
-    −1,500.00 ›" (a link to its page);
+    "สุทธิ" on one line, the balances under a rule, ยอดเริ่มต้น › ยอดสุดท้าย a line each (rule 9; the
+    two words for screen readers, 2026-12), then small chips only when they say something:
+    "เฉลี่ยรายจ่าย 755.84/วัน", "โอนเงิน −5,000.00", "ไม่รวมในรายงาน 2 รายการ −1,500.00 ›" (a link to its page);
   - the **by category card** (Q1-B), right under the summary (what the money went on comes
     second): since #30 no heading (the summary already says the totals) and, across its top
     (full width since 2026-12, like every segmented track), a **switch of three icons**, ↙ รายรับ, ↗ รายจ่าย, ± สุทธิ (radios named for screen
@@ -197,8 +203,9 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
 - **Look** (moved from DESIGN.md, 2026-12-12):
   - summary: the period's name small; รายรับ / รายจ่าย `text-xl` bold in tiles tinted
     `bg-income/10` / `bg-expense/10`, the amount coloured only when not zero; สุทธิ on one line
-    under them, ยอดเริ่มต้น › ยอดสุดท้าย and the daily average on one line under a rule, then
-    `bg-muted` chips;
+    under them, then under a rule a line per balance (its name muted, the start muted, the end
+    semibold; what a card still owes in the expense colour), then `bg-muted` chips, the daily
+    average first;
   - trend: a pair of bars per part in the money colours (4px rounded tops), a three-line
     compact scale, the line above the bars a muted hint or the tapped pair's figures; the tapped
     pair outlined in `ring-brand`, the others at 40%;

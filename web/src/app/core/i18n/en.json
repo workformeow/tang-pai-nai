@@ -343,6 +343,7 @@
     "net": "Net",
     "start": "Starting balance",
     "end": "Ending balance",
+    "afterCards": "After card debt",
     "perDay": "Avg. spend {{amount}}/day",
     "transfer": "Transfers {{amount}}",
     "excluded": "{{count}} excluded from reports",

@@ -36,7 +36,7 @@ None. Every figure is an aggregate over the local database, read like the Report
    in the book's wallet order (currency rule 6). A period with none shows the empty state.
 4. Each row: flag + code; income and expense (signed, without the symbol); the net with the
    currency's symbol, `+` above zero; the number of open counted wallets in that currency
-   (hidden at 0); the end balance (report.md rule 9). Each amount uses its currency's digits.
+   (hidden at 0); the end balances (report.md rule 9: ยอดรวม, and หลังหักหนี้บัตร with card debt). Each amount uses its currency's digits.
 5. The figures are the Reports tab's for the same period with "ทุกกระเป๋า" (report.md rules 1,
    9, 11): `excludeFromReport` rows out of income and expense but in the balance, transfers and
    debts never income or expense.
@@ -60,9 +60,10 @@ None.
   - the period chips with the unit button at their end, and the sideways swipe, as on the Reports
     tab (กำหนดเอง opens the shell's range sheet);
   - a muted pill "ทุกกระเป๋าในสมุดนี้" (rule 1);
-  - **P1**, one card listing the currencies (rule 3), one row each (rule 4): flag + code on the
-    left, income · expense small in the money colours, the net large on the right; under it
-    "n กระเป๋า" and "ยอดสุดท้าย …". Rows aren't buttons.
+  - **P1**, one card listing the currencies (rule 3), one row each (rule 4): flag + code and a
+    small "n กระเป๋า" on the left, the net large on the right; under them income · expense in the
+    money colours on a line of its own (2026-12: beside the net it was cut); then "ยอดรวม …" and
+    "หลังหักหนี้บัตร …". Rows aren't buttons.
 
 ## Interactions
 

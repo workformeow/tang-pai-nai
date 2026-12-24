@@ -24,9 +24,12 @@ export interface ReportSummary {
   /** `excludeFromReport` rows of the period: how many and their signed sum (rule 11). */
   excludedCount: number
   excluded: number
-  /** ยอดเริ่มต้น / ยอดสุดท้าย (rule 9). */
+  /** ยอดเริ่มต้น / ยอดสุดท้าย (rule 9), credit cards included: what they owe is already off. */
   start: number
   end: number
+  /** The credit cards' part of `start` and `end`, below 0 while they owe. */
+  cardStart: number
+  cardEnd: number
   /** Expense per day (rule 10), null for a one-day period. */
   perDay: number | null
 }
