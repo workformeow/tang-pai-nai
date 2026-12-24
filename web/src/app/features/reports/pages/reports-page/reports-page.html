@@ -74,20 +74,37 @@
         }
       </app-report-summary-card>
     }
-    <!-- Net view (N3): no heading, the summary above already says the totals; the switch says
+  }
+  <!-- Slides to the chosen period, as the Transactions list; the first card stays and only its
+       figures roll. Always here, so a period with no rows slides too. -->
+  <div class="flex flex-col gap-3" [appSlide]="periodService.tabIndex()">
+    @if (reportService.hasData()) {
+      <!-- Net view (N3): no heading, the summary above already says the totals; the switch says
          what the list is. -->
-    <section
-      class="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground"
-      [attr.aria-label]="'reports.byCategory' | transloco"
-    >
-      <app-report-view-switch
-        [view]="reportService.view()"
-        (viewChosen)="reportService.setView($event)"
-      />
-      @if (reportService.view() === 'net') {
-        @if (reportService.netBreakdown().length > 0) {
-          <app-report-net-list
-            [shares]="reportService.netBreakdown()"
+      <section
+        class="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground"
+        [attr.aria-label]="'reports.byCategory' | transloco"
+      >
+        <app-report-view-switch
+          [view]="reportService.view()"
+          (viewChosen)="reportService.setView($event)"
+        />
+        @if (reportService.view() === 'net') {
+          @if (reportService.netBreakdown().length > 0) {
+            <app-report-net-list
+              [shares]="reportService.netBreakdown()"
+              [minorUnit]="reportService.minorUnit()"
+            />
+          } @else {
+            <p class="pb-3 text-center text-sm text-muted-foreground">
+              {{ 'reports.noneOfType' | transloco }}
+            </p>
+          }
+        } @else if (reportService.breakdown().length > 0) {
+          <app-report-share-list
+            base="/reports/category"
+            [shares]="reportService.breakdown()"
+            [total]="typeTotal()"
             [minorUnit]="reportService.minorUnit()"
           />
         } @else {
@@ -95,38 +112,27 @@
             {{ 'reports.noneOfType' | transloco }}
           </p>
         }
-      } @else if (reportService.breakdown().length > 0) {
-        <app-report-share-list
-          base="/reports/category"
-          [shares]="reportService.breakdown()"
-          [total]="typeTotal()"
-          [minorUnit]="reportService.minorUnit()"
-        />
-      } @else {
-        <p class="pb-3 text-center text-sm text-muted-foreground">
-          {{ 'reports.noneOfType' | transloco }}
-        </p>
+      </section>
+      @if (reportService.trend(); as trend) {
+        <!-- Rule 7: only a period longer than a month, split into its own months. -->
+        <app-report-trend [trend]="trend" [minorUnit]="reportService.minorUnit()" />
       }
-    </section>
-    @if (reportService.trend(); as trend) {
-      <!-- Rule 7: only a period longer than a month, split into its own months. -->
-      <app-report-trend [trend]="trend" [minorUnit]="reportService.minorUnit()" />
+    } @else {
+      <app-empty-state
+        [heading]="'reports.emptyHeading' | transloco"
+        [description]="'reports.emptyText' | transloco"
+      >
+        <ng-icon name="lucideChartPie" />
+      </app-empty-state>
+      <button
+        hlmBtn
+        type="button"
+        class="-mt-10 h-11 self-center px-5 text-base"
+        [disabled]="!transactionService.canWrite()"
+        (click)="transactionService.open({ mode: 'create' })"
+      >
+        {{ 'transactions.add' | transloco }}
+      </button>
     }
-  } @else {
-    <app-empty-state
-      [heading]="'reports.emptyHeading' | transloco"
-      [description]="'reports.emptyText' | transloco"
-    >
-      <ng-icon name="lucideChartPie" />
-    </app-empty-state>
-    <button
-      hlmBtn
-      type="button"
-      class="-mt-10 h-11 self-center px-5 text-base"
-      [disabled]="!transactionService.canWrite()"
-      (click)="transactionService.open({ mode: 'create' })"
-    >
-      {{ 'transactions.add' | transloco }}
-    </button>
-  }
+  </div>
 </div>
