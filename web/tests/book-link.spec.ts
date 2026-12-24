@@ -30,7 +30,7 @@ test('shares some days of a book by a link that a guest reads until it is cancel
 
   const url = await test.step('make a link for some days', async () => {
     await page.goto('/account/sharing')
-    await page.getByRole('button', { name: 'สร้างลิงก์ดูสมุด' }).click()
+    await page.getByRole('button', { name: /^สร้างลิงก์/ }).click()
     const sheet = page.getByRole('dialog')
     await sheet
       .getByRole('button', { name: /^ทั้งหมด/ })

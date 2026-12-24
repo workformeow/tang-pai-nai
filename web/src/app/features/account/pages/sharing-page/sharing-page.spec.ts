@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import type { ComponentFixture } from '@angular/core/testing'
 import { toastState } from '@spartan-ng/brain/sonner'
+import type { BookLink } from '@/core/book-link'
 import th from '@/core/i18n/th.json'
 import type { OwnerSharing, SharedWithMe } from '@/core/sharing'
 import { envelope, NOTHING, setUpSharing } from '@/core/sharing/sharing-testing'
@@ -62,6 +63,19 @@ const withMe: SharedWithMe = {
   ],
 }
 
+const link: BookLink = {
+  id: 'l1',
+  bookId: 'p1',
+  bookName: 'ครอบครัว',
+  walletIds: ['home'],
+  showTransactions: true,
+  showNotes: true,
+  showFrom: null,
+  showTo: null,
+  createdAt: new Date(2026, 11, 24).getTime(),
+  expiresAt: new Date(2026, 11, 31).getTime(),
+}
+
 describe('SharingPage', () => {
   let setup: Awaited<ReturnType<typeof setUpSharing>>
   let fixture: ComponentFixture<SharingPage>
@@ -71,6 +85,12 @@ describe('SharingPage', () => {
     [...body().querySelectorAll<HTMLButtonElement>('button')]
       .filter((b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label)
       .at(-1)
+  /** One of the two cards on top: its name, then what it does. */
+  const card = (label: string) =>
+    [...body().querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent.trim().startsWith(label)
+    )
+  const access = () => body().querySelector('[aria-labelledby="sharing-access"]')
   const settle = async () => {
     for (let i = 0; i < 3; i++) {
       TestBed.tick()
@@ -83,6 +103,13 @@ describe('SharingPage', () => {
   const answer = (mine: SharedWithMe = withMe, book: OwnerSharing = owner) => {
     setup.http.match('/api/sharing/with-me').forEach((req) => req.flush(envelope(mine)))
     setup.http.match('/api/sharing/books/p1').forEach((req) => req.flush(envelope(book)))
+  }
+
+  /** Answers the read of the links, which follows the other two. */
+  const answerLinks = async (links: BookLink[] = []) => {
+    await settle()
+    setup.http.expectOne('/api/book-links').flush(envelope(links))
+    await settle()
   }
 
   beforeEach(async () => {
@@ -98,19 +125,34 @@ describe('SharingPage', () => {
     fixture.destroy()
   })
 
-  it('shows invites to me, the book’s members, pending invites, unshared wallets and what I get', async () => {
+  it('shows invites to me, who can open the book in one list, unshared wallets and what I get', async () => {
     answer()
-    await settle()
+    await answerLinks([link, { ...link, id: 'l2', bookId: 'other' }])
     expect(text()).toContain('Alice เชิญคุณเป็นผู้แก้ไขของกระเป๋า')
     expect(text()).toContain('กองทุนเที่ยว')
-    expect(text()).toContain('สมาชิก (1)')
-    expect(text()).toContain('Bob')
-    expect(text()).toContain('bob@example.com · 1 กระเป๋า')
-    expect(text()).toContain('รอตอบรับ (1)')
-    expect(text()).toContain('carol@example.com')
+    // The member, the pending invite and this book's link; another book's link isn't here.
+    expect(access()?.textContent).toContain('ใครเข้าถึงสมุด ครอบครัว ได้บ้าง (3)')
+    const rows = [...(access()?.querySelectorAll('li') ?? [])].map((row) =>
+      row.textContent.replace(/\s+/g, ' ').trim()
+    )
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toContain('Bob')
+    expect(rows[0]).toContain('ผู้ดู · 1 กระเป๋า')
+    expect(rows[1]).toContain('carol@example.com')
+    expect(rows[1]).toContain(th.sharing.waiting)
+    expect(rows[2]).toContain(th.bookLinks.title)
+    expect(rows[2]).toContain('สร้าง 24 ธ.ค. · ถึง 31 ธ.ค. 2026')
     expect(text()).toContain('“เงินสด” ยังไม่ได้แชร์กับใคร')
     expect(text()).toContain('Zed')
     expect(text()).toContain('ออม')
+  })
+
+  it('says only you once both lists are read, not before', async () => {
+    answer(NOTHING, { members: [], invites: [], unsharedWalletIds: [] })
+    await settle()
+    expect(text()).not.toContain(th.sharing.onlyYou)
+    await answerLinks()
+    expect(text()).toContain(th.sharing.onlyYou)
   })
 
   it('accepts an invitation and reads again (rule 6)', async () => {
@@ -131,8 +173,7 @@ describe('SharingPage', () => {
   it('invites with every open wallet switched on (rule 2)', async () => {
     answer(NOTHING, { members: [], invites: [], unsharedWalletIds: ['home', 'cash'] })
     await settle()
-    expect(text()).toContain(th.sharing.membersEmpty)
-    button(th.sharing.invite)?.click()
+    card(th.sharing.invite)?.click()
     await settle()
     expect(text()).toContain('กระเป๋าที่แชร์ (2/2)')
     const email = body().querySelector<HTMLInputElement>('hlm-drawer-content input[type="email"]')
@@ -163,7 +204,8 @@ describe('SharingPage', () => {
     setup.network.isOnline.set(false)
     await settle()
     expect(text()).toContain(th.sharing.needsOnline)
-    expect(button(th.sharing.invite)?.disabled).toBe(true)
+    expect(card(th.sharing.invite)?.disabled).toBe(true)
+    expect(card(th.sharing.link)?.disabled).toBe(true)
     expect(button(th.sharing.accept)?.disabled).toBe(true)
   })
 })
