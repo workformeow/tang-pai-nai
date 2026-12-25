@@ -519,7 +519,8 @@ REAUTH_REQUIRED` opens a confirm step in place: the current password (if one is 
   step-up code to the user's email (`app-otp-field`), then the action is retried.
 - **Account → Security** `/account/security` (4.4a, inside the shell; layout decided at the start
   of 4.4). The account page's "Security" section shrinks to one row, "ความปลอดภัย / Security",
-  that opens it. The page has a back button and two groups of list rows:
+  that opens it. The header's ‹ goes back (no back button on the page, nor on the password, phone,
+  PIN and delete pages, 2026-12-26); two groups of list rows:
   - **Ways to sign in**: Password (set / not set → `/account/password`, unchanged); Phone number
     (4.4b: the number or "not added" → `/account/phone`, hidden while phone is off and no number
     is saved); Google (hidden while Google is off): "Link" when none, else its email with

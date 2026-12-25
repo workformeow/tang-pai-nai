@@ -23,8 +23,9 @@
   --brand: oklch(0.53 0.18 330);
   --income: oklch(0.52 0.14 155);
   --expense: oklch(0.55 0.2 25);
-  /* Liquid Glass only (styles/liquid-glass.css): the page's glow and the cards' gradient. */
+  /* Liquid Glass only (styles/liquid-glass.css): the cards' gradient and the page's backdrop. */
   --tint: oklch(0.72 0.12 290);
+  --shade: oklch(0.84 0.075 315);
 }
 
 .dark [data-palette='plum'],
@@ -51,4 +52,5 @@
   --income: oklch(0.78 0.16 155);
   --expense: oklch(0.72 0.17 22);
   --tint: oklch(0.42 0.13 290);
+  --shade: oklch(0.36 0.08 315);
 }

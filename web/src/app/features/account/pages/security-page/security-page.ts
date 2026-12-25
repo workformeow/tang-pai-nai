@@ -12,7 +12,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import {
-  lucideChevronLeft,
   lucideChevronRight,
   lucideKeyRound,
   lucideLockKeyhole,
@@ -37,7 +36,6 @@ import type { AuthDeviceSession, GoogleLinkFailure, UiMessage } from '@/core/aut
 import { LanguageService } from '@/core/i18n'
 import { NetworkStatusService } from '@/core/network'
 import { OfflineService } from '@/core/offline'
-import { NavHistory } from '@/core/routing'
 import { ReauthStep } from '@/features/account/components/reauth-step'
 import { deviceRow } from '@/features/account/device-label'
 import { ReauthFlow } from '@/features/account/reauth-flow'
@@ -79,7 +77,6 @@ const isLinkFailure = (value: string): value is GoogleLinkFailure =>
   ],
   providers: [
     provideIcons({
-      lucideChevronLeft,
       lucideChevronRight,
       lucideKeyRound,
       lucideLockKeyhole,
@@ -94,7 +91,6 @@ const isLinkFailure = (value: string): value is GoogleLinkFailure =>
   templateUrl: './security-page.html',
 })
 export class SecurityPage {
-  private navHistory = inject(NavHistory)
   private location = inject(Location)
   private host = inject<ElementRef<HTMLElement>>(ElementRef)
   private injector = inject(Injector)
@@ -275,10 +271,5 @@ export class SecurityPage {
     }
     await this.loadDevices()
     this.busyWith.set(null)
-  }
-
-  /** Back where it was opened from, else up (NavHistory). */
-  back(): void {
-    this.navHistory.back()
   }
 }

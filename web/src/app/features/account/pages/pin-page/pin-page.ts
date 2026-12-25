@@ -1,10 +1,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
-import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronLeft } from '@ng-icons/lucide'
 import { toast } from '@spartan-ng/brain/sonner'
-import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmSpinner } from '@spartan-ng/helm/spinner'
 import { SIGN_IN_URL } from '@/core/auth'
 import { OfflineService, WARN_FROM_ATTEMPT } from '@/core/offline'
@@ -21,8 +18,7 @@ type PinMode = 'on' | 'change' | 'off'
  */
 @Component({
   selector: 'app-pin-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, HlmSpinner, PinPad, PinSetup],
-  providers: [provideIcons({ lucideChevronLeft })],
+  imports: [TranslocoPipe, HlmSpinner, PinPad, PinSetup],
   templateUrl: './pin-page.html',
 })
 export class PinPage {
@@ -95,8 +91,8 @@ export class PinPage {
     }
   }
 
-  /** Back where it was opened from, else up (NavHistory). */
-  back(): void {
+  /** Done, or no PIN to set here: back where it was opened from, else up (NavHistory). */
+  private back(): void {
     this.navHistory.back()
   }
 }

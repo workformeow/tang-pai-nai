@@ -5,7 +5,7 @@ import type { ValidatorFn } from '@angular/forms'
 import { Router, RouterLink } from '@angular/router'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronLeft, lucideTriangleAlert } from '@ng-icons/lucide'
+import { lucideTriangleAlert } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmSpinner } from '@spartan-ng/helm/spinner'
 import { toApiError } from '@/core/api'
@@ -15,7 +15,6 @@ import type { UiMessage } from '@/core/auth'
 import { LanguageService } from '@/core/i18n'
 import { NetworkStatusService } from '@/core/network'
 import { OfflineService, SyncService } from '@/core/offline'
-import { NavHistory } from '@/core/routing'
 import type { DeleteAccountFormGroup } from '@/features/account/account-form.type'
 import { ReauthStep } from '@/features/account/components/reauth-step'
 import { ReauthFlow } from '@/features/account/reauth-flow'
@@ -42,13 +41,12 @@ const normalize = (email: string) => email.trim().toLowerCase()
     HlmButton,
     HlmSpinner,
   ],
-  providers: [provideIcons({ lucideChevronLeft, lucideTriangleAlert }), ReauthFlow],
+  providers: [provideIcons({ lucideTriangleAlert }), ReauthFlow],
   templateUrl: './delete-page.html',
 })
 export class DeletePage {
   private nnfb = inject(NonNullableFormBuilder)
   private router = inject(Router)
-  private navHistory = inject(NavHistory)
   private authService = inject(AuthService)
   private authStore = inject(AuthStore)
   private languageService = inject(LanguageService)
@@ -112,10 +110,6 @@ export class DeletePage {
     if (await this.reauth.verifyCode(code)) {
       await this.run()
     }
-  }
-
-  back(): void {
-    this.navHistory.back()
   }
 
   /** Deletes; on `REAUTH_REQUIRED` keeps it pending until the user confirms (rule 6). */

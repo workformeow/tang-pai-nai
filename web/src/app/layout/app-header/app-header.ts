@@ -1,4 +1,12 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject } from '@angular/core'
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core'
 import { TranslocoPipe } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideChevronLeft } from '@ng-icons/lucide'
@@ -18,6 +26,7 @@ import { UpdateBanner } from '@/layout/update-banner/update-banner'
   host: {
     class:
       'sticky top-0 z-10 block border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur',
+    '[class.tpn-scrolled]': 'scrolled()',
   },
   templateUrl: './app-header.html',
 })
@@ -46,11 +55,22 @@ export class AppHeader {
       (this.bookService.current() !== null || this.bookService.ready())
   )
 
+  /** Content is under the header: Liquid Glass frosts it (Classic's header is always solid). */
+  scrolled = signal(false)
+
   constructor() {
     // A list toolbar sticks right under the header (`app-list-toolbar`): its height, banners
     // and the safe area included, goes to `--tpn-header-h` whenever it changes.
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
     const destroyRef = inject(DestroyRef)
+    afterNextRender(() => {
+      // The page's own position, not `scrollY`: an open sheet pins the page, which zeroes that.
+      const measure = () =>
+        this.scrolled.set(document.documentElement.getBoundingClientRect().top < -4)
+      window.addEventListener('scroll', measure, { passive: true })
+      destroyRef.onDestroy(() => window.removeEventListener('scroll', measure))
+      measure()
+    })
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return // jsdom
       const root = document.documentElement

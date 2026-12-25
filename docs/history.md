@@ -16,6 +16,24 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: A calm backdrop for Liquid Glass, one back button (2026-12-26)
+
+The gold glow in the top left corner of every page pulled the eye from the numbers. Web only, no
+migration. Spec: [style.md](features/style.md) (rules 3 and 4).
+
+- **The backdrop is a faint mist** in the theme's own shade (`--shade`, new), gone behind the list. The
+  accent's glow stays on the sign-in pages only. The summary card dropped its gold corner too.
+- **Midnight Gold and Indigo Night share one navy** (`--shade` and `--tint`) and differ by their accent
+  only (owner): a violet backdrop for Indigo Night stood out too much.
+- **The header is clear at rest and frosts once scrolled** (`tpn-scrolled`). This replaces the solid
+  colour above the header from the fix below.
+- **Turned down** (mock-ups `liquid-glass-5` to `-8`): a plain page, a fade from the foot (tried: too
+  bright, then too faint to see), slanted panes of glass (tried), a plain fade from the top (tried:
+  flat), a slanted fade (it brought the gold corner back to mind).
+- **One back button**: the security, password, phone, PIN and delete pages had their own "‹" pill under
+  the header's ‹, doing the same thing. Removed ([auth.md](features/auth.md)).
+- **Not checked**: the iOS bounce on a real iPhone.
+
 ## Done: No glow box above the header on iOS bounce (fix, 2026-12-25)
 
 In Liquid Glass, pulling a page down past its top on an iPhone showed a bright box above the header.

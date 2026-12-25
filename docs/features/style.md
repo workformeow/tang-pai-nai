@@ -16,7 +16,11 @@ look), [liquid-glass-2.html](mockups/liquid-glass-2.html) (icon-only tab bar, gr
 [liquid-glass-3.html](mockups/liquid-glass-3.html) (➕ options D / E / F; E chosen; its settings
 frame became the การแสดงผล layout), [liquid-glass-4.html](mockups/liquid-glass-4.html) (every
 tab in E, the ➕ tint compared), [keypad-glass.html](mockups/keypad-glass.html) (the amount
-keypad, options A–F; D chosen, 2026-12-12).
+keypad, options A–F; D chosen, 2026-12-12), and the page's backdrop, 2026-12-26:
+[liquid-glass-5.html](mockups/liquid-glass-5.html) (no gold, A–D),
+[liquid-glass-6.html](mockups/liquid-glass-6.html) (E–I),
+[liquid-glass-7.html](mockups/liquid-glass-7.html) (E and H, a shade per theme),
+[liquid-glass-8.html](mockups/liquid-glass-8.html) (J–M; L, the mist, chosen).
 
 ## Out of scope
 
@@ -40,18 +44,23 @@ the inline script in `index.html` (no flash of the other style).
    `:root[data-style='liquid-glass']`; templates only gain marker classes (`tpn-hero`,
    `tpn-segmented`) that Classic doesn't style.
 3. **Colour stays the theme's.** Liquid Glass mixes transparency and the theme's own tokens
-   (`--card`, `--primary`, `--brand`, and `--tint`, a token each theme defines for this style
-   only); money and user colours never change.
+   (`--card`, `--primary`, `--brand`, and two each theme defines for this style only: `--tint`,
+   the cards' gradient, and `--shade`, the backdrop). Midnight Gold and Indigo Night share both, so
+   they differ by their accent only (owner, 2026-12-26); money and user colours never change.
 4. **Layers** (Apple's guidance):
    - glass for controls that float over the content: header buttons, the tab bar, segmented
      controls, period chips, menus, sheets and the amount keypad; a segmented option
      whose label carries `data-tint` (the Reports view switch, #30) tints its glass thumb with
      its own colour (`--tpn-tint`: income, expense, the text colour);
    - solid cards with a faint gradient for content; the one summary at the top of a page
-     (`tpn-hero`) gets a little more of the theme;
-   - the page itself gets a soft glow from the theme, behind everything. It is fixed to the screen, so
-     the header carries its solid colour up past its top edge: pulling the page down on iOS
-     shows the page's colour there, not the glow cut off at the header.
+     (`tpn-hero`) gets a little more of the theme's `--secondary`, not of the accent;
+   - the page itself gets a faint mist in the theme's `--shade`, behind everything: soft patches over
+     a fade from the top, gone behind the list. Never the accent, and no patch in the top left
+     corner: a gold glow there pulled the eye from the numbers. Only the sign-in pages
+     (`app-auth-layout`) keep the accent's glow, to look good;
+   - the header is clear at the top of the page and frosts once content scrolls under it
+     (`tpn-scrolled`, set by `AppHeader`). The mist is fixed to the screen, so a solid header would
+     cut it off in a line when the page is pulled down on iOS.
 5. **Tab bar**: a floating capsule of four icon-only tabs (each named by `aria-label`), a lens
    under the lit tab that slides to the next one with a little overshoot, and ➕ as a separate
    glass disc on the right (option E), tinted 20% with the accent. Classic keeps the labelled
