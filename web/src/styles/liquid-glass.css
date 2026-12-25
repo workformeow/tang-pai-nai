@@ -4,8 +4,9 @@
 
    Layers (Apple's guidance): glass for the controls that float over the content (header buttons,
    tab bar, segmented controls, menus, sheets); content stays on solid cards with a faint gradient,
-   the one summary at the top of a page (`tpn-hero`) a little stronger; the page gets a soft glow
-   from the theme. Actions (➕, primary buttons) are glass tinted with the theme's accent.
+   the one summary at the top of a page (`tpn-hero`) a little stronger; the page gets a soft backdrop
+   in the theme's shade, the sign-in pages a glow. Actions (➕, primary buttons) are glass tinted
+   with the theme's accent.
 
    Unlayered on purpose: these rules beat the utility classes they restyle (`bg-card`,
    `bg-primary`, …) without `!important`. Keep them to looks; layout stays in the templates. */
@@ -31,8 +32,7 @@
   );
   --lg-hero: linear-gradient(
     155deg,
-    color-mix(in oklab, var(--card) 86%, var(--primary)) 0%,
-    color-mix(in oklab, var(--card) 92%, var(--tint)) 55%,
+    color-mix(in oklab, var(--card) 45%, var(--secondary)) 0%,
     var(--card) 100%
   );
   --lg-card-edge: inset 0 0 0 0.5px var(--border), inset 0 1px 0 rgb(255 255 255 / 0.9);
@@ -65,8 +65,7 @@
   --lg-drop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.3);
   --lg-hero: linear-gradient(
     155deg,
-    color-mix(in oklab, var(--card) 82%, var(--primary)) 0%,
-    color-mix(in oklab, var(--card) 88%, var(--tint)) 55%,
+    color-mix(in oklab, var(--card) 45%, var(--secondary)) 0%,
     var(--card) 100%
   );
   --lg-card: linear-gradient(
@@ -96,13 +95,30 @@
 }
 
 :root[data-style='liquid-glass'] {
-  /* The page's glow: something for the glass to blur. Fixed behind everything. */
+  /* The page's backdrop, fixed behind everything: mist in the theme's shade, wide soft patches over
+     a fade from the top, gone behind the list (owner, 2026-12-26; mock-up liquid-glass-8.html, L,
+     the light strength). No patch in the top left corner: the accent's glow was there and pulled
+     the eye from the numbers. */
   & body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    opacity: 0.42;
+    background:
+      radial-gradient(80% 22% at 68% 3%, var(--shade), transparent),
+      radial-gradient(75% 20% at 8% 25%, var(--shade), transparent),
+      radial-gradient(80% 22% at 95% 42%, var(--shade), transparent),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--shade) 40%, transparent),
+        transparent 60%
+      );
+  }
+  /* The sign-in pages have the accent's glow instead: they are there to look good. */
+  & body:has(app-auth-layout)::before {
+    opacity: 1;
     background:
       radial-gradient(
         60% 40% at 8% 4%,
@@ -139,7 +155,8 @@
     scale: 0.94;
   }
 
-  /* Header: no bar; the content scrolls under the floating buttons and fades at the top edge. */
+  /* Header: no bar. Clear at the top of the page, so the backdrop shows whole (iOS bounce too);
+     once scrolled, the content fades under the floating buttons. */
   & app-header {
     border-color: transparent;
     background: transparent;
@@ -152,26 +169,21 @@
     inset: 0 0 -1rem;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(var(--background) 0%, transparent);
+    opacity: 0;
+    background: linear-gradient(
+      color-mix(in oklch, var(--background) 85%, transparent),
+      transparent
+    );
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     mask-image: linear-gradient(#000 55%, transparent);
+    transition: opacity 200ms ease-out;
   }
-  /* Pulling the page down past its top (iOS bounce) moves the header but not the fixed glow, which
-     then showed as a bright box cut off at the header's edge. This carries the header's solid
-     colour up over that gap; at rest it is off the screen. */
-  & app-header::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(100% - 1px);
-    z-index: -1;
-    height: 100vh;
-    pointer-events: none;
-    background: var(--background);
+  & app-header.tpn-scrolled::before {
+    opacity: 1;
   }
 
-  /* A list toolbar (`app-list-toolbar`): no band over the page's glow; once stuck under the
+  /* A list toolbar (`app-list-toolbar`): no band over the page's backdrop; once stuck under the
      header, the same blurred fade as the header's edge. */
   & app-list-toolbar {
     border-color: transparent;

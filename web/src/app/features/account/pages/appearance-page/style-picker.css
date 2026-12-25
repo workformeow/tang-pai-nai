@@ -39,16 +39,7 @@
 .glass {
   border-color: transparent;
   background:
-    radial-gradient(
-      70% 60% at 10% 5%,
-      color-mix(in oklch, var(--primary) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      60% 60% at 100% 60%,
-      color-mix(in oklch, var(--tint) 28%, transparent),
-      transparent 70%
-    ),
+    linear-gradient(to bottom, color-mix(in oklch, var(--shade) 45%, transparent), transparent 75%),
     var(--background);
 }
 .glass .preview-card {
