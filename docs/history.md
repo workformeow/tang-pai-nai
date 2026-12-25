@@ -16,6 +16,16 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: A stronger backdrop (2026-12-26)
+
+On a real iPhone the mist from the section below couldn't be told from a plain page. Web only.
+Spec: [style.md](features/style.md) (rule 4).
+
+- **From the light to the middle strength** of the mock-up (42% to 70%), the same in every theme.
+- **It stops there**: small labels sit right on it, and in light mode they are at 4.5:1 (Plum, Gold
+  Coin). An end-to-end test (`web/tests/backdrop.spec.ts`) fails if a theme or the strength goes past
+  AA.
+
 ## Done: A calm backdrop for Liquid Glass, one back button (2026-12-26)
 
 The gold glow in the top left corner of every page pulled the eye from the numbers. Web only, no
