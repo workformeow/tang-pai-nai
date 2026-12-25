@@ -20,7 +20,9 @@ keypad, options A–F; D chosen, 2026-12-12), and the page's backdrop, 2026-12-2
 [liquid-glass-5.html](mockups/liquid-glass-5.html) (no gold, A–D),
 [liquid-glass-6.html](mockups/liquid-glass-6.html) (E–I),
 [liquid-glass-7.html](mockups/liquid-glass-7.html) (E and H, a shade per theme),
-[liquid-glass-8.html](mockups/liquid-glass-8.html) (J–M; L, the mist, chosen).
+[liquid-glass-8.html](mockups/liquid-glass-8.html) (J–M; L, the mist, chosen). Primary
+buttons, 2026-12-26: [liquid-glass-9.html](mockups/liquid-glass-9.html) (A–C; C, solid and
+glossy, chosen).
 
 ## Out of scope
 
@@ -66,9 +68,10 @@ the inline script in `index.html` (no flash of the other style).
    under the lit tab that slides to the next one with a little overshoot, and ➕ as a separate
    glass disc on the right (option E), tinted 20% with the accent. Classic keeps the labelled
    bar with the raised ➕ in the centre.
-6. **Actions are tinted glass**, never a solid fill: ➕ and accent buttons (โอนเงิน, ชำระ) at
-   20%, primary buttons at 35%, their text in the foreground colour. The keypad's ✓ is the
-   exception (rule 9).
+6. **The main action is solid, the others tinted glass**: primary buttons are the theme's accent
+   at full strength with a glossy top (`--primary-foreground` text), the same as the keypad's ✓
+   (owner, 2026-12-26; tinted glass at 35% looked too pale). ➕ and accent buttons (โอนเงิน, ชำระ)
+   stay glass at 20%.
 7. **Motion is light** (owner: smooth like iOS, not all of it): only `transform` / `scale`
    (the lens slide and squeeze, a press shrink); none under `prefers-reduced-motion`.
 8. **Readable first**: text on glass keeps WCAG AA; sheets use thick glass so the dimmed screen
@@ -79,7 +82,8 @@ the inline script in `index.html` (no flash of the other style).
    mode (plain `bg-card` keys vanished into the sheet in dark mode). ⌫ / C are a pale tint of
    the accent, ✓ the solid accent with a glossy top (`--primary-foreground` text), and a held
    key or chip turns the accent and dips to 96%. Tokens `--lg-tray`, `--lg-key`,
-   `--lg-key-op`, `--lg-key-sheen`, `--lg-key-edge`.
+   `--lg-key-op`, `--lg-key-sheen`, `--lg-key-edge`; ✓ shares `--lg-gloss` and `--lg-gloss-edge`
+   with the primary buttons.
 
 ## Web screens
 

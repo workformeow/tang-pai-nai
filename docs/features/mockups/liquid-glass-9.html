@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="th" data-palette="midnight-gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass mock-up, round 9: stronger primary buttons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Copied from web/src/styles/themes/*.css when this mock-up was made. */
+:root,
+[data-palette='midnight-gold'] {
+  --background: oklch(0.975 0.007 265);
+  --foreground: oklch(0.2 0.03 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 265);
+  --primary: oklch(0.8 0.15 80);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.94 0.014 265);
+  --secondary-foreground: oklch(0.2 0.03 265);
+  --muted: oklch(0.94 0.014 265);
+  --muted-foreground: oklch(0.48 0.03 265);
+  --accent: oklch(0.94 0.014 265);
+  --accent-foreground: oklch(0.2 0.03 265);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.91 0.014 265);
+  --input: oklch(0.88 0.014 265);
+  --ring: oklch(0.53 0.12 75);
+  --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.52 0.14 155);
+  --expense: oklch(0.55 0.2 25);
+  --tint: oklch(0.7 0.12 265);
+  --shade: oklch(0.85 0.035 258);
+}
+
+.dark,
+.dark [data-palette='midnight-gold'],
+.dark[data-palette='midnight-gold'] {
+  --background: oklch(0.16 0.03 265);
+  --foreground: oklch(0.97 0.01 265);
+  --card: oklch(0.22 0.035 265);
+  --card-foreground: oklch(0.97 0.01 265);
+  --popover: oklch(0.22 0.035 265);
+  --popover-foreground: oklch(0.97 0.01 265);
+  --primary: oklch(0.82 0.15 82);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.29 0.04 265);
+  --secondary-foreground: oklch(0.97 0.01 265);
+  --muted: oklch(0.29 0.04 265);
+  --muted-foreground: oklch(0.75 0.04 265);
+  --accent: oklch(0.29 0.04 265);
+  --accent-foreground: oklch(0.97 0.01 265);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.82 0.15 82);
+  --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.78 0.16 155);
+  --expense: oklch(0.72 0.17 22);
+  --tint: oklch(0.45 0.14 265);
+  --shade: oklch(0.34 0.042 258);
+}
+
+[data-palette='indigo-night'] {
+  --background: oklch(0.975 0.007 268);
+  --foreground: oklch(0.2 0.03 268);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 268);
+  --primary: oklch(0.52 0.2 275);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.014 268);
+  --secondary-foreground: oklch(0.2 0.03 268);
+  --muted: oklch(0.94 0.014 268);
+  --muted-foreground: oklch(0.48 0.03 268);
+  --accent: oklch(0.94 0.014 268);
+  --accent-foreground: oklch(0.2 0.03 268);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.91 0.014 268);
+  --input: oklch(0.88 0.014 268);
+  --ring: oklch(0.52 0.2 275);
+  --brand: oklch(0.52 0.2 275);
+  --income: oklch(0.52 0.14 155);
+  --expense: oklch(0.55 0.2 25);
+  --tint: oklch(0.7 0.12 265);
+  --shade: oklch(0.85 0.035 258);
+}
+
+.dark [data-palette='indigo-night'],
+.dark[data-palette='indigo-night'] {
+  --background: oklch(0.16 0.03 268);
+  --foreground: oklch(0.97 0.01 268);
+  --card: oklch(0.22 0.035 268);
+  --card-foreground: oklch(0.97 0.01 268);
+  --popover: oklch(0.22 0.035 268);
+  --popover-foreground: oklch(0.97 0.01 268);
+  --primary: oklch(0.7 0.16 275);
+  --primary-foreground: oklch(0.2 0.03 268);
+  --secondary: oklch(0.29 0.04 268);
+  --secondary-foreground: oklch(0.97 0.01 268);
+  --muted: oklch(0.29 0.04 268);
+  --muted-foreground: oklch(0.75 0.04 268);
+  --accent: oklch(0.29 0.04 268);
+  --accent-foreground: oklch(0.97 0.01 268);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.72 0.15 275);
+  --brand: oklch(0.72 0.15 275);
+  --income: oklch(0.78 0.16 155);
+  --expense: oklch(0.72 0.17 22);
+  --tint: oklch(0.45 0.14 265);
+  --shade: oklch(0.34 0.042 258);
+}
+
+[data-palette='gold-coin'] {
+  --background: oklch(0.975 0.008 80);
+  --foreground: oklch(0.2 0.03 80);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 80);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 80);
+  --primary: oklch(0.8 0.15 80);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.94 0.016 80);
+  --secondary-foreground: oklch(0.2 0.03 80);
+  --muted: oklch(0.94 0.016 80);
+  --muted-foreground: oklch(0.48 0.03 80);
+  --accent: oklch(0.94 0.016 80);
+  --accent-foreground: oklch(0.2 0.03 80);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.91 0.016 80);
+  --input: oklch(0.88 0.016 80);
+  --ring: oklch(0.53 0.12 75);
+  --brand: oklch(0.53 0.12 75);
+  --income: oklch(0.52 0.14 155);
+  --expense: oklch(0.55 0.2 25);
+  --tint: oklch(0.75 0.12 45);
+  --shade: oklch(0.84 0.075 80);
+}
+
+.dark [data-palette='gold-coin'],
+.dark[data-palette='gold-coin'] {
+  --background: oklch(0.16 0.012 70);
+  --foreground: oklch(0.97 0.01 70);
+  --card: oklch(0.22 0.017 70);
+  --card-foreground: oklch(0.97 0.01 70);
+  --popover: oklch(0.22 0.017 70);
+  --popover-foreground: oklch(0.97 0.01 70);
+  --primary: oklch(0.82 0.15 82);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.29 0.022 70);
+  --secondary-foreground: oklch(0.97 0.01 70);
+  --muted: oklch(0.29 0.022 70);
+  --muted-foreground: oklch(0.75 0.022 70);
+  --accent: oklch(0.29 0.022 70);
+  --accent-foreground: oklch(0.97 0.01 70);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.82 0.15 82);
+  --brand: oklch(0.82 0.15 82);
+  --income: oklch(0.78 0.16 155);
+  --expense: oklch(0.72 0.17 22);
+  --tint: oklch(0.45 0.1 45);
+  --shade: oklch(0.36 0.038 70);
+}
+
+[data-palette='plum'] {
+  --background: oklch(0.975 0.007 315);
+  --foreground: oklch(0.2 0.03 315);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 315);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 315);
+  --primary: oklch(0.53 0.18 330);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.014 315);
+  --secondary-foreground: oklch(0.2 0.03 315);
+  --muted: oklch(0.94 0.014 315);
+  --muted-foreground: oklch(0.48 0.03 315);
+  --accent: oklch(0.94 0.014 315);
+  --accent-foreground: oklch(0.2 0.03 315);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.91 0.014 315);
+  --input: oklch(0.88 0.014 315);
+  --ring: oklch(0.53 0.18 330);
+  --brand: oklch(0.53 0.18 330);
+  --income: oklch(0.52 0.14 155);
+  --expense: oklch(0.55 0.2 25);
+  --tint: oklch(0.72 0.12 290);
+  --shade: oklch(0.84 0.075 315);
+}
+
+.dark [data-palette='plum'],
+.dark[data-palette='plum'] {
+  --background: oklch(0.16 0.025 315);
+  --foreground: oklch(0.97 0.01 315);
+  --card: oklch(0.22 0.03 315);
+  --card-foreground: oklch(0.97 0.01 315);
+  --popover: oklch(0.22 0.03 315);
+  --popover-foreground: oklch(0.97 0.01 315);
+  --primary: oklch(0.74 0.14 330);
+  --primary-foreground: oklch(0.2 0.03 315);
+  --secondary: oklch(0.29 0.035 315);
+  --secondary-foreground: oklch(0.97 0.01 315);
+  --muted: oklch(0.29 0.035 315);
+  --muted-foreground: oklch(0.75 0.035 315);
+  --accent: oklch(0.29 0.035 315);
+  --accent-foreground: oklch(0.97 0.01 315);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.76 0.13 330);
+  --brand: oklch(0.76 0.13 330);
+  --income: oklch(0.78 0.16 155);
+  --expense: oklch(0.72 0.17 22);
+  --tint: oklch(0.42 0.13 290);
+  --shade: oklch(0.36 0.08 315);
+}
+
+/* Copied from web/src/styles/liquid-glass.css (only what this screen uses). */
+.phone {
+  --lg-glass: color-mix(in oklch, var(--card) 55%, transparent);
+  --lg-glass-thick: color-mix(in oklch, var(--card) 80%, transparent);
+  --lg-sheet: color-mix(in oklch, var(--background) 90%, transparent);
+  --lg-rim-hi: rgb(255 255 255 / .85); --lg-rim-lo: rgb(255 255 255 / .25);
+  --lg-glow: inset 0 1px 6px rgb(255 255 255 / .45);
+  --lg-drop: 0 10px 30px -10px color-mix(in oklch, var(--foreground) 28%, transparent), 0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+.dark .phone {
+  --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
+  --lg-sheet: color-mix(in oklch, var(--card) 88%, transparent);
+  --lg-rim-hi: rgb(255 255 255 / .3); --lg-rim-lo: rgb(255 255 255 / .06);
+  --lg-glow: inset 0 1px 8px rgb(255 255 255 / .06);
+  --lg-drop: 0 12px 32px -8px rgb(0 0 0 / .6), 0 1px 3px rgb(0 0 0 / .3);
+}
+
+/* ---------- The options ---------- */
+.save { background: var(--primary); color: var(--primary-foreground); }
+.glass35 .save, .glass50 .save { color: var(--foreground); box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 .5px var(--lg-rim-lo), var(--lg-glow); -webkit-backdrop-filter: blur(12px) saturate(1.8); backdrop-filter: blur(12px) saturate(1.8); }
+.glass35 .save { background: color-mix(in oklab, var(--primary) 35%, var(--lg-glass-thick)); }
+.glass50 .save { background: color-mix(in oklab, var(--primary) 50%, var(--lg-glass-thick)); }
+/* The keypad's own ✓ (liquid-glass.css, "app-calc-keypad button.bg-primary"). */
+.gloss .save { background-image: linear-gradient(180deg, rgb(255 255 255 / .4), transparent 45%, rgb(0 0 0 / .08)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 1px 0 color-mix(in oklch, var(--primary) 60%, black), 0 4px 10px -5px color-mix(in oklch, var(--primary) 70%, transparent); }
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--secondary); color: var(--foreground); font: 15px/1.5 'Noto Sans Thai Looped', 'Noto Sans Thai', system-ui, sans-serif; }
+.intro, section { max-width: 1320px; margin: 0 auto; padding: 24px 20px 0; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 12px; }
+.intro p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
+.controls { position: sticky; top: 0; z-index: 50; background: var(--secondary); border-bottom: 1px solid var(--border); margin-top: 12px; }
+.controls div { max-width: 1320px; margin: 0 auto; padding: 10px 20px; }
+.controls button { font: inherit; color: var(--foreground); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.controls button[aria-pressed=true] { background: var(--card); border-color: var(--border); font-weight: 600; }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 24px; }
+main { padding-bottom: 48px; }
+figure { margin: 0; width: 100%; max-width: 360px; justify-self: center; }
+figcaption { margin-bottom: 10px; } figcaption b { display: block; } figcaption span { color: var(--muted-foreground); font-size: 13px; }
+
+/* ---------- Phone: the edit-tag sheet over the dimmed page ---------- */
+.phone { position: relative; height: 440px; overflow: hidden; border-radius: 34px; color: var(--foreground); background: var(--background); box-shadow: 0 0 0 1px var(--border), 0 0 0 6px color-mix(in oklch, var(--foreground) 25%, var(--background)); }
+.phone::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .5); }
+.sheet { position: absolute; inset: 36px 8px 8px; border-radius: 28px; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; background: var(--lg-sheet); box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 .5px var(--lg-rim-lo), var(--lg-drop); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); }
+.classic .sheet { inset: 36px 0 0; border-radius: 28px 28px 0 0; background: var(--background); box-shadow: none; border-top: 1px solid var(--border); }
+.head { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; text-align: center; font-weight: 600; font-size: 16px; }
+.x { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.x, .del { background: var(--lg-glass); box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 0 0 .5px var(--lg-rim-lo), var(--lg-glow), 0 4px 14px -8px color-mix(in oklch, var(--foreground) 30%, transparent); }
+.classic .x, .classic .del { background: color-mix(in oklab, var(--input) 30%, transparent); box-shadow: inset 0 0 0 1px var(--border); }
+.label { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.field { height: 44px; border-radius: 12px; border: 1px solid var(--input); display: flex; align-items: center; padding: 0 12px; font-size: 16px; }
+.dots { display: flex; gap: 10px; } .dots i { width: 32px; height: 32px; border-radius: 50%; } .dots i:first-child { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.btn { font: 500 16px/1 'Noto Sans Thai Looped', 'Noto Sans Thai', system-ui, sans-serif; border: 0; width: 100%; height: 44px; border-radius: 26px; display: flex; align-items: center; justify-content: center; }
+.del { color: var(--destructive); } .save { margin-top: auto; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>ปุ่มหลักของ Liquid Glass (รอบ 9): เข้มขึ้นไหม</h1>
+  <p>ต่างกันแค่ปุ่ม "บันทึก" ในแบบ A, B และ C ส่วนอื่นของ Liquid Glass เหมือนกันหมด Classic มีไว้เทียบ ลองสลับโหมดสว่างและมืด</p>
+</div>
+<div class="controls"><div>โหมด <button data-v="light">สว่าง</button><button data-v="dark">มืด</button></div></div>
+<main id="grid"></main>
+<script>
+const opts = [
+  ['classic', 'Classic', 'สีทึบ มีไว้เทียบ'],
+  ['glass35', 'A · 35% (ตอนนี้ในแอป)', 'กระจกผสมสีธีมบาง ๆ'],
+  ['glass50', 'B · 50%', 'ยังเป็นกระจก แต่สีธีมชัดขึ้น'],
+  ['gloss', 'C · สีเต็ม เงาแบบปุ่ม ✓ (แนะนำ)', 'เหมือนปุ่ม ✓ ของแป้นตัวเลข เด่นสุด แต่ไม่ใช่กระจกแล้ว'],
+]
+const themes = [['midnight-gold', 'Midnight Gold'], ['indigo-night', 'Indigo Night'], ['gold-coin', 'Gold Coin'], ['plum', 'Plum']]
+const sheet = `<div class="sheet"><div class="head"><span class="x">✕</span>แก้ไขแท็ก</div>
+  <div><div class="label">ชื่อแท็ก</div><div class="field">เที่ยวปีใหม่</div></div>
+  <div><div class="label">สี</div><div class="dots"><i style="background:#0d9488"></i><i style="background:#2563eb"></i><i style="background:#db2777"></i><i style="background:#ea580c"></i></div></div>
+  <button class="btn del" type="button">ลบแท็ก</button><button class="btn save" type="button">บันทึก</button></div>`
+document.getElementById('grid').innerHTML = themes.map(([p, name]) => `<section><h2>${name}</h2><div class="set">${opts.map(([c, t, d]) => `<figure><figcaption><b>${t}</b><span>${d}</span></figcaption><div class="phone ${c}" data-palette="${p}">${sheet}</div></figure>`).join('')}</div></section>`).join('')
+const buttons = document.querySelectorAll('.controls button')
+const apply = (mode) => {
+  document.documentElement.classList.toggle('dark', mode === 'dark')
+  buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === mode))
+}
+buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.v)))
+apply('light')
+</script>
+</body>
+</html>

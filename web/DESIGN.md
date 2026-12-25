@@ -120,8 +120,9 @@ border-border` (cards), `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, 
   for content (`--tint`); a faint mist on the page (`--shade`), never the accent: its glow is for
   the sign-in pages only. Each theme defines both tokens for this style; Midnight Gold and Indigo
   Night share theirs.
-- **Actions** are glass tinted with `--primary`: 20% for ➕ and accent buttons, 35% for primary
-  buttons, text in `--foreground` (the accent on the accent fails AA).
+- **Actions**: ➕ and accent buttons are glass tinted 20% with `--primary`. Primary buttons are the
+  solid `--primary` with a glossy top, text in `--primary-foreground`, like the keypad's ✓
+  (`--lg-gloss`, `--lg-gloss-edge`).
 - **Readability**: sheets are thicker glass (the dimmed screen would turn thin glass grey);
   `prefers-reduced-transparency` makes the glass nearly solid. Check new screens in both styles.
 
