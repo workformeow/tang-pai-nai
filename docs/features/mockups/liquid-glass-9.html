@@ -1,226 +1,14 @@
 <!doctype html>
-<html lang="th" data-palette="midnight-gold">
+<html lang="th" data-controls="mode">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liquid Glass mock-up, round 9: stronger primary buttons</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Copied from web/src/styles/themes/*.css when this mock-up was made. */
-:root,
-[data-palette='midnight-gold'] {
-  --background: oklch(0.975 0.007 265);
-  --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 265);
-  --primary: oklch(0.8 0.15 80);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.94 0.014 265);
-  --secondary-foreground: oklch(0.2 0.03 265);
-  --muted: oklch(0.94 0.014 265);
-  --muted-foreground: oklch(0.48 0.03 265);
-  --accent: oklch(0.94 0.014 265);
-  --accent-foreground: oklch(0.2 0.03 265);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 265);
-  --input: oklch(0.88 0.014 265);
-  --ring: oklch(0.53 0.12 75);
-  --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.7 0.12 265);
-  --shade: oklch(0.85 0.035 258);
-}
-
-.dark,
-.dark [data-palette='midnight-gold'],
-.dark[data-palette='midnight-gold'] {
-  --background: oklch(0.16 0.03 265);
-  --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265);
-  --card-foreground: oklch(0.97 0.01 265);
-  --popover: oklch(0.22 0.035 265);
-  --popover-foreground: oklch(0.97 0.01 265);
-  --primary: oklch(0.82 0.15 82);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.29 0.04 265);
-  --secondary-foreground: oklch(0.97 0.01 265);
-  --muted: oklch(0.29 0.04 265);
-  --muted-foreground: oklch(0.75 0.04 265);
-  --accent: oklch(0.29 0.04 265);
-  --accent-foreground: oklch(0.97 0.01 265);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.15 82);
-  --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.14 265);
-  --shade: oklch(0.34 0.042 258);
-}
-
-[data-palette='indigo-night'] {
-  --background: oklch(0.975 0.007 268);
-  --foreground: oklch(0.2 0.03 268);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 268);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 268);
-  --primary: oklch(0.52 0.2 275);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.014 268);
-  --secondary-foreground: oklch(0.2 0.03 268);
-  --muted: oklch(0.94 0.014 268);
-  --muted-foreground: oklch(0.48 0.03 268);
-  --accent: oklch(0.94 0.014 268);
-  --accent-foreground: oklch(0.2 0.03 268);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 268);
-  --input: oklch(0.88 0.014 268);
-  --ring: oklch(0.52 0.2 275);
-  --brand: oklch(0.52 0.2 275);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.7 0.12 265);
-  --shade: oklch(0.85 0.035 258);
-}
-
-.dark [data-palette='indigo-night'],
-.dark[data-palette='indigo-night'] {
-  --background: oklch(0.16 0.03 268);
-  --foreground: oklch(0.97 0.01 268);
-  --card: oklch(0.22 0.035 268);
-  --card-foreground: oklch(0.97 0.01 268);
-  --popover: oklch(0.22 0.035 268);
-  --popover-foreground: oklch(0.97 0.01 268);
-  --primary: oklch(0.7 0.16 275);
-  --primary-foreground: oklch(0.2 0.03 268);
-  --secondary: oklch(0.29 0.04 268);
-  --secondary-foreground: oklch(0.97 0.01 268);
-  --muted: oklch(0.29 0.04 268);
-  --muted-foreground: oklch(0.75 0.04 268);
-  --accent: oklch(0.29 0.04 268);
-  --accent-foreground: oklch(0.97 0.01 268);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.15 275);
-  --brand: oklch(0.72 0.15 275);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.14 265);
-  --shade: oklch(0.34 0.042 258);
-}
-
-[data-palette='gold-coin'] {
-  --background: oklch(0.975 0.008 80);
-  --foreground: oklch(0.2 0.03 80);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 80);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 80);
-  --primary: oklch(0.8 0.15 80);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.94 0.016 80);
-  --secondary-foreground: oklch(0.2 0.03 80);
-  --muted: oklch(0.94 0.016 80);
-  --muted-foreground: oklch(0.48 0.03 80);
-  --accent: oklch(0.94 0.016 80);
-  --accent-foreground: oklch(0.2 0.03 80);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.016 80);
-  --input: oklch(0.88 0.016 80);
-  --ring: oklch(0.53 0.12 75);
-  --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.75 0.12 45);
-  --shade: oklch(0.84 0.075 80);
-}
-
-.dark [data-palette='gold-coin'],
-.dark[data-palette='gold-coin'] {
-  --background: oklch(0.16 0.012 70);
-  --foreground: oklch(0.97 0.01 70);
-  --card: oklch(0.22 0.017 70);
-  --card-foreground: oklch(0.97 0.01 70);
-  --popover: oklch(0.22 0.017 70);
-  --popover-foreground: oklch(0.97 0.01 70);
-  --primary: oklch(0.82 0.15 82);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.29 0.022 70);
-  --secondary-foreground: oklch(0.97 0.01 70);
-  --muted: oklch(0.29 0.022 70);
-  --muted-foreground: oklch(0.75 0.022 70);
-  --accent: oklch(0.29 0.022 70);
-  --accent-foreground: oklch(0.97 0.01 70);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.15 82);
-  --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.1 45);
-  --shade: oklch(0.36 0.038 70);
-}
-
-[data-palette='plum'] {
-  --background: oklch(0.975 0.007 315);
-  --foreground: oklch(0.2 0.03 315);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 315);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 315);
-  --primary: oklch(0.53 0.18 330);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.014 315);
-  --secondary-foreground: oklch(0.2 0.03 315);
-  --muted: oklch(0.94 0.014 315);
-  --muted-foreground: oklch(0.48 0.03 315);
-  --accent: oklch(0.94 0.014 315);
-  --accent-foreground: oklch(0.2 0.03 315);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 315);
-  --input: oklch(0.88 0.014 315);
-  --ring: oklch(0.53 0.18 330);
-  --brand: oklch(0.53 0.18 330);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.72 0.12 290);
-  --shade: oklch(0.84 0.075 315);
-}
-
-.dark [data-palette='plum'],
-.dark[data-palette='plum'] {
-  --background: oklch(0.16 0.025 315);
-  --foreground: oklch(0.97 0.01 315);
-  --card: oklch(0.22 0.03 315);
-  --card-foreground: oklch(0.97 0.01 315);
-  --popover: oklch(0.22 0.03 315);
-  --popover-foreground: oklch(0.97 0.01 315);
-  --primary: oklch(0.74 0.14 330);
-  --primary-foreground: oklch(0.2 0.03 315);
-  --secondary: oklch(0.29 0.035 315);
-  --secondary-foreground: oklch(0.97 0.01 315);
-  --muted: oklch(0.29 0.035 315);
-  --muted-foreground: oklch(0.75 0.035 315);
-  --accent: oklch(0.29 0.035 315);
-  --accent-foreground: oklch(0.97 0.01 315);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.76 0.13 330);
-  --brand: oklch(0.76 0.13 330);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.42 0.13 290);
-  --shade: oklch(0.36 0.08 315);
-}
 
 /* Copied from web/src/styles/liquid-glass.css (only what this screen uses). */
 .phone {
@@ -280,11 +68,10 @@ figcaption { margin-bottom: 10px; } figcaption b { display: block; } figcaption 
 </style>
 </head>
 <body>
-<div class="intro">
+<header class="mk-head" data-doc="style" data-round="9" data-date="2026-12-26" data-chosen="C">
   <h1>ปุ่มหลักของ Liquid Glass (รอบ 9): เข้มขึ้นไหม</h1>
   <p>ต่างกันแค่ปุ่ม "บันทึก" ในแบบ A, B และ C ส่วนอื่นของ Liquid Glass เหมือนกันหมด Classic มีไว้เทียบ ลองสลับโหมดสว่างและมืด</p>
-</div>
-<div class="controls"><div>โหมด <button data-v="light">สว่าง</button><button data-v="dark">มืด</button></div></div>
+</header>
 <main id="grid"></main>
 <script>
 const opts = [
@@ -299,13 +86,6 @@ const sheet = `<div class="sheet"><div class="head"><span class="x">✕</span>�
   <div><div class="label">สี</div><div class="dots"><i style="background:#0d9488"></i><i style="background:#2563eb"></i><i style="background:#db2777"></i><i style="background:#ea580c"></i></div></div>
   <button class="btn del" type="button">ลบแท็ก</button><button class="btn save" type="button">บันทึก</button></div>`
 document.getElementById('grid').innerHTML = themes.map(([p, name]) => `<section><h2>${name}</h2><div class="set">${opts.map(([c, t, d]) => `<figure><figcaption><b>${t}</b><span>${d}</span></figcaption><div class="phone ${c}" data-palette="${p}">${sheet}</div></figure>`).join('')}</div></section>`).join('')
-const buttons = document.querySelectorAll('.controls button')
-const apply = (mode) => {
-  document.documentElement.classList.toggle('dark', mode === 'dark')
-  buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === mode))
-}
-buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.v)))
-apply('light')
 </script>
 </body>
 </html>

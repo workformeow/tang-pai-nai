@@ -44,7 +44,7 @@ Whether a feature is built, the order of work and project-wide decisions live in
 | `docs/features/<feature>.md` (this) | What a feature does: data, rules, endpoints, flows |
 | `api/AGENTS.md`, `web/AGENTS.md`    | How to write the code                              |
 | `api/src/features/docs/spec/`       | Exact request/response shapes                      |
-| `docs/features/mockups/`            | Design choices as they were offered; never updated |
+| `docs/features/mockups/`            | Design choices as they were offered, one template  |
 
 Don't repeat another file's content; link to it instead, because duplicates drift.
 
@@ -52,7 +52,7 @@ Don't repeat another file's content; link to it instead, because duplicates drif
 
 1. **Before coding**, agree with the owner on what the feature does:
    - no doc yet: draft it here with the template below (`Status: Spec`), then make a mock-up in
-     `mockups/` if it has a screen; code starts when both are OK;
+     `mockups/` from its `_template.html` if it has a screen; code starts when both are OK;
    - it has a doc: read it, then agree on the change in chat or on a mock-up.
 2. Build it (API first, then web) in rounds of code and i18n only, until the owner has tested it and
    says OK. The doc waits.

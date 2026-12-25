@@ -1,229 +1,46 @@
 <!doctype html>
-<html lang="th" class="dark" data-palette="midnight-gold">
+<html lang="th" data-controls="mode">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liquid Glass mock-up, round 8: the shading without the glass</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Copied from web/src/styles/themes/*.css when this mock-up was made. */
 :root,
 [data-palette='midnight-gold'] {
-  --background: oklch(0.975 0.007 265);
-  --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 265);
-  --primary: oklch(0.8 0.15 80);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.94 0.014 265);
-  --secondary-foreground: oklch(0.2 0.03 265);
-  --muted: oklch(0.94 0.014 265);
-  --muted-foreground: oklch(0.48 0.03 265);
-  --accent: oklch(0.94 0.014 265);
-  --accent-foreground: oklch(0.2 0.03 265);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 265);
-  --input: oklch(0.88 0.014 265);
-  --ring: oklch(0.53 0.12 75);
-  --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.7 0.12 265);
-  --shade: oklch(0.85 0.035 258);
   --shade-end: oklch(0.91 0.032 82);
 }
 
 .dark,
 .dark [data-palette='midnight-gold'],
 .dark[data-palette='midnight-gold'] {
-  --background: oklch(0.16 0.03 265);
-  --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265);
-  --card-foreground: oklch(0.97 0.01 265);
-  --popover: oklch(0.22 0.035 265);
-  --popover-foreground: oklch(0.97 0.01 265);
-  --primary: oklch(0.82 0.15 82);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.29 0.04 265);
-  --secondary-foreground: oklch(0.97 0.01 265);
-  --muted: oklch(0.29 0.04 265);
-  --muted-foreground: oklch(0.75 0.04 265);
-  --accent: oklch(0.29 0.04 265);
-  --accent-foreground: oklch(0.97 0.01 265);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.15 82);
-  --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.14 265);
-  --shade: oklch(0.34 0.042 258);
   --shade-end: oklch(0.32 0.022 80);
 }
 [data-palette='indigo-night'] {
-  --background: oklch(0.975 0.007 268);
-  --foreground: oklch(0.2 0.03 268);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 268);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 268);
-  --primary: oklch(0.52 0.2 275);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.014 268);
-  --secondary-foreground: oklch(0.2 0.03 268);
-  --muted: oklch(0.94 0.014 268);
-  --muted-foreground: oklch(0.48 0.03 268);
-  --accent: oklch(0.94 0.014 268);
-  --accent-foreground: oklch(0.2 0.03 268);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 268);
-  --input: oklch(0.88 0.014 268);
-  --ring: oklch(0.52 0.2 275);
-  --brand: oklch(0.52 0.2 275);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.72 0.12 230);
-  --shade: oklch(0.83 0.085 285);
   --shade-end: var(--shade);
 }
 
 .dark [data-palette='indigo-night'],
 .dark[data-palette='indigo-night'] {
-  --background: oklch(0.16 0.03 268);
-  --foreground: oklch(0.97 0.01 268);
-  --card: oklch(0.22 0.035 268);
-  --card-foreground: oklch(0.97 0.01 268);
-  --popover: oklch(0.22 0.035 268);
-  --popover-foreground: oklch(0.97 0.01 268);
-  --primary: oklch(0.7 0.16 275);
-  --primary-foreground: oklch(0.2 0.03 268);
-  --secondary: oklch(0.29 0.04 268);
-  --secondary-foreground: oklch(0.97 0.01 268);
-  --muted: oklch(0.29 0.04 268);
-  --muted-foreground: oklch(0.75 0.04 268);
-  --accent: oklch(0.29 0.04 268);
-  --accent-foreground: oklch(0.97 0.01 268);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.15 275);
-  --brand: oklch(0.72 0.15 275);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.13 230);
-  --shade: oklch(0.36 0.125 284);
   --shade-end: var(--shade);
 }
 [data-palette='gold-coin'] {
-  --background: oklch(0.975 0.008 80);
-  --foreground: oklch(0.2 0.03 80);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 80);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 80);
-  --primary: oklch(0.8 0.15 80);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.94 0.016 80);
-  --secondary-foreground: oklch(0.2 0.03 80);
-  --muted: oklch(0.94 0.016 80);
-  --muted-foreground: oklch(0.48 0.03 80);
-  --accent: oklch(0.94 0.016 80);
-  --accent-foreground: oklch(0.2 0.03 80);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.016 80);
-  --input: oklch(0.88 0.016 80);
-  --ring: oklch(0.53 0.12 75);
-  --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.75 0.12 45);
-  --shade: oklch(0.84 0.075 80);
   --shade-end: var(--shade);
 }
 
 .dark [data-palette='gold-coin'],
 .dark[data-palette='gold-coin'] {
-  --background: oklch(0.16 0.012 70);
-  --foreground: oklch(0.97 0.01 70);
-  --card: oklch(0.22 0.017 70);
-  --card-foreground: oklch(0.97 0.01 70);
-  --popover: oklch(0.22 0.017 70);
-  --popover-foreground: oklch(0.97 0.01 70);
-  --primary: oklch(0.82 0.15 82);
-  --primary-foreground: oklch(0.2 0.03 70);
-  --secondary: oklch(0.29 0.022 70);
-  --secondary-foreground: oklch(0.97 0.01 70);
-  --muted: oklch(0.29 0.022 70);
-  --muted-foreground: oklch(0.75 0.022 70);
-  --accent: oklch(0.29 0.022 70);
-  --accent-foreground: oklch(0.97 0.01 70);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.15 82);
-  --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.45 0.1 45);
-  --shade: oklch(0.36 0.038 70);
   --shade-end: var(--shade);
 }
 [data-palette='plum'] {
-  --background: oklch(0.975 0.007 315);
-  --foreground: oklch(0.2 0.03 315);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 315);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 315);
-  --primary: oklch(0.53 0.18 330);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.014 315);
-  --secondary-foreground: oklch(0.2 0.03 315);
-  --muted: oklch(0.94 0.014 315);
-  --muted-foreground: oklch(0.48 0.03 315);
-  --accent: oklch(0.94 0.014 315);
-  --accent-foreground: oklch(0.2 0.03 315);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.91 0.014 315);
-  --input: oklch(0.88 0.014 315);
-  --ring: oklch(0.53 0.18 330);
-  --brand: oklch(0.53 0.18 330);
-  --income: oklch(0.52 0.14 155);
-  --expense: oklch(0.55 0.2 25);
-  --tint: oklch(0.72 0.12 290);
-  --shade: oklch(0.84 0.075 315);
   --shade-end: var(--shade);
 }
 
 .dark [data-palette='plum'],
 .dark[data-palette='plum'] {
-  --background: oklch(0.16 0.025 315);
-  --foreground: oklch(0.97 0.01 315);
-  --card: oklch(0.22 0.03 315);
-  --card-foreground: oklch(0.97 0.01 315);
-  --popover: oklch(0.22 0.03 315);
-  --popover-foreground: oklch(0.97 0.01 315);
-  --primary: oklch(0.74 0.14 330);
-  --primary-foreground: oklch(0.2 0.03 315);
-  --secondary: oklch(0.29 0.035 315);
-  --secondary-foreground: oklch(0.97 0.01 315);
-  --muted: oklch(0.29 0.035 315);
-  --muted-foreground: oklch(0.75 0.035 315);
-  --accent: oklch(0.29 0.035 315);
-  --accent-foreground: oklch(0.97 0.01 315);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.76 0.13 330);
-  --brand: oklch(0.76 0.13 330);
-  --income: oklch(0.78 0.16 155);
-  --expense: oklch(0.72 0.17 22);
-  --tint: oklch(0.42 0.13 290);
-  --shade: oklch(0.36 0.08 315);
   --shade-end: var(--shade);
 }
 /* Copied from web/src/styles/liquid-glass.css (only what these screens use). */
@@ -296,7 +113,6 @@ section.opt h2 { font-size: 18px; margin: 0; } section.opt > p { margin: 0 0 16p
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 28px 24px; justify-items: center; }
 .pair figcaption { min-height: 0; text-align: center; }
 
-
 /* ---------- Phone ---------- */
 .phone { position: relative; isolation: isolate; height: 560px; overflow: hidden; color: var(--foreground); border-radius: 38px; background: var(--background); box-shadow: 0 0 0 1px var(--border), 0 0 0 7px color-mix(in oklch, var(--foreground) 25%, var(--background)); }
 .glow { position: absolute; inset: 0; z-index: -1; }
@@ -340,12 +156,12 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2
 </style>
 </head>
 <body data-k="low">
-<div class="intro">
+<header class="mk-head" data-doc="style" data-round="8" data-date="2026-12-26" data-chosen="L">
   <h1>พื้นหลังของ Liquid Glass (รอบ 8): เฉดแบบเดิม ไม่มีกระจก</h1>
   <p>ทุกแบบแสดงครบ 4 ธีม สองแถวแรกมีไว้เทียบ คือที่อยู่ในแอปตอนนี้ และรอบก่อนที่มีแผ่นกระจก</p>
-</div>
+</header>
 <div class="controls"><div>
-  <div class="ctl" data-ctl="mode">โหมด <button data-v="dark">มืด</button><button data-v="light">สว่าง</button></div>
+  
   <div class="ctl" data-ctl="k">ความเข้ม <button data-v="low">เบา</button><button data-v="mid">กลาง</button><button data-v="high">ชัด</button></div>
 </div></div>
 <div id="grid"></div>
@@ -385,9 +201,8 @@ const draw = () => {
   document.getElementById('grid').innerHTML = opts.map(([g, t, d, inner]) => `<section class="opt"><h2>${t}</h2><p>${d}</p><div class="pair">${themes.map(([p, name]) => `<figure><figcaption>${name}</figcaption><div class="phone clear" data-palette="${p}"><div class="glow g-${g}">${inner}</div>${home}</div></figure>`).join('')}</div></section>`).join('')
   document.querySelectorAll('.scroll').forEach((el) => el.addEventListener('scroll', () => el.classList.toggle('scrolled', el.scrollTop > 4)))
 }
-const state = { mode: 'dark', k: 'low' }
+const state = { k: 'low' }
 function apply() {
-  document.documentElement.classList.toggle('dark', state.mode === 'dark')
   document.body.dataset.k = state.k
   document.querySelectorAll('.ctl').forEach((c) => c.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === state[c.dataset.ctl])))
 }

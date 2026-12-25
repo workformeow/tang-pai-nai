@@ -1,25 +1,19 @@
 <!doctype html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Export mock-up (#15)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
-  --destructive: oklch(0.704 0.191 22.216); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
+
 .grid { max-width: 1400px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 24px; }
 figure { margin: 0; width: 320px; max-width: 100%; }
 figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 110px; line-height: 1.45; }
@@ -188,7 +182,7 @@ mark { background: color-mix(in srgb, var(--brand) 35%, transparent); color: inh
 .ib.dis { opacity: .35; }
 </style>
 
-<header class="page">
+<header class="mk-head" data-doc="export" data-round="1" data-date="2026-11-09" data-chosen="done">
   <h1>ส่งออก CSV และย้ายรายการไปหมวดอื่น (#15)</h1>
   <p>Mock-up ธีม Midnight Gold (dark) จอ 375 px · ตัดหน้าค้นหาและตัวกรองออกแล้ว (เจ้าของสั่ง) · ส่งออกอยู่ที่ บัญชี › ข้อมูลของฉัน · ย้ายรายการอยู่ในหน้าแก้หมวด</p>
 </header>

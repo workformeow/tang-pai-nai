@@ -1,63 +1,19 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liquid Glass style mock-up, round 4</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ---------- Palettes (same tokens as web/src/styles/themes/*.css, trimmed) ---------- */
-:root, [data-palette="midnight-gold"] {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --tint: oklch(0.7 0.12 265);
+
+:root { --scrim: oklch(0 0 0 / 30%);
 }
-[data-palette="indigo-night"] {
-  --background: oklch(0.975 0.007 268); --foreground: oklch(0.2 0.03 268);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 268); --muted-fg: oklch(0.48 0.03 268);
-  --primary: oklch(0.52 0.2 275); --primary-fg: oklch(0.985 0 0);
-  --border: oklch(0.91 0.014 268); --brand: oklch(0.52 0.2 275); --tint: oklch(0.72 0.12 230);
+.dark { --scrim: oklch(0 0 0 / 50%);
 }
-[data-palette="gold-coin"] {
-  --background: oklch(0.975 0.008 80); --foreground: oklch(0.2 0.02 70);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.012 80); --muted-fg: oklch(0.48 0.02 70);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.012 80); --brand: oklch(0.53 0.12 75); --tint: oklch(0.75 0.12 45);
-}
-[data-palette="plum"] {
-  --background: oklch(0.975 0.007 315); --foreground: oklch(0.2 0.03 315);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 315); --muted-fg: oklch(0.48 0.03 315);
-  --primary: oklch(0.53 0.18 330); --primary-fg: oklch(0.985 0 0);
-  --border: oklch(0.91 0.014 315); --brand: oklch(0.53 0.18 330); --tint: oklch(0.72 0.12 290);
-}
-.dark, .dark [data-palette="midnight-gold"], .dark[data-palette="midnight-gold"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.14 265);
-}
-.dark[data-palette="indigo-night"], .dark [data-palette="indigo-night"] {
-  --background: oklch(0.16 0.03 268); --foreground: oklch(0.97 0.01 268);
-  --card: oklch(0.22 0.035 268); --muted: oklch(0.29 0.04 268); --muted-fg: oklch(0.75 0.04 268);
-  --primary: oklch(0.7 0.16 275); --primary-fg: oklch(0.16 0.03 268);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.72 0.15 275); --tint: oklch(0.45 0.13 230);
-}
-.dark[data-palette="gold-coin"], .dark [data-palette="gold-coin"] {
-  --background: oklch(0.16 0.012 70); --foreground: oklch(0.97 0.008 80);
-  --card: oklch(0.22 0.017 70); --muted: oklch(0.29 0.02 70); --muted-fg: oklch(0.75 0.02 70);
-  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.1 45);
-}
-.dark[data-palette="plum"], .dark [data-palette="plum"] {
-  --background: oklch(0.16 0.025 315); --foreground: oklch(0.97 0.01 315);
-  --card: oklch(0.22 0.03 315); --muted: oklch(0.29 0.035 315); --muted-fg: oklch(0.75 0.035 315);
-  --primary: oklch(0.74 0.14 330); --primary-fg: oklch(0.16 0.025 315);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.76 0.13 330); --tint: oklch(0.42 0.13 290);
-}
-:root { --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25); --scrim: oklch(0 0 0 / 30%); }
-.dark { --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22); --scrim: oklch(0 0 0 / 50%); }
 
 /* ---------- Liquid Glass material (the only new thing: tokens on top of the palette) ---------- */
 :root {
@@ -87,9 +43,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; transition: background .2s; }
-header.page { max-width: 1760px; margin: 0 auto; padding: 24px 16px 4px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 1000px; }
+
 .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; align-items: center; }
 .toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
 .toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px;
@@ -298,7 +252,8 @@ svg.i.s { width: 16px; height: 16px; }
 .setrow .grow { flex: 1; }
 .setrow small { color: var(--muted-fg); }
 /* ---------- Round 4: every tab in Liquid Glass (option E) ---------- */
-:root { --fab-tint: 30%; }
+:root { --fab-tint: 30%;
+}
 .fab3.tint, .dark .fab3.tint { background: color-mix(in oklab, var(--primary) var(--fab-tint), var(--glass-fill)); }
 /* Hero card: the one summary at the top of a page gets a little more of the theme. */
 .lg .card.hero { background: linear-gradient(155deg, color-mix(in oklab, var(--card) 84%, var(--primary)) 0%, color-mix(in oklab, var(--card) 92%, var(--tint)) 55%, var(--card) 100%); }
@@ -400,21 +355,11 @@ svg.i.s { width: 16px; height: 16px; }
     <button class="t2" aria-label="ตั้งค่า" data-page="หน้าตั้งค่า"><svg class="i"><use href="#user"/></svg></button>
   </div><span class="fab3 glass tint" aria-label="เพิ่มธุรกรรม"><svg class="i"><use href="#plus"/></svg></span></div>
 </template>
-<header class="page">
+<header class="mk-head" data-doc="style" data-round="4" data-date="2026-12-11" data-chosen="done">
   <h1>Liquid Glass รอบ 4: ทุกแท็บในแบบ E</h1>
   <p>Liquid Glass แบบ E ใช้กฎเดียวกันทุกหน้า ตามแนวของ Apple: <b>แก้ว</b> ใช้กับชั้นควบคุม (ปุ่มบนหัว แถบล่าง ➕ segmented เมนู sheet) ส่วน<b>เนื้อหา</b>เป็นการ์ดทึบไล่สีจาง ๆ
   การ์ดสรุปบนสุดของแต่ละหน้า (hero) ได้แต้มสีธีมมากกว่าการ์ดอื่นเล็กน้อย พื้นหลังของหน้ามีแสงฟุ้งจาง ๆ จากสีธีม สีเงินเข้า-ออกและสีที่ผู้ใช้เลือกยังเหมือนเดิมทุกธีม</p>
   <div class="toggles">
-    <div class="toggle" id="palette">
-      <button data-v="midnight-gold" aria-pressed="true">Midnight Gold</button>
-      <button data-v="indigo-night">Indigo Night</button>
-      <button data-v="gold-coin">Gold Coin</button>
-      <button data-v="plum">Plum</button>
-    </div>
-    <div class="toggle" id="mode">
-      <button data-v="light" aria-pressed="true">สว่าง</button>
-      <button data-v="dark">มืด</button>
-    </div>
     <div class="toggle" id="tint">
       <button data-v="20">แต้มสี ➕ 20%</button>
       <button data-v="30" aria-pressed="true">30%</button>
@@ -638,14 +583,12 @@ const setTint = (v) => {
   document.querySelectorAll('#tint button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === v))
   document.querySelectorAll('.slice').forEach((s) => s.classList.toggle('on', s.dataset.tint === v))
 }
-wire('palette', (v) => {
-  root.dataset.palette = v
+const NAMES = { 'midnight-gold': 'Midnight Gold', 'indigo-night': 'Indigo Night', 'gold-coin': 'Gold Coin', plum: 'Plum' }
+document.addEventListener('mockup:change', (e) => {
+  const { palette: v, mode } = e.detail
   document.querySelectorAll('#acct .sw').forEach((s) => s.classList.toggle('on', s.dataset.palette === v))
-  document.querySelector('[data-theme-name]').textContent = document.querySelector(`#palette [data-v="${v}"]`).textContent
-})
-wire('mode', (v) => {
-  root.classList.toggle('dark', v === 'dark')
-  document.querySelectorAll('[data-modeseg] span').forEach((s, i) => { s.classList.toggle('on', i === (v === 'dark' ? 1 : 0)); s.classList.toggle('glass', i === (v === 'dark' ? 1 : 0)) })
+  document.querySelector('[data-theme-name]').textContent = NAMES[v]
+  document.querySelectorAll('[data-modeseg] span').forEach((s, i) => { s.classList.toggle('on', i === (mode === 'dark' ? 1 : 0)); s.classList.toggle('glass', i === (mode === 'dark' ? 1 : 0)) })
 })
 wire('tint', setTint)
 document.querySelectorAll('.slice').forEach((s) => s.addEventListener('click', () => setTint(s.dataset.tint)))

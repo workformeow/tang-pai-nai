@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book link mock-up (round 4)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
-  --expense: oklch(0.53 0.2 27); --income: oklch(0.5 0.13 155); --glow: 20%;
+:root { --glow: 20%;
 }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
-  --expense: oklch(0.72 0.17 24); --income: oklch(0.78 0.15 155); --glow: 30%;
+:root[data-theme="dark"] { --glow: 30%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
@@ -116,9 +110,11 @@ h3 { font-size: 15px; margin: 20px 0 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="mk-head" data-doc="book-link" data-round="4" data-date="2026-12-24" data-chosen="B">
   <h1>ลิงก์ดูสมุด (รอบ 4): หน้าสร้างลิงก์</h1>
   <p class="lead">เลือกช่วงที่จะให้ดูได้ในแตะเดียว และเห็นทันทีว่าคนที่เปิดลิงก์จะเห็นอะไร วันนี้ในตัวอย่างคือ 24 ธ.ค. 2026 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p>
+</header>
+<div class="wrap">
   <div class="tools" id="tools"></div>
   <div id="page"></div>
 </div>
@@ -153,8 +149,8 @@ const date = (day) => `${thai(day, { day: 'numeric', month: 'short' })} ${day.sl
 const DAYS = Array.from({ length: 22 }, (_, m) => ['01', '03', '07', '12', '18', '23'].map((d) => `${2025 + Math.floor((m + 2) / 12)}-${String(((m + 2) % 12) + 1).padStart(2, '0')}-${d}`)).flat()
 const presets = [['all', 'ทั้งหมด', null], ['month', 'เดือนนี้', '2026-12-01'], ['three', '3 เดือนล่าสุด', '2026-10-01'], ['year', 'ปีนี้', '2026-01-01'], ['custom', 'กำหนดเอง', null]]
 
-const state = { dark: true, narrow: false, range: 'all', day: '2026-11-21', open: false, transactions: true, notes: true, wallet: true, days: 7 }
-const tools = { dark: 'โหมดมืด', narrow: 'จอแคบ 320px' }
+const state = { narrow: false, range: 'all', day: '2026-11-21', open: false, transactions: true, notes: true, wallet: true, days: 7 }
+const tools = { narrow: 'จอแคบ 320px' }
 const since = () => (state.range === 'custom' ? state.day : presets.find((p) => p[0] === state.range)[2])
 const name = () => presets.find((p) => p[0] === state.range)[1]
 const count = () => DAYS.filter((d) => !since() || d >= since()).length
@@ -175,7 +171,6 @@ const optionB = () => label('ช่วงที่ให้ดู') + `<section 
 const sheet = (body) => `<div class="phone dim" style="height:780px"><div class="sheet"><div class="bar" style="flex:none"><span class="ic">${icon(I.x)}</span><b>สร้างลิงก์ดูสมุด</b><span class="ic"></span></div><div class="body">${body}</div><div class="foot"><div class="btn">${icon(I.link, 18)}สร้างลิงก์</div></div></div></div>`
 const fig = (title, why, html) => `<figure><figcaption><b>${title}</b>${why}</figcaption>${html}</figure>`
 const draw = () => {
-  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
   document.getElementById('tools').innerHTML = Object.entries(tools).map(([k, l]) => `<button data-flip="${k}" aria-pressed="${state[k]}">${l}</button>`).join('')
   const page = document.getElementById('page')
   page.className = state.narrow ? 'narrow' : ''

@@ -1,51 +1,14 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amount keypad in Liquid Glass, mock-up</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ---------- Palettes (same tokens as web/src/styles/themes/*.css, trimmed) ---------- */
-:root, [data-palette="midnight-gold"] {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --tint: oklch(0.7 0.12 265);
-}
-[data-palette="indigo-night"] {
-  --background: oklch(0.975 0.007 268); --foreground: oklch(0.2 0.03 268);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 268); --muted-fg: oklch(0.48 0.03 268);
-  --primary: oklch(0.52 0.2 275); --primary-fg: oklch(0.985 0 0);
-  --border: oklch(0.91 0.014 268); --brand: oklch(0.52 0.2 275); --tint: oklch(0.72 0.12 230);
-}
-[data-palette="plum"] {
-  --background: oklch(0.975 0.007 315); --foreground: oklch(0.2 0.03 315);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 315); --muted-fg: oklch(0.48 0.03 315);
-  --primary: oklch(0.53 0.18 330); --primary-fg: oklch(0.985 0 0);
-  --border: oklch(0.91 0.014 315); --brand: oklch(0.53 0.18 330); --tint: oklch(0.72 0.12 290);
-}
-.dark, .dark[data-palette="midnight-gold"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.14 265);
-}
-.dark[data-palette="indigo-night"] {
-  --background: oklch(0.16 0.03 268); --foreground: oklch(0.97 0.01 268);
-  --card: oklch(0.22 0.035 268); --muted: oklch(0.29 0.04 268); --muted-fg: oklch(0.75 0.04 268);
-  --primary: oklch(0.7 0.16 275); --primary-fg: oklch(0.16 0.03 268);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.72 0.15 275); --tint: oklch(0.45 0.13 230);
-}
-.dark[data-palette="plum"] {
-  --background: oklch(0.16 0.025 315); --foreground: oklch(0.97 0.01 315);
-  --card: oklch(0.22 0.03 315); --muted: oklch(0.29 0.035 315); --muted-fg: oklch(0.75 0.035 315);
-  --primary: oklch(0.74 0.14 330); --primary-fg: oklch(0.16 0.025 315);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.76 0.13 330); --tint: oklch(0.42 0.13 290);
-}
-:root { --expense: oklch(0.55 0.2 25); }
-.dark { --expense: oklch(0.72 0.17 22); }
 
 /* ---------- Liquid Glass tokens (copied from web/src/styles/liquid-glass.css) ---------- */
 :root {
@@ -79,9 +42,6 @@ header.bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wr
   padding: 12px 16px; background: color-mix(in oklch, var(--background) 85%, transparent); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border); }
 header.bar h1 { font-size: 16px; margin: 0; flex: 1 1 100%; }
-.toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--muted); }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 .grid { max-width: 1500px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 28px; }
 figure { margin: 0; width: 330px; }
 figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 10px; min-height: 120px; line-height: 1.55; }
@@ -130,7 +90,8 @@ svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-widt
 .keys .op { font-weight: 600; color: var(--brand); font-size: 20px; }
 .keys .done { grid-row: span 2; }
 .keys button.p, .chips button.p { transition-duration: 0s; }
-:root { --spring: cubic-bezier(0.3, 1.3, 0.5, 1); }
+:root { --spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+}
 
 /* NOW: what the app draws today. */
 .v-now .kp { background: var(--lg-sheet); }
@@ -237,14 +198,8 @@ svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-widt
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="mk-head" data-doc="style" data-round="1" data-date="2026-12-12" data-chosen="D">
   <h1>Keypad จำนวนเงิน ในสไตล์ Liquid Glass — เทียบแบบ (แตะปุ่มได้)</h1>
-  <div class="toggle" id="mode">
-    <button aria-pressed="true" data-v="light">สว่าง</button><button aria-pressed="false" data-v="dark">มืด</button>
-  </div>
-  <div class="toggle" id="pal">
-    <button aria-pressed="true" data-v="midnight-gold">Midnight Gold</button><button aria-pressed="false" data-v="indigo-night">Indigo Night</button><button aria-pressed="false" data-v="plum">Plum</button>
-  </div>
 </header>
 
 <div class="grid" id="grid"></div>
@@ -314,16 +269,6 @@ grid.addEventListener('pointerdown', (e) => { const b = e.target.closest('.keys 
 for (const ev of ['pointerup', 'pointercancel', 'pointerout']) {
   grid.addEventListener(ev, (e) => { const b = e.target.closest('.keys button, .chips button'); if (b) b.classList.remove('p'); });
 }
-function wire(id, apply) {
-  const g = document.getElementById(id);
-  g.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    apply(b.dataset.v);
-  });
-}
-wire('mode', (v) => document.documentElement.classList.toggle('dark', v === 'dark'));
-wire('pal', (v) => document.documentElement.dataset.palette = v);
 </script>
 </body>
 </html>

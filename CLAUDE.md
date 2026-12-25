@@ -22,6 +22,9 @@ decisions), then the feature's doc in `docs/features/`, then the `AGENTS.md` of 
     before the owner OKs both.
   - **A feature that has a doc**: read it, then agree on the change in chat or on a mock-up. The doc
     is updated at the end.
+  - **Every mock-up starts as a copy of `docs/features/mockups/_template.html`** (rules in that
+    folder's [`README.md`](docs/features/mockups/README.md)): never write its header, theme buttons or
+    colours by hand.
 - **Edit until the owner says OK, then finish** (owner's rule, 2026-11): during a change, touch only
   the code and the i18n files, show the result and wait. Specs, `docs/features/*`, `ROADMAP.md`,
   `docs/history.md`, the checks below and the commit / PR come once, after the owner says the change

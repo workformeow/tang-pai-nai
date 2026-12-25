@@ -1,18 +1,14 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-controls="palette" data-fixed-mode="light">
 <head>
 <meta charset="utf-8" />
 <title>ตังค์ไปไหน · ข้อเสนอปรับดีไซน์ v2</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-    --card: oklch(1 0 0); --primary: oklch(0.8 0.15 80); --muted: oklch(0.94 0.014 265);
-    --muted-foreground: oklch(0.48 0.03 265); --border: oklch(0.91 0.014 265);
-    --brand: oklch(0.53 0.12 75); --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
-    --tint: oklch(0.7 0.12 265);
-  }
+  
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Noto Sans Thai', system-ui, sans-serif; color: var(--foreground);
     background: #e9ebf1; line-height: 1.5; }
@@ -109,9 +105,11 @@
   </defs>
 </svg>
 
-<div class="doc">
+<header class="mk-head" data-doc="transaction" data-round="2" data-date="2026-12-12" data-chosen="done">
   <h1>ตังค์ไปไหน · ข้อเสนอปรับดีไซน์ v2</h1>
   <p class="lead">2026-12-12 · ต่อจาก <a href="design-polish.html">design-polish.html</a> (ภาพ "ตอนนี้" อยู่ในไฟล์นั้น) · ปรับตามที่เจ้าของเลือก · Liquid Glass สว่าง 375×812</p>
+</header>
+<div class="doc">
 
   <!-- ===================== 1. Transactions ===================== -->
   <section class="topic">

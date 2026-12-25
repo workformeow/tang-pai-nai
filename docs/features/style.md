@@ -11,17 +11,13 @@ iOS 26 look: floating glass controls over solid content cards with a faint gradi
 is the app as it was before #29, kept unchanged for whoever prefers it. Every theme and mode
 works in both styles (4 themes × 2 modes × 2 styles).
 
-Mock-ups (decisions round by round): [liquid-glass.html](mockups/liquid-glass.html) (first
-look), [liquid-glass-2.html](mockups/liquid-glass-2.html) (icon-only tab bar, gradient cards),
-[liquid-glass-3.html](mockups/liquid-glass-3.html) (➕ options D / E / F; E chosen; its settings
-frame became the การแสดงผล layout), [liquid-glass-4.html](mockups/liquid-glass-4.html) (every
+Mock-ups (decisions round by round): rounds 1 and 2 (first look; icon-only tab bar,
+gradient cards), [liquid-glass-3.html](mockups/liquid-glass-3.html) (➕ options
+D / E / F; E chosen; its settings frame became the การแสดงผล layout), [liquid-glass-4.html](mockups/liquid-glass-4.html) (every
 tab in E, the ➕ tint compared), [keypad-glass.html](mockups/keypad-glass.html) (the amount
 keypad, options A–F; D chosen, 2026-12-12), and the page's backdrop, 2026-12-26:
-[liquid-glass-5.html](mockups/liquid-glass-5.html) (no gold, A–D),
-[liquid-glass-6.html](mockups/liquid-glass-6.html) (E–I),
-[liquid-glass-7.html](mockups/liquid-glass-7.html) (E and H, a shade per theme),
-[liquid-glass-8.html](mockups/liquid-glass-8.html) (J–M; L, the mist, chosen). Primary
-buttons, 2026-12-26: [liquid-glass-9.html](mockups/liquid-glass-9.html) (A–C; C, solid and
+rounds 5 to 7 (A–I, turned down), [liquid-glass-8.html](mockups/liquid-glass-8.html) (J–M; L, the mist,
+chosen). Primary buttons, 2026-12-26: [liquid-glass-9.html](mockups/liquid-glass-9.html) (A–C; C, solid and
 glossy, chosen).
 
 ## Out of scope

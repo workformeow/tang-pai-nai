@@ -4,8 +4,8 @@
 > has a part in sharing by link only (rule 19, `src/features/report-link`). Web: `core/report` (`ReportService`), `features/reports` (the tab,
 > `/reports/category/:id[/:sub]`, `/reports/excluded`), the Transactions header in its
 > `reports` view. Mock-up: `docs/features/mockups/report.html` (three rounds). The สุทธิ view
-> (#30, rule 17): mock-ups `report-net.html`, `report-net-2.html`, `report-net-3.html`,
-> `report-net-4.html`. Sharing a category report (rule 18): mock-ups `report-share.html`,
+> (#30, rule 17): mock-up `report-net-4.html` (the last of four rounds). Sharing a category
+> report (rule 18): mock-ups `report-share.html`,
 > `report-share-2.html`; by link (rule 19): `report-share.html` C1–C4, `core/report-link`, the public
 > page `/s/:token` and Account › ลิงก์ที่แชร์ (`features/account/pages/links-page`).
 
@@ -350,10 +350,10 @@ head with a "ยอดเงิน 61,200 → 71,250" row that unfolds S1's stat
 chose **H1**.
 
 **สุทธิ view** (#30, owner 2026-12, four mock-up rounds): users didn't see that the summary's
-tiles chose the breakdown. Round 1 (`report-net.html`): A a ± toggle and one mixed list, B a
-third "สุทธิ" tile with two groups, C a "หักเงินคืน" switch inside one type. Round 2
-(`report-net-2.html`): C's list with the switch in the summary card; dropped, the netted list
-read oddly. Round 3 (`report-net-3.html`): one choice of three with A's list; N1 a narrow third
+tiles chose the breakdown. Round 1: A a ± toggle and one mixed list, B a
+third "สุทธิ" tile with two groups, C a "หักเงินคืน" switch inside one type. Round 2:
+C's list with the switch in the summary card; dropped, the netted list
+read oddly. Round 3: one choice of three with A's list; N1 a narrow third
 tile, N2 a pill on the สุทธิ line, **N3** icons on the breakdown card. Round 4
 (`report-net-4.html`): N3 with no heading, S1 icon + word or **S2 icons only**, both styles.
 Chosen: N3 / S2, then (from the app) ovals on the top right; pairing by name only; the cross

@@ -4,16 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Live updates of sharing mock-up, round 1</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Gold Coin theme tokens (web/src/styles/themes/gold-coin.css), light and dark. */
 :root {
-  --background: oklch(0.975 0.008 80); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 265); --border: oklch(0.91 0.014 265);
-  --brand: oklch(0.53 0.12 75); --tint: oklch(0.75 0.12 45); --destructive: oklch(0.58 0.22 27);
-  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
   --shadow: 0 4px 16px -4px oklch(0 0 0 / 18%), 0 1px 3px oklch(0 0 0 / 8%);
   --lg-glass: color-mix(in oklch, var(--card) 55%, transparent);
   --lg-glass-thick: color-mix(in oklch, var(--card) 80%, transparent);
@@ -27,11 +23,6 @@
   --lg-wall-a: 30%; --lg-wall-b: 24%;
 }
 :root[data-theme="dark"] {
-  --background: oklch(0.16 0.012 70); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.017 70); --muted: oklch(0.29 0.02 70); --muted-fg: oklch(0.75 0.03 70);
-  --primary: oklch(0.82 0.15 82); --primary-fg: oklch(0.18 0.02 70); --border: oklch(1 0 0 / 10%);
-  --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.1 45); --destructive: oklch(0.7 0.19 22);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
   --shadow: 0 6px 20px -4px oklch(0 0 0 / 60%), 0 1px 3px oklch(0 0 0 / 30%);
   --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
   --lg-lens: rgb(255 255 255 / 0.12); --lg-rim-hi: rgb(255 255 255 / 0.3); --lg-rim-lo: rgb(255 255 255 / 0.06);
@@ -44,14 +35,9 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1560px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p, .lead { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 1040px; }
-header.page b, .lead b { color: var(--foreground); }
-.toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
-.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
+
+.lead { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 1040px; }
+.lead b { color: var(--foreground); }
 section.sc { max-width: 1560px; margin: 0 auto; padding: 20px 16px 4px; }
 section.sc h2 { font-size: 17px; margin: 0 0 4px; }
 .grid { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 10px; align-items: flex-start; }
@@ -141,16 +127,12 @@ figcaption b { color: var(--foreground); }
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="sharing" data-round="1" data-date="2026-12-12" data-chosen="done">
   <h1>แจ้งเตือนการแชร์แบบทันที (Live updates of sharing) · รอบ 1</h1>
   <p>เมื่อมีคนเชิญเข้าสมุด หรือมีการเปลี่ยนแปลงในการแชร์ API จะส่ง <b>poke</b> ไปที่ channel <b>user:&lt;id&gt;</b> ของคนที่เกี่ยวข้อง
     แอปที่เปิดอยู่จะโหลด <b>GET /sharing/with-me</b> (หรือหน้าของเจ้าของ) ใหม่ทันที แล้วแสดง <b>จุดบนแท็บบัญชี</b> และ <b>toast ที่มีปุ่ม "ดู"</b>
     แอปไม่เปิดหน้าให้เอง และไม่มี web push ตอนปิดแอป (ถ้าแอปปิดอยู่ จะเห็นตอนเปิดแอปครั้งถัดไปเหมือนเดิม)</p>
   <p>ตัวอย่าง: <b>แม่</b> เป็นเจ้าของสมุด <b>กองกลาง</b> และเชิญ <b>บี</b> (ลูก) เข้ามา ทุกหน้าจอใช้ธีม Gold Coin เลือกดูแบบ Classic / Liquid Glass และสว่าง / มืดได้</p>
-  <div class="toggles">
-    <div class="toggle" id="theme"><button type="button" aria-pressed="true" data-v="light">สว่าง</button><button type="button" aria-pressed="false" data-v="dark">มืด</button></div>
-    <div class="toggle" id="style"><button type="button" aria-pressed="false" data-v="classic">Classic</button><button type="button" aria-pressed="true" data-v="lg">Liquid Glass</button></div>
-  </div>
   <div class="flow">
     <span>แม่กด "ส่งคำเชิญ"</span><i>→</i>
     <span>API บันทึกคำเชิญ</span><i>→</i>
@@ -352,18 +334,8 @@ document.querySelectorAll('.phone').forEach((el) => {
     ${t ? `<div class="toast"><span class="ic">${t[0]}</span><span class="tx">${t[1]}</span>${t[2] ? `<span class="act">${t[2]}</span>` : ''}</div>` : ''}
     ${s.sheet ? `<div class="scrim"></div><div class="sheet">${s.sheet}</div>` : ''}`;
 });
-function bind(id, apply) {
-  const g = document.getElementById(id);
-  g.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    apply(b.dataset.v);
-  });
-}
-bind('theme', (v) => document.documentElement.dataset.theme = v);
 const setStyle = (v) => document.querySelectorAll('.phone').forEach((p) => p.classList.toggle('lg', v === 'lg'));
-bind('style', setStyle);
-setStyle('lg');
+document.addEventListener('mockup:change', (e) => setStyle(e.detail.style === 'classic' ? 'classic' : 'lg'));
 </script>
 </body>
 </html>

@@ -1,40 +1,23 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wallets in Account mock-up</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --expense: oklch(0.58 0.2 25);
   --mix: 9%;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --mix: 15%;
-  }
-}
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --mix: 15%;
+
+:root[data-theme="dark"] { --mix: 15%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0 0 4px; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
-.toggle { margin-top: 10px; display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 h2.sec { max-width: 1240px; margin: 20px auto 0; padding: 0 16px; font-size: 17px; }
 p.sec { max-width: 1240px; margin: 4px auto 0; padding: 0 16px; font-size: 14px; color: var(--muted-fg); line-height: 1.5; }
 .grid { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
@@ -100,15 +83,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="book" data-round="1" data-date="2026-12-24" data-chosen="A1">
   <h1>กระเป๋าในหน้าตั้งค่า · mock-up</h1>
   <p>ปัญหา: หน้าตั้งค่า › ข้อมูลของฉัน มีหมวดหมู่ แท็ก แชร์กระเป๋า แต่ไม่มีกระเป๋า คนใช้เลยเข้าใจว่าหมวดหมู่เป็นส่วนย่อยของกระเป๋า แล้วหาที่จัดการกระเป๋าไม่เจอ ทั้งที่จริงกระเป๋ากับหมวดหมู่อยู่ใต้สมุดเดียวกันในระดับเดียวกัน (กระเป๋าแต่ละใบเก็บแค่ว่า “ไม่ใช้” หมวดไหน)</p>
   <p>ข้อเสนอ: (1) หัวกลุ่มเปลี่ยนเป็น “ในสมุด บ้านเรา” และมีแถว <b>กระเป๋า</b> อยู่บนสุด · (2) แถวนั้นเปิด <code>/account/wallets</code> ซึ่งใช้ <code>WalletsPage</code> ตัวเดิม แค่ซ่อนการ์ดยอดรวมกับยืม-คืน และยังอยู่ในแท็บตั้งค่า (มี ‹ กลับ) · (3) ทางเลือก: ใน “แก้ไขกระเป๋า” มีแถว “หมวดหมู่ที่ใช้” · ขอบประ = ของใหม่</p>
-  <div class="toggle" role="group" aria-label="Theme">
-    <button type="button" data-t="" aria-pressed="true">ตามระบบ</button>
-    <button type="button" data-t="light" aria-pressed="false">สว่าง</button>
-    <button type="button" data-t="dark" aria-pressed="false">มืด</button>
-  </div>
 </header>
 
 <svg style="display:none" aria-hidden="true">
@@ -332,11 +310,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 document.querySelectorAll('[data-tabs]').forEach(el => {
   el.replaceWith(document.getElementById('tabs-' + el.dataset.tabs).content.cloneNode(true))
 })
-document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
-  const t = b.dataset.t
-  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme
-  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
-}))
 </script>
 </body>
 </html>

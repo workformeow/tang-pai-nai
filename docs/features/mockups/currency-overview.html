@@ -1,41 +1,21 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Currency overview mock-up</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Mock-up only: the app serves its own flag SVGs from public/flags/. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-    --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-  }
-}
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0; color: var(--muted-fg); font-size: 14px; line-height: 1.5; max-width: 920px; }
+
 .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
 .toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
@@ -94,12 +74,11 @@ figcaption b { color: var(--foreground); }
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="currency-overview" data-round="1" data-date="2026-11-17" data-chosen="E1 P1">
   <h1 id="h1"></h1>
   <p id="intro"></p>
   <div class="toggles">
     <div class="toggle" id="lang"><button data-v="th" aria-pressed="true">ไทย</button><button data-v="en" aria-pressed="false">English</button></div>
-    <div class="toggle" id="theme"><button data-v="light" aria-pressed="true">สว่าง</button><button data-v="dark" aria-pressed="false">มืด</button></div>
   </div>
 </header>
 <main class="grid" id="grid"></main>
@@ -204,7 +183,6 @@ function wire(id, apply) {
   })
 }
 wire('lang', (v) => { state.lang = v })
-wire('theme', (v) => { document.documentElement.dataset.theme = v })
 render()
 </script>
 </body>

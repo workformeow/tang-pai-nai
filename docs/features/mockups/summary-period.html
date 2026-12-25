@@ -1,36 +1,21 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Summary and Shared Period</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: two question sections, each a row of phone frames that wraps to one column. App tokens copied from the existing mock-ups. */
+/* Layout: two question sections, each a row of phone frames that wraps to one column. */
 :root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
   --bad: oklch(0.55 0.2 25); --good: oklch(0.52 0.14 155);
   --font: "Noto Sans Thai", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-    --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-    --bad: oklch(0.72 0.17 22); --good: oklch(0.78 0.16 155); color-scheme: dark;
-  }
-}
+
 :root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-  --bad: oklch(0.72 0.17 22); --good: oklch(0.78 0.16 155); color-scheme: dark;
+  --bad: oklch(0.72 0.17 22); --good: oklch(0.78 0.16 155);
 }
 * { box-sizing: border-box; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font); font-size: 15px; line-height: 1.5; }
@@ -94,9 +79,11 @@ code { font-size: 13px; background: var(--muted); padding: 0 5px; border-radius:
 </head>
 <body>
 
-<div class="wrap">
+<header class="mk-head" data-doc="report" data-round="1" data-date="2026-11-26" data-chosen="A">
   <h1>หน้าธุรกรรม: กล่องสรุปหลายสกุลเงิน + เดือนเดียวกันทั้งสองแท็บ</h1>
   <p class="lead">Mock สำหรับคุยกันก่อนลงมือ ตัวเลขเป็นตัวอย่าง เดือน ต.ค. 2026 มีกระเป๋า THB กับ JPY</p>
+</header>
+<div class="wrap">
   <div class="box">
     <h3>เจ้าของเลือก (2026-11-26)</h3>
     <ul>

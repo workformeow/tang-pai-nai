@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shared report mock-up (one header card)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
-  --expense: oklch(0.53 0.2 27); --glow: 20%;
+:root { --glow: 20%;
 }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
-  --expense: oklch(0.72 0.17 24); --glow: 30%;
+:root[data-theme="dark"] { --glow: 30%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
@@ -66,11 +60,12 @@ figcaption b { color: var(--foreground); display: block; font-size: 15px; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="mk-head" data-doc="report" data-round="3" data-date="2026-12-24" data-chosen="B">
   <h1>หน้ารายงานที่แชร์: รวมยอดกับข้อมูลลิงก์ไว้การ์ดเดียว</h1>
   <p class="lead">ข้อมูลทั้งหมดเป็นข้อมูลสมมติ ทุกแบบเริ่มด้วยยอดรวม แล้วต่อด้วยธุรกรรมทันที ต่างกันแค่ส่วนล่างของการ์ดแรก</p>
+</header>
+<div class="wrap">
   <div class="tools">
-    <button id="theme" aria-pressed="false">โหมดมืด</button>
     <button id="soon" aria-pressed="false">ใกล้หมดอายุ</button>
     <button id="narrow" aria-pressed="false">จอแคบ 320px</button>
   </div>
@@ -92,10 +87,9 @@ const options = [
   ['B บรรทัดเดียวใต้ยอด (แนะนำ)', 'ยอดเด่นที่สุด และเห็นธุรกรรมเร็วที่สุด ไม่แสดงเวลาและวันหมดอายุเต็ม', (t) => hero(`<div class="one num"><span class="k">${clock}<span>แชร์เมื่อ <strong>24 ธ.ค. 2026</strong></span></span><span class="k">${glass}<span>ลิงก์หมดอายุใน <strong>${t.left}</strong></span></span></div>`)],
   ['C สองแถวแบบใบเสร็จ', 'หัวข้อซ้าย ค่าขวา ข้อมูลครบ สูงพอๆ กับ A', (t) => hero(`<div class="rows num"><div><span class="k">${clock}แชร์เมื่อ</span><span class="v">24 ธ.ค. 2026 15:49</span></div><div><span class="k">${glass}ลิงก์หมดอายุใน</span><span class="v"><strong>${t.left}</strong><br><span class="xs muted">ถึง ${t.until}</span></span></div></div>`)],
 ]
-const state = { theme: false, soon: false, narrow: false }
+const state = { soon: false, narrow: false }
 const draw = () => {
   const t = state.soon ? { left: 'ไม่ถึง 1 ชั่วโมง', until: '24 ธ.ค. 2026 16:20' } : { left: '7 วัน', until: '31 ธ.ค. 2026 15:49' }
-  document.documentElement.dataset.theme = state.theme ? 'dark' : 'light'
   const frames = document.getElementById('frames')
   frames.classList.toggle('narrow', state.narrow)
   frames.innerHTML = options.map(([name, why, body]) => `<figure><figcaption><b>${name}</b>${why}</figcaption><div class="phone"><div class="bar">ตังค์ไปไหน<div class="lang"><span class="on">TH</span><span>EN</span></div></div><div class="body">${body(t)}${list}</div></div></figure>`).join('')
