@@ -16,6 +16,17 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: No glow box above the header on iOS bounce (fix, 2026-12-25)
+
+In Liquid Glass, pulling a page down past its top on an iPhone showed a bright box above the header.
+Spec: [style.md](features/style.md) (rule 4).
+
+- **Cause**: the page's glow is fixed to the screen, while the bounce moves the header down; the
+  header's solid top edge then cut the glow off in a straight line. Classic has no glow.
+- **Fix**: the header's solid colour reaches up over the gap (`app-header::after` in
+  `liquid-glass.css`). Off the screen at rest; Classic is untouched.
+- **Turned down**: `overscroll-behavior-y: none`, which would lose the iOS bounce.
+
 ## Done: A new feature starts with a draft spec (docs, 2026-12-25)
 
 Until now a feature was agreed in chat or on a mock-up, and its spec was written after the OK.

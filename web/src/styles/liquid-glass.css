@@ -157,6 +157,19 @@
     -webkit-backdrop-filter: blur(10px);
     mask-image: linear-gradient(#000 55%, transparent);
   }
+  /* Pulling the page down past its top (iOS bounce) moves the header but not the fixed glow, which
+     then showed as a bright box cut off at the header's edge. This carries the header's solid
+     colour up over that gap; at rest it is off the screen. */
+  & app-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - 1px);
+    z-index: -1;
+    height: 100vh;
+    pointer-events: none;
+    background: var(--background);
+  }
 
   /* A list toolbar (`app-list-toolbar`): no band over the page's glow; once stuck under the
      header, the same blurred fade as the header's edge. */
