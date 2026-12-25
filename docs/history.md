@@ -16,6 +16,16 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: Solid primary buttons in Liquid Glass (2026-12-26)
+
+Next to Classic, a page's main button looked washed out. Web only.
+Spec: [style.md](features/style.md) (rule 6).
+
+- **Primary buttons are the solid accent with a glossy top**, the look the keypad's ✓ already had.
+  This replaces the 35% tinted glass; ➕ and the accent buttons stay glass.
+- **Turned down** (mock-up `liquid-glass-9`): 50% tinted glass. Gold hardly changed in light mode
+  and went muddy in dark mode.
+
 ## Done: A stronger backdrop (2026-12-26)
 
 On a real iPhone the mist from the section below couldn't be told from a plain page. Web only.

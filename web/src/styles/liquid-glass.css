@@ -5,8 +5,8 @@
    Layers (Apple's guidance): glass for the controls that float over the content (header buttons,
    tab bar, segmented controls, menus, sheets); content stays on solid cards with a faint gradient,
    the one summary at the top of a page (`tpn-hero`) a little stronger; the page gets a soft backdrop
-   in the theme's shade, the sign-in pages a glow. Actions (➕, primary buttons) are glass tinted
-   with the theme's accent.
+   in the theme's shade, the sign-in pages a glow. ➕ and accent buttons are glass tinted with the
+   theme's accent; primary buttons are the solid accent with a glossy top.
 
    Unlayered on purpose: these rules beat the utility classes they restyle (`bg-card`,
    `bg-primary`, …) without `!important`. Keep them to looks; layout stays in the templates. */
@@ -22,9 +22,13 @@
   --lg-drop:
     0 10px 30px -10px color-mix(in oklch, var(--foreground) 28%, transparent),
     0 1px 3px color-mix(in oklch, var(--foreground) 10%, transparent);
-  /* ➕ and primary buttons: the accent mixed into the glass (owner: 20%, round 4). */
+  /* ➕ and accent buttons: the accent mixed into the glass (owner: 20%, round 4). */
   --lg-action: color-mix(in oklab, var(--primary) 20%, var(--lg-glass));
-  --lg-action-strong: color-mix(in oklab, var(--primary) 35%, var(--lg-glass-thick));
+  /* Primary buttons and the keypad's ✓: a glossy top and a crisp foot over the solid accent. */
+  --lg-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 45%, rgb(0 0 0 / 0.08));
+  --lg-gloss-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 0 color-mix(in oklch, var(--primary) 60%, black),
+    0 4px 10px -5px color-mix(in oklch, var(--primary) 70%, transparent);
   --lg-card: linear-gradient(
     170deg,
     var(--card) 35%,
@@ -280,16 +284,11 @@
     --hero-glow-mix-dark: 45%;
   }
 
-  /* Actions: primary buttons are glass with more of the accent (owner, round 4: glass, not gold). */
+  /* Primary buttons: the solid accent, glossy like the keypad's ✓ (owner, 2026-12-26; mock-up
+     liquid-glass-9.html, C: tinted glass looked too pale for a page's main action). */
   & [data-slot='button'].bg-primary {
-    background-color: var(--lg-action-strong);
-    color: var(--foreground);
-    box-shadow:
-      inset 0 1px 0 var(--lg-rim-hi),
-      inset 0 0 0 0.5px var(--lg-rim-lo),
-      var(--lg-glow);
-    backdrop-filter: blur(12px) saturate(1.8);
-    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    background-image: var(--lg-gloss);
+    box-shadow: var(--lg-gloss-edge);
   }
 
   /* Segmented controls (`tpn-segmented`: the form field and the tab rows built like it): a
@@ -380,16 +379,8 @@
     background-color: var(--lg-key-op);
   }
   & app-calc-keypad button.bg-primary {
-    background-image: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.4),
-      transparent 45%,
-      rgb(0 0 0 / 0.08)
-    );
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.55),
-      0 1px 0 color-mix(in oklch, var(--primary) 60%, black),
-      0 4px 10px -5px color-mix(in oklch, var(--primary) 70%, transparent);
+    background-image: var(--lg-gloss);
+    box-shadow: var(--lg-gloss-edge);
   }
   & app-calc-keypad button[data-pressed] {
     scale: 0.96;
