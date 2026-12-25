@@ -37,7 +37,7 @@ new screen needs that isn't here is added here in the same PR.
 
   | Part    | Liquid Glass (default)                                      | Classic                                                               |
   | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
-  | Header  | no bar: its buttons float, the top edge fades               | 56px bar (`h-14`) + `safe-area-inset-top`, sticky                     |
+  | Header  | no bar: its buttons float; frosts once scrolled             | 56px bar (`h-14`) + `safe-area-inset-top`, sticky                     |
   | Tab bar | 56px capsule floating 8px above the safe area, ➕ beside it | 64px bar (`h-16`) + `safe-area-inset-bottom`, ➕ raised in the centre |
   | Page    | bottom padding `5.5rem` + safe area                         | bottom padding = tab bar + safe area                                  |
 
@@ -117,8 +117,9 @@ border-border` (cards), `tpn-glass`, `tpn-segmented`, `bg-popover`, the drawer, 
   `tpn-segmented` on every segmented track (`app-tab-row` carries it).
 - **Layers** (Apple's guidance): glass for controls floating over content (header buttons, tab
   bar, segmented, chips, menus, sheets, the keypad's panel); solid cards with a faint gradient
-  for content; a soft glow on the page from `--primary`, `--brand` and `--tint` (a token each
-  theme defines for this style).
+  for content (`--tint`); a faint mist on the page (`--shade`), never the accent: its glow is for
+  the sign-in pages only. Each theme defines both tokens for this style; Midnight Gold and Indigo
+  Night share theirs.
 - **Actions** are glass tinted with `--primary`: 20% for ➕ and accent buttons, 35% for primary
   buttons, text in `--foreground` (the accent on the accent fails AA).
 - **Readability**: sheets are thicker glass (the dimmed screen would turn thin glass grey);
@@ -221,8 +222,7 @@ Controls are spartan/ui (`hlm*`). Build these patterns from them instead of inve
   row; as on iOS and Android. A stack puts the main action on top. A hero card's row of peer
   actions (no cancel among them) leads with the main one (below).
 - **Glass buttons**: a header's ✕ / ‹ sits in a glass disc and its right-hand icons share one
-  glass capsule (`tpn-glass`); so do the page header's ‹, the "‹ ตั้งค่า" pills, the wallet
-  pill, the period strip's unit button and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
+  glass capsule (`tpn-glass`); so do the page header's ‹, the wallet pill, the period strip's unit button and the date row's ‹ ›. **One size for all**: a 36px disc (`size-9`, a pill `h-9`)
   with an 18px icon, the tap area still 44px (`tpn-hit`).
 - **Delete**: act at once, then offer **undo** in a toast. Confirm first only when undo is
   impossible (wiping local data, removing a shared member, deleting a book or a wallet, which
