@@ -68,6 +68,7 @@ One file or test: add it after `--`, e.g. `npm run e2e:chromium -- tests/sign-up
 | `tests/support/mail.ts`           | `readMail(email, after?)`: the newest code (and link) mailed to `email`                                                                          |
 | `tests/support/fixtures.ts`       | `test` / `expect` for every spec: `email`, `clientIp`, `signIn`, `withBook`, `withWallet`                                                        |
 | `tests/support/api.ts`            | through the API: `signUp`, `getMe`, `setPassword`, `askForCode`, `pushRows`, `pullRows`, `bookRow`, `categoryRow`, `walletRow`, `transactionRow` |
+| `tests/backdrop.spec.ts`          | text on Liquid Glass's backdrop keeps WCAG AA contrast in every theme and mode                                                                   |
 | `tests/groundwork.spec.ts`        | step 0: sign-in through the API, per-test IP rate limits                                                                                         |
 | `tests/sign-up.spec.ts`           | step 1: sign up through the UI                                                                                                                   |
 | `tests/first-book.spec.ts`        | step 2: create the first book through the UI                                                                                                     |
