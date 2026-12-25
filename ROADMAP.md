@@ -50,25 +50,30 @@ earlier chats: it learns only from the repo (this file, the feature's spec, the 
 and `DESIGN.md`). So a feature ends by writing down everything the next one needs (step 4), and a
 decision agreed in chat but not in the repo is lost.
 
-0. **Agree on it**. The owner's questions answered in chat, or a choice made on a mock-up in
-   `docs/features/mockups/`; an existing feature's doc is read first.
+0. **Agree on it**, before any code.
+   - **New feature, no doc yet**: draft `docs/features/<feature>.md` (template in that folder's
+     `README.md`, `Status: Spec`): purpose, out of scope, rules, open questions. Once the owner
+     agrees with it, an HTML mock-up in `docs/features/mockups/` if it has a screen. When both are
+     OK, commit them (`docs`) and start coding.
+   - **Existing feature**: read its doc, then settle the change in chat or on a mock-up. Its doc
+     waits for step 4.
 1. **API**. Drizzle schema + migration + seed, then the feature (entity → repository port → service →
    Drizzle adapter → schema/controller/routes), following `api/AGENTS.md` §6 and §8.
 2. **Web**. Screens under `src/app/features/<feature>/`, following `web/AGENTS.md` and
    `web/DESIGN.md`.
 3. **Rounds until OK**. Only code and i18n change: show the result, list what the docs will
-   need, and wait (root `CLAUDE.md` → Working rules). Manual checks: `curl` for the API,
-   Playwright for the web.
-4. **Finish, once the owner says OK**: the tests for both apps (`api/AGENTS.md` §9,
-   `web/AGENTS.md` §7), then the docs, then the checks and the commits
-   ([`CONTRIBUTING.md`](CONTRIBUTING.md)). Docs = the feature's doc
-   (`docs/features/<feature>.md`, template in that folder's `README.md`); in this file the
-   feature at ✅ with a one-line note (a small UI round joins the DP row) and any new locked
-   decision or backlog item; in
+   need, and wait (root `CLAUDE.md` → Working rules). A draft spec isn't edited during the rounds
+   either. Claude checks with `curl` for the API and Playwright for the web; the owner tests by
+   hand, and that is the OK.
+4. **Finish, once the owner says OK**: the tests for both apps (`api/AGENTS.md` §9, `web/AGENTS.md`
+   §7), then the docs, then the checks and the commits ([`CONTRIBUTING.md`](CONTRIBUTING.md)). Docs
+   = the feature's doc (`docs/features/<feature>.md`; a draft is made to match what was built and
+   becomes `Status: Built`); in this file the feature at ✅ with a one-line note (a small UI round
+   joins the DP row) and any new locked decision or backlog item; in
    [`docs/history.md`](docs/history.md) a "Done" section on top (what was decided, found and
-   checked; known issues; tests left pending for a feature that is still experimental). Rules
-   that apply beyond the feature go where they belong (`AGENTS.md`, `DESIGN.md`), not only in
-   the PR or the chat.
+   checked; known issues; tests left pending for a feature that is still experimental). Rules that
+   apply beyond the feature go where they belong (`AGENTS.md`, `DESIGN.md`), not only in the PR or
+   the chat.
 
 Each PR gets a Vercel preview URL, so check it on a phone before merging.
 

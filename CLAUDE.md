@@ -15,15 +15,19 @@ decisions), then the feature's doc in `docs/features/`, then the `AGENTS.md` of 
 
 - There is no root `package.json`. `cd api` or `cd web` before any npm command. The two apps share
   nothing at build time.
-- Build a feature as a vertical slice: agree with the owner on what it does (in chat, or a
-  mock-up in `docs/features/mockups/`) → API → web → once it's OK, its spec in `docs/features/`,
-  `ROADMAP.md` and `docs/history.md` (next rule; details in ROADMAP → "How we build a feature").
+- Build a feature as a vertical slice: agree on it → API → web → the owner tests it by hand → once
+  it's OK, tests, then docs (details in ROADMAP → "How we build a feature"). How to agree on it:
+  - **A new feature without a doc**: draft its spec first (`docs/features/<feature>.md`,
+    `Status: Spec`), then an HTML mock-up in `docs/features/mockups/` if it has a screen. No code
+    before the owner OKs both.
+  - **A feature that has a doc**: read it, then agree on the change in chat or on a mock-up. The doc
+    is updated at the end.
 - **Edit until the owner says OK, then finish** (owner's rule, 2026-11): during a change, touch only
   the code and the i18n files, show the result and wait. Specs, `docs/features/*`, `ROADMAP.md`,
-  `docs/history.md`, the checks below and the commit / PR come once, after the owner says the
-  change is stable or OK, so they aren't rewritten and re-run each time the behavior moves. At the
-  end of each round, list what will need updating and ask. This applies to the first round of a
-  new fix too.
+  `docs/history.md`, the checks below and the commit / PR come once, after the owner says the change
+  is stable or OK (only a new feature's draft spec and mock-up come before the code), so they aren't
+  rewritten and re-run each time the behavior moves. At the end of each round, list what will need
+  updating and ask. This applies to the first round of a new fix too.
 - Before calling a change done, run that app's checks: `npm run fix`, `npm run typecheck`,
   `npm test`, and in `web/` also `npm run build`. CI (`.github/workflows/api.yml` / `web.yml`) runs
   the same checks, and `e2e.yml` runs the web's end-to-end tests against the API

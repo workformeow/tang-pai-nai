@@ -59,7 +59,8 @@ Examples: `feat/web-xlsx-export`, `fix/web-button-submit`, `feat/api-tags`, `doc
 - The body is bullets saying _why_, not a list of files.
 - One logical change per commit. A feature usually lands as three: `feat` (code and i18n), then
   `test`, then `docs` (spec, `ROADMAP.md`, `docs/history.md`), matching the owner's order:
-  code until it's OK, then tests and docs ([`CLAUDE.md`](CLAUDE.md) → Working rules).
+  code until it's OK, then tests and docs ([`CLAUDE.md`](CLAUDE.md) → Working rules). A new feature
+  has one more `docs` commit in front: its draft spec and mock-up, once the owner OKs them.
 - Each app's checks pass before the last commit of a branch: `npm run fix`, `npm run typecheck`,
   `npm test`, and in `web/` also `npm run build`.
 
@@ -83,8 +84,9 @@ Examples: `feat/web-xlsx-export`, `fix/web-button-submit`, `feat/api-tags`, `doc
 
 ## AI agents (Claude)
 
-- Follow the root [`CLAUDE.md`](CLAUDE.md): during a change only code and i18n are edited and
-  shown, round by round; tests, docs, the checks and the commits come once the owner says OK.
+- Follow the root [`CLAUDE.md`](CLAUDE.md): a new feature starts with a draft spec and a mock-up;
+  during a change only code and i18n are edited and shown, round by round; tests, docs, the checks
+  and the commits come once the owner says OK.
 - **Local sessions** (VS Code / terminal on the owner's PC): at the start of a task, create the
   branch from the latest `develop` (`git switch develop`, `git pull`, `git switch -c <branch>`),
   before the first edit. Commit after the owner's OK, in the slices above. **Don't push or open
