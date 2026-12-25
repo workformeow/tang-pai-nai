@@ -50,11 +50,15 @@ Don't repeat another file's content; link to it instead, because duplicates drif
 
 ## Workflow
 
-1. **Before coding**, read the feature's doc if it has one, and agree with the owner on what
-   changes (in chat, or a mock-up in `mockups/`).
-2. Build it (API first, then web) in rounds of code and i18n only, until the owner says OK.
-3. **Then** write or update the doc, with `ROADMAP.md` and `docs/history.md`, as the `docs`
-   commit of the same PR (root `CLAUDE.md` → Working rules, `CONTRIBUTING.md` → Commits).
+1. **Before coding**, agree with the owner on what the feature does:
+   - no doc yet: draft it here with the template below (`Status: Spec`), then make a mock-up in
+     `mockups/` if it has a screen; code starts when both are OK;
+   - it has a doc: read it, then agree on the change in chat or on a mock-up.
+2. Build it (API first, then web) in rounds of code and i18n only, until the owner has tested it and
+   says OK. The doc waits.
+3. **Then** update the doc to match what was built (`Status: Built`), with `ROADMAP.md` and
+   `docs/history.md`, as the `docs` commit of the same PR (root `CLAUDE.md` → Working rules,
+   `CONTRIBUTING.md` → Commits).
 4. If the doc and the code disagree, the code wins, so fix the doc.
 
 ## Template

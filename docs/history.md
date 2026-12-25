@@ -16,6 +16,16 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: A new feature starts with a draft spec (docs, 2026-12-25)
+
+Until now a feature was agreed in chat or on a mock-up, and its spec was written after the OK.
+
+- **New feature without a doc** (owner): draft spec → HTML mock-up → code in rounds → the owner tests
+  by hand → tests → docs. The draft settles scope and rules before anything is drawn.
+- **Unchanged**: a change to an existing feature is agreed in chat or on a mock-up, and its doc is
+  updated at the end; tests and docs still wait for the owner's OK.
+- Steps: ROADMAP → "How we build a feature". Docs only, no code changed.
+
 ## Done: The sharing page is แชร์กระเป๋า again (fix, 2026-12-24)
 
 "การแชร์" read as an abstract noun beside กระเป๋า, หมวดหมู่ and แท็ก, and didn't say what is shared. Wording
