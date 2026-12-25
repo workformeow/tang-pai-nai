@@ -49,7 +49,9 @@ the inline script in `index.html` (no flash of the other style).
      its own colour (`--tpn-tint`: income, expense, the text colour);
    - solid cards with a faint gradient for content; the one summary at the top of a page
      (`tpn-hero`) gets a little more of the theme;
-   - the page itself gets a soft glow from the theme, behind everything.
+   - the page itself gets a soft glow from the theme, behind everything. It is fixed to the screen, so
+     the header carries its solid colour up past its top edge: pulling the page down on iOS
+     shows the page's colour there, not the glow cut off at the header.
 5. **Tab bar**: a floating capsule of four icon-only tabs (each named by `aria-label`), a lens
    under the lit tab that slides to the next one with a little overshoot, and ➕ as a separate
    glass disc on the right (option E), tinted 20% with the accent. Classic keeps the labelled
