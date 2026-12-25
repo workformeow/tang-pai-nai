@@ -97,7 +97,7 @@
 :root[data-style='liquid-glass'] {
   /* The page's backdrop, fixed behind everything: mist in the theme's shade, wide soft patches over
      a fade from the top, gone behind the list (owner, 2026-12-26; mock-up liquid-glass-8.html, L,
-     the light strength). No patch in the top left corner: the accent's glow was there and pulled
+     the middle strength: the light one, 0.42, didn't show on an iPhone). No patch in the top left corner: the accent's glow was there and pulled
      the eye from the numbers. */
   & body::before {
     content: '';
@@ -105,7 +105,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.42;
+    opacity: 0.7;
     background:
       radial-gradient(80% 22% at 68% 3%, var(--shade), transparent),
       radial-gradient(75% 20% at 8% 25%, var(--shade), transparent),
