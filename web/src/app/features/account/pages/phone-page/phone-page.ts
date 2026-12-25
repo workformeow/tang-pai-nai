@@ -3,8 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NonNullableFormBuilder, Validators } from '@angular/forms'
 import type { ValidatorFn } from '@angular/forms'
 import { TranslocoPipe } from '@jsverse/transloco'
-import { NgIcon, provideIcons } from '@ng-icons/core'
-import { lucideChevronLeft } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
 import { HlmSpinner } from '@spartan-ng/helm/spinner'
 import { toApiError } from '@/core/api'
@@ -19,7 +17,6 @@ import {
 import type { UiMessage } from '@/core/auth'
 import { LanguageService } from '@/core/i18n'
 import { NetworkStatusService } from '@/core/network'
-import { NavHistory } from '@/core/routing'
 import type { PhoneCodeFormGroup, PhoneNumberFormGroup } from '@/features/account/account-form.type'
 import { ReauthStep } from '@/features/account/components/reauth-step'
 import { ReauthFlow } from '@/features/account/reauth-flow'
@@ -38,22 +35,12 @@ const RESEND_COOLDOWN_MS = 60_000
  */
 @Component({
   selector: 'app-phone-page',
-  imports: [
-    FORM_IMPORTS,
-    TranslocoPipe,
-    NgIcon,
-    InputField,
-    OtpField,
-    ReauthStep,
-    HlmButton,
-    HlmSpinner,
-  ],
-  providers: [provideIcons({ lucideChevronLeft }), ReauthFlow],
+  imports: [FORM_IMPORTS, TranslocoPipe, InputField, OtpField, ReauthStep, HlmButton, HlmSpinner],
+  providers: [ReauthFlow],
   templateUrl: './phone-page.html',
 })
 export class PhonePage {
   private nnfb = inject(NonNullableFormBuilder)
-  private navHistory = inject(NavHistory)
   private authService = inject(AuthService)
   private authStore = inject(AuthStore)
   private languageService = inject(LanguageService)
@@ -226,10 +213,5 @@ export class PhonePage {
     } finally {
       this.isProcessing.set(false)
     }
-  }
-
-  /** Back where it was opened from, else up (NavHistory). */
-  back(): void {
-    this.navHistory.back()
   }
 }
