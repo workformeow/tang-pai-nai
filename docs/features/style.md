@@ -55,7 +55,8 @@ the inline script in `index.html` (no flash of the other style).
    - solid cards with a faint gradient for content; the one summary at the top of a page
      (`tpn-hero`) gets a little more of the theme's `--secondary`, not of the accent;
    - the page itself gets a faint mist in the theme's `--shade`, behind everything: soft patches over
-     a fade from the top, gone behind the list. Never the accent, and no patch in the top left
+     a fade from the top, gone behind the list, at 70% (at 42% it didn't show on an iPhone; much more
+     and small labels in light mode fail AA, `web/tests/backdrop.spec.ts`). Never the accent, and no patch in the top left
      corner: a gold glow there pulled the eye from the numbers. Only the sign-in pages
      (`app-auth-layout`) keep the accent's glow, to look good;
    - the header is clear at the top of the page and frosts once content scrolls under it
