@@ -1,0 +1,391 @@
+/* The app's parts inside a phone, for a mock-up made from _template.html. The glass is the app's own
+   file. Class names are the app's (`tpn-glass`, `bg-card border-border`, …): that is how
+   liquid-glass.css finds them. */
+@import '../../../../web/src/styles/liquid-glass.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* The app's backdrop belongs in each phone, not behind the whole mock-up. */
+:root[data-style] body::before {
+  content: none;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.i {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- The app, inside a phone ---------- */
+
+.phone {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 720px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 36px;
+  background: var(--background);
+  box-shadow: 0 12px 36px -18px rgb(0 0 0 / 0.45);
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* As tall as its content: for a part of a screen, or a long page shown whole. */
+.phone.fit {
+  height: auto;
+}
+/* liquid-glass.css, `body::before`: the same mist, held inside the phone. */
+:root[data-style='liquid-glass'] .phone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.7;
+  background:
+    radial-gradient(80% 22% at 68% 3%, var(--shade), transparent),
+    radial-gradient(75% 20% at 8% 25%, var(--shade), transparent),
+    radial-gradient(80% 22% at 95% 42%, var(--shade), transparent),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--shade) 40%, transparent),
+      transparent 60%
+    );
+}
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 16px 96px;
+  scrollbar-width: none;
+}
+.phone.fit .screen {
+  padding-bottom: 20px;
+}
+
+/* App header: book left, title centre, sync right; or ‹ and a title. */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex: none;
+  height: 56px;
+  padding: 0 12px;
+}
+.top > :last-child:not(:only-child, .title) {
+  justify-self: end;
+}
+.top.back {
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+}
+:root[data-style='classic'] .top {
+  border-bottom: 1px solid var(--border);
+}
+.title {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background-color: color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+.tpn-glass .i {
+  width: 18px;
+  height: 18px;
+}
+
+/* Cards and rows */
+.rounded-xl {
+  border-radius: 12px;
+}
+.bg-card.border-border {
+  flex: none;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+}
+.pad {
+  padding: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  text-align: left;
+}
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.row small,
+.muted {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.row small {
+  display: block;
+}
+/* A book, wallet or category icon: --c is the user's own colour. */
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c, #64748b);
+  color: #fff;
+}
+.dot.sm {
+  width: 26px;
+  height: 26px;
+}
+.dot.sm .i {
+  width: 14px;
+  height: 14px;
+}
+.section {
+  margin-bottom: -8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.big {
+  font-size: 30px;
+  font-weight: 600;
+}
+.big,
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+.in {
+  color: var(--income);
+}
+.out {
+  color: var(--expense);
+}
+
+/* Buttons: `btn bg-primary` (one per screen), `btn bg-input/30` (outline), `btn bg-brand/10`.
+   They need data-slot="button", as in the app, for Liquid Glass to draw them. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.btn.bg-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.btn.bg-input\/30 {
+  border-color: var(--border);
+}
+.btn.bg-brand\/10 {
+  background-color: color-mix(in oklab, var(--brand) 10%, transparent);
+  color: var(--brand);
+}
+.btns {
+  display: flex;
+  gap: 8px;
+}
+.btns > .bg-primary {
+  flex: 1;
+}
+
+/* Segmented control: the app slides a thumb; here the chosen option draws its own. */
+.tpn-segmented {
+  display: flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--muted);
+}
+.tpn-segmented > button {
+  flex: 1;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.tpn-segmented > [aria-pressed='true'] {
+  background-color: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+}
+:root[data-style='liquid-glass'] .tpn-segmented > [aria-pressed='true'] {
+  background-color: var(--lg-glass-thick);
+  box-shadow:
+    inset 0 1px 0 var(--lg-rim-hi),
+    0 2px 8px -2px color-mix(in oklch, var(--foreground) 20%, transparent);
+}
+
+/* Bottom sheet over a dimmed screen: <div class="dim"></div><div class="sheet">…</div> */
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(0 0 0 / 0.5);
+}
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 92%;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 20px 20px 0 0;
+  background-color: var(--background);
+}
+:root[data-style='liquid-glass'] .sheet {
+  inset: auto 8px 8px;
+  border-radius: 28px;
+  background-color: var(--lg-sheet);
+  box-shadow:
+    inset 0 1px 0 var(--lg-rim-hi),
+    var(--lg-drop);
+  backdrop-filter: blur(28px) saturate(1.8);
+}
+.sheet-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+/* Tab bar, drawn by mockup.js from <div data-tabbar="finance"></div> */
+[data-tabbar] {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+}
+.bar-glass {
+  display: flex;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+.tpn-lg-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex: 1;
+  height: 56px;
+  padding: 4px;
+  border-radius: 99px;
+}
+.tpn-lg-lens {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  border-radius: 99px;
+}
+.bar-glass .tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.tab {
+  color: var(--muted-foreground);
+}
+.tab.active {
+  color: var(--brand);
+}
+.tpn-lg-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 21px;
+}
+.bar-classic {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: 64px;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.bar-classic .tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+}
+.bar-classic .tab .i {
+  width: 20px;
+  height: 20px;
+}
+.bar-classic .fab {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 56px;
+  height: 56px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 20px;
+  box-shadow:
+    0 0 0 4px var(--background),
+    0 8px 16px rgb(0 0 0 / 0.25);
+}
+:root[data-style='classic'] .bar-glass,
+:root[data-style='liquid-glass'] .bar-classic {
+  display: none;
+}
