@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Report share mock-up (image and link)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
-  --expense: oklch(0.53 0.2 27); --glass: oklch(1 0 0 / 75%); --sheet: oklch(0.985 0.005 265); --glow: 16%;
+:root { --glass: oklch(1 0 0 / 75%); --sheet: oklch(0.985 0.005 265); --glow: 16%;
 }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
-  --expense: oklch(0.72 0.17 24); --glass: oklch(0.32 0.04 265 / 80%); --sheet: oklch(0.2 0.033 265); --glow: 34%;
+:root[data-theme="dark"] { --glass: oklch(0.32 0.04 265 / 80%); --sheet: oklch(0.2 0.033 265); --glow: 34%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
@@ -83,12 +77,11 @@ table { border-collapse: collapse; margin-top: 16px; width: 100%; font-size: 15p
 </style>
 </head>
 <body>
+<header class="mk-head" data-doc="report" data-round="1" data-date="2026-12-24" data-chosen="done">
+  <h1>แชร์รายงานหมวดหมู่: แบบรูปและแบบลิงก์</h1>
+    <p class="lead">ข้อมูลทั้งหมดเป็นข้อมูลสมมติ เฟรม A2 กดได้จริง: สลับรูป / ลิงก์ เปิดปิดธุรกรรม และเลือกอายุลิงก์ได้</p>
+</header>
 <div class="wrap">
-  <div class="top">
-    <div><h1>แชร์รายงานหมวดหมู่: แบบรูปและแบบลิงก์</h1>
-    <p class="lead">ข้อมูลทั้งหมดเป็นข้อมูลสมมติ เฟรม A2 กดได้จริง: สลับรูป / ลิงก์ เปิดปิดธุรกรรม และเลือกอายุลิงก์ได้</p></div>
-    <button class="btn out" id="theme" style="flex:none">สลับสว่าง / มืด</button>
-  </div>
 
   <h2>A. เริ่มแชร์</h2>
   <p class="lead">ปุ่มเดียวบนหัวหน้ารายงานหมวดหมู่ เปิดแผ่นเดียวที่ใช้ได้ทั้งสองแบบ</p>
@@ -170,7 +163,6 @@ $('a2').addEventListener('click', (e) => {
   if (state.tx) { const pv = $("a2").querySelector(".pv"), day = pv.querySelector(".day"); pv.scrollTop += day.getBoundingClientRect().top - pv.getBoundingClientRect().top - 40; }
   $('a2').querySelector(key[1] ? `[data-${key[0]}="${key[1]}"]` : `[data-${key[0]}]`).focus({ preventScroll: true });
 });
-$('theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
 
 const pubBar = `<div class="bar"><span class="grow">ตังค์ไปไหน</span><span class="sm muted">TH | EN</span></div>`;
 const linkRow = (n, tx, exp) => `<div class="set"><span class="t">${n} · ธ.ค. 2026<br><span class="sm muted">${tx ? 'รวมธุรกรรม' : 'เฉพาะยอด'} · ถึง ${exp}</span></span><button class="kill">ยกเลิกลิงก์</button></div>`;

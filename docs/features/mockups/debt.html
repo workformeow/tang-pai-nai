@@ -1,44 +1,18 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debt mock-up (#13)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --destructive: oklch(0.55 0.22 27); --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --primary: oklch(0.82 0.15 82); --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-    --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-  }
-}
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
-}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1300px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
-.toggle { margin-top: 10px; display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 .grid { max-width: 1300px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 24px; }
 figure { margin: 0; width: 320px; max-width: 100%; }
 figcaption { font-size: 13px; color: var(--muted-fg); margin-bottom: 6px; min-height: 92px; line-height: 1.45; }
@@ -181,17 +155,12 @@ input.nm { border: 0; background: transparent; font: inherit; color: inherit; wi
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="debt" data-round="1" data-date="2026-11-09" data-chosen="done">
   <h1>หนี้ / เงินกู้ (#13) · mock-up รอบ 1</h1>
   <p>วันนี้ = จ. 9 พ.ย. 2026, โปรไฟล์ "ครอบครัว", THB. ภาพทั้งหมดคือ<b>ข้อเสนอ</b> (ดูคำถาม Q1–Q12 ใน docs/features/debt.md → Open questions):
   หนี้เป็นตารางของตัวเอง (<code>debts</code>), เงินที่ยืม/คืนเข้าออกกระเป๋าแบบ<b>ไม่นับเป็นรายรับ-รายจ่าย</b> (เหมือนการโอน, <code>debt_entries</code>),
   ส่วนที่นับ (ค่างวดแบบ "นับตอนผ่อน", ดอกเบี้ย, ยกหนี้) เป็น<b>ธุรกรรมธรรมดา</b>ที่ผูกกับหนี้ (<code>transactions.debtId</code>) จึงเข้ารายงานเองโดยไม่ต้องแก้รายงาน.
   กรอบเส้นประสีทอง = ทางเลือกที่ยังไม่ได้เสนอเป็นค่าเริ่มต้น.</p>
-  <div class="toggle" role="group" aria-label="theme">
-    <button data-t="" aria-pressed="true">ตามระบบ</button>
-    <button data-t="light" aria-pressed="false">สว่าง</button>
-    <button data-t="dark" aria-pressed="false">มืด</button>
-  </div>
 </header>
 <div class="grid" id="grid"></div>
 <section class="qs">
@@ -424,11 +393,6 @@ const frames = [
 ]
 document.getElementById('grid').innerHTML = frames.map(([t, d, f]) =>
   `<figure><figcaption><b>${t}</b><br>${d}</figcaption><div class="phone">${f()}</div></figure>`).join('')
-for (const b of document.querySelectorAll('.toggle button')) b.onclick = () => {
-  document.documentElement.dataset.theme = b.dataset.t
-  if (!b.dataset.t) delete document.documentElement.dataset.theme
-  for (const o of document.querySelectorAll('.toggle button')) o.setAttribute('aria-pressed', o === b)
-}
 </script>
 </body>
 </html>

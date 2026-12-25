@@ -53,8 +53,9 @@ decision agreed in chat but not in the repo is lost.
 0. **Agree on it**, before any code.
    - **New feature, no doc yet**: draft `docs/features/<feature>.md` (template in that folder's
      `README.md`, `Status: Spec`): purpose, out of scope, rules, open questions. Once the owner
-     agrees with it, an HTML mock-up in `docs/features/mockups/` if it has a screen. When both are
-     OK, commit them (`docs`) and start coding.
+     agrees with it, an HTML mock-up in `docs/features/mockups/` if it has a screen, made from
+     its `_template.html` (that folder's `README.md`). When both are OK, commit them (`docs`) and
+     start coding.
    - **Existing feature**: read its doc, then settle the change in chat or on a mock-up. Its doc
      waits for step 4.
 1. **API**. Drizzle schema + migration + seed, then the feature (entity → repository port → service →

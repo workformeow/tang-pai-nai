@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book link mock-up (round 2)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
-  --expense: oklch(0.53 0.2 27); --income: oklch(0.5 0.13 155); --glow: 20%;
+:root { --glow: 20%;
 }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
-  --expense: oklch(0.72 0.17 24); --income: oklch(0.78 0.15 155); --glow: 30%;
+:root[data-theme="dark"] { --glow: 30%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
@@ -97,9 +91,11 @@ h3 { font-size: 15px; margin: 20px 0 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="mk-head" data-doc="book-link" data-round="2" data-date="2026-12-24" data-chosen="C1">
   <h1>ลิงก์ดูสมุด (รอบ 2)</h1>
   <p class="lead">แบบ C ที่ย่อส่วนบนแล้ว และข้อความที่แก้ใหม่ หน้าสร้างและจัดการลิงก์ (S2–S4) ใช้ตามรอบ 1 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p>
+</header>
+<div class="wrap">
   <div class="tools" id="tools"></div>
   <div id="page"></div>
 </div>
@@ -137,8 +133,8 @@ const THB = [
 const JPY = [[24, 'food', 'ราเมน', -8400, 'JPY'], [23, 'ride', 'ตั๋วรถไฟ', -12000, 'JPY'], [21, 'pool', 'เงินเยนที่แลกไว้', 60000, 'JPY']]
 const weekday = { 24: 'วันนี้', 23: 'เมื่อวาน', 22: 'วันอังคาร', 21: 'วันจันทร์' }
 
-const state = { dark: false, narrow: false, transactions: true, notes: true, start: false, two: false, tab: 'rows', currency: 'THB', days: 7, extend: 7, wallet2: true, over: false, note: 0, gone: 0, failed: 0 }
-const tools = { dark: 'โหมดมืด', narrow: 'จอแคบ 320px', transactions: 'แสดงธุรกรรม', notes: 'แสดงโน้ต', start: 'มียอดเริ่มต้น', two: 'สองสกุลเงิน', over: 'จ่ายเกิน' }
+const state = { narrow: false, transactions: true, notes: true, start: false, two: false, tab: 'rows', currency: 'THB', days: 7, extend: 7, wallet2: true, over: false, note: 0, gone: 0, failed: 0 }
+const tools = { narrow: 'จอแคบ 320px', transactions: 'แสดงธุรกรรม', notes: 'แสดงโน้ต', start: 'มียอดเริ่มต้น', two: 'สองสกุลเงิน', over: 'จ่ายเกิน' }
 
 const money = (n, c, sign = true) => (n < 0 ? '-' : sign && n > 0 ? '+' : '') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: c === 'JPY' ? 0 : 2 })
 const sum = (rows) => rows.reduce((t, r) => t + r[3], 0)
@@ -210,7 +206,6 @@ const texts = {
 const pick = (key) => texts[key][1][state[key]]
 const choices = () => Object.entries(texts).map(([key, [title, list]]) => `<h3>${title}</h3><div class="opts">${list.map((t, n) => `<button data-set="${key}" data-value="${n}" aria-pressed="${state[key] === n}"><i>${n + 1}</i>${t}${n ? '' : ' (แนะนำ)'}</button>`).join('')}</div>`).join('')
 const draw = () => {
-  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
   document.getElementById('tools').innerHTML = Object.entries(tools).map(([k, l]) => `<button data-flip="${k}" aria-pressed="${state[k]}">${l}</button>`).join('')
   const page = document.getElementById('page')
   page.className = state.narrow ? 'narrow' : ''

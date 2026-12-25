@@ -4,41 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sharing page mock-up 3: two tile colours</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --destructive: oklch(0.58 0.2 27);
   --glass: oklch(1 0 0 / 62%); --glass-edge: oklch(1 0 0 / 80%);
   --mix: 9%;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
-    --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
-  }
-}
+
 :root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82);
   --glass: oklch(0.3 0.04 265 / 55%); --glass-edge: oklch(1 0 0 / 14%); --mix: 15%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0 0 4px; color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
-.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 h2.sec { max-width: 1240px; margin: 16px auto 0; padding: 0 16px; font-size: 17px; }
 .grid { max-width: 1240px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 20px; }
 figure { margin: 0; width: 320px; max-width: 100%; }
@@ -69,19 +50,19 @@ figcaption b { color: var(--foreground); }
 .capsule .ib { width: 40px; }
 .bookpill { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 4px; border-radius: 999px; justify-self: start; }
 
-[data-style="glass"] .phone { background:
+[data-style="liquid-glass"] .phone { background:
   radial-gradient(120% 60% at 0% 0%, color-mix(in oklch, var(--brand) 14%, transparent), transparent 60%),
   radial-gradient(100% 50% at 100% 30%, oklch(0.6 0.12 250 / 14%), transparent 60%), var(--background); }
-[data-style="glass"] .bar { background: transparent; border-bottom: 0; }
-[data-style="glass"] .disc, [data-style="glass"] .capsule, [data-style="glass"] .bookpill {
+[data-style="liquid-glass"] .bar { background: transparent; border-bottom: 0; }
+[data-style="liquid-glass"] .disc, [data-style="liquid-glass"] .capsule, [data-style="liquid-glass"] .bookpill {
   background: var(--glass); border: 1px solid var(--glass-edge); backdrop-filter: blur(14px);
   box-shadow: 0 2px 10px rgb(0 0 0 / .08); }
-[data-style="glass"] .capsule .disc { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
-[data-style="glass"] .card { border-radius: 18px; background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 92%, var(--muted))); }
-[data-style="glass"] .row:first-child { border-radius: 18px 18px 0 0; }
-[data-style="glass"] .row:last-child { border-radius: 0 0 18px 18px; }
-[data-style="glass"] .seg { border-radius: 999px; }
-[data-style="glass"] .seg span { border-radius: 999px; }
+[data-style="liquid-glass"] .capsule .disc { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+[data-style="liquid-glass"] .card { border-radius: 18px; background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 92%, var(--muted))); }
+[data-style="liquid-glass"] .row:first-child { border-radius: 18px 18px 0 0; }
+[data-style="liquid-glass"] .row:last-child { border-radius: 0 0 18px 18px; }
+[data-style="liquid-glass"] .seg { border-radius: 999px; }
+[data-style="liquid-glass"] .seg span { border-radius: 999px; }
 
 /* Content */
 .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
@@ -130,9 +111,9 @@ figcaption b { color: var(--foreground); }
 .tabbar .on { color: var(--brand); }
 .tabbar .fab { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; margin-top: -22px; box-shadow: 0 4px 12px rgb(0 0 0 / .18); }
 .tabbar .fab svg { width: 24px; height: 24px; }
-[data-style="glass"] .tabbar { left: 10px; right: 76px; bottom: 10px; height: 56px; border-radius: 999px; background: var(--glass);
+[data-style="liquid-glass"] .tabbar { left: 10px; right: 76px; bottom: 10px; height: 56px; border-radius: 999px; background: var(--glass);
   border: 1px solid var(--glass-edge); backdrop-filter: blur(14px); box-shadow: 0 4px 16px rgb(0 0 0 / .12); }
-[data-style="glass"] .tabbar .fab { position: absolute; right: -66px; top: 0; margin: 0; width: 56px; height: 56px; }
+[data-style="liquid-glass"] .tabbar .fab { position: absolute; right: -66px; top: 0; margin: 0; width: 56px; height: 56px; }
 .tabbar .fab .lbl { display: none; }
 
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,12 +125,12 @@ svg.fill { fill: currentColor; stroke: none; }
 .tb .lbl { flex: 1; font-size: 13px; color: var(--muted-fg); font-weight: 500; }
 .tb.stuck { margin: -14px -14px 0; padding: 4px 14px; background: color-mix(in oklch, var(--background) 92%, transparent);
   border-bottom: 1px solid var(--border); position: relative; z-index: 2; }
-[data-style="glass"] .tb.stuck { background: transparent; border-bottom: 0; }
-[data-style="glass"] .tb.stuck::before { content: ""; position: absolute; inset: -60px 0 -10px; z-index: -1;
+[data-style="liquid-glass"] .tb.stuck { background: transparent; border-bottom: 0; }
+[data-style="liquid-glass"] .tb.stuck::before { content: ""; position: absolute; inset: -60px 0 -10px; z-index: -1;
   background: linear-gradient(to bottom, var(--background) 70%, transparent); }
 .ib.add { background: color-mix(in oklch, var(--brand) 14%, transparent); color: var(--brand); border-radius: 10px; }
 .ib.add svg, .ib.box svg { width: 20px; height: 20px; }
-[data-style="glass"] .ib.box, [data-style="glass"] .ib.add, [data-style="glass"] .ib.done { border-radius: 999px; }
+[data-style="liquid-glass"] .ib.box, [data-style="liquid-glass"] .ib.add, [data-style="liquid-glass"] .ib.done { border-radius: 999px; }
 .cut { margin-top: -28px; }
 .heroacts { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
 .heroacts .btn { flex: 1; height: 40px; font-size: 14px; }
@@ -177,7 +158,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .txt:focus-visible { outline: 2px solid var(--brand); }
 .txt.pill { height: 36px; margin: 4px 0; padding: 0 14px; background: color-mix(in oklch, var(--brand) 14%, transparent); }
 .txt:disabled { opacity: .5; cursor: default; background: transparent; }
-[data-style="glass"] .txt { border-radius: 999px; }
+[data-style="liquid-glass"] .txt { border-radius: 999px; }
 
 /* Layouts */
 .phone { height: 700px; }
@@ -191,7 +172,7 @@ svg.fill { fill: currentColor; stroke: none; }
   border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; }
 .invite div { display: flex; justify-content: flex-end; gap: 8px; }
 .invite .btn { height: 40px; padding: 0 16px; font-size: 14px; }
-[data-style="glass"] .btn { border-radius: 999px; }
+[data-style="liquid-glass"] .btn { border-radius: 999px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tile { font: inherit; text-align: left; color: var(--foreground); border: 0; border-radius: 14px; padding: 12px; cursor: pointer;
   background: color-mix(in oklch, var(--brand) 14%, transparent); display: flex; flex-direction: column; gap: 2px; }
@@ -208,17 +189,13 @@ svg.fill { fill: currentColor; stroke: none; }
 .tabs { display: flex; background: var(--muted); border-radius: 10px; padding: 3px; }
 .tabs button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; height: 38px; border-radius: 8px; color: var(--muted-fg); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--card); color: var(--foreground); font-weight: 600; }
-[data-style="glass"] .tabs, [data-style="glass"] .tabs button { border-radius: 999px; }
+[data-style="liquid-glass"] .tabs, [data-style="liquid-glass"] .tabs button { border-radius: 999px; }
 .wide { width: 100%; }
 [hidden] { display: none !important; }
 
 /* Tile colours */
-:root { color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+
 body { --teal: light-dark(oklch(0.48 0.09 215), oklch(0.8 0.1 210)); }
-:root[data-pal="indigo-night"] body { --brand: light-dark(oklch(0.52 0.2 275), oklch(0.72 0.15 275)); --primary: light-dark(oklch(0.52 0.2 275), oklch(0.7 0.16 275)); --primary-fg: light-dark(oklch(0.99 0 0), oklch(0.2 0.03 268)); }
-:root[data-pal="plum"] body { --brand: light-dark(oklch(0.53 0.18 330), oklch(0.76 0.13 330)); --primary: light-dark(oklch(0.53 0.18 330), oklch(0.74 0.14 330)); --primary-fg: light-dark(oklch(0.99 0 0), oklch(0.2 0.03 315)); }
 .tile { border: 1px solid transparent; }
 .tile.plain { background: var(--card); border-color: var(--border); }
 .tile.plain b, .tile.plain svg { color: var(--foreground); }
@@ -230,26 +207,10 @@ body { --teal: light-dark(oklch(0.48 0.09 215), oklch(0.8 0.1 210)); }
 .av.teal { color: var(--teal); background: color-mix(in oklch, var(--teal) 18%, transparent); }
 </style>
 </head>
-<body data-style="glass">
-<header class="page">
+<body>
+<header class="mk-head" data-doc="sharing" data-round="3" data-date="2026-12-24" data-chosen="1C">
   <h1>หน้าแชร์ แบบ 1: แยกสีสองปุ่ม</h1>
   <p>โครงเหมือนเดิม ต่างแค่สีของสองปุ่ม · ลองสลับธีมสีดู เพราะสีเน้นของแอปเปลี่ยนตามธีมที่ผู้ใช้เลือก</p>
-  <div class="toggles">
-    <div class="toggle" role="group" aria-label="Style" data-k="style">
-      <button type="button" data-v="glass" aria-pressed="true">Liquid Glass</button>
-      <button type="button" data-v="classic" aria-pressed="false">Classic</button>
-    </div>
-    <div class="toggle" role="group" aria-label="Theme" data-k="theme">
-      <button type="button" data-v="" aria-pressed="true">ตามระบบ</button>
-      <button type="button" data-v="light" aria-pressed="false">สว่าง</button>
-      <button type="button" data-v="dark" aria-pressed="false">มืด</button>
-    </div>
-    <div class="toggle" role="group" aria-label="Palette" data-k="pal">
-      <button type="button" data-v="" aria-pressed="true">Midnight Gold</button>
-      <button type="button" data-v="indigo-night" aria-pressed="false">Indigo Night</button>
-      <button type="button" data-v="plum" aria-pressed="false">Plum</button>
-    </div>
-  </div>
 </header>
 <div class="grid" id="colors"></div>
 <script type="module">
@@ -307,17 +268,6 @@ document.querySelector('#colors').innerHTML =
   phone('<b>1B · สีเน้น + สีฟ้าอมเขียว</b><br>แยกด้วยสี ไอคอนลิงก์ในรายการใช้สีเดียวกัน แต่ยังเด่นทั้งคู่', screen(tiles('', 'teal'), tealLink)) +
   phone('<b>1C · การ์ดเรียบ มีสีแค่ไอคอน</b><br>แยกด้วยสีแต่เบาที่สุด ไม่มีปุ่มไหนเด่นกว่า', screen(tiles('plain', 'plain', true), tealLink))
 
-for (const group of document.querySelectorAll('.toggle')) {
-  group.addEventListener('click', (event) => {
-    const button = event.target.closest('button')
-    if (!button) return
-    for (const other of group.children) other.setAttribute('aria-pressed', String(other === button))
-    if (group.dataset.k === 'pal') document.documentElement.dataset.pal = button.dataset.v
-    else if (group.dataset.k === 'style') document.body.dataset.style = button.dataset.v
-    else if (button.dataset.v) document.documentElement.dataset.theme = button.dataset.v
-    else delete document.documentElement.dataset.theme
-  })
-}
 </script>
 </body>
 </html>

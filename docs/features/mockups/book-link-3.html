@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="th" data-theme="light">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book link mock-up (round 3)</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --on-primary: oklch(0.2 0.03 265); --border: oklch(0.9 0.014 265); --brand: oklch(0.5 0.12 75);
-  --expense: oklch(0.53 0.2 27); --income: oklch(0.5 0.13 155); --glow: 20%;
+:root { --glow: 20%;
 }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.76 0.04 265);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 11%); --brand: oklch(0.82 0.15 82);
-  --expense: oklch(0.72 0.17 24); --income: oklch(0.78 0.15 155); --glow: 30%;
+:root[data-theme="dark"] { --glow: 30%;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 16px/1.5 "Noto Sans Thai", system-ui, sans-serif; }
@@ -109,9 +103,11 @@ h3 { font-size: 15px; margin: 20px 0 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="mk-head" data-doc="book-link" data-round="3" data-date="2026-12-24" data-chosen="A">
   <h1>ลิงก์ดูสมุด (รอบ 3): เลือกช่วงเวลา</h1>
   <p class="lead">ใช้ตัวเลือกช่วงเวลาชุดเดียวกับในแอป เปิดมาเป็น “เดือนนี้” วันนี้ในตัวอย่างคือ 24 ธ.ค. 2026 ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p>
+</header>
+<div class="wrap">
   <div class="tools" id="tools"></div>
   <div id="page"></div>
 </div>
@@ -169,8 +165,8 @@ const TRIP = [
 ]
 const YEN = [['2026-11-20', 'pool', 'เงินเยนที่แลกไว้', 60000, 'JPY'], ['2026-12-01', 'ride', 'ตั๋วรถไฟ', -12000, 'JPY'], ['2026-12-02', 'food', 'ราเมน', -8400, 'JPY']]
 
-const state = { dark: false, narrow: false, trip: false, from: false, two: false, tab: 'rows', currency: 'THB', unit: 'month', at: 0, custom: { from: '2026-11-15', to: '2026-12-15' }, menu: '', sheet: '', wrong: false }
-const tools = { dark: 'โหมดมืด', narrow: 'จอแคบ 320px', from: 'เจ้าของตั้ง “แสดงตั้งแต่ 1 ต.ค. 2026”', trip: 'ทริปสั้นข้ามเดือน', two: 'สองสกุลเงิน' }
+const state = { narrow: false, trip: false, from: false, two: false, tab: 'rows', currency: 'THB', unit: 'month', at: 0, custom: { from: '2026-11-15', to: '2026-12-15' }, menu: '', sheet: '', wrong: false }
+const tools = { narrow: 'จอแคบ 320px', from: 'เจ้าของตั้ง “แสดงตั้งแต่ 1 ต.ค. 2026”', trip: 'ทริปสั้นข้ามเดือน', two: 'สองสกุลเงิน' }
 const units = { day: 'วัน', week: 'สัปดาห์', month: 'เดือน', quarter: 'ไตรมาส', year: 'ปี', all: 'ทั้งหมด', custom: 'กำหนดเอง…' }
 
 const allRows = () => [...(state.trip ? TRIP : HOUSE), ...(state.two ? YEN : [])]
@@ -263,7 +259,6 @@ const phone = (id, layout, { p = state, menu = state.menu === id, sheet = state.
 const fig = (title, why, html) => `<figure><figcaption><b>${title}</b>${why}</figcaption>${html}</figure>`
 const section = (title, lead, figs) => `<h2>${title}</h2><p class="lead">${lead}</p><div class="frames">${figs.join('')}</div>`
 const draw = () => {
-  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
   document.getElementById('tools').innerHTML = Object.entries(tools).map(([k, l]) => `<button data-flip="${k}" aria-pressed="${state[k]}">${l}</button>`).join('')
   const page = document.getElementById('page')
   page.className = state.narrow ? 'narrow' : ''

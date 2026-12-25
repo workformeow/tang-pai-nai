@@ -16,6 +16,20 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: One template for the mock-ups (2026-12-26)
+
+58 mock-ups had each drawn their own header, their own theme buttons and their own copy of the
+colours. Docs only; no app code. How to make one: [mockups/README.md](features/mockups/README.md).
+
+- **One template** (`_template.html`) and a shared `_kit/`: the same bar (mode, theme, style), header
+  and order of sections everywhere; the body stays free. The choice of look is kept across mock-ups.
+- **Colours and glass are linked from `web/src/styles`**, not copied, so a new mock-up looks like the
+  app. The price: an old one follows a later change of colour, and a file can't be sent on its own.
+- **46 older mock-ups have the shared bar and header**; their screens are as they were drawn. Each
+  shows only the controls it was drawn for.
+- **12 deleted** (git has them): rounds that were turned down or replaced by a later one, whose
+  decisions are in the docs. This changes the rule of 2026-12-11 that every mock-up stays.
+
 ## Done: Solid primary buttons in Liquid Glass (2026-12-26)
 
 Next to Classic, a page's main button looked washed out. Web only.
@@ -47,7 +61,7 @@ migration. Spec: [style.md](features/style.md) (rules 3 and 4).
   only (owner): a violet backdrop for Indigo Night stood out too much.
 - **The header is clear at rest and frosts once scrolled** (`tpn-scrolled`). This replaces the solid
   colour above the header from the fix below.
-- **Turned down** (mock-ups `liquid-glass-5` to `-8`): a plain page, a fade from the foot (tried: too
+- **Turned down** (four mock-up rounds, the last is `liquid-glass-8`): a plain page, a fade from the foot (tried: too
   bright, then too faint to see), slanted panes of glass (tried), a plain fade from the top (tried:
   flat), a slanted fade (it brought the gold corner back to mind).
 - **One back button**: the security, password, phone, PIN and delete pages had their own "‹" pill under
@@ -107,8 +121,7 @@ migration. Spec: [transfer.md](features/transfer.md) rule 10.
 The links to view a book (#34) gave แชร์กระเป๋า a second ＋ that looked just like the first, and up to
 five headings of equal weight. Web, plus two words in the API's invitation email; no migration. Specs:
 [sharing.md](features/sharing.md), [book-link.md](features/book-link.md) (Web screens). Mock-ups:
-[sharing-add.html](features/mockups/sharing-add.html) (text buttons),
-[sharing-add-2.html](features/mockups/sharing-add-2.html) (three layouts),
+text buttons, three layouts, then
 [sharing-add-3.html](features/mockups/sharing-add-3.html) (the colours).
 
 - **Two cards, then one list** (layout 1): each card says what it gives before it is tapped, and members,
@@ -295,7 +308,7 @@ The Reports end balance was already less what the cards owe, without saying so, 
 After AW, wallets opened from two places (the Wallets tab and Account › กระเป๋า, one page), and ‹
 and the lit tab didn't match where the user came from. The owner asked where wallets belong and
 what the second tab is for then. Web only. Mock-ups:
-[wallets-split.html](features/mockups/wallets-split.html) (first round, turned down),
+a first round (turned down), then
 [finance-tab.html](features/mockups/finance-tab.html) (chosen: F1, H1, B3, D1).
 
 - **Wallets are managed in Account only**, `/account/wallets`: add, edit, order, archive. A first
@@ -352,7 +365,7 @@ In use the owner found adding to a long list awkward: "เพิ่มหมว�
 buttons sat at the end of their lists, a long scroll away once a book had many categories.
 Web only.
 
-- **Not in the app header** ([header-add.html](features/mockups/header-add.html), turned down):
+- **Not in the app header** (a mock-up, turned down):
   ＋ on the header beside the sync status. The owner's reasons: the header belongs to the app,
   not to the page's content; two icons there (＋ and sync) confuse; the Wallets tab has two
   actions (add, transfer) and the header has room for one. Moving the sheets' save button to the
@@ -638,7 +651,7 @@ right: รายรับ, รายจ่าย, สุทธิ. สุทธ�
 (`netShares` in `core/report`: trimmed, case ignored) into one list, furthest from 0 first,
 each bar growing left (spent) or right (received) from the middle, with "จ่าย … · รับ …" under
 a pair (report.md rule 17). The choice is kept on the device (`tpn-report-view`), รายจ่าย at
-first. Four mock-up rounds (`report-net*.html`, decisions in report.md → Open questions);
+first. Four mock-up rounds (the last is `report-net-4.html`; decisions in report.md → Open questions);
 checked in the app with Playwright on a demo, Classic and Liquid Glass, light and dark. Liquid
 Glass tints a segmented option's thumb from `label[data-tint]` (style.md rule 4). Dropped on
 the way: a "หักเงินคืน" switch inside one type, a third tile, and a link from a category page to
@@ -691,9 +704,9 @@ and TH / EN; `tab-row.spec.ts`.
 
 Web only. Owner, 2026-12: an iOS 26 "Liquid Glass" look as a choice of its own, without touching
 the existing look, and every theme and mode still working in it. Four mock-up rounds
-([liquid-glass.html](features/mockups/liquid-glass.html) →
-[-2](features/mockups/liquid-glass-2.html) → [-3](features/mockups/liquid-glass-3.html)
-→ [-4](features/mockups/liquid-glass-4.html)). Spec: [style.md](features/style.md);
+(the last two:
+[liquid-glass-3.html](features/mockups/liquid-glass-3.html),
+[-4](features/mockups/liquid-glass-4.html)). Spec: [style.md](features/style.md);
 `web/DESIGN.md` §2, §3 → Styles, §6 (tab bar, การแสดงผล, segmented), §8.
 
 - **Style** (สไตล์): `ThemeService.style` / `setStyle`, `tpn-style`, `data-style` on `<html>`

@@ -1,38 +1,18 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colour picker options</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --ring: oklch(0.2 0.03 265);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-    --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-    --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --ring: oklch(0.97 0.01 265);
-  }
-}
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.035 265); --muted: oklch(0.29 0.04 265); --muted-fg: oklch(0.75 0.04 265);
-  --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --ring: oklch(0.97 0.01 265);
-}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground);
   font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0; color: var(--muted-fg); font-size: 14px; line-height: 1.6; max-width: 900px; }
-.toggle { margin-top: 10px; display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 .grid { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .phone { width: 360px; max-width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; }
 .phone > h2 { font-size: 13px; color: var(--muted-fg); font-weight: 500; margin: 0; padding: 12px 16px; background: var(--muted); }
@@ -57,13 +37,10 @@ header.page p { margin: 0; color: var(--muted-fg); font-size: 14px; line-height:
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="category" data-round="1" data-date="2026-11-23" data-chosen="done">
   <h1>ตัวเลือกสี: ให้เลือกง่าย ไม่เยอะเกิน</h1>
   <p>หน้าจอแรกยังเห็นแค่ 10 สีเหมือนเดิม แต่เลือกเฉดเพิ่มได้ เช่น เขียวกสิกรเดบิตกับกสิกรเครดิต ลองกดสีในแต่ละแบบได้เลย
   ทุกสียังใช้ไอคอนสีขาวได้ชัด (contrast ≥ 4.5:1)</p>
-  <div class="toggle" role="group" aria-label="โหมด">
-    <button type="button" data-t="light">สว่าง</button><button type="button" data-t="dark">มืด</button><button type="button" data-t="" aria-pressed="true">ตามระบบ</button>
-  </div>
 </header>
 <div class="grid">
 
@@ -199,11 +176,6 @@ document.querySelector('[data-wallets]').innerHTML = [
   [SCOOTER, '#15803d', 'Grab'], [QR, '#4d7c0f', 'LINE MAN'],
 ].map(([i, c, n]) => `<div class="row"><span class="badge" style="background:${c};color:#fff">${svg(i, 20)}</span><div class="name">${n}</div></div>`).join('')
 
-document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
-  const t = b.dataset.t
-  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme
-  document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-}))
 </script>
 </body>
 </html>

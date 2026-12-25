@@ -1,18 +1,15 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-controls="mode palette">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Report net view mock-up, round 4</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Gold Coin theme tokens (web/src/styles/themes/gold-coin.css), light and dark. */
 :root {
-  --background: oklch(0.975 0.008 80); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.94 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75); --tint: oklch(0.75 0.12 45);
-  --income: oklch(0.52 0.14 155); --expense: oklch(0.55 0.2 25);
   --shadow: 0 1px 2px oklch(0 0 0 / 8%), 0 2px 6px oklch(0 0 0 / 6%);
   /* Liquid Glass tokens (web/src/styles/liquid-glass.css). */
   --lg-glass: color-mix(in oklch, var(--card) 55%, transparent);
@@ -28,10 +25,6 @@
   --lg-wall-a: 30%; --lg-wall-b: 24%;
 }
 :root[data-theme="dark"] {
-  --background: oklch(0.16 0.012 70); --foreground: oklch(0.97 0.01 265);
-  --card: oklch(0.22 0.017 70); --muted: oklch(0.29 0.02 70); --muted-fg: oklch(0.75 0.03 70);
-  --primary: oklch(0.82 0.15 82); --border: oklch(1 0 0 / 10%); --brand: oklch(0.82 0.15 82); --tint: oklch(0.45 0.1 45);
-  --income: oklch(0.78 0.16 155); --expense: oklch(0.72 0.17 22);
   --shadow: 0 1px 2px oklch(0 0 0 / 40%), 0 2px 8px oklch(0 0 0 / 30%);
   --lg-glass: color-mix(in oklch, var(--card) 45%, transparent);
   --lg-lens: rgb(255 255 255 / 0.12); --lg-rim-hi: rgb(255 255 255 / 0.3); --lg-rim-lo: rgb(255 255 255 / 0.06);
@@ -45,13 +38,6 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Noto Sans Thai", system-ui, sans-serif; font-size: 15px; }
-header.page { max-width: 1560px; margin: 0 auto; padding: 24px 16px 8px; }
-header.page h1 { font-size: 20px; margin: 0 0 4px; }
-header.page p { margin: 0 0 6px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 1000px; }
-header.page b { color: var(--foreground); }
-.toggle { display: inline-flex; gap: 4px; background: var(--muted); border-radius: 10px; padding: 3px; margin-top: 6px; }
-.toggle button { border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
-.toggle button[aria-pressed="true"] { background: var(--card); font-weight: 600; }
 h2.row-title { max-width: 1560px; margin: 16px auto 0; padding: 0 16px; font-size: 16px; }
 .grid { max-width: 1560px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 24px; }
 figure { margin: 0; width: 360px; max-width: 100%; }
@@ -153,16 +139,12 @@ figcaption b { color: var(--foreground); }
 </style>
 </head>
 <body>
-<header class="page">
+<header class="mk-head" data-doc="report" data-round="4" data-date="2026-12-11" data-chosen="N3 S2">
   <h1>Net view ใน Reports · รอบ 4 (แบบ N3)</h1>
   <p>ใช้แบบ <b>N3</b>: ช่องรายรับ/รายจ่ายด้านบนแสดงตัวเลขอย่างเดียว ส่วนการเลือก <b>รายรับ / รายจ่าย / สุทธิ</b> เป็นสวิตช์บนสุดของการ์ดหมวดหมู่
   <b>ตัดหัวข้อ "ตามหมวดหมู่ · รายจ่าย ฿9,300" ออก</b> เพราะซ้ำกับการ์ดด้านบน สวิตช์ทำให้เด่นด้วยสีของตัวเลือก
   (รายรับเขียว รายจ่ายแดง สุทธิสีเข้ม) ขนาดสูง 40px กดง่าย และยุบตัวเล็กน้อยเมื่อกด</p>
   <p>เทียบ 2 แบบ: <b>S1 ไอคอน + คำสั้น</b> เต็มความกว้าง และ <b>S2 ไอคอนอย่างเดียว</b> แคปซูลตรงกลาง แต่ละแบบมีทั้ง Classic และ Liquid Glass ใช้สีธีม Gold Coin ทุกปุ่มกดได้จริง</p>
-  <div class="toggle" id="theme">
-    <button type="button" aria-pressed="true" data-t="light">สว่าง</button>
-    <button type="button" aria-pressed="false" data-t="dark">มืด</button>
-  </div>
 </header>
 
 <h2 class="row-title">S1 · ไอคอน + คำสั้น เต็มความกว้าง</h2>
@@ -261,10 +243,6 @@ for (const [id, icons] of [['g1', false], ['g2', true]]) {
   const g = document.getElementById(id);
   g.append(phone('classic', icons), phone('lg', icons));
 }
-document.querySelectorAll('#theme button').forEach((b) => b.addEventListener('click', () => {
-  document.documentElement.dataset.theme = b.dataset.t;
-  document.querySelectorAll('#theme button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-}));
 </script>
 </body>
 </html>

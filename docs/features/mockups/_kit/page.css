@@ -1,0 +1,243 @@
+/* Every mock-up's page: the themes, the bar and the header. The app's parts are in app.css.
+   Colours are the app's own files, so nothing here copies a token. */
+@import 'https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap';
+/* midnight-gold first, as in web/src/styles.css. */
+@import '../../../../web/src/styles/themes/midnight-gold.css';
+@import '../../../../web/src/styles/themes/indigo-night.css';
+@import '../../../../web/src/styles/themes/gold-coin.css';
+@import '../../../../web/src/styles/themes/plum.css';
+
+:root {
+  color-scheme: light;
+  --mk-font: 'Noto Sans Thai', system-ui, sans-serif;
+  --book-link: oklch(0.48 0.09 215);
+}
+:root.dark {
+  color-scheme: dark;
+  --book-link: oklch(0.8 0.1 210);
+}
+/* Short names the mock-ups from before the template use. */
+:root,
+[data-palette] {
+  --muted-fg: var(--muted-foreground);
+  --primary-fg: var(--primary-foreground);
+  --on-primary: var(--primary-foreground);
+}
+html {
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 15px/1.6 var(--mk-font);
+}
+
+/* ---------- The page: bar, header, options ---------- */
+
+.mk-bar,
+.mk-head {
+  font-family: var(--mk-font);
+}
+.mk-bar *,
+.mk-head {
+  box-sizing: border-box;
+}
+.mk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.mk-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+.mk-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: auto;
+}
+.mk-nav a {
+  padding: 4px 12px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-decoration: none;
+}
+.mk-nav a:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.mk-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.mk-seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--muted);
+}
+.mk-seg button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+}
+.mk-seg button[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+.mk-dot {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.mk-head,
+.mk-options,
+.mk-ask {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 20px 0;
+}
+.mk-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.mk-head p {
+  max-width: 75ch;
+  margin: 6px 0 0;
+}
+.mk-head .mk-meta {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.mk-meta a {
+  color: var(--brand);
+}
+/* Options stand side by side while they fit, so they can be compared; each is as wide as its frames. */
+.mk-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 28px;
+}
+.mk-option {
+  max-width: 100%;
+}
+.mk-option > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.mk-id {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 15px;
+}
+.mk-tag {
+  padding: 1px 9px;
+  border-radius: 6px;
+  background: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.mk-tag.chosen {
+  background: var(--income);
+  color: var(--background);
+}
+.mk-option > p {
+  width: 0;
+  min-width: 100%;
+  /* Two lines kept, so neighbours' phones start level. */
+  min-height: 3.2em;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+}
+.mk-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 18px;
+}
+.mk-frames > figure {
+  width: min(375px, 100vw - 40px);
+}
+.mk-frames figcaption {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.mk-ask {
+  padding-bottom: 72px;
+}
+.mk-ask h2 {
+  margin-top: 28px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.mk-scroll {
+  overflow-x: auto;
+}
+.mk-ask table {
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+.mk-ask :is(th, td) {
+  min-width: 130px;
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.mk-ask ol {
+  max-width: 75ch;
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+
+@media (max-width: 720px) {
+  .mk-bar {
+    position: static;
+  }
+  html {
+    scroll-padding-top: 12px;
+  }
+  .mk-control > span {
+    display: none;
+  }
+}

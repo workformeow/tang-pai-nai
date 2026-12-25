@@ -4,24 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sliding switches: every place that changes</title>
+<link rel="stylesheet" href="_kit/page.css">
+<script src="_kit/mockup.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --background: oklch(0.975 0.007 265); --foreground: oklch(0.2 0.03 265);
-  --card: oklch(1 0 0); --muted: oklch(0.93 0.014 265); --muted-fg: oklch(0.48 0.03 265);
-  --primary: oklch(0.8 0.15 80); --primary-fg: oklch(0.2 0.03 70);
-  --border: oklch(0.91 0.014 265); --brand: oklch(0.53 0.12 75);
-  --income: oklch(0.55 0.13 155); --expense: oklch(0.56 0.2 25);
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265); --card: oklch(0.24 0.035 265);
-  --muted: oklch(0.31 0.04 265); --muted-fg: oklch(0.75 0.04 265); --border: oklch(1 0 0 / 12%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.75 0.15 155); --expense: oklch(0.7 0.17 22); } }
-:root[data-theme="dark"] {
-  --background: oklch(0.16 0.03 265); --foreground: oklch(0.97 0.01 265); --card: oklch(0.24 0.035 265);
-  --muted: oklch(0.31 0.04 265); --muted-fg: oklch(0.75 0.04 265); --border: oklch(1 0 0 / 12%); --brand: oklch(0.82 0.15 82);
-  --income: oklch(0.75 0.15 155); --expense: oklch(0.7 0.17 22); }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 15px/1.5 "IBM Plex Sans Thai", system-ui, sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -73,12 +61,12 @@ ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted-fg); font-size: 14
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="mk-head" data-doc="style" data-round="1" data-date="2026-12-24" data-chosen="done">
   <h1>toggle ที่แก้ทั้งแอป</h1>
   <p>แตะตัวเลือกได้ทุกอัน "ก่อน" กับ "หลัง" ขยับพร้อมกันเพื่อเทียบกัน</p>
+</header>
+<div class="wrap">
   <div class="tools">
-    <button id="style" aria-pressed="true">Liquid Glass</button>
-    <button id="theme" aria-pressed="false">โหมดมืด</button>
     <button id="play">เล่นทุกอันพร้อมกัน</button>
   </div>
 
@@ -190,16 +178,7 @@ for (const isAfter of [false, true]) {
 }
 debt.go(0, true)
 
-const root = document.documentElement
-const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on)
-document.body.classList.add('glass')
-const dark = (on) => { root.dataset.theme = on ? 'dark' : 'light'; press('theme', on) }
-dark(matchMedia('(prefers-color-scheme: dark)').matches)
-document.getElementById('theme').onclick = () => dark(root.dataset.theme !== 'dark')
-document.getElementById('style').onclick = (event) => {
-  const on = document.body.classList.toggle('glass')
-  event.target.textContent = on ? 'Liquid Glass' : 'Classic'
-}
+document.addEventListener('mockup:change', (event) => document.body.classList.toggle('glass', event.detail.style === 'liquid-glass'))
 document.getElementById('play').onclick = () => groups.forEach((g) => g.go((g.at + 1) % g.count))
 </script>
 </body>

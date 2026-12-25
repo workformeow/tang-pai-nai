@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock-up template</title>
+    <!-- The bar, the themes and the header; then the app's parts. Both take the app's own CSS files. -->
+    <link rel="stylesheet" href="_kit/page.css" />
+    <link rel="stylesheet" href="_kit/app.css" />
+    <script src="_kit/mockup.js"></script>
+    <style>
+      /* Only what this mock-up is about. Theme tokens only (var(--card), …), no raw colours. */
+      .bar-share {
+        height: 6px;
+        margin-top: 6px;
+        border-radius: 3px;
+        background: linear-gradient(to right, var(--brand) var(--share), var(--muted) 0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- data-doc: the feature's doc without .md. data-chosen: empty until the owner picks, then
+         "B" (or "A C"); "done" when there was no single option to name. mockup.js draws the bar above and the line over the title from these. -->
+    <header class="mk-head" data-doc="wallet" data-round="1" data-date="2026-12-26" data-chosen="">
+      <h1>ตัวอย่าง: ยอดรวมในหน้าการเงิน</h1>
+      <p><b>ปัญหา</b> เห็นยอดรวม แต่ไม่รู้ว่าเงินอยู่ที่กระเป๋าไหนมากที่สุด</p>
+      <p><b>ข้อเสนอ</b> B เพราะเทียบสัดส่วนได้ทันที โดยไม่ต้องอ่านตัวเลขทุกแถว</p>
+    </header>
+
+    <div class="mk-options">
+    <!-- One section per option. The id is the name the owner answers with (A, B, …); a "now"
+         section shows the screen as it is. data-recommended goes on one option at most. -->
+    <section class="mk-option" id="now" data-label="ปัจจุบัน">
+      <h2>แบบที่ใช้อยู่</h2>
+      <p>แต่ละแถวมีชื่อกับยอด</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>หน้าการเงิน</figcaption>
+          <div class="phone">
+            <div class="top">
+              <span class="tpn-glass"><span class="dot sm" style="--c: #0f766e"><svg class="i"><use href="#i-home" /></svg></span><svg class="i"><use href="#i-down" /></svg></span>
+              <span class="title">การเงิน</span>
+              <span class="tpn-glass"><svg class="i"><use href="#i-cloud" /></svg></span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero pad">
+                <div class="muted">ยอดรวม</div>
+                <div class="big">฿48,250.00</div>
+              </div>
+              <div class="section">กระเป๋า</div>
+              <div class="bg-card border-border rounded-xl">
+                <div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">ธนาคาร</span><span class="amount">36,200.00</span></div>
+                <div class="row"><span class="dot" style="--c: #b45309"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">เงินสด</span><span class="amount">12,050.00</span></div>
+              </div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mk-option" id="A">
+      <h2>บอกเป็นเปอร์เซ็นต์ใต้ชื่อ</h2>
+      <p>เปลี่ยนน้อยที่สุด แต่ยังต้องอ่านทีละแถว</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>A1 หน้าการเงิน</figcaption>
+          <div class="phone">
+            <div class="top">
+              <span class="tpn-glass"><span class="dot sm" style="--c: #0f766e"><svg class="i"><use href="#i-home" /></svg></span><svg class="i"><use href="#i-down" /></svg></span>
+              <span class="title">การเงิน</span>
+              <span class="tpn-glass"><svg class="i"><use href="#i-cloud" /></svg></span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero pad">
+                <div class="muted">ยอดรวม</div>
+                <div class="big">฿48,250.00</div>
+              </div>
+              <div class="section">กระเป๋า</div>
+              <div class="bg-card border-border rounded-xl">
+                <div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">ธนาคาร<small>75% ของทั้งหมด</small></span><span class="amount">36,200.00</span></div>
+                <div class="row"><span class="dot" style="--c: #b45309"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">เงินสด<small>25% ของทั้งหมด</small></span><span class="amount">12,050.00</span></div>
+              </div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mk-option" id="B" data-recommended>
+      <h2>แถบสัดส่วนใต้ชื่อ</h2>
+      <p>เห็นว่ากระเป๋าไหนมากกว่าโดยไม่ต้องอ่าน แลกกับแถวที่สูงขึ้นเล็กน้อย</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>B1 หน้าการเงิน</figcaption>
+          <div class="phone">
+            <div class="top">
+              <span class="tpn-glass"><span class="dot sm" style="--c: #0f766e"><svg class="i"><use href="#i-home" /></svg></span><svg class="i"><use href="#i-down" /></svg></span>
+              <span class="title">การเงิน</span>
+              <span class="tpn-glass"><svg class="i"><use href="#i-cloud" /></svg></span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero pad">
+                <div class="muted">ยอดรวม</div>
+                <div class="big">฿48,250.00</div>
+              </div>
+              <div class="section">กระเป๋า</div>
+              <div class="bg-card border-border rounded-xl">
+                <div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">ธนาคาร<div class="bar-share" style="--share: 75%"></div></span><span class="amount">36,200.00</span></div>
+                <div class="row"><span class="dot" style="--c: #b45309"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">เงินสด<div class="bar-share" style="--share: 25%"></div></span><span class="amount">12,050.00</span></div>
+              </div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>B2 แตะกระเป๋า เปิดแผ่นล่าง</figcaption>
+          <div class="phone">
+            <div class="top back">
+              <span class="tpn-glass"><svg class="i"><use href="#i-back" /></svg></span>
+              <span class="title">กระเป๋าทั้งหมด</span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl">
+                <div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i"><use href="#i-finance" /></svg></span><span class="grow">ธนาคาร</span><span class="amount">36,200.00</span></div>
+              </div>
+            </div>
+            <div class="dim"></div>
+            <div class="sheet">
+              <div class="sheet-head">
+                <span class="tpn-glass"><svg class="i"><use href="#i-close" /></svg></span>
+                <span class="title">ธนาคาร</span>
+              </div>
+              <div class="tpn-segmented">
+                <button type="button" aria-pressed="true">เดือนนี้</button>
+                <button type="button" aria-pressed="false">ปีนี้</button>
+              </div>
+              <div class="bg-card border-border rounded-xl">
+                <div class="row"><span class="grow">รายรับ</span><span class="amount in">+25,000.00</span></div>
+                <div class="row"><span class="grow">รายจ่าย</span><span class="amount out">-8,420.00</span></div>
+              </div>
+              <div class="btns">
+                <button type="button" class="btn bg-brand/10" data-slot="button">โอนเงิน</button>
+                <button type="button" class="btn bg-primary" data-slot="button">ดูรายการ</button>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    </div>
+
+    <section class="mk-ask">
+      <h2>เทียบกัน</h2>
+      <div class="mk-scroll">
+        <table>
+          <tr><th></th><th>A</th><th>B</th></tr>
+          <tr><th>เทียบกระเป๋า</th><td>ต้องอ่านตัวเลข</td><td>เห็นจากแถบ</td></tr>
+          <tr><th>ความสูงแถว</th><td>เพิ่มหนึ่งบรรทัด</td><td>เพิ่มเล็กน้อย</td></tr>
+        </table>
+      </div>
+      <h2>ขอให้ตัดสินใจ</h2>
+      <ol>
+        <li>เลือก A หรือ B</li>
+        <li>กระเป๋าที่ยอดติดลบ แสดงแถบว่างได้ไหม</li>
+      </ol>
+    </section>
+  </body>
+</html>
