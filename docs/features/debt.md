@@ -188,8 +188,10 @@ Mock-up frames in brackets. Where: the Finance tab's row, since 2026-12 the only
   (two radio rows, borrowed only); "ผ่อนเป็นงวด" (the repeat view of #12 plus a count); under
   "เพิ่มเติม" "กำหนดคืน". Editing changes person, note, due date only (amounts are entries);
   delete in the header (12).
-- **Debt page** `/finance/debts/:id` (5, 7): the left amount large, the bar, paid / total, due,
-  how it counts; the next instalment (its rule) when there is one; buttons **คืนเงิน** /
+- **Debt page** `/finance/debts/:id` (5, 7): the left amount large, the bar, then paid of
+  total and the due date with the days left; the interest under the card when there is some. How
+  it counts isn't said here (owner, 2026-12: it confused more than it helped; the form says it);
+  the next instalment (its rule) when there is one; buttons **คืนเงิน** /
   **รับคืน** (main), **ยืมเพิ่ม** / **ให้ยืมเพิ่ม** (gold tint), **ปิดหนี้** (outline); the history,
   newest first, each row opening its sheet.
 - **Repayment sheet** (6): amount (keypad, a first quick chip "ทั้งหมด x" = what's left), wallet,
@@ -213,8 +215,9 @@ Mock-up frames in brackets. Where: the Finance tab's row, since 2026-12 the only
   badge, "เลยกำหนด n" in `text-destructive`, the left amounts in the expense / income colour; the
   debts page's tabs are `app-tab-row`, "คืนแล้ว x จาก y" `text-xs` with no symbol over a 6px bar
   (brand gold for borrowed, income green for lent), the due date red when overdue, closed rows
-  at 65% opacity; the debt page is a hero card (DESIGN.md §6) with its actions in one row
-  (main, gold tint, outline), history rows tagged "รายจ่าย" / "รายรับ" when counted and a muted
+  at 65% opacity; the debt page is a hero card (DESIGN.md §6,
+  [mock-up](mockups/event-debt-hero.html) B: a hand badge, or the category's for `repaid`; overdue
+  days in red) with its actions in one row (main, gold tint, outline), history rows tagged "รายจ่าย" / "รายรับ" when counted and a muted
   note when not.
 
 Glossary: ยืม-คืน / Loans (the section: the Finance tab's row, the page title; owner 2026-11,
