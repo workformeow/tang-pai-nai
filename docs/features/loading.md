@@ -28,7 +28,7 @@ anything that is already fast.
    in another tab"), then faded out (150 ms) and removed from the page. A navigation cancelled for
    another one (a session that ends during the start) doesn't count: the splash waits for the
    next. When the page **can't load**, the splash says so at once: "เปิดแอปไม่สำเร็จ /
-   กรุณาตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง" (The app couldn't open. / Check your internet
+   โปรดตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง" (The app couldn't open. / Check your internet
    connection, then try again.) with rule 3's button.
 2. After **1 s** the splash adds a bar under the name and one line on what it waits for:
    - `app`: กำลังโหลดแอป / Loading the app (until Angular starts the first navigation);
@@ -41,7 +41,7 @@ anything that is already fast.
    The words live in `index.html` in both languages (Angular's translations aren't loaded yet);
    Angular only sets the step.
 
-3. After **10 s**: "การเชื่อมต่อใช้เวลานานกว่าปกติ / กรุณารอสักครู่ หรือลองใหม่อีกครั้ง" (This is
+3. After **10 s**: "การเชื่อมต่อใช้เวลานานกว่าปกติ / โปรดรอสักครู่ หรือลองใหม่อีกครั้ง" (This is
    taking longer than usual. / Please wait, or try again.) and a **ลองใหม่** / **Try again**
    button that reloads the page.
 4. **First pull on a new device** (the shell's `loading` gate): a device that has never finished a

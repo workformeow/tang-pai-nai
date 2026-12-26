@@ -11,12 +11,15 @@ examples in Thai.
 | Where                | Tone                                                   | Example                             |
 | -------------------- | ------------------------------------------------------ | ----------------------------------- |
 | The app, mock-ups    | Formal but easy. No ending particles (นะ, เลย, ครับ/ค่ะ) | `การลบนี้ย้อนกลับไม่ได้`                  |
-| E-mails, SMS         | The same, a little more formal: กรุณา and โปรด are fine | `รหัสหมดอายุใน 10 นาที และใช้ได้ครั้งเดียว` |
+| E-mails, SMS         | The same, a little more formal: โปรด is fine           | `รหัสหมดอายุใน 10 นาที และใช้ได้ครั้งเดียว` |
 | Replies to the owner | Like a colleague, with ครับ                             | `ลบแล้วกู้คืนไม่ได้นะครับ`                 |
 
 The user may be anyone in the family, so standard written Thai in short sentences: neither
 colloquial (ใช่ไหม, เลิกทำไม่ได้, เอา…ออก, ติ๊ก) nor official (ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว).
-The page shown before the app has loaded (`web/src/index.html`) also says กรุณา.
+
+**Please is โปรด, never กรุณา** (owner, 2026-12), and only in e-mails and on the page shown before the
+app has loaded (`web/src/index.html`). Inside the app say it directly (`กรอกชื่อกระเป๋า`,
+`ลองใหม่อีกครั้ง`): these lines are short and seen often.
 
 ## Rules
 
@@ -54,7 +57,7 @@ The same wording each time.
 | --------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
 | Title, menu     | Noun phrase                                      | `รายการซ้ำ`                                                       |
 | Button          | Verb, with its object when it isn't obvious      | `บันทึก`, `เพิ่มกระเป๋า`                                              |
-| Form error      | `กรอก…`, never ใส่ or กรุณา                        | `กรอกชื่อกระเป๋า`                                                   |
+| Form error      | `กรอก…`, never ใส่, no โปรด                       | `กรอกชื่อกระเป๋า`                                                   |
 | Name taken      | `ชื่อซ้ำกับ…อื่น`                                      | `ชื่อซ้ำกับหมวดหมู่อื่น`                                                 |
 | Tap             | `แตะ` (`กดค้าง` = long press) + the button's name | `แตะ “ส่งรหัสอีกครั้ง”`                                               |
 | Success         | What was done + `แล้ว`                            | `ลบธุรกรรมแล้ว`                                                    |

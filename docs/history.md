@@ -16,6 +16,14 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: โปรด, never กรุณา (2026-12-26)
+
+The sign-in e-mail said both in one paragraph and the boot page said กรุณา. Text only.
+The rule: [thai-style.md](thai-style.md) → Tone.
+
+- **โปรด in e-mails and on the boot page** (owner): shorter, and it suits a notice from a system.
+- **Neither inside the app**: its lines are short and seen often.
+
 ## Done: One guide for Thai text (2026-12-26)
 
 The Thai rules sat inside `web/DESIGN.md` §11, though e-mails, mock-ups and replies need them too.
