@@ -17,6 +17,7 @@ import type { DayRange, PeriodUnit } from '@/core/transaction'
 import { LanguageSwitch } from '@/features/auth'
 import { categoryBars, currencyLines, dayCards, linkTabs } from '@/features/book-link/book-view'
 import { EmptyState } from '@/shared/components/empty-state'
+import { HeroCard } from '@/shared/components/hero-card'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { CustomRangeSheet, PeriodStrip, PeriodUnitMenu, Swipe } from '@/shared/components/period'
@@ -47,6 +48,7 @@ const ALL_DAYS: DayRange = { from: null, to: null }
     Swipe,
     LanguageSwitch,
     EmptyState,
+    HeroCard,
     IconBadge,
     DayCards,
     ShareBars,
@@ -54,7 +56,6 @@ const ALL_DAYS: DayRange = { from: null, to: null }
   ],
   providers: [provideIcons({ lucideCloudOff, lucideReceiptText, lucideUnlink })],
   templateUrl: './shared-book-page.html',
-  styleUrl: './shared-book-page.css',
 })
 export class SharedBookPage {
   private bookLinkService = inject(BookLinkService)

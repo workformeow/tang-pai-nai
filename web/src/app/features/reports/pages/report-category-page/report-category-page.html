@@ -9,11 +9,7 @@
   @if (target(); as category) {
     <!-- The hero (owner, 2026-12, H3): what and how much on top, the figures about it below in
          two parts. A shared picture has the top alone. -->
-    <section
-      class="tpn-hero relative isolate overflow-hidden rounded-2xl border border-border bg-card p-4 text-card-foreground"
-      [style.--hero-color]="color()"
-    >
-      <span class="hero-glow" aria-hidden="true"></span>
+    <app-hero-card [color]="color()" [facts]="facts()">
       @if (items().length > 0) {
         <button
           hlmBtn
@@ -27,7 +23,7 @@
           <ng-icon name="lucideShare2" size="18" aria-hidden="true" />
         </button>
       }
-      <div class="flex items-start gap-3">
+      <div class="flex items-start gap-3 px-4 pt-4 pb-3">
         <app-icon-badge
           class="mt-1.5"
           [icon]="target()?.icon ?? category.icon"
@@ -65,27 +61,7 @@
           />
         </div>
       </div>
-      <dl class="mt-3 flex divide-x divide-border border-t border-border pt-3 tabular-nums">
-        @for (fact of facts(); track $index) {
-          <!-- One figure alone reads as a line, not half a card. -->
-          <div
-            class="flex min-w-0 flex-1 justify-end not-first:pl-4"
-            [class.flex-col-reverse]="facts().length > 1"
-            [class.flex-row-reverse]="facts().length === 1"
-            [class.items-baseline]="facts().length === 1"
-            [class.gap-1.5]="facts().length === 1"
-          >
-            <dt class="text-sm text-muted-foreground">{{ fact.label }}</dt>
-            <dd class="flex items-center gap-1.5 font-semibold">
-              @if (fact.icon; as icon) {
-                <ng-icon class="shrink-0" size="16" aria-hidden="true" [name]="icon" />
-              }
-              {{ fact.text }}
-            </dd>
-          </div>
-        }
-      </dl>
-    </section>
+    </app-hero-card>
     <!-- Slides to the chosen period, as the Transactions list; the first card stays and only its
        figures roll. Always here, so a period with no rows slides too. -->
     <div class="flex flex-col gap-3" [appSlide]="periodService.tabIndex()">

@@ -1382,36 +1382,49 @@
     "forgiveIncome": "Counted as income in",
     "pickCategory": "Choose a category",
     "closeNote": "The debt moves to “Closed” · its history stays editable",
-    "leftOf": {
-      "borrowed": "Borrowed · to pay back",
-      "lent": "Lent · to get back"
+    "hero": {
+      "left": {
+        "borrowed": "To pay back {{name}}",
+        "lent": "To get back from {{name}}"
+      },
+      "leftRepaid": "{{name}} · left to pay",
+      "overpaid": "{{name}} · overpaid",
+      "closed": {
+        "borrowed": "Borrowed from {{name}} · closed",
+        "lent": "Lent to {{name}} · closed"
+      },
+      "paidOf": {
+        "borrowed": "paid back of {{total}}",
+        "lent": "got back of {{total}}"
+      },
+      "instalments": "{{count}} instalments of {{total}}",
+      "instalmentsOne": "1 instalment of {{total}}",
+      "dueIn": "In {{count}} days",
+      "dueInOne": "Tomorrow",
+      "dueToday": "Today",
+      "dueOn": "due {{date}}",
+      "overdueBy": "{{count}} days overdue",
+      "overdueByOne": "1 day overdue",
+      "paidBack": "Paid back",
+      "forgiven": "Forgiven",
+      "closedOn": "closed {{date}}"
     },
-    "leftRepaid": "Instalments · left",
-    "closedLabel": "Closed · total",
     "overpaid": "Overpaid",
     "paidOf": {
       "borrowed": "{{paid}} of {{total}} paid back",
       "lent": "{{paid}} of {{total}} back"
     },
     "instalmentsPaid": "{{count}} instalments paid, {{paid}}",
-    "ofTotal": " of {{total}}",
     "interestTotal": {
       "borrowed": "Interest paid {{amount}}",
       "lent": "Interest received {{amount}}"
     },
-    "dueLine": "Due {{date}} · in {{days}} days",
-    "overdueLine": "Overdue since {{date}} ({{days}} days)",
     "dueShort": "Due {{date}}",
     "overdueOn": "Overdue {{date}}",
-    "countLine": {
-      "spent": "Counted when spent",
-      "repaid": "Counted when paid back"
-    },
     "nextInstalment": "Next instalment {{date}}",
     "instalmentsLeft": "{{count}} left",
     "ruleStopped": "Stopped (debt closed)",
     "history": "History",
-    "historyNote": "Borrowing and repaying aren’t income or spending (like a transfer); wallet balances still move",
     "walletShort": {
       "in": "into {{name}}",
       "out": "from {{name}}"
@@ -1462,14 +1475,13 @@
     "since": "From {{date}}",
     "noneOpen": "No open events yet. Add one in ⋮ › Events",
     "emptyHeading": "No events yet",
-    "emptyText": "Create an event, such as a trip to Japan, a wedding or a home repair, tag transactions to it and see what it cost in total",
+    "emptyText": "For something with a start and an end, such as a trip or a wedding, to see what it cost in total",
     "openGroup": "Open ({{count}})",
     "closedGroup": "Finished ({{count}})",
     "current": "Now",
     "limit": "You can have up to 50 open events. Finish or delete an old one first",
     "add": "Add event",
     "rows": "{{count}} transactions",
-    "wallets": "{{count}} wallets",
     "closedTag": "Finished",
     "edit": "Edit event",
     "spent": "Spent",
@@ -1499,7 +1511,7 @@
     "clearEnd": "No end date",
     "noEnd": "Not set",
     "endBeforeStart": "The end can't be before the start",
-    "defaultHint": "Between its start and end, new transactions dated in that range are tagged to it (you can remove it in the form)",
+    "defaultHint": "New transactions dated in this range are added to the event automatically (you can remove it in the form)",
     "save": "Save",
     "createHeading": "Add event",
     "editHeading": "Edit event",
@@ -1510,10 +1522,9 @@
     "deleteHeading": "Delete event",
     "deleteQuestion": "Delete “{{name}}”?",
     "delete": "Delete event",
-    "deleteText": "Its {{count}} transactions stay, just no longer tagged to this event",
+    "deleteText": "Its {{count}} transactions stay, just no longer in this event",
     "rowsOne": "1 transaction",
-    "walletsOne": "1 wallet",
-    "deleteTextOne": "Its 1 transaction stays, just no longer tagged to this event"
+    "deleteTextOne": "Its 1 transaction stays, just no longer in this event"
   },
   "export": {
     "intro": "The transactions, categories and wallets of book {{name}} as an Excel file (.xlsx) for Excel or Google Sheets.",
@@ -1810,7 +1821,7 @@
     "clearFilter": "Clear tag filter",
     "notShared": "Tags are for your own books and aren’t shared.",
     "emptyHeading": "No tags yet",
-    "emptyText": "Tags group transactions by context, like “Work”, without changing their category.",
+    "emptyText": "For something that keeps coming up, such as “Work” or “Reimbursable”, then filter by it in Reports. For a trip, use an event",
     "rowCount": "{{count}} rows",
     "countLine": "{{count}}/{{max}} tags in this book · by name",
     "add": "Add tag",

@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core'
 import { CATEGORY_DEFAULT_ICON } from '@/core/category'
 import type { ReportImage } from '@/features/reports/report-image'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
+import { HeroCard } from '@/shared/components/hero-card'
 import { IconBadge } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { DayCards, ShareBars } from '@/shared/components/read-rows'
@@ -14,7 +15,7 @@ import type { DayCard } from '@/shared/components/read-rows'
  */
 @Component({
   selector: 'app-shared-report-card',
-  imports: [CurrencyFlag, DayCards, IconBadge, ShareBars],
+  imports: [CurrencyFlag, DayCards, HeroCard, IconBadge, ShareBars],
   host: { class: 'flex flex-col gap-3' },
   templateUrl: './shared-report-card.html',
   styleUrl: './hero.css',

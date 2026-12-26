@@ -1,9 +1,5 @@
 @let shown = report();
-<section
-  class="tpn-hero relative isolate overflow-hidden rounded-2xl border border-border bg-card text-card-foreground"
-  [style.--hero-color]="shown.color"
->
-  <span class="hero-glow" aria-hidden="true"></span>
+<app-hero-card [color]="shown.color">
   <div class="flex items-start gap-3 p-4">
     <app-icon-badge
       class="mt-1.5"
@@ -38,7 +34,7 @@
     </div>
   </div>
   <ng-content select="[reportFooter]" />
-</section>
+</app-hero-card>
 @if (shown.shares; as shares) {
   <section class="rounded-xl border border-border bg-card px-4 pt-3 pb-1 text-card-foreground">
     <h2 class="text-sm font-medium text-muted-foreground">{{ shares.heading }}</h2>

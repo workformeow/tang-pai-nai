@@ -1,37 +1,40 @@
 @if (item(); as current) {
   <div class="flex flex-col gap-4 p-4">
-    <section
-      class="tpn-hero relative flex flex-col items-center rounded-2xl border border-border bg-card px-4 pt-3.5 pb-4 text-center"
-    >
+    <app-hero-card [color]="color()" [facts]="facts()">
       <button
         hlmBtn
         variant="ghost"
         size="icon"
         type="button"
-        class="absolute top-1.5 right-1.5 size-11"
+        class="tpn-hit absolute! top-3.5 right-3.5 size-9 tpn-glass rounded-full"
         [disabled]="!eventService.canWrite()"
         [attr.aria-label]="'events.edit' | transloco"
         (click)="eventService.open({ mode: 'edit', id: current.event.id })"
       >
         <ng-icon name="lucidePencil" size="18" aria-hidden="true" />
       </button>
-      <span class="px-10 text-sm text-muted-foreground">{{ heroLabel() }}</span>
-      @for (line of money(); track line.code) {
-        <span class="text-3xl font-bold text-expense tabular-nums">{{ line.expense }}</span>
-        <span class="text-sm text-muted-foreground">
-          {{ 'events.income' | transloco }}
-          <span class="font-semibold text-income">{{ line.income }}</span>
-          · {{ 'events.net' | transloco }}
-          <span
-            class="font-semibold"
-            [class.text-income]="line.positive"
-            [class.text-expense]="!line.positive"
-            >{{ line.net }}</span
-          >
-        </span>
-      }
-      <span class="mt-1 text-sm text-muted-foreground">{{ facts() }}</span>
-    </section>
+      <div class="flex items-start gap-3 px-4 pt-4 pb-3" [class.pb-4]="facts().length === 0">
+        <app-icon-badge
+          class="mt-1.5"
+          [icon]="current.event.icon"
+          [color]="current.event.color"
+          [size]="44"
+        />
+        <div class="flex min-w-0 flex-1 flex-col items-start">
+          <p class="pr-10 font-semibold wrap-anywhere">{{ current.event.name }}</p>
+          <span class="sr-only">{{ 'events.spent' | transloco }}</span>
+          @for (line of money(); track line.code) {
+            <span
+              class="leading-tight font-bold text-expense tabular-nums"
+              [class.text-3xl]="line.expense.length <= 14"
+              [class.text-2xl]="line.expense.length > 14"
+              >{{ line.expense }}</span
+            >
+          }
+          <span class="mt-0.5 text-sm text-muted-foreground">{{ about() }}</span>
+        </div>
+      </div>
+    </app-hero-card>
     <div class="flex gap-2">
       @if (current.event.isClosed) {
         <button

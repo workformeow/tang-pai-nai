@@ -54,7 +54,7 @@ export class EventService {
         `SELECT t.event_id AS event_id, w.currency_code AS code,
                 sum(CASE WHEN c.type = 'income' THEN t.amount ELSE 0 END) AS income,
                 sum(CASE WHEN c.type = 'income' THEN 0 ELSE t.amount END) AS expense,
-                count(*) AS n, count(DISTINCT t.wallet_id) AS wallets
+                count(*) AS n
            FROM ${EVENT_TABLE} e
            JOIN ${TRANSACTION_TABLE} t ON t.event_id = e.id AND t.deleted_at IS NULL
            JOIN ${CATEGORY_TABLE} c ON c.id = t.category_id
@@ -63,13 +63,13 @@ export class EventService {
           GROUP BY t.event_id, w.currency_code`,
         [bookId]
       )
-      const byEvent = new Map<string, { money: EventMoney[]; count: number; wallets: number }>()
+      const byEvent = new Map<string, { money: EventMoney[]; count: number }>()
       for (const row of sums) {
         const id = String(row['event_id'])
         const code = String(row['code'])
         const income = Number(row['income'])
         const expense = Number(row['expense'])
-        const entry = byEvent.get(id) ?? { money: [], count: 0, wallets: 0 }
+        const entry = byEvent.get(id) ?? { money: [], count: 0 }
         entry.money.push({
           currencyCode: code,
           minorUnit: this.walletService.minorUnit(code),
@@ -78,7 +78,6 @@ export class EventService {
           net: income - expense,
         })
         entry.count += Number(row['n'])
-        entry.wallets += Number(row['wallets'])
         byEvent.set(id, entry)
       }
       for (const entry of byEvent.values()) {
@@ -93,7 +92,6 @@ export class EventService {
           event,
           money: entry?.money ?? [],
           count: entry?.count ?? 0,
-          walletCount: entry?.wallets ?? 0,
           current:
             !event.isClosed &&
             event.startOn <= today &&

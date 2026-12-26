@@ -1,5 +1,7 @@
-/* The hero's light in the book's colour, as on a report (`features/reports/components/hero.css`):
-   Tailwind has no utility for a gradient of a colour that arrives as data. */
+/* The hero's light: the colour of what the page is about (`--hero-color`) from the corner of its
+   badge, fading out by the figure; a little stronger in dark mode, where a tint reads weaker. Liquid
+   Glass raises both mixes (`liquid-glass.css`). Tailwind has no utility for a gradient of a
+   colour that arrives as data. */
 .hero-glow {
   position: absolute;
   inset: 0 0 auto;
