@@ -66,9 +66,12 @@ is seeded on the server and pulled to the device like any account's.
      transport, bills, shopping), sized like a Thai salary;
    - transfers (a card payment, savings);
    - **recurring** rules (rent, a subscription), one of them asking first so the due card shows;
-   - one **debt** (lent to a friend, partly repaid);
-   - one **event**: a trip abroad in a **second currency** (a JPY wallet), so the Reports
-     currency chips and ภาพรวม (#24) have something to show.
+   - six **debts**, one of each shape: partly paid back both ways, on instalment, overdue, with
+     no due date, closed;
+   - five **events**, one of each shape: a trip abroad in a **second currency** (a JPY wallet, so
+     the Reports currency chips and ภาพรวม (#24) have something to show), one with income, one
+     that earned more than it cost, a single day, and one still to come. None holds the day the
+     demo starts, or every row the visitor adds would take it (event rule 5).
 7. Dates are **relative to the day the demo starts** (the user's timezone, Asia/Bangkok by
    default): "this month" always has data, and the recurring pass finds nothing missing. The
    seed is fixed (the same amounts every time, from a template in the API), not random.
@@ -158,9 +161,9 @@ The template lives in `api/src/features/auth/auth.demo-seed.ts` (agreed with the
 the request's language. **D** is the day the demo starts; the data covers the days after "the
 same date 3 months ago" up to D, so each monthly row comes 3 times. Everyday rows follow the
 real day of the week, their amounts cycling by `k mod 4` (k = days before D); none while away
-on the trip (D-40 to D-35). A note is left empty where the category already says it (owner).
-About 420 rows in all (408–423 by the start day); the bank never goes below 0 for any start
-day of the year.
+on a trip (D-40 to D-35, D-27 to D-24). A note is left empty where the category already says it
+(owner). About 460 rows in all (448–469 by the start day); the bank never goes below 0 for any
+start day of the year.
 
 - **Book** ส่วนตัว / Personal, with the default categories (category rule 8).
 - **Wallets**: เงินสด ฿2,500 · บัญชีธนาคาร ฿80,000 · บัตรเครดิต −฿6,800 (a card, out of the
@@ -182,8 +185,15 @@ day of the year.
   yen wallet, both **out of the reports** and not on the trip, so the trip counts once.
 - **Trip** ทริปญี่ปุ่น / Japan trip, D-40 to D-35, closed: 15 yen rows (trains, ramen, sushi,
   a theme park, kimono, souvenirs, …) and the THB flights, hotel, insurance and taxis.
-- **Debt**: lent ฿5,000 to เพื่อนร่วมงาน / Coworker on D-50 ("ค่ามัดจำห้อง"), ฿2,000 back on
-  D-20, due D+30.
+- **Other events** (2026-12): ทริปเชียงใหม่ / Chiang Mai trip, D-27 to D-24, closed (฿13,810, friends
+  paid back ฿3,650); วันเกิดแม่ / Mom's birthday, D-9, closed (฿6,260); ขายของตลาดนัด / Flea market
+  stall, D-5 to D-4, open (฿2,700 spent, ฿6,670 sold); ทริปหัวหิน / Hua Hin trip, D+20 to D+22,
+  open (bookings only, ฿3,020).
+- **Lent**: ฿5,000 to เพื่อนร่วมงาน / Coworker on D-50 ("ค่ามัดจำห้อง"), ฿2,000 back on D-20, due D+30;
+  ฿2,000 to นนท์ / Non, ฿500 back, overdue since D-6; ฿1,200 to ฝน / Fon, all back (closed).
+- **Borrowed**: ฿10,000 from แม่ / Mom in two parts, ฿3,000 paid back, due D+36; a phone of ฿18,000
+  from ร้านมือถือ / Phone shop, 3 of 10 instalments paid (`repaid`, no rule); ฿800 from พี่เอก / Ake,
+  no due date.
 
 ## Decisions
 

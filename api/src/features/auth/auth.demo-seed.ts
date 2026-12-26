@@ -67,6 +67,7 @@ export interface DemoTransaction {
   note: string
   excludeFromReport: boolean
   recurringId: string | null
+  debtId: string | null
   eventId: string | null
   tagIds: string[]
   /** Epoch ms: the list orders a day's rows by it. */
@@ -99,10 +100,14 @@ export interface DemoRecurringRule {
 export interface DemoDebt {
   id: string
   bookId: string
+  direction: 'borrowed' | 'lent'
   person: string
   note: string
   currencyCode: string
-  dueOn: string
+  countAs: 'spent' | 'repaid'
+  /** Set only for `repaid`. */
+  categoryId: string | null
+  dueOn: string | null
 }
 
 export interface DemoDebtEntry {
@@ -110,7 +115,8 @@ export interface DemoDebtEntry {
   bookId: string
   debtId: string
   kind: 'principal' | 'repayment'
-  walletId: string
+  /** Null: bought on instalment, no money came in. */
+  walletId: string | null
   amount: number
   occurredOn: string
   note: string
@@ -125,6 +131,7 @@ export interface DemoEvent {
   color: string
   startOn: string
   endOn: string
+  isClosed: boolean
 }
 
 export interface DemoTag {
@@ -235,6 +242,7 @@ type CategoryKey =
   | 'otherExpense'
   | 'salary'
   | 'sales'
+  | 'received'
   | 'otherIncome'
 
 interface CategorySeed {
@@ -360,7 +368,12 @@ const CATEGORIES: Record<'expense' | 'income', CategorySeed[]> = {
       color: '#0f766e',
     },
     { key: 'sales', name: t('ขายของ', 'Sales'), icon: 'lucideStore', color: '#c2410c' },
-    { name: t('ได้รับเงิน', 'Money received'), icon: 'lucideHandCoins', color: '#2563eb' },
+    {
+      key: 'received',
+      name: t('ได้รับเงิน', 'Money received'),
+      icon: 'lucideHandCoins',
+      color: '#2563eb',
+    },
     { key: 'otherIncome', name: t('อื่น ๆ', 'Other'), icon: 'lucideShapes', color: '#475569' },
   ],
 }
@@ -458,7 +471,7 @@ const TAGS: { key: TagKey; name: Text; color: string }[] = [
 
 const WEEKDAYS = [1, 2, 3, 4, 5]
 
-/** Everyday spending in Bangkok, by day of the week (not during the trip). */
+/** Everyday spending in Bangkok, by day of the week (not while away). */
 const EVERYDAY: Spend[] = [
   {
     name: NO_NOTE,
@@ -544,7 +557,7 @@ const EVERYDAY: Spend[] = [
   },
 ]
 
-/** Every Monday (not during the trip): cash from the bank. */
+/** Every Monday (not while away): cash from the bank. */
 const CASH_WITHDRAWAL = { name: t('ถอนเงินสด', 'Cash withdrawal'), amount: 1_500, day: 1 }
 
 interface Monthly {
@@ -627,7 +640,7 @@ interface OneOff {
   category: CategoryKey
   wallet: WalletKey
   amount: number
-  trip?: boolean
+  event?: EventKey
   excludeFromReport?: boolean
   tags?: TagKey[]
 }
@@ -646,7 +659,7 @@ const ONE_OFFS: OneOff[] = [
     category: 'travel',
     wallet: 'card',
     amount: 14_900,
-    trip: true,
+    event: 'japan',
   },
   {
     daysAgo: 65,
@@ -654,7 +667,7 @@ const ONE_OFFS: OneOff[] = [
     category: 'travel',
     wallet: 'card',
     amount: 9_600,
-    trip: true,
+    event: 'japan',
   },
   {
     daysAgo: 58,
@@ -669,7 +682,7 @@ const ONE_OFFS: OneOff[] = [
     category: 'insurance',
     wallet: 'card',
     amount: 450,
-    trip: true,
+    event: 'japan',
   },
   // The yen came from the bank: both sides out of the reports, so the trip counts once.
   {
@@ -686,7 +699,7 @@ const ONE_OFFS: OneOff[] = [
     category: 'taxi',
     wallet: 'bank',
     amount: 450,
-    trip: true,
+    event: 'japan',
   },
   {
     daysAgo: 35,
@@ -694,7 +707,7 @@ const ONE_OFFS: OneOff[] = [
     category: 'taxi',
     wallet: 'bank',
     amount: 480,
-    trip: true,
+    event: 'japan',
   },
   {
     daysAgo: 30,
@@ -733,6 +746,230 @@ const ONE_OFFS: OneOff[] = [
     wallet: 'bank',
     amount: 1_500,
   },
+  {
+    daysAgo: 55,
+    name: t('ตั๋วเครื่องบินไป-กลับ', 'Return flights'),
+    category: 'travel',
+    wallet: 'card',
+    amount: 2_890,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 30,
+    name: t('ที่พัก 3 คืน', 'Hotel, 3 nights'),
+    category: 'travel',
+    wallet: 'card',
+    amount: 4_200,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 27,
+    name: t('เช่ารถ 4 วัน', 'Car rental, 4 days'),
+    category: 'transport',
+    wallet: 'bank',
+    amount: 2_400,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 27,
+    name: t('ข้าวซอย', 'Khao soi'),
+    category: 'meals',
+    wallet: 'bank',
+    amount: 160,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 27,
+    name: t('เพื่อนหารค่าที่พัก', "Friends' share of the hotel"),
+    category: 'received',
+    wallet: 'bank',
+    amount: 2_100,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 26,
+    name: t('ค่าเข้าอุทยาน', 'National park tickets'),
+    category: 'travel',
+    wallet: 'bank',
+    amount: 200,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 26,
+    name: t('คาเฟ่บนดอย', 'Hilltop café'),
+    category: 'drinks',
+    wallet: 'bank',
+    amount: 180,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 26,
+    name: t('หมูกระทะ', 'Thai barbecue'),
+    category: 'food',
+    wallet: 'card',
+    amount: 1_350,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 25,
+    name: t('น้ำมันรถ', 'Fuel'),
+    category: 'transport',
+    wallet: 'bank',
+    amount: 700,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 25,
+    name: t('ถนนคนเดิน', 'Night market'),
+    category: 'shopping',
+    wallet: 'bank',
+    amount: 690,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 25,
+    name: t('ข้าวเย็น', 'Dinner'),
+    category: 'food',
+    wallet: 'bank',
+    amount: 480,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 24,
+    name: t('ของฝาก', 'Souvenirs'),
+    category: 'shopping',
+    wallet: 'bank',
+    amount: 560,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 24,
+    name: t('เพื่อนหารค่ารถและน้ำมัน', "Friends' share of the car"),
+    category: 'received',
+    wallet: 'bank',
+    amount: 1_550,
+    event: 'chiangMai',
+  },
+  {
+    daysAgo: 10,
+    name: t('ของขวัญให้แม่', 'Gift for Mom'),
+    category: 'gifts',
+    wallet: 'card',
+    amount: 1_590,
+    event: 'birthday',
+  },
+  {
+    daysAgo: 9,
+    name: t('ร้านอาหาร', 'Restaurant'),
+    category: 'food',
+    wallet: 'card',
+    amount: 3_250,
+    event: 'birthday',
+  },
+  {
+    daysAgo: 9,
+    name: t('เค้ก', 'Cake'),
+    category: 'food',
+    wallet: 'bank',
+    amount: 790,
+    event: 'birthday',
+  },
+  {
+    daysAgo: 9,
+    name: t('ดอกไม้', 'Flowers'),
+    category: 'gifts',
+    wallet: 'bank',
+    amount: 450,
+    event: 'birthday',
+  },
+  {
+    daysAgo: 9,
+    name: NO_NOTE,
+    category: 'taxi',
+    wallet: 'bank',
+    amount: 180,
+    event: 'birthday',
+  },
+  {
+    daysAgo: 8,
+    name: t('ของมาขาย', 'Stock to sell'),
+    category: 'shopping',
+    wallet: 'bank',
+    amount: 1_500,
+    event: 'market',
+  },
+  {
+    daysAgo: 5,
+    name: t('ค่าเช่าที่ 2 วัน', 'Stall rent, 2 days'),
+    category: 'otherExpense',
+    wallet: 'bank',
+    amount: 800,
+    event: 'market',
+  },
+  {
+    daysAgo: 5,
+    name: t('ถุงและป้ายราคา', 'Bags and price tags'),
+    category: 'shopping',
+    wallet: 'bank',
+    amount: 240,
+    event: 'market',
+  },
+  {
+    daysAgo: 5,
+    name: t('เสื้อผ้ามือสอง', 'Second-hand clothes'),
+    category: 'sales',
+    wallet: 'bank',
+    amount: 2_350,
+    event: 'market',
+  },
+  {
+    daysAgo: 5,
+    name: t('หนังสือ', 'Books'),
+    category: 'sales',
+    wallet: 'bank',
+    amount: 980,
+    event: 'market',
+  },
+  {
+    daysAgo: 4,
+    name: t('ข้าวกลางวัน', 'Lunch'),
+    category: 'meals',
+    wallet: 'bank',
+    amount: 160,
+    event: 'market',
+  },
+  {
+    daysAgo: 4,
+    name: t('ของใช้ในบ้าน', 'Household items'),
+    category: 'sales',
+    wallet: 'bank',
+    amount: 1_890,
+    event: 'market',
+  },
+  {
+    daysAgo: 4,
+    name: t('งานฝีมือ', 'Handmade crafts'),
+    category: 'sales',
+    wallet: 'bank',
+    amount: 1_450,
+    event: 'market',
+  },
+  {
+    daysAgo: 3,
+    name: t('มัดจำที่พัก', 'Hotel deposit'),
+    category: 'travel',
+    wallet: 'card',
+    amount: 2_400,
+    event: 'beach',
+  },
+  {
+    daysAgo: 2,
+    name: t('ตั๋วรถไฟ', 'Train tickets'),
+    category: 'publicTransport',
+    wallet: 'bank',
+    amount: 620,
+    event: 'beach',
+  },
 ]
 
 const YEN_IN = {
@@ -749,13 +986,80 @@ const CARD_PAYMENTS = [
 ]
 const CARD_PAYMENT_NAME = t('จ่ายบัตรเครดิต', 'Credit card payment')
 
-const TRIP = {
-  name: t('ทริปญี่ปุ่น', 'Japan trip'),
-  icon: 'lucidePlane',
-  color: '#0e7490',
-  startDaysAgo: 40,
-  endDaysAgo: 35,
+type EventKey = 'japan' | 'chiangMai' | 'birthday' | 'market' | 'beach'
+
+interface EventSeed {
+  key: EventKey
+  name: Text
+  icon: string
+  color: string
+  /** Days before D; below 0 is still to come. */
+  startDaysAgo: number
+  endDaysAgo: number
+  isClosed: boolean
+  /** Away from home: no everyday rows on its days. */
+  isAway: boolean
 }
+
+// One of each shape an event's page can have. None holds D, or every new row of the visitor's
+// would take it by itself (event rule 5).
+const EVENTS: EventSeed[] = [
+  // Two currencies, no income.
+  {
+    key: 'japan',
+    name: t('ทริปญี่ปุ่น', 'Japan trip'),
+    icon: 'lucidePlane',
+    color: '#0e7490',
+    startDaysAgo: 40,
+    endDaysAgo: 35,
+    isClosed: true,
+    isAway: true,
+  },
+  // Friends pay their share back: income, and a net below 0.
+  {
+    key: 'chiangMai',
+    name: t('ทริปเชียงใหม่', 'Chiang Mai trip'),
+    icon: 'lucideMountain',
+    color: '#15803d',
+    startDaysAgo: 27,
+    endDaysAgo: 24,
+    isClosed: true,
+    isAway: true,
+  },
+  // One day, no income.
+  {
+    key: 'birthday',
+    name: t('วันเกิดแม่', "Mom's birthday"),
+    icon: 'lucideCake',
+    color: '#db2777',
+    startDaysAgo: 9,
+    endDaysAgo: 9,
+    isClosed: true,
+    isAway: false,
+  },
+  // Earns more than it costs; over, but not closed yet.
+  {
+    key: 'market',
+    name: t('ขายของตลาดนัด', 'Flea market stall'),
+    icon: 'lucideStore',
+    color: '#c2410c',
+    startDaysAgo: 5,
+    endDaysAgo: 4,
+    isClosed: false,
+    isAway: false,
+  },
+  // Still to come: only the bookings.
+  {
+    key: 'beach',
+    name: t('ทริปหัวหิน', 'Hua Hin trip'),
+    icon: 'lucideUmbrella',
+    color: '#2563eb',
+    startDaysAgo: -20,
+    endDaysAgo: -22,
+    isClosed: false,
+    isAway: true,
+  },
+]
 
 /** Spent in Japan from the yen wallet, tagged to the trip. */
 const TRIP_SPENDING: { daysAgo: number; name: Text; category: CategoryKey; amount: number }[] = [
@@ -796,13 +1100,90 @@ const TRIP_SPENDING: { daysAgo: number; name: Text; category: CategoryKey; amoun
   },
 ]
 
-const DEBT = {
-  person: t('เพื่อนร่วมงาน', 'Coworker'),
-  note: t('ค่ามัดจำห้อง', 'Room deposit'),
-  dueInDays: 30,
-  lent: { daysAgo: 50, amount: 5_000, note: t('ให้ยืม', 'Lent') },
-  repaid: { daysAgo: 20, amount: 2_000, note: t('คืนบางส่วน', 'Partly paid back') },
+interface DebtRow {
+  daysAgo: number
+  kind: DemoDebtEntry['kind']
+  amount: number
+  note: Text
+  /** Goods bought on instalment: nothing came into a wallet (debt rule 3). */
+  noWallet?: boolean
 }
+
+interface DebtSeed {
+  person: Text
+  note: Text
+  direction: DemoDebt['direction']
+  /** Set = `repaid`: its instalments are expenses in this category (debt rule 3). */
+  category?: CategoryKey
+  /** Below 0 = overdue; none = no due date. */
+  dueInDays?: number
+  entries: DebtRow[]
+  instalments?: { daysAgo: number[]; amount: number }
+}
+
+// One of each shape a debt's page can have.
+const DEBTS: DebtSeed[] = [
+  {
+    person: t('เพื่อนร่วมงาน', 'Coworker'),
+    note: t('ค่ามัดจำห้อง', 'Room deposit'),
+    direction: 'lent',
+    dueInDays: 30,
+    entries: [
+      { daysAgo: 50, kind: 'principal', amount: 5_000, note: t('ให้ยืม', 'Lent') },
+      { daysAgo: 20, kind: 'repayment', amount: 2_000, note: t('คืนบางส่วน', 'Partly paid back') },
+    ],
+  },
+  // Borrowed twice, paid back in parts.
+  {
+    person: t('แม่', 'Mom'),
+    note: t('ซ่อมรถ', 'Car repair'),
+    direction: 'borrowed',
+    dueInDays: 36,
+    entries: [
+      { daysAgo: 60, kind: 'principal', amount: 8_000, note: NO_NOTE },
+      { daysAgo: 45, kind: 'principal', amount: 2_000, note: t('ค่าอะไหล่เพิ่ม', 'Extra parts') },
+      { daysAgo: 31, kind: 'repayment', amount: 1_500, note: NO_NOTE },
+      { daysAgo: 1, kind: 'repayment', amount: 1_500, note: NO_NOTE },
+    ],
+  },
+  // Bought on instalment: 3 of 10 paid.
+  {
+    person: t('ร้านมือถือ', 'Phone shop'),
+    note: t('ผ่อนมือถือ 10 งวด', 'New phone, 10 instalments'),
+    direction: 'borrowed',
+    category: 'shopping',
+    entries: [{ daysAgo: 70, kind: 'principal', amount: 18_000, note: NO_NOTE, noWallet: true }],
+    instalments: { daysAgo: [67, 37, 7], amount: 1_800 },
+  },
+  // Overdue.
+  {
+    person: t('นนท์', 'Non'),
+    note: t('ค่าตั๋วคอนเสิร์ต', 'Concert tickets'),
+    direction: 'lent',
+    dueInDays: -6,
+    entries: [
+      { daysAgo: 34, kind: 'principal', amount: 2_000, note: NO_NOTE },
+      { daysAgo: 13, kind: 'repayment', amount: 500, note: NO_NOTE },
+    ],
+  },
+  // No due date, nothing paid yet.
+  {
+    person: t('พี่เอก', 'Ake'),
+    note: t('ค่าข้าวทีม', 'Team lunch'),
+    direction: 'borrowed',
+    entries: [{ daysAgo: 11, kind: 'principal', amount: 800, note: NO_NOTE }],
+  },
+  // Paid back in full: closed (debt rule 4).
+  {
+    person: t('ฝน', 'Fon'),
+    note: t('ค่าหนังสือ', 'Books'),
+    direction: 'lent',
+    entries: [
+      { daysAgo: 56, kind: 'principal', amount: 1_200, note: NO_NOTE },
+      { daysAgo: 22, kind: 'repayment', amount: 1_200, note: NO_NOTE },
+    ],
+  },
+]
 
 const BOOK = { name: t('ส่วนตัว', 'Personal'), icon: 'lucideWallet', color: '#0f766e' }
 
@@ -818,16 +1199,13 @@ export interface DemoSeedInput {
   newId?: () => string
 }
 
-/** Rule 6: one book with its wallets, categories, ~3 months of money, rules, a debt and a trip. */
+/** Rule 6: one book with its wallets, categories, ~3 months of money, rules, debts and events. */
 export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInput): DemoSeed => {
   const text = (value: Text) => (lang === 'en' ? value.en : value.th)
   const daysAgo = (days: number) => addDays(today, -days)
   // The data covers the days after "the same date 3 months ago", up to today.
   const windowStart = addMonths(today, -3)
   const inWindow = (day: string) => day > windowStart && day <= today
-  const tripStart = daysAgo(TRIP.startDaysAgo)
-  const tripEnd = daysAgo(TRIP.endDaysAgo)
-  const inTrip = (day: string) => day >= tripStart && day <= tripEnd
 
   // A day's rows get increasing times from 08:00 (Bangkok), never after `now`.
   const order = new Map<string, number>()
@@ -900,15 +1278,33 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
   }
   const categoryId = (key: CategoryKey) => categoryIds.get(key) ?? ''
 
-  const event: DemoEvent = {
+  const events: DemoEvent[] = EVENTS.map((event) => ({
     id: newId(),
     bookId,
-    name: text(TRIP.name),
-    icon: TRIP.icon,
-    color: TRIP.color,
-    startOn: tripStart,
-    endOn: tripEnd,
-  }
+    name: text(event.name),
+    icon: event.icon,
+    color: event.color,
+    startOn: daysAgo(event.startDaysAgo),
+    endOn: daysAgo(event.endDaysAgo),
+    isClosed: event.isClosed,
+  }))
+  const eventId = (key: EventKey) => events[EVENTS.findIndex((event) => event.key === key)].id
+  const isAway = (day: string) =>
+    events.some(
+      (event, index) => EVENTS[index].isAway && day >= event.startOn && day <= event.endOn
+    )
+
+  const debts: DemoDebt[] = DEBTS.map((debt) => ({
+    id: newId(),
+    bookId,
+    direction: debt.direction,
+    person: text(debt.person),
+    note: text(debt.note),
+    currencyCode: 'THB',
+    countAs: debt.category ? 'repaid' : 'spent',
+    categoryId: debt.category ? categoryId(debt.category) : null,
+    dueOn: debt.dueInDays === undefined ? null : addDays(today, debt.dueInDays),
+  }))
 
   const tags: DemoTag[] = TAGS.map((tag) => ({
     id: newId(),
@@ -928,7 +1324,10 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     wallet: WalletKey,
     amount: number,
     extra: Partial<
-      Pick<DemoTransaction, 'id' | 'excludeFromReport' | 'recurringId' | 'eventId' | 'tagIds'>
+      Pick<
+        DemoTransaction,
+        'id' | 'excludeFromReport' | 'recurringId' | 'debtId' | 'eventId' | 'tagIds'
+      >
     > = {}
   ) => {
     transactions.push({
@@ -941,6 +1340,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
       note: text(name),
       excludeFromReport: extra.excludeFromReport ?? false,
       recurringId: extra.recurringId ?? null,
+      debtId: extra.debtId ?? null,
       eventId: extra.eventId ?? null,
       tagIds: extra.tagIds ?? [],
       createdAt: stamp(day),
@@ -1022,9 +1422,9 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     }
   }
 
-  /** Day-to-day life in Bangkok (none while away on the trip). */
+  /** Day-to-day life in Bangkok (none while away on a trip). */
   const addEveryday = (day: string, k: number) => {
-    if (inTrip(day)) {
+    if (isAway(day)) {
       return
     }
     const week = Math.floor(k / 7)
@@ -1041,7 +1441,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     }
   }
 
-  /** The rows fixed to "k days ago": card payments, one-offs, the yen and the trip. */
+  /** The rows fixed to "k days ago": card payments, one-offs, the yen, the trip, instalments. */
   const addDated = (day: string, k: number) => {
     for (const payment of CARD_PAYMENTS.filter((item) => item.daysAgo === k)) {
       transfer(day, CARD_PAYMENT_NAME, 'bank', 'card', baht(payment.amount))
@@ -1049,7 +1449,7 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     for (const item of ONE_OFFS.filter((one) => one.daysAgo === k)) {
       spend(day, item.name, item.category, item.wallet, baht(item.amount), {
         excludeFromReport: item.excludeFromReport ?? false,
-        eventId: item.trip ? event.id : null,
+        eventId: item.event ? eventId(item.event) : null,
         tagIds: tagIds(item.tags),
       })
     }
@@ -1057,8 +1457,17 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
       spend(day, YEN_IN.name, 'otherIncome', 'yen', yen(YEN_IN.amount), { excludeFromReport: true })
     }
     for (const item of TRIP_SPENDING.filter((spent) => spent.daysAgo === k)) {
-      spend(day, item.name, item.category, 'yen', yen(item.amount), { eventId: event.id })
+      spend(day, item.name, item.category, 'yen', yen(item.amount), {
+        eventId: eventId('japan'),
+      })
     }
+    DEBTS.forEach(({ category, instalments }, index) => {
+      if (category && instalments?.daysAgo.includes(k)) {
+        spend(day, NO_NOTE, category, 'bank', baht(instalments.amount), {
+          debtId: debts[index].id,
+        })
+      }
+    })
   }
 
   // Oldest first, so a day's rows come in a natural order.
@@ -1070,31 +1479,22 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     addDated(day, k)
   }
 
-  const debt: DemoDebt = {
-    id: newId(),
-    bookId,
-    person: text(DEBT.person),
-    note: text(DEBT.note),
-    currencyCode: 'THB',
-    dueOn: addDays(today, DEBT.dueInDays),
-  }
-  const entry = (
-    kind: DemoDebtEntry['kind'],
-    { daysAgo: ago, amount, note }: { daysAgo: number; amount: number; note: Text }
-  ): DemoDebtEntry => {
-    const day = daysAgo(ago)
-    return {
-      id: newId(),
-      bookId,
-      debtId: debt.id,
-      kind,
-      walletId: walletId('bank'),
-      amount: baht(amount),
-      occurredOn: day,
-      note: text(note),
-      createdAt: stamp(day),
-    }
-  }
+  const debtEntries: DemoDebtEntry[] = DEBTS.flatMap((debt, index) =>
+    debt.entries.map((entry) => {
+      const day = daysAgo(entry.daysAgo)
+      return {
+        id: newId(),
+        bookId,
+        debtId: debts[index].id,
+        kind: entry.kind,
+        walletId: entry.noWallet ? null : walletId('bank'),
+        amount: baht(entry.amount),
+        occurredOn: day,
+        note: text(entry.note),
+        createdAt: stamp(day),
+      }
+    })
+  )
 
   return {
     book,
@@ -1103,9 +1503,9 @@ export const buildDemoSeed = ({ lang, today, now, newId = uuidv7 }: DemoSeedInpu
     transactions,
     transfers,
     recurringRules: [rent, subscription],
-    debts: [debt],
-    debtEntries: [entry('principal', DEBT.lent), entry('repayment', DEBT.repaid)],
-    events: [event],
+    debts,
+    debtEntries,
+    events,
     tags,
   }
 }

@@ -514,9 +514,7 @@ const createAuthQueries = (db: Executor) => {
       await db
         .insert(categories)
         .values(ordered.map((row) => ({ ...row, mergedIntoId: null, ...sync() })))
-      await db
-        .insert(events)
-        .values(seed.events.map((row) => ({ ...row, isClosed: true, ...sync() })))
+      await db.insert(events).values(seed.events.map((row) => ({ ...row, ...sync() })))
       await db.insert(tags).values(seed.tags.map((row) => ({ ...row, ...sync() })))
       await db.insert(recurringRules).values(
         seed.recurringRules.map((row) => ({
@@ -533,15 +531,7 @@ const createAuthQueries = (db: Executor) => {
           ...sync(),
         }))
       )
-      await db.insert(debts).values(
-        seed.debts.map((row) => ({
-          ...row,
-          direction: 'lent',
-          countAs: 'spent',
-          categoryId: null,
-          ...sync(),
-        }))
-      )
+      await db.insert(debts).values(seed.debts.map((row) => ({ ...row, ...sync() })))
       await db.insert(debtEntries).values(
         seed.debtEntries.map(({ createdAt, ...row }) => ({
           ...row,
@@ -562,7 +552,6 @@ const createAuthQueries = (db: Executor) => {
         await db.insert(transactions).values(
           slice.map(({ createdAt, ...row }) => ({
             ...row,
-            debtId: null,
             addedBy: null,
             ...sync(createdAt),
           }))

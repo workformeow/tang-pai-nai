@@ -33,6 +33,7 @@ const wallet = (seed: DemoSeed, name: string) => {
 
 /** Each wallet's lowest and last balance, walking the rows in date order (wallet rule 12). */
 const balances = (seed: DemoSeed) => {
+  const borrowed = new Set(seed.debts.filter((d) => d.direction === 'borrowed').map((d) => d.id))
   const income = new Set(seed.categories.filter((c) => c.type === 'income').map((c) => c.id))
   const moves: [string, string, number][] = [
     ...seed.transactions.map((t): [string, string, number] => [
@@ -44,11 +45,18 @@ const balances = (seed: DemoSeed) => {
       [t.occurredOn, t.fromWalletId, -t.amount],
       [t.occurredOn, t.toWalletId, t.amount],
     ]),
-    ...seed.debtEntries.map((e): [string, string, number] => [
-      e.occurredOn,
-      e.walletId,
-      e.kind === 'principal' ? -e.amount : e.amount,
-    ]),
+    // Borrowed money comes in and goes back out; lent is the mirror (debt rule 7).
+    ...seed.debtEntries.flatMap((e): [string, string, number][] =>
+      e.walletId === null
+        ? []
+        : [
+            [
+              e.occurredOn,
+              e.walletId,
+              (e.kind === 'principal') === borrowed.has(e.debtId) ? e.amount : -e.amount,
+            ],
+          ]
+    ),
   ].sort((a, b) => a[0].localeCompare(b[0]))
   const now = new Map(seed.wallets.map((w) => [w.id, w.initialBalance]))
   const lowest = new Map(now)
@@ -116,8 +124,8 @@ describe('buildDemoSeed', () => {
   it('stays well under the 2,000 rows of rule 11, whatever day it starts', () => {
     for (const today of ['2026-01-31', '2026-02-28', '2026-03-01', '2026-11-17', '2026-12-25']) {
       const size = demoSeedSize(build(today))
-      expect(size).toBeGreaterThan(400)
-      expect(size).toBeLessThan(440)
+      expect(size).toBeGreaterThan(440)
+      expect(size).toBeLessThan(480)
     }
   })
 
@@ -142,20 +150,62 @@ describe('buildDemoSeed', () => {
     expect(recorded.map((t) => t.occurredOn)).toEqual(['2026-09-17', '2026-10-17'])
   })
 
-  it('lends to a coworker and has part of it back', () => {
+  it('has a debt of each shape: partly paid, on instalment, overdue, no due date, closed', () => {
     const seed = build()
+    const left = (debt: DemoSeed['debts'][number]) =>
+      seed.debtEntries
+        .filter((e) => e.debtId === debt.id)
+        .reduce((sum, e) => sum + (e.kind === 'principal' ? e.amount : -e.amount), 0) -
+      seed.transactions.filter((t) => t.debtId === debt.id).reduce((sum, t) => sum + t.amount, 0)
 
-    expect(seed.debts).toEqual([
-      expect.objectContaining({
-        person: 'เพื่อนร่วมงาน',
-        currencyCode: 'THB',
-        dueOn: '2026-12-17',
-      }),
+    expect(seed.debts.map((d) => [d.person, d.direction, d.countAs, d.dueOn, left(d)])).toEqual([
+      ['เพื่อนร่วมงาน', 'lent', 'spent', '2026-12-17', 300_000],
+      ['แม่', 'borrowed', 'spent', '2026-12-23', 700_000],
+      ['ร้านมือถือ', 'borrowed', 'repaid', null, 1_260_000],
+      ['นนท์', 'lent', 'spent', '2026-11-11', 150_000],
+      ['พี่เอก', 'borrowed', 'spent', null, 80_000],
+      ['ฝน', 'lent', 'spent', null, 0],
     ])
-    expect(seed.debtEntries.map((e) => [e.kind, e.amount])).toEqual([
-      ['principal', 500_000],
-      ['repayment', 200_000],
+  })
+
+  it('counts instalments in the debt’s category, with no money in at the start (debt rule 3)', () => {
+    const seed = build()
+    const phone = seed.debts.find((d) => d.countAs === 'repaid')
+    const instalments = seed.transactions.filter((t) => t.debtId === phone?.id)
+
+    expect(phone?.categoryId).toBe(category(seed, 'ช้อปปิ้ง').id)
+    expect(instalments).toHaveLength(3)
+    expect(instalments.every((t) => t.categoryId === phone?.categoryId)).toBe(true)
+    // Only a `repaid` debt may have an entry with no wallet (debt rule 6).
+    expect(seed.debtEntries.filter((e) => e.walletId === null).map((e) => e.debtId)).toEqual([
+      phone?.id,
     ])
+  })
+
+  it('has an event of each shape, none holding the day it starts (event rule 5)', () => {
+    const seed = build()
+    const income = new Set(seed.categories.filter((c) => c.type === 'income').map((c) => c.id))
+    const baht = seed.wallets.filter((w) => w.currencyCode === 'THB').map((w) => w.id)
+    const totals = seed.events.map((event) => {
+      const rows = seed.transactions.filter(
+        (t) => t.eventId === event.id && baht.includes(t.walletId)
+      )
+      const sum = (isIncome: boolean) =>
+        rows
+          .filter((t) => income.has(t.categoryId) === isIncome)
+          .reduce((total, t) => total + t.amount, 0)
+      return [event.name, event.isClosed, sum(false), sum(true)]
+    })
+
+    expect(totals).toEqual([
+      ['ทริปญี่ปุ่น', true, 2_588_000, 0],
+      ['ทริปเชียงใหม่', true, 1_381_000, 365_000],
+      ['วันเกิดแม่', true, 626_000, 0],
+      ['ขายของตลาดนัด', false, 270_000, 667_000],
+      ['ทริปหัวหิน', false, 302_000, 0],
+    ])
+    expect(seed.events.every((e) => e.startOn <= e.endOn)).toBe(true)
+    expect(seed.events.some((e) => e.startOn <= TODAY && TODAY <= e.endOn)).toBe(false)
   })
 
   it('tags the Japan trip, spends yen there and keeps the exchange out of the reports', () => {
