@@ -486,56 +486,16 @@ WCAG 2.2 AA (AXE, `AGENTS.md`):
 - **Two languages: Thai (default) and English**, switched with no reload. Every string exists
   in both (`core/i18n/th.json`, `en.json`; `AGENTS.md` → UI text). Write the Thai first, then
   an English line that says the same thing naturally, not literally.
-- **Keep English where Thai would sound odd**: theme and style names, PWA, PIN, OTP, email. The
+- **Thai and the glossary of both languages**: [`docs/thai-style.md`](../docs/thai-style.md)
+  (tone, rules, set phrases, one word per thing).
+- **Keep English where Thai would sound odd**: theme and style names, PWA, PIN, OTP, SMS, sync. The
   app name stays ตังค์ไปไหน in both. Languages show as **TH / EN** everywhere (the codes read
   the same in either language); the label is just ภาษา / Language.
-- **Thai: formal but easy to understand.** Standard written Thai in short sentences: no
-  colloquial words (ใช่ไหม, เลิกทำไม่ได้, เอา…ออก, ติ๊ก), no ครับ/ค่ะ (the user may be anyone in
-  the family), no stiff official register (`บันทึกแล้ว`, not
-  `ระบบได้ทำการบันทึกข้อมูลเรียบร้อยแล้ว`). Address the user as คุณ, never ท่าน. Quote names and
-  button labels with curly quotes “…” in both languages.
-- **Set phrases** (the same wording each time):
-  - A confirm asks with "…หรือไม่": `ลบหมวดหมู่ “ค่าอาหาร” หรือไม่`, never "ใช่ไหม".
-  - Can't be undone: `การลบนี้ย้อนกลับไม่ได้ และ…จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วยหลัง sync`.
-  - Online only: `ต้องออนไลน์ก่อนจึงจะ…ได้`.
-  - A taken name: `ชื่อซ้ำกับหมวดหมู่อื่น` / `ชื่อซ้ำกับกระเป๋าอื่นในสมุดนี้`.
-  - Input: `กรอก…` (never ใส่ or กรุณา); taps: `แตะ` (`กดค้าง` for a long press), with the
-    button's name quoted: `แตะ “ส่งรหัสอีกครั้ง”`. Edit is `แก้ไข`, retry `ลองใหม่อีกครั้ง`.
-- **English: plain and short, sentence case** ("Add wallet"), no exclamation marks.
+- **English: plain and short, sentence case** ("Add wallet"), no exclamation marks. Quote names
+  and button labels with curly quotes “…”.
 - **Buttons are verbs**: บันทึก / Save, ยกเลิก / Cancel, ลบ / Delete, เพิ่มกระเป๋า / Add wallet.
-- **Errors say what happened and what to do**: `ส่งรหัสไม่สำเร็จ ลองใหม่อีกครั้ง`, not
-  `เกิดข้อผิดพลาด`.
-- **Glossary**: one word per thing, everywhere (root `CLAUDE.md` → Naming for the code side).
-  A feature's own words are in its doc (Web screens → Glossary).
-
-  | Concept          | Thai                              | English                   | Note                                         |
-  | ---------------- | --------------------------------- | ------------------------- | -------------------------------------------- |
-  | Transaction      | ธุรกรรม                            | Transaction               |                                              |
-  | Book             | สมุด                               | Book                      | A separate area of money (code: book)        |
-  | Profile          | โปรไฟล์                            | Profile                   | The user: name, email (code: user)           |
-  | Wallet           | กระเป๋า                            | Wallet                    | Not กระเป๋าเงิน (only in icon names)           |
-  | Category         | หมวดหมู่                            | Category                  |                                              |
-  | Hide / show      | ซ่อน / แสดง                        | Hide / Show               | A category, off in every wallet              |
-  | Not used         | ไม่ใช้                              | Off / Not used            | A category off in one wallet only            |
-  | Archive          | เก็บถาวร / เลิกเก็บถาวร              | Archive / Unarchive       | A wallet only; still counted in the total    |
-  | Sub-category     | หมวดหมู่ย่อย / หมวดหมู่หลัก (parent)    | Sub-category              | "Parent category" in English                 |
-  | Income / expense | รายรับ / รายจ่าย                    | Income / Expense          |                                              |
-  | Balance          | คงเหลือ (summary), ยอดเงิน (wallet) | Balance                   |                                              |
-  | Transfer         | โอนเงิน                            | Transfer                  |                                              |
-  | Budget           | งบประมาณ                          | Budget                    | Backlog                                      |
-  | Start / end bal. | ยอดเริ่มต้น / ยอดสุดท้าย               | Starting / Ending balance | A period's two ends (not ต้นงวด), sr-only     |
-  | Report           | รายงาน                            | Report                    |                                              |
-  | Recurring        | รายการซ้ำ / ทำซ้ำ (the form's row)  | Recurring / Repeat        | ถึงกำหนด / Due, ข้าม / Skip                    |
-  | Event            | อีเวนต์                             | Event                     | Not ทริป (a trip is one kind of event)        |
-  | Tag              | แท็ก / เพิ่มแท็ก                      | Tag / Add tag             | Not Tag in Thai text, not สร้างแท็กใหม่         |
-  | Device           | อุปกรณ์                             | Device                    | Counted with เครื่อง: "อุปกรณ์อื่น 3 เครื่อง"        |
-  | Mobile number    | เบอร์มือถือ                          | Mobile number             | Not เบอร์โทร                                  |
-  | Settings tab     | ตั้งค่า (the account tab)            | Settings                  | Not โปรไฟล์ (the user) nor บัญชี (a bank)       |
-  | Online / offline | ออนไลน์ / ออฟไลน์                   | Online / Offline          |                                              |
-  | Sync             | sync                              | Sync                      | Stays English in Thai: "รอ sync", "sync แล้ว" |
-  | Undo             | เลิกทำ                             | Undo                      |                                              |
-  | Theme / mode     | ธีม / โหมดสี                        | Theme / Mode              | Theme names themselves stay English          |
-  | Style            | สไตล์                              | Style                     | Classic / Liquid Glass stay English          |
+- **Errors say what happened and what to do**: "Couldn't send the code. Try again", not "An error
+  occurred".
 
 ## 12. Before opening a PR with UI changes
 

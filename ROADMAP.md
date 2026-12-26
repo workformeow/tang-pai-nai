@@ -167,7 +167,8 @@ Agreed with the user. Do not re-propose alternatives unless asked.
   there's no SSR/SEO, so no per-language builds). Translations are bundled so both work offline.
   Formats follow the language, with the **Gregorian year in both** (ค.ศ., owner's choice in #8,
   replacing พ.ศ. in Thai). Names that read oddly
-  in Thai stay English (theme names). Details: `web/AGENTS.md` → UI text, `web/DESIGN.md` §11.
+  in Thai stay English (theme names). Details: `web/AGENTS.md` → UI text, `web/DESIGN.md` §11,
+  `docs/thai-style.md`.
 - **Look: selectable themes and styles.** Midnight Gold (navy + gold) by default, plus Indigo
   Night, Gold Coin and Plum, each with light and dark; two styles over them, Liquid Glass
   (default) and Classic (#29); Noto Sans Thai (loopless) self-hosted. See `web/DESIGN.md` §3–4.

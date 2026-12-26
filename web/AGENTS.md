@@ -300,7 +300,8 @@ an open sheet.
 (`translations.spec.ts` checks both). Templates use the pipe (`'wallets.name' | transloco`,
 params `{{ name }}`); TypeScript translates inside a `computed()` that reads
 `languageService.language()`. Not translated: the app name, theme names, TH / EN, user data.
-Wording rules: [`DESIGN.md`](DESIGN.md) §11.
+Wording rules: [`DESIGN.md`](DESIGN.md) §11; **before writing Thai**, read
+[`docs/thai-style.md`](../docs/thai-style.md).
 
 ## 6. API and session
 

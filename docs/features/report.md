@@ -294,7 +294,7 @@ Owner's choices in #10 (mock-up rounds 1–3); how they look is under **Look** a
     bar growing left (`bg-expense`) or right (`bg-income`).
 
 Glossary: รายงาน / Report, รายรับ / รายจ่าย, สุทธิ / Net, ยอดเริ่มต้น / ยอดสุดท้าย (Starting /
-Ending balance), หมวดหมู่หลัก / ย่อย (DESIGN.md §11).
+Ending balance), หมวดหมู่หลัก / ย่อย ([thai-style.md](../thai-style.md)).
 
 ## Interactions
 
