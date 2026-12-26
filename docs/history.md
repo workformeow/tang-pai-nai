@@ -16,6 +16,16 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: More events and debts in the demo (2026-12-26)
+
+The demo had one event and one debt, too few to judge those pages by. API only, no migration.
+Spec: [demo.md](features/demo.md) (rule 6, The seed).
+
+- **Five events and six debts**, one of each shape their pages can have (income or not, a net above
+  0, two currencies, still to come; on instalment, overdue, no due date, closed).
+- **No event holds the day the demo starts**: every row the visitor adds would take it by itself.
+- **Checked**: cash, the bank and savings never go below 0 for any start day of the year.
+
 ## Done: One template for the mock-ups (2026-12-26)
 
 58 mock-ups had each drawn their own header, their own theme buttons and their own copy of the
