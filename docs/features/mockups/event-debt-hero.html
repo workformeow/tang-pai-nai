@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hero card on events and debts</title>
+    <link rel="stylesheet" href="_kit/page.css" />
+    <link rel="stylesheet" href="_kit/app.css" />
+    <script src="_kit/mockup.js"></script>
+    <style>
+      .old {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 16px 16px;
+        text-align: center;
+      }
+      .old-edit {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+      }
+      .phone .big {
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .meter {
+        display: block;
+        width: 100%;
+        height: 6px;
+        margin-top: 8px;
+        border-radius: 3px;
+        background: linear-gradient(to right, var(--bar, var(--brand)) var(--share), var(--muted) 0);
+      }
+      /* H3, as on the report's category page (features/reports/components/hero.css). */
+      .h3 {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 16px;
+      }
+      .glow {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: -1;
+        height: 160px;
+        background: radial-gradient(
+          90% 100% at 12% 0%,
+          color-mix(in oklab, var(--hero-color) var(--mix, 20%), transparent),
+          transparent 80%
+        );
+      }
+      .dark .glow {
+        --mix: var(--hero-glow-mix-dark, 30%);
+      }
+      .edit {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+      }
+      .h3-top {
+        display: flex;
+        gap: 12px;
+      }
+      .h3-top .grow {
+        min-width: 0;
+      }
+      .badge {
+        width: 44px;
+        height: 44px;
+        margin-top: 6px;
+      }
+      .badge.plain {
+        background: var(--muted);
+        color: var(--foreground);
+      }
+      .name {
+        padding-right: 40px;
+        font-weight: 600;
+      }
+      .h3 dl {
+        display: flex;
+        margin: 12px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+      .h3 dl > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .h3 dl > div + div {
+        padding-left: 16px;
+        border-left: 1px solid var(--border);
+      }
+      .h3 dd {
+        margin: 0;
+        font-weight: 600;
+      }
+      .h3 dt {
+        color: var(--muted-foreground);
+        font-size: 14px;
+      }
+      .late {
+        color: var(--destructive);
+      }
+      .under {
+        margin-top: -8px;
+        padding: 0 4px;
+      }
+      .even > *,
+      .flex1 {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mk-head" data-doc="event" data-round="1" data-date="2026-12-26" data-chosen="A B">
+      <h1>การ์ดบนสุดแบบ H3 ในหน้าอีเวนต์และหน้าหนี้</h1>
+      <p><b>ปัญหา</b> สองหน้านี้ยังใช้การ์ดแบบเก่าที่จัดกลาง ไม่มีไอคอนกับสี และตัวเลขรองปนอยู่ในบรรทัดเล็ก</p>
+      <p><b>ข้อเสนอ</b> ทำ A ก่อน เพราะได้ไอคอนกับสีของอีเวนต์กลับมา ส่วน B ได้วันกำหนดคืนที่ชัดขึ้นกับหน้าตาที่เข้าชุดกัน เลือกแยกกันได้</p>
+    </header>
+
+    <div class="mk-options">
+    <section class="mk-option" id="now" data-label="ปัจจุบัน">
+      <h2>แบบที่ใช้อยู่</h2>
+      <p>จัดกลาง ปุ่มแก้ไขอยู่มุมขวา ข้อมูลอื่นเรียงเป็นบรรทัดเล็กใต้ยอด</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>หน้าอีเวนต์</figcaption>
+          <div class="phone">
+            <div class="top back">
+              <span class="tpn-glass"><svg class="i" aria-hidden="true"><use href="#i-back" /></svg></span>
+              <span class="title">ทริปเชียงใหม่</span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero old"><span class="old-edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <span class="muted">จ่ายทั้งหมด · 7–12 พ.ย. 2026</span>
+                <span class="big out">฿18,450.00</span>
+                <span class="muted">รับ <b class="in">+2,000.00</b> · สุทธิ <b class="out">-16,450.00</b></span><span class="muted">24 รายการ · 2 กระเป๋า</span></div>
+              <div class="btns even"><button type="button" class="btn bg-input/30" data-slot="button"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg>จบอีเวนต์</button><button type="button" class="btn bg-brand/10" data-slot="button"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>เพิ่มรายการ</button></div>
+              <div class="section">ตามหมวดหมู่</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #7c3aed"><svg class="i" aria-hidden="true"><use href="#i-home" /></svg></span><span class="grow">ที่พัก<span class="meter" style="--share: 44%"></span></span><span class="amount ">8,200.00</span></div><div class="row"><span class="dot" style="--c: #c2410c"><svg class="i" aria-hidden="true"><use href="#i-food" /></svg></span><span class="grow">อาหาร<span class="meter" style="--share: 33%"></span></span><span class="amount ">6,150.00</span></div><div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i" aria-hidden="true"><use href="#i-transfer" /></svg></span><span class="grow">เดินทาง<span class="meter" style="--share: 22%"></span></span><span class="amount ">4,100.00</span></div></div>
+              <div class="section">รายการ</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #c2410c"><svg class="i" aria-hidden="true"><use href="#i-food" /></svg></span><span class="grow">อาหาร<small>เงินสด · มื้อเย็น</small></span><span class="amount out">-1,240.00</span></div></div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>หน้าหนี้</figcaption>
+          <div class="phone">
+            <div class="top back">
+              <span class="tpn-glass"><svg class="i" aria-hidden="true"><use href="#i-back" /></svg></span>
+              <span class="title">แม่</span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero old"><span class="old-edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <span class="muted">ยืมมา · ต้องคืน</span>
+                <span class="big out">฿7,000.00</span>
+                <span class="meter" style="--share: 30%"></span><span class="muted" style="margin-top: 8px">คืนแล้ว ฿3,000.00 จาก ฿10,000.00<br />กำหนดคืน 31 ม.ค. 2027 · อีก 36 วัน<br />ค่าเทอม · นับเป็นรายจ่ายตอนใช้เงิน</span></div>
+              <div class="btns"><button type="button" class="btn bg-primary" data-slot="button">คืนเงิน</button><button type="button" class="btn bg-brand/10 flex1" data-slot="button">ยืมเพิ่ม</button><button type="button" class="btn bg-input/30" data-slot="button">ปิดหนี้</button></div>
+              <div class="section">ประวัติ</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #64748b"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span><span class="grow">คืนเงิน<small>10 ธ.ค. 2026 · จาก ธนาคาร</small></span><span class="amount out">-3,000.00</span></div><div class="row"><span class="dot" style="--c: #64748b"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span><span class="grow">ยืม<small>1 พ.ย. 2026 · เข้า ธนาคาร</small></span><span class="amount in">+10,000.00</span></div></div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mk-option" id="A" data-recommended>
+      <h2>อีเวนต์: ไอคอนกับสีของอีเวนต์ รับ / สุทธิอยู่ครึ่งล่าง</h2>
+      <p>วันที่กับจำนวนรายการอยู่ใต้ยอด ตัดจำนวนกระเป๋าออก ถ้าไม่มีรายรับจะไม่มีครึ่งล่าง เพราะสุทธิเท่ากับยอดจ่ายอยู่แล้ว</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>A1 หน้าอีเวนต์</figcaption>
+          <div class="phone">
+            <div class="top back">
+              <span class="tpn-glass"><svg class="i" aria-hidden="true"><use href="#i-back" /></svg></span>
+              <span class="title">ทริปเชียงใหม่</span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: #0e7490"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge" style="--c: #0e7490"><svg class="i" aria-hidden="true"><use href="#i-plane" /></svg></span>
+                  <div class="grow">
+                    <div class="name">ทริปเชียงใหม่</div>
+                    <div class="big out">฿18,450.00</div>
+                    <div class="muted">7–12 พ.ย. 2026 · 24 รายการ</div>
+                  </div>
+                </div>
+                
+                <dl><div><dd class="in">+2,000.00</dd><dt>รับ</dt></div><div><dd class="out">-16,450.00</dd><dt>สุทธิ</dt></div></dl></div>
+              <div class="btns even"><button type="button" class="btn bg-input/30" data-slot="button"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg>จบอีเวนต์</button><button type="button" class="btn bg-brand/10" data-slot="button"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>เพิ่มรายการ</button></div>
+              <div class="section">ตามหมวดหมู่</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #7c3aed"><svg class="i" aria-hidden="true"><use href="#i-home" /></svg></span><span class="grow">ที่พัก<span class="meter" style="--share: 44%"></span></span><span class="amount ">8,200.00</span></div><div class="row"><span class="dot" style="--c: #c2410c"><svg class="i" aria-hidden="true"><use href="#i-food" /></svg></span><span class="grow">อาหาร<span class="meter" style="--share: 33%"></span></span><span class="amount ">6,150.00</span></div><div class="row"><span class="dot" style="--c: #1d4ed8"><svg class="i" aria-hidden="true"><use href="#i-transfer" /></svg></span><span class="grow">เดินทาง<span class="meter" style="--share: 22%"></span></span><span class="amount ">4,100.00</span></div></div>
+              <div class="section">รายการ</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #c2410c"><svg class="i" aria-hidden="true"><use href="#i-food" /></svg></span><span class="grow">อาหาร<small>เงินสด · มื้อเย็น</small></span><span class="amount out">-1,240.00</span></div></div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>A2 กรณีอื่น</figcaption>
+          <div class="phone fit">
+            
+            <div class="screen">
+              <div class="section">ไม่มีรายรับ</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: #be185d"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge" style="--c: #be185d"><svg class="i" aria-hidden="true"><use href="#i-food" /></svg></span>
+                  <div class="grow">
+                    <div class="name">งานเลี้ยงปีใหม่</div>
+                    <div class="big out">฿6,300.00</div>
+                    <div class="muted">31 ธ.ค. 2026 · 9 รายการ</div>
+                  </div>
+                </div>
+                
+                </div>
+              <div class="section">หลายสกุลเงิน</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: #4338ca"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge" style="--c: #4338ca"><svg class="i" aria-hidden="true"><use href="#i-plane" /></svg></span>
+                  <div class="grow">
+                    <div class="name">โตเกียว</div>
+                    <div class="big out">¥84,200</div><div class="big out">฿12,900.00</div>
+                    <div class="muted">3–8 ต.ค. 2026 · 41 รายการ</div>
+                  </div>
+                </div>
+                
+                <dl><div><dd class="in">+1,500.00</dd><dt>รับ (THB)</dt></div><div><dd class="out">-11,400.00</dd><dt>สุทธิ (THB)</dt></div></dl></div>
+              <div class="section">จบแล้ว</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: #0e7490"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge" style="--c: #0e7490"><svg class="i" aria-hidden="true"><use href="#i-plane" /></svg></span>
+                  <div class="grow">
+                    <div class="name">ทริปเชียงใหม่</div>
+                    <div class="big out">฿18,450.00</div>
+                    <div class="muted">7–12 พ.ย. 2026 · 24 รายการ · จบแล้ว</div>
+                  </div>
+                </div>
+                
+                <dl><div><dd class="in">+2,000.00</dd><dt>รับ</dt></div><div><dd class="out">-16,450.00</dd><dt>สุทธิ</dt></div></dl></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mk-option" id="B">
+      <h2>หนี้: แถบความคืบหน้าคงไว้ คืนแล้ว / กำหนดคืนอยู่ครึ่งล่าง</h2>
+      <p>วันกำหนดคืนเห็นชัดขึ้น หนี้ไม่มีสีของตัวเอง จึงใช้สีธีมเมื่อยืมมา และสีเขียวเมื่อให้ยืม โน้ตกับวิธีนับรายจ่ายย้ายไปใต้การ์ด</p>
+      <div class="mk-frames">
+        <figure>
+          <figcaption>B1 หน้าหนี้</figcaption>
+          <div class="phone">
+            <div class="top back">
+              <span class="tpn-glass"><svg class="i" aria-hidden="true"><use href="#i-back" /></svg></span>
+              <span class="title">แม่</span>
+            </div>
+            <div class="screen">
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: var(--brand)"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge plain" style="--c: var(--brand)"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span>
+                  <div class="grow">
+                    <div class="name">ต้องคืนแม่</div>
+                    <div class="big out">฿7,000.00</div>
+                    
+                  </div>
+                </div>
+                <span class="meter" style="--share: 30%; --bar: var(--brand)"></span>
+                <dl><div><dd class="">฿3,000.00</dd><dt>คืนแล้ว จาก ฿10,000.00</dt></div><div><dd class="">อีก 36 วัน</dd><dt>กำหนดคืน 31 ม.ค. 2027</dt></div></dl></div>
+              <p class="muted under">ค่าเทอม · นับเป็นรายจ่ายตอนใช้เงิน</p>
+              <div class="btns"><button type="button" class="btn bg-primary" data-slot="button">คืนเงิน</button><button type="button" class="btn bg-brand/10 flex1" data-slot="button">ยืมเพิ่ม</button><button type="button" class="btn bg-input/30" data-slot="button">ปิดหนี้</button></div>
+              <div class="section">ประวัติ</div>
+              <div class="bg-card border-border rounded-xl "><div class="row"><span class="dot" style="--c: #64748b"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span><span class="grow">คืนเงิน<small>10 ธ.ค. 2026 · จาก ธนาคาร</small></span><span class="amount out">-3,000.00</span></div><div class="row"><span class="dot" style="--c: #64748b"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span><span class="grow">ยืม<small>1 พ.ย. 2026 · เข้า ธนาคาร</small></span><span class="amount in">+10,000.00</span></div></div>
+            </div>
+            <div data-tabbar="finance"></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>B2 กรณีอื่น</figcaption>
+          <div class="phone fit">
+            
+            <div class="screen">
+              <div class="section">ให้ยืม และเลยกำหนด</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: var(--income)"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge plain" style="--c: var(--income)"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span>
+                  <div class="grow">
+                    <div class="name">รอรับคืนจากนนท์</div>
+                    <div class="big in">฿1,500.00</div>
+                    
+                  </div>
+                </div>
+                <span class="meter" style="--share: 25%; --bar: var(--income)"></span>
+                <dl><div><dd class="">฿500.00</dd><dt>ได้คืนแล้ว จาก ฿2,000.00</dt></div><div><dd class="late">เลยมา 6 วัน</dd><dt>กำหนดคืน 20 ธ.ค. 2026</dt></div></dl></div>
+              <div class="section">ไม่มีกำหนดคืน</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: var(--brand)"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge plain" style="--c: var(--brand)"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span>
+                  <div class="grow">
+                    <div class="name">ต้องคืนพี่เอก</div>
+                    <div class="big out">฿800.00</div>
+                    
+                  </div>
+                </div>
+                <span class="meter" style="--share: 0%; --bar: var(--brand)"></span>
+                <dl><div><dd class="">฿0.00</dd><dt>คืนแล้ว จาก ฿800.00</dt></div></dl></div>
+              <div class="section">ปิดแล้ว</div>
+              <div class="bg-card border-border rounded-xl tpn-hero h3" style="--hero-color: var(--brand)"><span class="glow"></span>
+                <span class="tpn-glass edit"><svg class="i" aria-hidden="true"><use href="#i-pencil" /></svg></span>
+                <div class="h3-top">
+                  <span class="dot badge plain" style="--c: var(--brand)"><svg class="i" aria-hidden="true"><use href="#i-hand" /></svg></span>
+                  <div class="grow">
+                    <div class="name">ยืมแม่ · ปิดแล้ว</div>
+                    <div class="big ">฿10,000.00</div>
+                    
+                  </div>
+                </div>
+                <span class="meter" style="--share: 100%; --bar: var(--brand)"></span>
+                <dl><div><dd class="">คืนครบ</dd><dt>ปิด 20 ธ.ค. 2026</dt></div></dl></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+    </div>
+
+    <section class="mk-ask">
+      <h2>เทียบกัน</h2>
+      <div class="mk-scroll">
+        <table>
+          <tr><th></th><th>ปัจจุบัน</th><th>A อีเวนต์</th><th>B หนี้</th></tr>
+          <tr><th>ดูออกว่าเป็นอันไหน</th><td>อ่านชื่อที่หัวหน้า</td><td>ไอคอนกับสีของอีเวนต์</td><td>ชื่อคนอยู่ติดกับยอด</td></tr>
+          <tr><th>ตัวเลขรอง</th><td>บรรทัดเล็กใต้ยอด</td><td>รับ / สุทธิ แยกสองช่อง</td><td>คืนแล้ว / กำหนดคืน แยกสองช่อง</td></tr>
+          <tr><th>สิ่งที่แลก</th><td>ไม่ต้องแก้อะไร</td><td>ไม่บอกจำนวนกระเป๋า ชื่อซ้ำกับหัวหน้า</td><td>โน้ตออกไปอยู่นอกการ์ด ชื่อซ้ำกับหัวหน้า</td></tr>
+        </table>
+      </div>
+      <h2>ขอให้ตัดสินใจ</h2>
+      <ol>
+        <li>ทำทั้ง A และ B, ทำอย่างเดียว หรือคงแบบเดิม</li>
+        <li>A: ตัดจำนวนกระเป๋าออกได้ไหม</li>
+        <li>B: โน้ตกับวิธีนับรายจ่ายอยู่ใต้การ์ดได้ไหม</li>
+      </ol>
+    </section>
+    <svg style="display: none">
+      <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17M7 21l1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9M2 16l6 6" /><circle cx="16" cy="9" r="2.9" /><circle cx="6" cy="5" r="3" /></symbol>
+    </svg>
+  </body>
+</html>

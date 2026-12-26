@@ -54,7 +54,7 @@ describe('ReportCategoryPage', () => {
     await open({ id: 'food' })
     expect(title()).toBe('food')
     // Baht goes without saying: the Reports tab's card names it.
-    expect(element().querySelector('section app-currency-flag')).toBeNull()
+    expect(element().querySelector('.tpn-hero app-currency-flag')).toBeNull()
     expect(name()).toBe('food')
     expect(text()).not.toContain('THB')
     expect(text()).toContain('-1,300.00')
@@ -191,7 +191,7 @@ describe('ReportCategoryPage', () => {
     setup.transaction('2026-10-11', 'food', 700, { walletId: 'usd' })
     TestBed.inject(ReportService).chosenCurrency.set('USD')
     await open({ id: 'food' })
-    expect(element().querySelector('section app-currency-flag')).not.toBeNull()
+    expect(element().querySelector('.tpn-hero app-currency-flag')).not.toBeNull()
     expect(text()).toContain('USD')
     expect(text()).toContain('-7.00')
   })

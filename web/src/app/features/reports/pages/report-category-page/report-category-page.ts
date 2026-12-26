@@ -26,6 +26,7 @@ import { reportView, sharePercent } from '@/features/reports/report-view'
 import { wholeDays } from '@/features/reports/shared-report'
 import { CurrencyFlag } from '@/shared/components/currency-flag'
 import { EmptyState } from '@/shared/components/empty-state'
+import { HeroCard } from '@/shared/components/hero-card'
 import { IconBadge, userColor } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { PeriodStrip, Swipe } from '@/shared/components/period'
@@ -49,6 +50,7 @@ type Scope = 'whole' | 'direct' | 'child'
     NgIcon,
     CurrencyFlag,
     EmptyState,
+    HeroCard,
     IconBadge,
     PeriodStrip,
     Swipe,

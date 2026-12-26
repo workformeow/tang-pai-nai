@@ -17,7 +17,9 @@ import { WalletService } from '@/core/wallet'
 import { EventSheet } from '@/features/events/components/event-sheet'
 import { counted, eventDates } from '@/features/events/event-view'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
+import { HeroCard } from '@/shared/components/hero-card'
+import type { HeroFact } from '@/shared/components/hero-card'
+import { IconBadge, userColor, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
 import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
 
@@ -31,7 +33,16 @@ const PAGE = 100
  */
 @Component({
   selector: 'app-event-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner, EventSheet],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    EmptyState,
+    HeroCard,
+    IconBadge,
+    WalletCorner,
+    EventSheet,
+  ],
   providers: [provideIcons({ lucideCheck, lucidePencil, lucidePlus, lucideRotateCcw })],
   templateUrl: './event-page.html',
 })
@@ -57,13 +68,7 @@ export class EventPage {
   private t = (key: string, params?: Record<string, unknown>) =>
     this.transloco.translate(key, params)
 
-  heroLabel = computed(() => {
-    this.languageService.language()
-    const event = this.item()?.event
-    return event
-      ? `${this.t('events.spent')} · ${eventDates(event, this.t, this.languageService.locale())}`
-      : ''
-  })
+  color = computed(() => userColor(this.item()?.event.color ?? ''))
   /** Event rule 4, one line per currency ("0.00" before the first row). */
   money = computed(() => {
     const locale = this.languageService.locale()
@@ -74,22 +79,42 @@ export class EventPage {
     return shown.map((line) => ({
       code: line.currencyCode,
       expense: formatMoney(line.expense, line.currencyCode, line.minorUnit, locale),
-      income: formatAmount(line.income, line.minorUnit, locale, true),
-      net: formatAmount(line.net, line.minorUnit, locale, true),
-      positive: line.net >= 0,
     }))
   })
-  facts = computed(() => {
+  /** Income and net of each currency that has income: without it the net is the expense again. */
+  facts = computed((): HeroFact[] => {
+    this.languageService.language()
+    const locale = this.languageService.locale()
+    const lines = this.item()?.money ?? []
+    return lines
+      .filter((line) => line.income > 0)
+      .flatMap((line) => {
+        const code = lines.length > 1 ? ` (${line.currencyCode})` : ''
+        return [
+          {
+            text: formatAmount(line.income, line.minorUnit, locale, true),
+            label: this.t('events.income') + code,
+            tone: 'income',
+          },
+          {
+            text: formatAmount(line.net, line.minorUnit, locale, true),
+            label: this.t('events.net') + code,
+            tone: line.net >= 0 ? 'income' : 'expense',
+          },
+        ]
+      })
+  })
+  /** Its dates, how many rows, and "จบแล้ว". */
+  about = computed(() => {
     this.languageService.language()
     const item = this.item()
-    if (!item) {
-      return ''
-    }
-    return [
-      counted(this.t, 'rows', item.count),
-      counted(this.t, 'wallets', item.walletCount),
-      ...(item.event.isClosed ? [this.t('events.closedTag')] : []),
-    ].join(' · ')
+    return item
+      ? [
+          eventDates(item.event, this.t, this.languageService.locale()),
+          counted(this.t, 'rows', item.count),
+          ...(item.event.isClosed ? [this.t('events.closedTag')] : []),
+        ].join(' · ')
+      : ''
   })
   shares = computed(() => {
     const id = this.item()?.event.id

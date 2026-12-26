@@ -34,8 +34,6 @@ export interface EventItem {
   money: EventMoney[]
   /** Live tagged transactions. */
   count: number
-  /** Wallets those rows are in. */
-  walletCount: number
   /** Open and its dates hold today: new rows take it (event rule 5). */
   current: boolean
 }

@@ -16,6 +16,21 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: HC, the hero card on events and debts (2026-12-26)
+
+The last two pages with the older centred card. Web only.
+Specs: [event.md](features/event.md), [debt.md](features/debt.md); the look: `web/DESIGN.md` → Hero card.
+
+- **One card, `app-hero-card`**: the category report, its shared picture and a shared book had three
+  copies of the glow; they use it too, and the event and debt pages join them.
+- **An event** shows its own icon and colour again. Income and net only with income; the wallet
+  count is gone.
+- **A debt** puts what is paid and when it is due side by side, the days left first, red once late.
+- **Fewer explanations** (owner): the lines on how a debt counts were read as more confusing than
+  helpful, so the debt page has none.
+- **Wording** (owner): "เพิ่มเข้า / ไม่มี" replaces "ผูก / ไม่ผูก" for a row's event. The events and tags
+  pages say, when empty, which of the two to use.
+
 ## Done: More events and debts in the demo (2026-12-26)
 
 The demo had one event and one debt, too few to judge those pages by. API only, no migration.

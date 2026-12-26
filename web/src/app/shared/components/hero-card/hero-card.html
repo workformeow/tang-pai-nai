@@ -1,0 +1,31 @@
+<span class="hero-glow" aria-hidden="true"></span>
+<ng-content />
+@for (line of lines(); track $index) {
+  <dl
+    class="mx-4 flex divide-x divide-border border-border pb-3 tabular-nums first-of-type:border-t first-of-type:pt-3 last-of-type:pb-4"
+  >
+    @for (fact of line; track $index) {
+      <!-- One figure alone reads as a line, not half a card. -->
+      <div
+        class="flex min-w-0 flex-1 justify-end not-first:pl-4"
+        [class.flex-col-reverse]="line.length > 1"
+        [class.flex-row-reverse]="line.length === 1"
+        [class.items-baseline]="line.length === 1"
+        [class.gap-1.5]="line.length === 1"
+      >
+        <dt class="text-sm text-muted-foreground">{{ fact.label }}</dt>
+        <dd
+          class="flex items-center gap-1.5 font-semibold"
+          [class.text-income]="fact.tone === 'income'"
+          [class.text-expense]="fact.tone === 'expense'"
+          [class.text-destructive]="fact.tone === 'warn'"
+        >
+          @if (fact.icon; as icon) {
+            <ng-icon class="shrink-0" size="16" aria-hidden="true" [name]="icon" />
+          }
+          {{ fact.text }}
+        </dd>
+      </div>
+    }
+  </dl>
+}

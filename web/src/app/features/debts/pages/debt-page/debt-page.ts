@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { lucideChevronRight, lucideHandCoins, lucidePencil, lucideRepeat } from '@ng-icons/lucide'
 import { HlmButton } from '@spartan-ng/helm/button'
-import { CATEGORY_DEFAULT_ICON } from '@/core/category'
+import { CATEGORY_DEFAULT_ICON, CategoryService } from '@/core/category'
 import { DebtService } from '@/core/debt'
 import type { DebtHistoryItem } from '@/core/debt'
 import { LanguageService } from '@/core/i18n'
@@ -13,10 +13,12 @@ import { describeRepeat, RecurringService, shortDate } from '@/core/recurring'
 import { PageTitleStrategy } from '@/core/routing'
 import { TransactionService } from '@/core/transaction'
 import { DebtSheets } from '@/features/debts/components/debt-sheets'
+import { debtHero } from '@/features/debts/debt-view'
 import { EmptyState } from '@/shared/components/empty-state'
-import { IconBadge, WalletCorner } from '@/shared/components/icon-badge'
+import { HeroCard } from '@/shared/components/hero-card'
+import { IconBadge, userColor, WalletCorner } from '@/shared/components/icon-badge'
 import type { UserIcon } from '@/shared/components/icon-badge'
-import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
+import { formatAmount } from '@/shared/utils'
 
 /**
  * A debt's page (docs/features/debt.md → Web screens, mock-up frames 5, 7, 9): what is left, the
@@ -25,7 +27,16 @@ import { formatAmount, formatMoney, fromDay } from '@/shared/utils'
  */
 @Component({
   selector: 'app-debt-page',
-  imports: [TranslocoPipe, NgIcon, HlmButton, EmptyState, IconBadge, WalletCorner, DebtSheets],
+  imports: [
+    TranslocoPipe,
+    NgIcon,
+    HlmButton,
+    EmptyState,
+    HeroCard,
+    IconBadge,
+    WalletCorner,
+    DebtSheets,
+  ],
   providers: [provideIcons({ lucideChevronRight, lucideHandCoins, lucidePencil, lucideRepeat })],
   templateUrl: './debt-page.html',
 })
@@ -33,6 +44,7 @@ export class DebtPage {
   debtService = inject(DebtService)
   recurringService = inject(RecurringService)
   private transactionService = inject(TransactionService)
+  private categoryService = inject(CategoryService)
   private languageService = inject(LanguageService)
   private transloco = inject(TranslocoService)
   private pageTitleStrategy = inject(PageTitleStrategy)
@@ -46,95 +58,26 @@ export class DebtPage {
   private id = computed(() => this.params().get('id') ?? '')
   item = computed(() => this.debtService.item(this.id()))
 
-  private money = (minor: number) => {
-    const item = this.item()
-    return item
-      ? formatMoney(minor, item.debt.currencyCode, item.minorUnit, this.languageService.locale())
-      : ''
-  }
   private t = (key: string, params?: Record<string, unknown>) =>
     this.transloco.translate(key, params)
 
-  heroLabel = computed(() => {
+  /** A `repaid` debt's category: its badge and its light. */
+  category = computed(() => {
+    const id = this.item()?.debt.categoryId
+    return id ? this.categoryService.byId(id) : null
+  })
+  hero = computed(() => {
     this.languageService.language()
     const item = this.item()
     if (!item) {
-      return ''
+      return null
     }
-    if (item.closed) {
-      return this.t('debts.closedLabel')
+    const category = this.category()
+    const own = item.debt.direction === 'lent' ? 'var(--income)' : 'var(--brand)'
+    return {
+      ...debtHero(item, this.t, this.languageService.locale(), this.transactionService.today()),
+      color: category ? userColor(category.color) : own,
     }
-    if (item.left < 0) {
-      return this.t('debts.overpaid')
-    }
-    return this.t(
-      item.debt.countAs === 'repaid' ? 'debts.leftRepaid' : `debts.leftOf.${item.debt.direction}`
-    )
-  })
-  leftText = computed(() => {
-    const item = this.item()
-    return item ? this.money(item.closed ? item.total : Math.abs(item.left)) : ''
-  })
-  share = computed(() => {
-    const item = this.item()
-    return item && item.total > 0 ? Math.min(100, Math.round((100 * item.paid) / item.total)) : 0
-  })
-  facts = computed(() => {
-    this.languageService.language()
-    const item = this.item()
-    if (!item) {
-      return []
-    }
-    const { debt } = item
-    const locale = this.languageService.locale()
-    const today = this.transactionService.today()
-    const lines: { text: string; warn: boolean }[] = [
-      {
-        text:
-          debt.countAs === 'repaid'
-            ? this.t('debts.instalmentsPaid', {
-                count: item.instalments,
-                paid: this.money(item.paid),
-              }) + this.t('debts.ofTotal', { total: this.money(item.total) })
-            : this.t(`debts.paidOf.${debt.direction}`, {
-                paid: this.money(item.paid),
-                total: this.money(item.total),
-              }),
-        warn: false,
-      },
-    ]
-    if (item.interest > 0) {
-      lines.push({
-        text: this.t(`debts.interestTotal.${debt.direction}`, {
-          amount: this.money(item.interest),
-        }),
-        warn: false,
-      })
-    }
-    if (item.closed && item.lastOn) {
-      lines.push({
-        text: this.t(item.forgiven ? 'debts.closedForgiven' : 'debts.closedPaid', {
-          date: shortDate(item.lastOn, locale),
-        }),
-        warn: false,
-      })
-    } else if (debt.dueOn) {
-      const days = Math.round(
-        (fromDay(debt.dueOn).getTime() - fromDay(today).getTime()) / 86_400_000
-      )
-      lines.push({
-        text: this.t(item.overdue ? 'debts.overdueLine' : 'debts.dueLine', {
-          date: shortDate(debt.dueOn, locale),
-          days: Math.abs(days),
-        }),
-        warn: item.overdue,
-      })
-    }
-    lines.push({
-      text: [debt.note, this.t(`debts.countLine.${debt.countAs}`)].filter((x) => x).join(' · '),
-      warn: false,
-    })
-    return lines
   })
   /** The debt's instalments to come (debt rule 13). */
   rules = computed(() => {

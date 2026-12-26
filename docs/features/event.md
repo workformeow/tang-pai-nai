@@ -53,11 +53,11 @@ event's dates new rows take it by themselves.
 5. **Default in the form** (Q7): when **adding** a transaction, the event is the open event whose
    dates hold the form's date (`startOn ≤ date ≤ endOn`, no `endOn` = no end); several = the
    latest `startOn` (then the latest created). Changing the date picks again until the user
-   chooses (an event or "ไม่ผูก") by hand. Editing and copying keep the row's event. Nothing is
+   chooses (an event or "ไม่มี") by hand. Editing and copying keep the row's event. Nothing is
    stored for "the active event", so two devices can't disagree about it.
 6. **Close / reopen** (Q2): `isClosed`; a closed event leaves the picker and the default, its
    rows and totals stay. "เปิดอีกครั้ง" reopens it (rule 1's limit applies).
-7. **Delete** (Q9) asks first ("ธุรกรรม n รายการจะยังอยู่ แค่ไม่ผูกกับอีเวนต์นี้แล้ว") and writes
+7. **Delete** (Q9) asks first ("ธุรกรรม n รายการจะยังอยู่ แค่ไม่อยู่ในอีเวนต์นี้แล้ว") and writes
    **only the event's tombstone**: its rows keep `eventId`, which no screen reads once the event
    is gone (tags, totals, the form's row), and the server clears it when such a row is pushed
    again (rule 3). Untagging the rows in the same write was tried first and dropped: another
@@ -83,8 +83,10 @@ not settings); the plan is to show an event as a view of the Transactions tab.
 1. **List**: "ยังไม่จบ (n)" by `startOn` desc ("กำลังใช้" on events whose dates hold today),
    "จบแล้ว (n)" folded; each row: icon, name, dates, expense, row count. "ยังไม่จบ (n)" is
    the list toolbar (DESIGN.md §6, [mock-up](mockups/list-add.html)) with ＋ "เพิ่มอีเวนต์" (a new event is open); with no event at all, the empty
-   state's button.
-2. **Event page**: expense large, income and net under it, row count and wallets; "จบอีเวนต์" /
+   state's button. The empty state says when to use an event (something with a start and an end)
+   and the tags page's when to use a tag (something that keeps coming up): the two look alike.
+2. **Event page**: expense large, dates and row count under it, income and net only in a currency
+   that has income (without any, net only repeats the expense); "จบอีเวนต์" /
    "เปิดอีกครั้ง" and "เพิ่มรายการ" (the transaction form with this event); by category
    (expense) with bars; rows by day as on the Transactions tab (tap = edit). ✎ opens the sheet.
 3. **Event sheet**: name + icon/colour, start (today by default), end (optional, clearable);
@@ -93,10 +95,14 @@ not settings); the plan is to show an event as a view of the Transactions tab.
    none. Since #28 it sits first under "เพิ่มเติม", which opens by itself when the row has an
    event (the keypad covered it under the date; tag.md → Web screens). Rows with an event show a small tag with its name in the Transactions tab.
 5. **Look** (moved from DESIGN.md, 2026-12-12; mock-up `event.html`): "กำลังใช้" a gold-tint
-   tag, the dates as a range ("7–12 พ.ย. 2026"); the event page is a hero card (DESIGN.md §6:
-   the expense large in the expense colour, "รับ / สุทธิ" under it) with "จบอีเวนต์" /
+   tag, the dates as a range ("7–12 พ.ย. 2026"); the event page is a hero card (DESIGN.md §6,
+   [mock-up](mockups/event-debt-hero.html) A: the event's badge and colour, its name over the
+   expense, "รับ | สุทธิ" below the line) with "จบอีเวนต์" /
    "เปิดอีกครั้ง" (outline) and "เพิ่มรายการ" (gold tint) in one row; the form's row shows the
    value in `text-brand` when set; a tagged row's tag is gold tint, a plane and the name.
+
+Wording (owner, 2026-12): a row is **added to** an event (เพิ่มเข้า) or has none (**ไม่มี**), never
+"ผูก" / "ไม่ผูก", which don't say what happens to the row.
 
 ## Volume
 

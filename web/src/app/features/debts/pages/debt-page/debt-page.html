@@ -1,41 +1,62 @@
 @if (item(); as current) {
   <div class="flex flex-col gap-4 p-4">
-    <section
-      class="tpn-hero relative flex flex-col items-center rounded-2xl border border-border bg-card px-4 pt-3.5 pb-4 text-center"
-    >
-      <button
-        hlmBtn
-        variant="ghost"
-        size="icon"
-        type="button"
-        class="absolute top-1.5 right-1.5 size-11"
-        [disabled]="!debtService.canWrite()"
-        [attr.aria-label]="'debts.edit' | transloco"
-        (click)="debtService.open({ mode: 'edit', id: current.debt.id })"
-      >
-        <ng-icon name="lucidePencil" size="18" aria-hidden="true" />
-      </button>
-      <span class="text-sm text-muted-foreground">{{ heroLabel() }}</span>
-      <span
-        class="text-3xl font-bold tabular-nums"
-        [class.text-expense]="!current.closed && current.debt.direction === 'borrowed'"
-        [class.text-income]="!current.closed && current.debt.direction === 'lent'"
-        >{{ leftText() }}</span
-      >
-      <span class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <span
-          class="block h-full rounded-full"
-          [class.bg-brand]="current.debt.direction === 'borrowed'"
-          [class.bg-income]="current.debt.direction === 'lent'"
-          [style.width.%]="share()"
-        ></span>
-      </span>
-      <span class="mt-2 flex flex-col gap-0.5 text-sm text-muted-foreground">
-        @for (line of facts(); track $index) {
-          <span [class.text-destructive]="line.warn">{{ line.text }}</span>
-        }
-      </span>
-    </section>
+    @if (hero(); as hero) {
+      <app-hero-card [color]="hero.color" [facts]="hero.facts">
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          type="button"
+          class="tpn-hit absolute! top-3.5 right-3.5 size-9 tpn-glass rounded-full"
+          [disabled]="!debtService.canWrite()"
+          [attr.aria-label]="'debts.edit' | transloco"
+          (click)="debtService.open({ mode: 'edit', id: current.debt.id })"
+        >
+          <ng-icon name="lucidePencil" size="18" aria-hidden="true" />
+        </button>
+        <div class="flex flex-col gap-2.5 px-4 pt-4 pb-3.5">
+          <div class="flex items-start gap-3">
+            @if (category(); as category) {
+              <app-icon-badge
+                class="mt-1.5"
+                [icon]="category.icon"
+                [color]="category.color"
+                [fallback]="categoryIcon"
+                [size]="44"
+              />
+            } @else {
+              <span
+                class="mt-1.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+              >
+                <ng-icon name="lucideHandCoins" size="22" aria-hidden="true" />
+              </span>
+            }
+            <div class="flex min-w-0 flex-1 flex-col items-start">
+              <p class="pr-10 font-semibold wrap-anywhere">{{ hero.name }}</p>
+              <span
+                class="leading-tight font-bold tabular-nums"
+                [class.text-3xl]="hero.amount.length <= 14"
+                [class.text-2xl]="hero.amount.length > 14"
+                [class.text-expense]="!current.closed && current.debt.direction === 'borrowed'"
+                [class.text-income]="!current.closed && current.debt.direction === 'lent'"
+                >{{ hero.amount }}</span
+              >
+            </div>
+          </div>
+          <span class="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <span
+              class="block h-full rounded-full"
+              [class.bg-brand]="current.debt.direction === 'borrowed'"
+              [class.bg-income]="current.debt.direction === 'lent'"
+              [style.width.%]="hero.share"
+            ></span>
+          </span>
+        </div>
+      </app-hero-card>
+      @if (hero.interest) {
+        <p class="-mt-2 px-1 text-sm wrap-anywhere text-muted-foreground">{{ hero.interest }}</p>
+      }
+    }
     @for (rule of rules(); track rule.id) {
       <button
         type="button"
@@ -150,7 +171,6 @@
         </li>
       }
     </ul>
-    <p class="px-1 text-sm text-muted-foreground">{{ 'debts.historyNote' | transloco }}</p>
   </div>
 } @else {
   <div class="p-4">

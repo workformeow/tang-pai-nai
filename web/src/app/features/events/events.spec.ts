@@ -95,12 +95,27 @@ describe('Events pages and sheet', () => {
     expect(text()).toContain('฿8,640.00')
     expect(text()).toContain('+500.00')
     expect(text()).toContain('-8,140.00')
-    expect(text()).toContain('3 รายการ · 2 กระเป๋า')
+    expect(text()).toContain('7–12 พ.ย. 2026 · 3 รายการ')
     expect(text()).toContain(th.events.byCategory)
     expect(text()).toContain('100%')
     expect(
       [...body().querySelectorAll('section span.text-2xl')].map((el) => el.textContent)
     ).toEqual(['09', '08', '07'])
+  })
+
+  it('names the event in its card and says income and net only when there is income', async () => {
+    const card = () => body().querySelector('.tpn-hero')
+    await harness.navigateByUrl('/finance/events/cm')
+    await settle()
+    expect(card()?.querySelector('p')?.textContent).toBe('เชียงใหม่')
+    expect([...(card()?.querySelectorAll('dt') ?? [])].map((el) => el.textContent)).toEqual([
+      th.events.income,
+      th.events.net,
+    ])
+    await harness.navigateByUrl('/finance/events/wed')
+    await settle()
+    expect(card()?.textContent).toContain('฿0.00')
+    expect(card()?.querySelector('dl')).toBeNull()
   })
 
   it('finishes and reopens the trip, and adds a row tagged to it (rules 5, 6)', async () => {
