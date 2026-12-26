@@ -24,7 +24,7 @@ interface SignInWords {
   team: string
 }
 
-// Thai: neutral politeness, no ครับ/ค่ะ (web/DESIGN.md §11); the app is "แอป".
+// Thai: neutral politeness, no ครับ/ค่ะ (docs/thai-style.md); the app is "แอป".
 const SIGN_IN_WORDS: Record<MailLanguage, SignInWords> = {
   th: {
     // What the code is for and whose account; no code in the subject (lock screens show it).

@@ -265,7 +265,7 @@ Online `GET`s for members of shared wallets arrive with #16 if needed.
 
 ## Web screens
 
-Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อย / Sub-category, รายจ่าย / รายรับ (DESIGN.md §11).
+Glossary: หมวดหมู่ / Category, หมวดหมู่ย่อย / Sub-category, รายจ่าย / รายรับ ([thai-style.md](../thai-style.md)).
 
 - **Account › หมวดหมู่** `/account/categories` (decided at the start of #7), a row under
   "สมุด": the current book's categories. At the top, the current book (icon + name),

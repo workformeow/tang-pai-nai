@@ -11,7 +11,7 @@ a feature was being decided (option names like H1 / S3, frame numbers). The feat
    feature that has one, is a new file (`<topic>-2.html`), never an edit of the old one.
 2. Fill in `<title>` (English) and the header: `data-doc` (the feature doc's name without `.md`),
    `data-round`, `data-date`, an `<h1>`, then **ปัญหา** and **ข้อเสนอ** in a line or two each. The
-   text is Thai: the owner reads it.
+   text is Thai: the owner reads it ([thai-style.md](../../thai-style.md)).
 3. Keep the order: **ปัจจุบัน** (the screen today, if there is one) → **A, B, …**, one
    `mk-option` each, `data-recommended` on one → **เทียบกัน** → **ขอให้ตัดสินใจ**. Name the frames
    A1, A2, … so the owner can point at one.

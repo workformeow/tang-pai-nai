@@ -16,6 +16,17 @@ the oldest month moves out the same way (`history-before-<yyyy-mm>.md`).
 
 ---
 
+## Done: One guide for Thai text (2026-12-26)
+
+The Thai rules sat inside `web/DESIGN.md` §11, though e-mails, mock-ups and replies need them too.
+Docs and two lines of text. The guide: [thai-style.md](thai-style.md).
+
+- **Moved, not copied**: §11's Thai rules, set phrases and glossary live there now; §11 keeps the
+  English rules and what stays English.
+- **Added** general rules for natural Thai (from the owner's guide for another project, with this
+  app's own phrases and examples) and a table of the shape of each kind of text.
+- **Two texts fixed** to match (กรุณา on the signed-out page, สามารถ on the install page).
+
 ## Done: HC, the hero card on events and debts (2026-12-26)
 
 The last two pages with the older centred card. Web only.

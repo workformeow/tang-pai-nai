@@ -164,8 +164,7 @@ Online `GET`s for members of shared wallets arrive with #16.
 
 ## Web screens
 
-Glossary: ธุรกรรม / Transaction, รายรับ / รายจ่าย, คงเหลือ (summary), ยอดเงิน (wallet) (DESIGN.md
-§11).
+Glossary: ธุรกรรม / Transaction, รายรับ / รายจ่าย, คงเหลือ (summary), ยอดเงิน (wallet) ([thai-style.md](../thai-style.md)).
 
 - **Transactions tab** (home; owner's choices in #8 from mock-ups, Money Lover style; DESIGN.md
   §2 and §5):

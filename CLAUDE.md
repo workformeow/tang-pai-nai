@@ -37,7 +37,8 @@ decisions), then the feature's doc in `docs/features/`, then the `AGENTS.md` of 
   (`web/tests/README.md`).
 - Reply to the user in Thai. Code, comments, commit messages and docs are in English. User-facing
   UI text exists in Thai (default) and English, as translation keys in `web/src/app/core/i18n/`
-  (`web/AGENTS.md` → UI text).
+  (`web/AGENTS.md` → UI text). Read [`docs/thai-style.md`](docs/thai-style.md) before writing any
+  Thai: UI text, e-mails, mock-ups, and its tone for replies.
 
 ## Naming
 

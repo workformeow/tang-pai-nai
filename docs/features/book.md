@@ -84,7 +84,7 @@ The row shape is in OpenAPI (`SyncBookRow`).
 
 ## Web screens
 
-Glossary: สมุด / Book (DESIGN.md §11).
+Glossary: สมุด / Book ([thai-style.md](../thai-style.md)).
 
 - **Create step** (rule 5): the Transactions tab shows an empty state "สร้างสมุดแรก" with one
   line on what a book is and a "สร้างสมุด" button that opens the book form. The Finance
