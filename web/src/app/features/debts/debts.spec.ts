@@ -79,7 +79,8 @@ describe('Debts pages and sheets', () => {
     await harness.navigateByUrl('/finance/debts/mom')
     await settle()
     expect(text()).toContain('฿6,000.00')
-    expect(text()).toContain('กำหนดคืน 31 ธ.ค. 2026 · อีก 52 วัน')
+    expect(text()).toContain('กำหนดคืน 31 ธ.ค. 2026')
+    expect(text()).toContain('อีก 52 วัน')
     await click('คืนเงิน')
     // The sheet's validators run while its form is built (they once read fields made later).
     expect(debts.entrySheet()).toEqual({ mode: 'create', debtId: 'mom', kind: 'repayment' })
@@ -87,7 +88,8 @@ describe('Debts pages and sheets', () => {
     await click('ทั้งหมด ฿6,000.00')
     await submit()
     expect(debts.item('mom')).toMatchObject({ left: 0, closed: true })
-    expect(text()).toContain(th.debts.closedLabel)
+    expect(text()).toContain('ปิดแล้ว')
+    expect(text()).toContain(th.debts.hero.paidBack)
   })
 
   it('opens an entry from the Transactions tab (?entry=) in its sheet', async () => {

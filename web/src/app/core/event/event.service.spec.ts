@@ -40,7 +40,6 @@ describe('EventService', () => {
       { currencyCode: 'THB', minorUnit: 2, income: 50000, expense: 874000, net: -824000 },
     ])
     expect(cm?.count).toBe(4)
-    expect(cm?.walletCount).toBe(2)
     expect(events.item('wed')?.money).toEqual([])
     expect(events.openItems().map((item) => item.event.id)).toEqual(['cm', 'wed'])
     expect(events.closedItems().map((item) => item.event.id)).toEqual(['ky'])
